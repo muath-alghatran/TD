@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { FaqSection } from "@/components/home/FaqSection";
 import { ActionBar } from "@/components/shell/ActionBar";
@@ -10,10 +11,11 @@ import { getSite, listFaq } from "@/lib/data";
 import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "الدعم والتواصل",
   description: `تواصل مع ${CENTER.legalName} في ${CENTER.city} على واتساب أو بالاتصال، وتعرف على الدوام والموقع، وإجابات أسئلة الدفع والضمان والطلبات.`,
-};
+  path: "/support",
+});
 
 const QUICK: { href: string; label: string; hint: string; icon: IconName }[] = [
   { href: "/orders", label: "طلباتي", hint: "مراحل طلبك وموعده", icon: "route" },
@@ -44,7 +46,7 @@ export default async function SupportPage() {
               <span>
                 <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
                   واتساب
-                </span>
+                </span>{" "}
                 <span style={{ fontSize: 12.5, color: "var(--muted)" }}>أسرع طريقة للتواصل وإرسال الصور</span>
               </span>
               <Icon name="chevronLeft" size={18} className="chev" />
@@ -56,7 +58,7 @@ export default async function SupportPage() {
               <span>
                 <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
                   اتصال مباشر
-                </span>
+                </span>{" "}
                 <span className="t-data" style={{ fontSize: 13, color: "var(--muted)" }}>
                   {CENTER.phoneDisplay}
                 </span>
@@ -71,7 +73,7 @@ export default async function SupportPage() {
                 <span>
                   <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
                     الموقع على الخريطة
-                  </span>
+                  </span>{" "}
                   <span style={{ fontSize: 12.5, color: "var(--muted)" }}>
                     {site.address ?? `${site.legal_name}، ${site.city}`}
                   </span>
@@ -86,7 +88,7 @@ export default async function SupportPage() {
               <span>
                 <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
                   الدوام
-                </span>
+                </span>{" "}
                 <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{hoursSentence(site)}</span>
               </span>
             </div>
@@ -103,7 +105,7 @@ export default async function SupportPage() {
                 <span>
                   <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
                     {item.label}
-                  </span>
+                  </span>{" "}
                   <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{item.hint}</span>
                 </span>
                 <Icon name="chevronLeft" size={18} className="chev" />

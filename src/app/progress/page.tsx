@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Corners } from "@/components/ui/Corners";
@@ -7,8 +8,7 @@ import { toArabicDigits } from "@/lib/format";
 import { OWNER_TODOS, REPORT, STEPS, type StepStatus } from "./progress-data";
 
 export const metadata: Metadata = {
-  title: "لوحة المنجز",
-  description: "حالة خطوات نسخة الإطلاق — في المعاينة فقط.",
+  ...pageMetadata({ title: "لوحة المنجز", description: "حالة خطوات نسخة الإطلاق، في المعاينة فقط.", noindex: true }),
   robots: { index: false, follow: false, nocache: true },
 };
 

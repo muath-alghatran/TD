@@ -56,7 +56,7 @@ export function TasfiyaGradeSection({
             <div className="pkg-price-row">
               <span className="pkg-amount">
                 <b className="t-data">{formatSar(price)}</b> ر.س
-              </span>
+              </span>{" "}
               <span className="tag tag-outline">سعر شامل ثابت</span>
             </div>
           )}
@@ -74,11 +74,11 @@ export function TasfiyaGradeSection({
             return (
               <li key={part.key} className="line-item">
                 <span className="line-main">
-                  <b>{part.name}</b>
+                  <b>{part.name}</b>{" "}
                   <span className="line-note">{part.note}</span>
-                </span>
+                </span>{" "}
                 <span className="line-side">
-                  <span className="tag tag-neutral">{gradeName}</span>
+                  <span className="tag tag-neutral">{gradeName}</span>{" "}
                   {months !== null && <span className="line-war">ضمان {monthsWord(months)}</span>}
                 </span>
               </li>

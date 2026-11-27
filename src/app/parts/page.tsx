@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { PartsCatalog } from "@/components/parts/PartsCatalog";
 import { PartsExplorer } from "@/components/parts/PartsExplorer";
@@ -8,10 +9,11 @@ import { CENTER } from "@/lib/center-info";
 import { getPartsCatalog, listEnabledVehicles, listGrades, listWarrantyRules } from "@/lib/data";
 import { buildWhatsAppLink, buildVehicleNotListedMessage } from "@/lib/whatsapp-requests";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "قطع الكهرباء والمكيف",
   description: `قطع الكهرباء والمكيف لأشهر السيارات في ${CENTER.city}: دينمو، سلف، بطارية، بواجي، كويلات، حساسات، وكمبروسر المكيف. بجودتين وكالة أو درجة أولى، والضمان مكتوب يشمل التركيب.`,
-};
+  path: "/parts",
+});
 
 /**
  * قطع الكهرباء والمكيف فقط. المقدمة والقطع الشائعة والفئات تُعرض من الخادم، والسيارة والبحث

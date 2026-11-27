@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Shield } from "@/components/brand/Brand";
@@ -11,10 +12,11 @@ import { getSite, listFaq } from "@/lib/data";
 import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "هوية ترست درايف",
   description: `${CENTER.legalName} في ${CENTER.city}: ${CENTER.specialty} لكل السيارات. نؤمن بأن الموثوقية تبدأ من الوضوح والشفافية.`,
-};
+  path: "/about",
+});
 
 /**
  * هوية ترست درايف — تجمع الاتجاهات الثلاثة:
@@ -126,7 +128,7 @@ export default async function AboutPage() {
                 <li key={step.text} className="route-stop">
                   <i aria-hidden="true" />
                   <div className="route-stop-hd">
-                    <span className="route-n">{i + 1}</span>
+                    <span className="route-n">{i + 1}</span>{" "}
                     <Icon name={step.icon} size={18} />
                   </div>
                   <div className="route-stop-say">{step.text}</div>

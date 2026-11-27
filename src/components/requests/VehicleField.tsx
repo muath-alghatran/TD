@@ -120,7 +120,7 @@ export function VehicleField({
               />
               <span className="choice-face choice-face-row">
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="choice-label">{vehicleLabel(v)}</span>
+                  <span className="choice-label">{vehicleLabel(v)}</span>{" "}
                   <span className="choice-hint">من كراجي</span>
                 </span>
                 {v.plate && v.plate !== "—" && <KsaPlate plate={v.plate} />}
@@ -136,7 +136,7 @@ export function VehicleField({
               onChange={() => set({ mode: { kind: "list" } })}
             />
             <span className="choice-face">
-              <span className="choice-label">{garage.length > 0 ? "سيارة ثانية من القائمة" : "اختر سيارتك من القائمة"}</span>
+              <span className="choice-label">{garage.length > 0 ? "سيارة ثانية من القائمة" : "اختر سيارتك من القائمة"}</span>{" "}
               <span className="choice-hint">الماركة والموديل والسنة</span>
             </span>
           </label>
@@ -149,7 +149,7 @@ export function VehicleField({
               onChange={() => set({ mode: { kind: "other" } })}
             />
             <span className="choice-face">
-              <span className="choice-label">سيارتك مو في القائمة؟</span>
+              <span className="choice-label">سيارتك مو في القائمة؟</span>{" "}
               <span className="choice-hint">{notListedNote}</span>
             </span>
           </label>

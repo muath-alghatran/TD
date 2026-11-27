@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { OwnerPending, PolicyPage, PolicySection } from "@/components/policy/PolicyPage";
 import { CENTER } from "@/lib/center-info";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "سياسة الخصوصية",
   description: `مسودة سياسة الخصوصية في ${CENTER.legalName}: وش يجمع الموقع (الجوال، والاسم، والموقع للسطحة، وبيانات السيارة، وتفاصيل الطلب) ولماذا.`,
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

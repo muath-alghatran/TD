@@ -38,7 +38,7 @@ export function TasfiyaCardPrice({ slug, base }: { slug: string; base: Prices })
         <span className="pkg-amount">
           {set.length > 1 && "من "}
           <b className="t-data">{formatSar(min)}</b> ر.س
-        </span>
+        </span>{" "}
         <span className="tag tag-outline">سعر شامل ثابت</span>
       </div>
     </div>

@@ -12,7 +12,8 @@
     "catalog:parts": "tsx scripts/build-parts-data.ts",
     "catalog:honda": "tsx scripts/build-honda-inventory.ts",
     "certificate:sample": "node scripts/build-certificate-pdf.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:e2e": "playwright test"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -27,6 +28,7 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.21.0",

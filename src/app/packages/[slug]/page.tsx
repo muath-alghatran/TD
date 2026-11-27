@@ -141,7 +141,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
                 <li key={step.n} className="route-stop">
                   <i aria-hidden="true" />
                   <div className="route-stop-hd">
-                    <span className="route-n">{step.n}</span>
+                    <span className="route-n">{step.n}</span>{" "}
                   </div>
                   <div className="route-stop-say">{step.text}</div>
                 </li>

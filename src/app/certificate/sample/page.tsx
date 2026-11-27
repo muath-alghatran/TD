@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CertificateDocument } from "@/components/certificate/CertificateDocument";
 import { ShareSampleButton } from "@/components/certificate/ShareSampleButton";
 import { ActionBar } from "@/components/shell/ActionBar";
@@ -9,12 +10,13 @@ import { SAMPLE_CERTIFICATE, SAMPLE_PDF_PATH, SITE_URL } from "@/lib/certificate
 
 export async function generateMetadata({ searchParams }: PageProps<"/certificate/sample">): Promise<Metadata> {
   const { print } = await searchParams;
-  return {
+  return pageMetadata({
     title: "نموذج الكشفية",
     description: "نموذج الكشفية من ترست درايف: تقرير فحص الكهرباء بقراءات قبل الشغل وبعده، والقطع المركبة بجودتها، والضمان، ويتحقق منها المشتري برمز QR.",
+    path: "/certificate/sample",
     // نسخة الطباعة لتوليد الـPDF فقط
-    ...(print === "1" ? { robots: { index: false, follow: false } } : {}),
-  };
+    noindex: print === "1",
+  });
 }
 
 /**

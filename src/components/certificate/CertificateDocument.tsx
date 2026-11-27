@@ -115,8 +115,12 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
             <thead>
               <tr>
                 <th scope="col">الفحص</th>
-                <th scope="col">قبل{data.sample && <span className="cert-example">قيم مثال</span>}</th>
-                <th scope="col">بعد{data.sample && <span className="cert-example">قيم مثال</span>}</th>
+                <th scope="col">
+                  قبل{data.sample && <> <span className="cert-example">قيم مثال</span></>}
+                </th>
+                <th scope="col">
+                  بعد{data.sample && <> <span className="cert-example">قيم مثال</span></>}
+                </th>
               </tr>
             </thead>
             <tbody>

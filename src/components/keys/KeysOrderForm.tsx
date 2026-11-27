@@ -144,7 +144,7 @@ export function KeysOrderForm({
               value: f.key,
               label: (
                 <span className="choice-price-row">
-                  <span>{f.name}</span>
+                  <span>{f.name}</span>{" "}
                   {f.uses_package_price ? (
                     <LivePrice priceKey={keyPackagePriceKey(pkg.slug)} base={pkg.price} className="choice-price" />
                   ) : f.price !== null ? (

@@ -11,12 +11,12 @@ export function VisitStrip({ site }: { site: SiteRow }) {
           <Icon name="mapPin" size={22} />
         </span>
         <span className="visit-text">
-          <span className="visit-say">زرنا في المركز</span>
+          <span className="visit-say">زرنا في المركز</span>{" "}
           <span className="visit-hours">
             <Icon name="clock" size={14} />
             {hoursSentence(site)}
           </span>
-        </span>
+        </span>{" "}
         <span className="visit-go">
           افتح الخريطة
           <Icon name="chevronLeft" size={16} />

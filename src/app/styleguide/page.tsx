@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
 import { RoadTrack } from "@/components/orders/RoadTrack";
 import { ActButton } from "@/components/ui/ActButton";
@@ -47,7 +48,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** أداة تطويرية لمراجعة نظام التصميم — لا تُفهرس */
-export const metadata: Metadata = { title: "دليل التصميم", robots: { index: false, follow: false } };
+export const metadata: Metadata = pageMetadata({
+  title: "دليل التصميم",
+  description: "دليل نظام التصميم في موقع ترست درايف، أداة تطوير داخلية.",
+  noindex: true,
+});
 
 export default function StyleguidePage() {
   return (
@@ -74,14 +79,15 @@ export default function StyleguidePage() {
 
       <Section title="الخط — الأدوار">
         <div className="t-disp" style={{ fontSize: 32 }}>
-          مركز صيانة وقطع غيار · Trust Drive
+          كهرباء سيارات ومفاتيح في حائل
         </div>
         <p className="prose" style={{ marginTop: 8 }}>
           نص الجسم بخط Barlow للاتيني وIBM Plex Sans Arabic للعربي — السعر 434.03 ر.س، والموعد خلال ٣ أيام.
         </p>
         <div className="t-code" style={{ marginTop: 8 }}>
-          06 SERVICES · SPEC 01—06
+          --font-data
         </div>
+        <p className="hint">رموز تقنية فقط (أسماء متغيرات التصميم) — لا ملصقات إنجليزية تزيينية في الواجهة.</p>
       </Section>
 
       <Section title="Blueprint — الإطار وعلامات التسجيل">
@@ -180,7 +186,7 @@ export default function StyleguidePage() {
         <div className="flex flex-wrap gap-3">
           <Tag oe>وكالة</Tag>
           <Tag>بديل معتمد</Tag>
-          <Tag>تجاري</Tag>
+          <Tag>درجة أولى</Tag>
         </div>
       </Section>
 

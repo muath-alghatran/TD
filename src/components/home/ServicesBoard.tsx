@@ -32,7 +32,7 @@ export function ServicesBoard() {
                 <span>
                   <span className="svc-name" style={{ display: "block" }}>
                     {svc.name}
-                  </span>
+                  </span>{" "}
                   <span className="svc-hint" style={{ display: "block" }}>
                     {svc.hint}
                   </span>

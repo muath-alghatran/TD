@@ -31,7 +31,7 @@ export function FaqSection({ items, className }: { items: FaqRow[]; className?: 
       </h2>
       <FaqList items={items} />
       <p className="faq-more">
-        عندك سؤال ثاني؟
+        عندك سؤال ثاني؟{" "}
         <a href={buildWhatsAppLink(HELLO_MESSAGE)} target="_blank" rel="noopener noreferrer" className="sec-link">
           اسألنا على واتساب
           <Icon name="chevronLeft" size={15} />

@@ -248,7 +248,7 @@ function PartsSearch({
                 <button type="button" className="search-hit" onClick={() => pick(m.type.key)}>
                   <span>
                     <span className="search-hit-name">{m.type.name}</span>
-                    {!m.matchedIsName && m.matchedText && <span className="search-hit-also">«{m.matchedText}»</span>}
+                    {!m.matchedIsName && m.matchedText && <span className="search-hit-also"> «{m.matchedText}»</span>}
                   </span>
                   {i === 0 && result.best && <span className="tag tag-accent">أفضل تطابق</span>}
                   <Icon name="chevronLeft" size={16} />
@@ -369,7 +369,7 @@ function PartRequest({
                 value: g.key,
                 label: (
                   <span className="choice-price-row">
-                    <span>{g.name}</span>
+                    <span>{g.name}</span>{" "}
                     <span className="choice-price">السعر عند التأكيد</span>
                   </span>
                 ),

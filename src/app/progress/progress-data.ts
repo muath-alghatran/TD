@@ -22,7 +22,7 @@ export interface OwnerTodo {
 }
 
 export const REPORT = {
-  number: 4,
+  number: 5,
   updatedAt: "2026-11-27",
   branch: "feat/v1-launch",
 };
@@ -115,7 +115,17 @@ export const STEPS: ProgressStep[] = [
       { href: "/warranty", label: "الضمان (مسودة)" },
     ],
   },
-  { n: 8, title: "الاختبار والتسليم", status: "todo", summary: "", pages: [] },
+  {
+    n: 8,
+    title: "الاختبار والتسليم",
+    status: "done",
+    summary:
+      "الكلمات الملتصقة أُصلحت (ومنها أسماء المراحل المكررة صارت طبقة CSS)، وبلا ملصقات إنجليزية تزيينية، ووصف مشاركة خاص بكل صفحة وصورة مشاركة جديدة، وأسماء لكل أزرار الأيقونات، وschema.org من نوع AutoRepair في الرئيسية. اختبارات Playwright الخمسة تنجح على نسخة build من نفس الـ commit (رابط المعاينة ممنوع من شبكة الجلسة).",
+    pages: [
+      { href: "/", label: "الرئيسية (AutoRepair)" },
+      { href: "/certificate/sample", label: "الكشفية" },
+    ],
+  },
 ];
 
 export const OWNER_TODOS: OwnerTodo[] = [

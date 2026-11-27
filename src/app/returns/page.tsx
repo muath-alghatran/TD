@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { OwnerPending, PolicyPage, PolicySection } from "@/components/policy/PolicyPage";
 import { CENTER } from "@/lib/center-info";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "الاسترجاع والاستبدال",
   description: `مسودة سياسة الاسترجاع والاستبدال في ${CENTER.legalName} للقطع والمفاتيح والخدمات.`,
-};
+  path: "/returns",
+});
 
 export default function ReturnsPage() {
   return (

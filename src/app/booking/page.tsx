@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { BookingForm, type BookingOffer } from "@/components/requests/BookingForm";
 import { AppBar } from "@/components/shell/AppBar";
 import { CENTER } from "@/lib/center-info";
@@ -21,10 +22,13 @@ async function offerFrom(slug: unknown, grade: unknown): Promise<BookingOffer | 
 export async function generateMetadata({ searchParams }: PageProps<"/booking">): Promise<Metadata> {
   const { package: slug, grade } = await searchParams;
   const offer = await offerFrom(slug, grade);
-  return {
+  return pageMetadata({
     title: offer ? `طلب عرض: ${offer.label}` : "حجز موعد",
-    description: `احجز موعدك في ${CENTER.legalName} من التقويم: فحص الكهرباء والكمبيوتر، والبطارية، والدينمو والسلف، والمفاتيح، وكهرباء المكيف. كل الأيام عدا الجمعة.`,
-  };
+    description: offer
+      ? `اطلب ${offer.label} في ${CENTER.legalName}: اختر اليوم والوقت من التقويم، ونأكد اللي يحتاج تبديل والسعر معك بعد الفحص.`
+      : `احجز موعدك في ${CENTER.legalName} من التقويم: فحص الكهرباء والكمبيوتر، والبطارية، والدينمو والسلف، والمفاتيح، وكهرباء المكيف. كل الأيام عدا الجمعة.`,
+    path: "/booking",
+  });
 }
 
 export default async function BookingPage({ searchParams }: PageProps<"/booking">) {

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { OwnerPending, PolicyPage, PolicySection } from "@/components/policy/PolicyPage";
 import { CENTER } from "@/lib/center-info";
 import { listGrades, listWarrantyRules, getPartsCatalog } from "@/lib/data";
 import { monthsWord } from "@/lib/format";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "سياسة الضمان",
   description: `مسودة سياسة الضمان في ${CENTER.legalName}: ضمان مكتوب يشمل القطعة والتركيب معاً، ومدته حسب القطعة وجودتها.`,
-};
+  path: "/warranty",
+});
 
 export default async function WarrantyPolicyPage() {
   const [rules, grades, catalog] = await Promise.all([listWarrantyRules(), listGrades(), getPartsCatalog()]);

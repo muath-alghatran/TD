@@ -28,9 +28,9 @@ export function TasfiyaCard({ offer, photo, includesLine }: { offer: TasfiyaOffe
       ) : (
         <BodyArt body={offer.body} className="pkg-art" />
       )}
-      <span className="pkg-name">{offer.title}</span>
-      <span className="pkg-years">{formatYearRange(offer.year_from, offer.year_to)}</span>
-      <TasfiyaCardPrice slug={offer.slug} base={offer.prices} />
+      <span className="pkg-name">{offer.title}</span>{" "}
+      <span className="pkg-years">{formatYearRange(offer.year_from, offer.year_to)}</span>{" "}
+      <TasfiyaCardPrice slug={offer.slug} base={offer.prices} />{" "}
       <span className="pkg-incl">{includesLine}</span>
       <span className="pkg-go" aria-hidden="true">
         <Icon name="chevronLeft" size={18} />

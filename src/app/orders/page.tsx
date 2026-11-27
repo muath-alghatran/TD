@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CertificateTeaser } from "@/components/orders/CertificateTeaser";
 import { OrdersScreen } from "@/components/orders/OrdersScreen";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "طلباتي",
   description: "كل طلباتك في ترست درايف بحالاتها ومراحلها: الحجز والمفاتيح والقطع والتصفية والسطحة.",
-  robots: { index: false, follow: true },
-};
+  path: "/orders",
+  noindex: true,
+});
 
 export default function OrdersPage() {
   return (

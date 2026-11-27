@@ -2179,15 +2179,17 @@ body:has(.actionbar) {
 .road-label {
   display: grid;
 }
-.road-label > span {
+.road-label > span,
+.road-label::after {
   grid-area: 1 / 1;
 }
-.road-label .lbl-on {
+.road-label::after {
+  content: attr(data-label);
   opacity: 0;
   color: var(--fg);
   font-weight: 600;
 }
-.road-label.on .lbl-on {
+.road-label.on::after {
   opacity: 1;
 }
 .road-label.on .lbl-off {
@@ -3481,7 +3483,7 @@ html[data-motion="ok"] .journey-replay {
   html[data-journey="play"] .road[data-motion]:not(.is-running) .road-car {
     transform: translateX(var(--from));
   }
-  html[data-journey="play"] .journey:not(.is-running) .road-label .lbl-on,
+  html[data-journey="play"] .journey:not(.is-running) .road-label::after,
   html[data-journey="play"] .journey:not(.is-running) .journey-say > span {
     opacity: 0;
   }
@@ -3513,7 +3515,7 @@ html[data-motion="ok"] .journey-replay {
     animation: road-stop-in 0.36s var(--ease) both;
     animation-delay: calc(var(--i) * var(--road-step));
   }
-  .journey.is-running .road-label .lbl-on,
+  .journey.is-running .road-label::after,
   .journey.is-running .journey-say > span {
     animation: journey-window 0.56s linear both;
     animation-delay: calc(var(--i) * 0.56s);
@@ -3522,7 +3524,7 @@ html[data-motion="ok"] .journey-replay {
     animation: journey-window-out 0.56s linear both;
     animation-delay: calc(var(--i) * 0.56s);
   }
-  .journey.is-running .road-label:last-child .lbl-on,
+  .journey.is-running .road-label:last-child::after,
   .journey.is-running .journey-say > span:last-child {
     animation-name: journey-arrive;
   }

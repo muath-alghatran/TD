@@ -52,7 +52,12 @@ export function Choice<T extends string>({
             />
             <span className="choice-face">
               <span className="choice-label">{opt.label}</span>
-              {opt.hint && <span className="choice-hint">{opt.hint}</span>}
+              {opt.hint && (
+                <>
+                  {" "}
+                  <span className="choice-hint">{opt.hint}</span>
+                </>
+              )}
             </span>
           </label>
         ))}

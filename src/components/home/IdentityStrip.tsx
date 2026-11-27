@@ -12,7 +12,7 @@ export function IdentityStrip() {
         <Corners />
         <Shield size={40} />
         <div>
-          <div className="ident-say">{CENTER.belief}</div>
+          <div className="ident-say">{CENTER.belief}</div>{" "}
           <span className="sec-link" style={{ marginTop: 6 }}>
             هوية ترست درايف
             <Icon name="chevronLeft" size={15} />

@@ -85,13 +85,11 @@ export function RoadTrack({
           <span
             key={stage.key}
             className={`road-label${i === currentIndex ? " on" : ""}`}
+            data-label={stage.short}
             style={{ "--i": i } as CSSProperties}
           >
-            <span className="lbl-off">{stage.short}</span>
-            {/* الاسم العريض طبقة فوق العادي — تتلاشى بدل تحريك font-weight */}
-            <span className="lbl-on" aria-hidden="true">
-              {stage.short}
-            </span>
+            {/* الاسم العريض طبقة CSS فوق العادي (::after من data-label) — تتلاشى بدل تحريك font-weight، ولا يتكرر الاسم في النص */}
+            <span className="lbl-off">{stage.short}</span>{" "}
           </span>
         ))}
       </div>

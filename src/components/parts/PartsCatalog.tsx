@@ -20,7 +20,7 @@ export function PartsCatalog({ categories, types }: { categories: PartCategoryRo
             <li key={t.key}>
               <Link href={`/parts?part=${t.key}`} className="blueprint common-part" scroll>
                 <Corners />
-                <span className="common-part-name">{t.name}</span>
+                <span className="common-part-name">{t.name}</span>{" "}
                 <span className="common-part-also">{t.synonyms[0] ?? ""}</span>
                 <Icon name="chevronLeft" size={16} className="common-part-go" />
               </Link>
@@ -48,7 +48,7 @@ export function PartsCatalog({ categories, types }: { categories: PartCategoryRo
                   {list.map((t) => (
                     <li key={t.key}>
                       <Link href={`/parts?part=${t.key}`} className="pcat-type" scroll>
-                        <span className="pcat-type-name">{t.name}</span>
+                        <span className="pcat-type-name">{t.name}</span>{" "}
                         <span className="pcat-type-price">السعر عند التأكيد</span>
                         <Icon name="chevronLeft" size={16} className="pcat-go" />
                       </Link>

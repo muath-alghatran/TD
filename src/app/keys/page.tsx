@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { FaqList } from "@/components/home/FaqSection";
 import { KeysOrderForm } from "@/components/keys/KeysOrderForm";
 import { AppBar } from "@/components/shell/AppBar";
@@ -11,18 +12,7 @@ import { getKeyPackage, keyPackagePriceKey, listEnabledVehicles, listFaq, listKe
 const TITLE = `مفاتيح سيارات جديدة مع البرمجة في ${CENTER.city}`;
 const DESCRIPTION = `مفتاحين جديدين مع برمجتهن لسيارتك بسعر موحد، والنوع حسب سيارتك: بصمة أو عادي. تركيب وبرمجة في ${CENTER.legalName}، أو توصيل فقط بدون برمجة.`;
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    type: "website",
-    locale: "ar_SA",
-    siteName: CENTER.nameAr,
-    title: `${TITLE} — ${CENTER.nameAr}`,
-    description: DESCRIPTION,
-    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` }],
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/keys" });
 
 /**
  * متجر المفاتيح: باقة واحدة واضحة — مفتاحين جديدين مع برمجتهن بسعر موحد، والنوع حسب السيارة.

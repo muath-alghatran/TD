@@ -113,7 +113,7 @@ export function OrdersScreen() {
 
       {user && (
         <p className="orders-user">
-          داخل باسم {user.name} برقم <span className="t-data">{user.phone}</span>
+          داخل باسم {user.name} برقم <span className="t-data">{user.phone}</span>{" "}
           <button type="button" className="sec-link" onClick={() => void signOut()}>
             خروج
           </button>

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 
 /** لوحة التحكم التجريبية — غير مربوطة في قوائم الموقع، ولا تُفهرس */
 export const metadata: Metadata = {
-  title: "لوحة التحكم",
-  description: "لوحة التحكم التجريبية لطلبات ترست درايف.",
+  ...pageMetadata({ title: "لوحة التحكم", description: "لوحة التحكم التجريبية لطلبات ترست درايف.", noindex: true }),
   robots: { index: false, follow: false, nocache: true },
 };
 
