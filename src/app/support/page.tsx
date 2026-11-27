@@ -6,18 +6,25 @@ import { AppBar } from "@/components/shell/AppBar";
 import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
+import { getSite, listFaq } from "@/lib/data";
+import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
-export const metadata: Metadata = { title: "الدعم والتواصل" };
+export const metadata: Metadata = {
+  title: "الدعم والتواصل",
+  description: `تواصل مع ${CENTER.legalName} في ${CENTER.city} على واتساب أو بالاتصال، وتعرف على الدوام والموقع، وإجابات أسئلة الدفع والضمان والطلبات.`,
+};
 
 const QUICK: { href: string; label: string; hint: string; icon: IconName }[] = [
-  { href: "/orders", label: "تتبع طلب", hint: "مراحل طلبك وموعده المحسوب", icon: "route" },
-  { href: "/booking", label: "حجز موعد فحص", hint: "اختر اليوم والساعة", icon: "calendarCheck" },
-  { href: "/tow", label: "طلب سطحة", hint: "مجانية عند موافقتك على السعر", icon: "truck" },
+  { href: "/orders", label: "طلباتي", hint: "مراحل طلبك وموعده", icon: "route" },
+  { href: "/booking", label: "حجز موعد", hint: "اختر اليوم والوقت من التقويم", icon: "calendarCheck" },
+  { href: "/keys", label: "متجر المفاتيح", hint: "مفتاحين مع البرمجة", icon: "key" },
+  { href: "/tow", label: "طلب سطحة", hint: "لتعطل التشغيل والأعطال الكهربائية", icon: "truck" },
   { href: "/about", label: "هوية ترست درايف", hint: "من نحن والتزاماتنا", icon: "shield" },
 ];
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  const [site, faq] = await Promise.all([getSite(), listFaq("support")]);
   const whatsapp = buildWhatsAppLink(HELLO_MESSAGE);
   return (
     <>
@@ -25,7 +32,7 @@ export default function SupportPage() {
       <main className="screen has-actionbar">
         <div className="page">
           <p className="lead-note" style={{ marginTop: 20 }}>
-            نرد عليك على واتساب، أو اتصل بنا مباشرة. رسالتك تصل للفريق في مركز {CENTER.city}.
+            نرد عليك على واتساب، أو اتصل بنا مباشرة. رسالتك تصل للفريق في {site.legal_name} بـ{site.city}.
           </p>
 
           <section className="blueprint" style={{ marginTop: 18 }} aria-label="طرق التواصل">
@@ -65,24 +72,24 @@ export default function SupportPage() {
                   <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
                     الموقع على الخريطة
                   </span>
-                  <span style={{ fontSize: 12.5, color: "var(--muted)" }}>مركز ترست درايف · {CENTER.city}</span>
+                  <span style={{ fontSize: 12.5, color: "var(--muted)" }}>
+                    {site.address ?? `${site.legal_name}، ${site.city}`}
+                  </span>
                 </span>
                 <Icon name="chevronLeft" size={18} className="chev" />
               </a>
             )}
-            {CENTER.hours && (
-              <div className="contact-row">
-                <span className="box-ic">
-                  <Icon name="clock" size={22} />
+            <div className="contact-row">
+              <span className="box-ic">
+                <Icon name="clock" size={22} />
+              </span>
+              <span>
+                <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
+                  الدوام
                 </span>
-                <span>
-                  <span className="t-disp" style={{ display: "block", fontSize: 16 }}>
-                    ساعات العمل
-                  </span>
-                  <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{CENTER.hours}</span>
-                </span>
-              </div>
-            )}
+                <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{hoursSentence(site)}</span>
+              </span>
+            </div>
           </section>
 
           <h2 className="sec-title" style={{ marginTop: 30 }}>
@@ -104,7 +111,7 @@ export default function SupportPage() {
             ))}
           </nav>
 
-          <FaqSection className="faq-sec" />
+          <FaqSection items={faq} className="faq-sec" />
         </div>
       </main>
       <ActionBar>

@@ -3,8 +3,7 @@ import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 
 /**
- * بطاقة «قريباً» في «طلباتي» لكل زائر (بوابة المراجعة) — تفتح نموذج الشهادة التوضيحي.
- * في المرحلة 9 تصير قسم «شهادات الإصلاح» الحقيقية.
+ * بطاقة الكشفية في «طلباتي» — تفتح النموذج التوضيحي. لاحقاً تصير كشفيات سيارات العميل الحقيقية.
  */
 export function CertificateTeaser() {
   return (
@@ -12,16 +11,16 @@ export function CertificateTeaser() {
       <Corners />
       <div className="cert-teaser-hd">
         <Icon name="scrollText" size={22} className="cert-teaser-ic" />
-        <span className="tag tag-dashed">قريباً</span>
+        <span className="tag tag-dashed">نموذج</span>
       </div>
       <h2 id="cert-teaser-title" className="cert-teaser-title">
-        شهادة إصلاح رقمية لسيارتك
+        الكشفية مع كل تسليم
       </h2>
       <p className="cert-teaser-say">
-        فيها كل قطعة ركّبناها برقمها، وصور مراحل العمل، والضمان. يتحقق منها من يشتري سيارتك برمز QR.
+        تقرير فحص الكهرباء بقراءات قبل الشغل وبعده، والقطع المركبة بجودتها، والضمان. يتحقق منها من يشتري سيارتك برمز QR.
       </p>
       <Link href="/certificate/sample" className="btn btn-secondary">
-        شاهد نموذج الشهادة
+        شوف نموذج الكشفية
         <Icon name="chevronLeft" size={16} />
       </Link>
     </section>

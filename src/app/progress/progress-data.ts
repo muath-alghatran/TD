@@ -22,7 +22,7 @@ export interface OwnerTodo {
 }
 
 export const REPORT = {
-  number: 1,
+  number: 2,
   updatedAt: "2026-11-27",
   branch: "feat/v1-launch",
 };
@@ -43,14 +43,35 @@ export const STEPS: ProgressStep[] = [
       "أحد عشر ملف بيانات في src/data/ بشكل جداول Supabase والأسعار بالهللة، ودوال قراءة موسومة في src/lib/data/، ومخزن تجريبي في src/lib/demo/ يتزامن بين النوافذ.",
     pages: [{ href: "/progress", label: "لوحة المنجز" }],
   },
-  { n: 2, title: "النطاق الجديد والصفحة الرئيسية", status: "todo", summary: "", pages: [{ href: "/", label: "الرئيسية" }] },
-  { n: 3, title: "متجر المفاتيح", status: "todo", summary: "", pages: [{ href: "/keys", label: "متجر المفاتيح" }] },
+  {
+    n: 2,
+    title: "النطاق الجديد والصفحة الرئيسية",
+    status: "done",
+    summary:
+      "الرئيسية بالترتيب الجديد: الواجهة بألوانها الحقيقية، «زرنا في المركز»، الطلب النشط، «طلباتي»، الخدمات الست، «تخصصاتنا»، الباقة، عروض التصفية، الوعود والأسئلة، ثم بيانات المنشأة والفوتر في كل الصفحات. حُذف كل أثر للترهيم والسمكرة والعفشة والكفرات، والجودتان وكالة ودرجة أولى.",
+    pages: [
+      { href: "/", label: "الرئيسية" },
+      { href: "/support", label: "الدعم" },
+      { href: "/privacy", label: "الخصوصية (مسودة)" },
+    ],
+  },
+  {
+    n: 3,
+    title: "متجر المفاتيح",
+    status: "done",
+    summary: "باقة «مفتاحين مع البرمجة — 700 ر.س»، والسيارة والنوع وطريقة الاستلام، والدخول بالكود 0000 عند الإرسال، وشاشة «وصل طلبك»، والطلب في «طلباتي» بحالة «تحت المراجعة».",
+    pages: [
+      { href: "/keys", label: "متجر المفاتيح" },
+      { href: "/login", label: "الدخول" },
+      { href: "/orders", label: "طلباتي" },
+    ],
+  },
   { n: 4, title: "الحجز بالتقويم", status: "todo", summary: "", pages: [{ href: "/booking", label: "الحجز" }] },
   {
     n: 5,
     title: "تصفية الكهرباء والكشفية",
-    status: "todo",
-    summary: "",
+    status: "doing",
+    summary: "صفحات العروض الأربعة صارت «تصفية كهرباء» بمفتاح الجودة والقطع وضمانها وشغل اليد و«كيف تتم»، والشهادة صارت كشفية بقيم مثال. باقي: «اطلب العرض» ينشئ الطلب من التقويم (مع الخطوة 4).",
     pages: [
       { href: "/packages/accord-2013-2017", label: "عرض تصفية أكورد" },
       { href: "/certificate/sample", label: "نموذج الكشفية" },
@@ -59,8 +80,8 @@ export const STEPS: ProgressStep[] = [
   {
     n: 6,
     title: "الدخول وطلباتي ولوحة التحكم التجريبية",
-    status: "todo",
-    summary: "",
+    status: "doing",
+    summary: "الدخول وطلباتي وتتبع الطلب جاهزة. باقي: لوحة التحكم.",
     pages: [
       { href: "/login", label: "الدخول" },
       { href: "/orders", label: "طلباتي" },
@@ -70,8 +91,8 @@ export const STEPS: ProgressStep[] = [
   {
     n: 7,
     title: "باقي الصفحات والتجاوب",
-    status: "todo",
-    summary: "",
+    status: "doing",
+    summary: "قطع الغيار صارت كهرباء ومكيف فقط بالبحث ورسالة خارج النطاق والطلب في المخزن، والدعم والسياسات المسودة، والرأس العلوي على الكمبيوتر والحاوية 1200. باقي: السطحة وكراجي ورسوماته وعن TD.",
     pages: [
       { href: "/parts", label: "قطع الغيار" },
       { href: "/tow", label: "طلب سطحة" },
@@ -114,6 +135,16 @@ export const OWNER_TODOS: OwnerTodo[] = [
     item: "اعتماد نصوص السياسات (الخصوصية، الاسترجاع، الضمان)",
     where: "/privacy و/returns و/warranty",
     meanwhile: "مسودات عليها «مسودة».",
+  },
+  {
+    item: "أسعار قطع الكهرباء والمكيف بالجودتين",
+    where: "src/data/part-categories.ts (جدول أسعار قادم)",
+    meanwhile: "«السعر عند التأكيد» في كل القطع.",
+  },
+  {
+    item: "شروط الاسترجاع والاستبدال والعربون واستثناءات الضمان ومدة الاحتفاظ بالبيانات",
+    where: "/returns و/warranty و/privacy",
+    meanwhile: "مكتوبة «يحددها المالك» داخل المسودات.",
   },
   {
     item: "رخصة البلدية",

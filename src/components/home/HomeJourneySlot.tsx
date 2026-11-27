@@ -1,18 +1,18 @@
 "use client";
 
-import { useLocalOrders } from "@/lib/local-store";
-import { activeOrders } from "@/lib/order-progress";
-import { ActiveOrder } from "./ActiveOrder";
+import { useMyRequests } from "@/lib/demo/hooks";
+import { isActive } from "@/lib/demo/stages";
+import { ActiveRequest } from "./ActiveRequest";
 import { RoadJourney } from "./RoadJourney";
 
 /**
- * خانة واحدة تحت الواجهة: الطلب النشط لا يُعرف على الخادم (بيانات الجهاز)، فيُرسم
- * طريق الزائر أولاً، ثم يتلاشى إلى الطلب النشط إن وُجد — في الخلية نفسها وبارتفاع
- * محجوز للحالتين، فلا يُزاح ما تحتها (CLS = 0).
+ * خانة واحدة تحت شريط «زرنا في المركز»: الطلب النشط لا يُعرف على الخادم (بيانات الجهاز)،
+ * فيُرسم طريق الزائر أولاً، ثم يتلاشى إلى بطاقة الطلب النشط إن كان العميل داخلاً وعنده طلب
+ * قائم — في الخلية نفسها وبارتفاع محجوز للحالتين، فلا يُزاح ما تحتها.
  */
 export function HomeJourneySlot() {
-  const orders = useLocalOrders();
-  const hasActive = activeOrders(orders).length > 0;
+  const requests = useMyRequests();
+  const hasActive = requests.some(isActive);
 
   return (
     <div className={`journey-slot${hasActive ? " has-order" : ""}`}>
@@ -21,7 +21,7 @@ export function HomeJourneySlot() {
       </div>
       {hasActive && (
         <div className="journey-layer journey-layer-in">
-          <ActiveOrder />
+          <ActiveRequest />
         </div>
       )}
     </div>

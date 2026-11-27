@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { ChromeGate } from "@/components/shell/ChromeGate";
 import { LocalDataCleanup } from "@/components/shell/LocalDataCleanup";
+import { SiteFooter } from "@/components/shell/SiteFooter";
+import { SiteHeader } from "@/components/shell/SiteHeader";
 import { CENTER } from "@/lib/center-info";
+import { SITE_URL } from "@/lib/certificate-sample";
+import { getSite } from "@/lib/data/site";
 import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -26,9 +31,13 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+/** «كهرباء سيارات ومفاتيح في حائل — ترست درايف» — عنوان الرئيسية، وقالب بقية الصفحات */
+const HOME_TITLE = `${CENTER.tagline} — ${CENTER.nameAr}`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: `${CENTER.nameAr} (TD) — ${CENTER.tagline}`,
+    default: HOME_TITLE,
     template: `%s — ${CENTER.nameAr}`,
   },
   description: CENTER.summary,
@@ -36,8 +45,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ar_SA",
-    siteName: `${CENTER.nameAr} · ${CENTER.nameEn}`,
-    title: `${CENTER.nameAr} (TD) — ${CENTER.headline}`,
+    siteName: CENTER.nameAr,
+    title: HOME_TITLE,
     description: CENTER.summary,
   },
   twitter: {
@@ -52,7 +61,8 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const site = await getSite();
   return (
     <html
       lang="ar"
@@ -68,7 +78,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         <LocalDataCleanup />
+        <ChromeGate>
+          <SiteHeader />
+        </ChromeGate>
         {children}
+        <ChromeGate>
+          <SiteFooter site={site} />
+        </ChromeGate>
       </body>
     </html>
   );

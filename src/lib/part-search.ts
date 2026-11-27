@@ -115,11 +115,18 @@ function entry(text: string, isName: boolean): IndexEntry {
   return { text, isName, words, joined, compact: joined.replace(/ /g, ""), core: coreOf(words) };
 }
 
-const INDEX: IndexedType[] = PART_TYPES.map((type) => ({
-  type,
-  entries: [entry(type.name, true), ...type.synonyms.map((s) => entry(s, false)), entry(type.nameEn, false)],
-  popularity: Math.min(3, Math.log10(1 + type.sourceRows) * 1.5) + (type.confidence === "review" ? -1 : 0),
-}));
+export type PartIndex = IndexedType[];
+
+/** يبني فهرس البحث لقائمة أنواع — القاموس الكامل افتراضياً، أو قطع التخصص (src/lib/parts-scope.ts) */
+export function buildPartIndex(types: readonly PartType[]): PartIndex {
+  return types.map((type) => ({
+    type,
+    entries: [entry(type.name, true), ...type.synonyms.map((s) => entry(s, false)), entry(type.nameEn, false)],
+    popularity: Math.min(3, Math.log10(1 + type.sourceRows) * 1.5) + (type.confidence === "review" ? -1 : 0),
+  }));
+}
+
+const INDEX: PartIndex = buildPartIndex(PART_TYPES);
 
 /** درجة تطابق البحث مع نص واحد (0 = لا تطابق) */
 function scoreEntry(q: { words: string[]; joined: string; compact: string; core: string }, e: IndexEntry): number {
@@ -171,13 +178,13 @@ export interface PartSearchResult {
   failed: boolean;
 }
 
-export function rankParts(query: string): PartMatch[] {
+export function rankParts(query: string, index: PartIndex = INDEX): PartMatch[] {
   const words = searchTokens(query);
   if (words.length === 0) return [];
   const joined = words.join(" ");
   const q = { words, joined, compact: joined.replace(/ /g, ""), core: coreOf(words) };
   const matches: PartMatch[] = [];
-  for (const item of INDEX) {
+  for (const item of index) {
     let best: { score: number; e: IndexEntry } | null = null;
     for (const e of item.entries) {
       const score = scoreEntry(q, e);
@@ -189,8 +196,8 @@ export function rankParts(query: string): PartMatch[] {
 }
 
 /** «أفضل تطابق» ثم «قريب مما تبحث عنه» (حتى 7) */
-export function searchParts(query: string, nearLimit = 7): PartSearchResult {
-  const ranked = rankParts(query).filter((m) => m.score >= MIN_SCORE);
+export function searchParts(query: string, nearLimit = 7, index: PartIndex = INDEX): PartSearchResult {
+  const ranked = rankParts(query, index).filter((m) => m.score >= MIN_SCORE);
   if (ranked.length === 0) return { best: null, near: [], failed: searchTokens(query).length > 0 };
   const best = ranked[0].score >= BEST_SCORE ? ranked[0] : null;
   return { best, near: ranked.slice(best ? 1 : 0, (best ? 1 : 0) + nearLimit), failed: false };

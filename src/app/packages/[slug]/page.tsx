@@ -3,40 +3,44 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaqList } from "@/components/home/FaqSection";
-import { BodyDrawing } from "@/components/packages/BodyDrawing";
-import { PackagePrice } from "@/components/packages/PackagePrice";
-import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
+import { TasfiyaGradeSection } from "@/components/tasfiya/TasfiyaGradeSection";
 import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
+import { BodyArt } from "@/components/vehicle/BodyArt";
 import { CENTER } from "@/lib/center-info";
+import { allTasfiyaSlugs, fillFaq, getTasfiyaContent, getTasfiyaOffer, listFaq, listGrades, listWarrantyRules } from "@/lib/data";
+import { tasfiyaPhoto } from "@/lib/data/media";
 import { formatYearRange } from "@/lib/format";
-import { PACKAGES, PACKAGE_STEPS, findPackage, packageFaq } from "@/lib/packages";
-import { buildPackageQuestionMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
+import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const OG_ALT = `${CENTER.nameAr} (TD) — مركز صيانة وقطع غيار في ${CENTER.city} بإدارة سعودية`;
+const OG_ALT = `${CENTER.nameAr}: ${CENTER.tagline}`;
 
 export function generateStaticParams() {
-  return PACKAGES.map((p) => ({ slug: p.slug }));
+  return allTasfiyaSlugs().map((slug) => ({ slug }));
 }
 
 export const dynamicParams = false;
 
+/** «تصفية كهرباء أكورد 2013–2017 في حائل» — السنوات لاتينية في العنوان لأن الناس تبحث بها هكذا */
+function pageTitle(offer: { title: string; year_from: number; year_to: number }): string {
+  return `${offer.title} ${offer.year_from}–${offer.year_to} في ${CENTER.city}`;
+}
+
 export async function generateMetadata({ params }: PageProps<"/packages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const pkg = findPackage(slug);
-  if (!pkg) return { title: "باقة غير موجودة" };
-  // السنوات لاتينية هنا فقط — الناس تبحث بها هكذا («ترهيم لاندكروزر 2008»)
-  const title = `${pkg.title} ${pkg.yearFrom}–${pkg.yearTo} في ${CENTER.city}`;
-  const description = `${pkg.title} لموديلات ${pkg.yearFrom}–${pkg.yearTo}: قطع الترهيم كاملة حتى الجنوط والرش والتركيب بسعر شامل ثابت ${pkg.price.toLocaleString("en-US")} ر.س — ${CENTER.nameAr}، ${CENTER.city}.`;
+  const offer = await getTasfiyaOffer(slug);
+  if (!offer) return { title: "عرض غير موجود" };
+  const { includesLine } = await getTasfiyaContent();
+  const title = pageTitle(offer);
+  const description = `${offer.title} لموديلات ${offer.year_from}–${offer.year_to}: ${includesLine}، بجودتين وكالة أو درجة أولى، وتستلم سيارتك مع الكشفية. ${CENTER.legalName} في ${CENTER.city}.`;
   return {
     title,
     description,
     openGraph: {
       type: "website",
       locale: "ar_SA",
-      siteName: `${CENTER.nameAr} · ${CENTER.nameEn}`,
+      siteName: CENTER.nameAr,
       title: `${title} — ${CENTER.nameAr}`,
       description,
       // تعريف openGraph هنا يُسقط صورة الجذر الموروثة — نعيدها صراحةً لمعاينة رابط واتساب
@@ -46,89 +50,86 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
 }
 
 /**
- * صفحة باقة ترهيم — تُبنى ثابتة لكل باقة وتُفهرس.
- * الرأس حقل فولاذي فيه الرسم (أو صورة «بعد» الحقيقية حين تُضاف) · تشمل الباقة (1a) ·
- * كيف تتم على الطريق (1b) · قبل وبعد بالصور الحقيقية فقط · أسئلة الباقة من بياناتها.
+ * عرض «تصفية كهرباء» لموديل محدد — بنفس روابط باقات الترهيم السابقة وقالبها: رأس فولاذي فيه
+ * صورة السيارة أو رسمة هيكلها، ثم مفتاح الجودة والسعر، والقطع الجديدة بضمانها، وشغل اليد،
+ * و«كيف تتم»، والأسئلة. «اطلب العرض» يفتح الحجز بالعرض والجودة مختارين.
  */
-export default async function PackagePage({ params }: PageProps<"/packages/[slug]">) {
+export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/[slug]">) {
   const { slug } = await params;
-  const pkg = findPackage(slug);
-  if (!pkg) notFound();
+  const offer = await getTasfiyaOffer(slug);
+  if (!offer) notFound();
 
-  const index = PACKAGES.indexOf(pkg);
-  const years = formatYearRange(pkg.yearFrom, pkg.yearTo);
-  const cover = pkg.gallery[0];
-  const whatsapp = buildWhatsAppLink(buildPackageQuestionMessage(pkg));
+  const [content, grades, rules, faqRows] = await Promise.all([getTasfiyaContent(), listGrades(), listWarrantyRules(), listFaq("tasfiya")]);
+  const years = formatYearRange(offer.year_from, offer.year_to);
+  const photo = tasfiyaPhoto(offer.slug);
+  const faq = faqRows.map((row) => fillFaq(row, { vehicle: `${offer.brand_ar} ${offer.model_ar}`, years }));
+  const whatsapp = buildWhatsAppLink(
+    [`استفسار عن عرض — ${CENTER.nameAr}`, "", `العرض: ${offer.title} ${years}`, "سنة سيارتي: "].join("\n"),
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: `${pkg.title} ${pkg.yearFrom}–${pkg.yearTo}`,
-    serviceType: "ترهيم",
+    name: pageTitle(offer),
+    serviceType: "تصفية كهرباء السيارات",
     areaServed: { "@type": "City", name: CENTER.city },
-    provider: { "@type": "AutoRepair", name: CENTER.nameAr, telephone: CENTER.phoneTel },
-    offers: { "@type": "Offer", price: pkg.price, priceCurrency: "SAR" },
+    provider: { "@type": "AutoRepair", name: CENTER.legalName, telephone: CENTER.phoneTel },
   };
 
   return (
     <>
-      <AppBar title="باقات الترهيم" backHref="/#packages" titleAs="div" />
+      <AppBar title="عروض تصفية الكهرباء" backHref="/#packages" titleAs="div" />
       <main className="screen has-actionbar">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
         <section className="steel pkg-hero" aria-labelledby="pkg-title">
-          <div className="page">
-            <span className="t-code">
-              FACELIFT {pad(index + 1)} / {pad(PACKAGES.length)}
-            </span>
-            {cover ? (
-              <figure className="pkg-hero-photo duotone">
+          <div className="page narrow">
+            {photo ? (
+              <figure className="pkg-hero-photo">
                 <Image
-                  src={cover.after}
-                  alt={cover.caption}
+                  src={photo}
+                  alt={`${offer.brand_ar} ${offer.model_ar}`}
                   fill
-                  sizes="(max-width: 720px) 100vw, 680px"
+                  sizes="(max-width: 767px) 100vw, 720px"
                   loading="eager"
                   fetchPriority="high"
                   style={{ objectFit: "cover" }}
                 />
               </figure>
             ) : (
-              <BodyDrawing body={pkg.body} className="pkg-hero-art" />
+              <BodyArt body={offer.body} className="pkg-hero-art" />
             )}
             <h1 id="pkg-title" className="pkg-title">
-              {pkg.title}
+              {offer.title}
             </h1>
             <p className="pkg-hero-sub">
-              {pkg.make} {pkg.model} · موديلات {years}
+              {offer.brand_ar} {offer.model_ar}، موديلات {years}
             </p>
-            <PackagePrice pkg={pkg} size="page" />
+            <p className="pkg-hero-incl">{content.includesLine}</p>
           </div>
         </section>
 
-        <div className="page">
-          {/* تشمل الباقة (1a) */}
-          <section className="blueprint" style={{ marginTop: 26 }} aria-labelledby="incl-title">
-            <Corners />
-            <div className="spec-list-hd">
-              <h2 id="incl-title" className="t-disp" style={{ fontSize: 17 }}>
-                تشمل الباقة
-              </h2>
-              <span className="t-code">INCLUDED 01—{pad(pkg.includes.length)}</span>
-            </div>
-            <ul>
-              {pkg.includes.map((item, i) => (
-                <li key={item} className="spec-line">
-                  <span className="n ltr">{pad(i + 1)}</span>
+        <div className="page narrow">
+          <div style={{ marginTop: 22 }}>
+            <TasfiyaGradeSection offer={offer} grades={grades} parts={content.parts} rules={rules} whatsappHref={whatsapp} />
+          </div>
+
+          <section style={{ marginTop: 28 }} aria-labelledby="labor-title">
+            <h2 id="labor-title" className="sec-title">
+              شغل اليد
+            </h2>
+            <ul className="blueprint check-list" style={{ marginTop: 12 }}>
+              <Corners />
+              {content.labor.map((item) => (
+                <li key={item}>
+                  <Icon name="check" size={17} />
                   <span>{item}</span>
-                  <Icon name="check" size={20} />
                 </li>
               ))}
             </ul>
-            {pkg.targetLook && <p className="pkg-target">إلى شكل {pkg.targetLook}</p>}
           </section>
 
-          {/* كيف تتم (1b): محطات على الطريق نفسه في صفحة الهوية */}
+          {/* كيف تتم: خطوات متسلسلة على الطريق نفسه في صفحة الهوية */}
           <h2 className="sec-title" style={{ marginTop: 34 }}>
             كيف تتم
           </h2>
@@ -136,14 +137,11 @@ export default async function PackagePage({ params }: PageProps<"/packages/[slug
             <i className="route-lane" aria-hidden="true" />
             <i className="route-center" aria-hidden="true" />
             <ol>
-              {PACKAGE_STEPS.map((step, i) => (
-                <li key={step.text} className="route-stop">
+              {content.steps.map((step) => (
+                <li key={step.n} className="route-stop">
                   <i aria-hidden="true" />
                   <div className="route-stop-hd">
-                    <span className="t-code" style={{ fontSize: 12, letterSpacing: "0.08em" }}>
-                      {pad(i + 1)}
-                    </span>
-                    <Icon name={step.icon} size={18} />
+                    <span className="route-n">{step.n}</span>
                   </div>
                   <div className="route-stop-say">{step.text}</div>
                 </li>
@@ -151,56 +149,19 @@ export default async function PackagePage({ params }: PageProps<"/packages/[slug
             </ol>
           </div>
 
-          {/* قبل وبعد — بالصور الحقيقية فقط، وبلا صبغة فولاذية (duotone) عمداً: لون الرش هنا هو الدليل */}
-          {pkg.gallery.length > 0 && (
-            <section style={{ marginTop: 34 }} aria-labelledby="gallery-title">
-              <h2 id="gallery-title" className="sec-title">
-                قبل وبعد
-              </h2>
-              {pkg.gallery.map((shot) => (
-                <figure key={shot.after} className="pkg-ba">
-                  <div className="pkg-ba-pair">
-                    {[
-                      { src: shot.before, label: "قبل" },
-                      { src: shot.after, label: "بعد" },
-                    ].map((side) => (
-                      <div key={side.label} className="pkg-ba-img">
-                        <Image src={side.src} alt={`${side.label} — ${shot.caption}`} fill sizes="(max-width: 720px) 50vw, 340px" style={{ objectFit: "cover" }} />
-                        <span className="tag tag-neutral">{side.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <figcaption className="hint">{shot.caption}</figcaption>
-                </figure>
-              ))}
-            </section>
-          )}
-
           <section style={{ marginTop: 34 }} aria-labelledby="pkg-faq-title">
             <h2 id="pkg-faq-title" className="sec-title">
-              أسئلة عن الباقة
+              أسئلة عن العرض
             </h2>
-            <FaqList items={packageFaq(pkg)} />
+            <FaqList items={faq} />
           </section>
 
           <Link href="/#packages" className="sec-link" style={{ marginTop: 22 }}>
-            كل باقات الترهيم
+            كل عروض تصفية الكهرباء
             <Icon name="chevronLeft" size={15} />
           </Link>
         </div>
       </main>
-
-      <ActionBar>
-        <Link href={`/booking?package=${pkg.slug}`} className="btn btn-primary btn-lg blueprint">
-          <Corners />
-          <Icon name="calendarCheck" size={20} />
-          احجز معاينة
-        </Link>
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-lg">
-          <Icon name="messageCircle" size={20} />
-          اسأل على واتساب
-        </a>
-      </ActionBar>
     </>
   );
 }

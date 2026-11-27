@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { OrderTrackingScreen } from "@/components/orders/OrderTrackingScreen";
+import { OrderRoute } from "@/components/orders/OrderRoute";
 
-export const metadata: Metadata = { title: "تتبع الطلب" };
+export const metadata: Metadata = { title: "تتبع الطلب", robots: { index: false, follow: false } };
 
 export default async function OrderTrackingPage({ params }: PageProps<"/orders/[id]">) {
   const { id } = await params;
-  return <OrderTrackingScreen id={id} />;
+  return <OrderRoute id={id} />;
 }

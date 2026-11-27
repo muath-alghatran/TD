@@ -3,6 +3,7 @@
  * docs/auth-spec.md §3: سيارة الزائر المؤكدة تُحفظ محلياً في المتصفح،
  * وتُنقل لاحقاً إلى حسابه تلقائياً عند الدخول (غير مُنفَّذ في هذه المرحلة).
  */
+import type { BodyType } from "@/data/vehicles";
 import { notifyLocalChange } from "./local-events";
 import type { LocalOrder } from "./orders";
 import { isCompleteVin } from "./vin";
@@ -19,6 +20,10 @@ export interface GaragedVehicle {
   vin: string;
   /** رمز الجيل من كتالوج السيارات (قاعدة 7). غائب في السجلات الأقدم، وفارغ حين لا يُعرف */
   generationCode?: string;
+  /** الموديل في src/data/vehicles.ts — غائب للسجلات الأقدم ولسيارة «أخرى» */
+  slug?: string;
+  /** نوع الهيكل لرسمة كراجي */
+  body?: BodyType;
   plate: string;
   savedAt: string;
 }

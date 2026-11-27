@@ -84,9 +84,9 @@ export function RoadJourney({ hidden = false }: { hidden?: boolean }) {
           </ol>
 
           <div className="journey-cta">
-            <Link href="/parts" className="btn btn-primary blueprint">
+            <Link href="/booking" className="btn btn-primary blueprint">
               <Corners />
-              ابدأ طلبك
+              احجز موعد
             </Link>
             <Link href="/about#how" className="btn btn-secondary">
               كيف نعمل

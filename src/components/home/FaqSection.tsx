@@ -1,12 +1,12 @@
 import { Icon } from "@/components/ui/Icon";
-import { visibleFaq, type FaqItem } from "@/lib/faq";
+import type { FaqRow } from "@/lib/data/faq";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
 /**
- * قائمة أسئلة قابلة للطي — هنا وفي صفحات الباقات. details/summary يعمل بلا
- * JavaScript وبلوحة المفاتيح، والسؤال الأول مفتوح.
+ * قائمة أسئلة قابلة للطي — في الرئيسية والدعم وصفحات العروض والمفاتيح. details/summary يعمل
+ * بلا JavaScript وبلوحة المفاتيح، والسؤال الأول مفتوح.
  */
-export function FaqList({ items }: { items: Pick<FaqItem, "id" | "q" | "a">[] }) {
+export function FaqList({ items }: { items: Pick<FaqRow, "id" | "q" | "a">[] }) {
   return (
     <div className="faq">
       {items.map((item, i) => (
@@ -22,14 +22,14 @@ export function FaqList({ items }: { items: Pick<FaqItem, "id" | "q" | "a">[] })
   );
 }
 
-/** «أسئلة ممكن تخطر في بالك» — في الرئيسية وصفحة الدعم */
-export function FaqSection({ className }: { className?: string }) {
+/** «أسئلة ممكن تخطر في بالك» — الأسئلة من src/data/faq.ts عبر listFaq() */
+export function FaqSection({ items, className }: { items: FaqRow[]; className?: string }) {
   return (
     <section className={className} aria-labelledby="faq-title">
       <h2 id="faq-title" className="sec-title">
         أسئلة ممكن تخطر في بالك
       </h2>
-      <FaqList items={visibleFaq()} />
+      <FaqList items={items} />
       <p className="faq-more">
         عندك سؤال ثاني؟
         <a href={buildWhatsAppLink(HELLO_MESSAGE)} target="_blank" rel="noopener noreferrer" className="sec-link">

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PACKAGES } from "@/lib/packages";
+import { allTasfiyaSlugs } from "@/lib/data";
 
 // TODO(نطاق حقيقي): اضبط NEXT_PUBLIC_SITE_URL في بيئة الإنتاج قبل النشر.
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -9,6 +9,7 @@ const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
   { path: "", priority: 1, changeFrequency: "daily" },
   { path: "/parts", priority: 0.9, changeFrequency: "daily" },
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/keys", priority: 0.9, changeFrequency: "weekly" },
   { path: "/booking", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tow", priority: 0.7, changeFrequency: "monthly" },
   { path: "/support", priority: 0.6, changeFrequency: "monthly" },
@@ -21,8 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: page.priority,
   }));
 
-  const packageUrls: MetadataRoute.Sitemap = PACKAGES.map((p) => ({
-    url: `${BASE_URL}/packages/${p.slug}`,
+  const packageUrls: MetadataRoute.Sitemap = allTasfiyaSlugs().map((slug) => ({
+    url: `${BASE_URL}/packages/${slug}`,
     changeFrequency: "monthly",
     priority: 0.8,
   }));

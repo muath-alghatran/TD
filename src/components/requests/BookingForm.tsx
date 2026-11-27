@@ -5,10 +5,9 @@ import { ActionBar } from "@/components/shell/ActionBar";
 import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { BOOKING_TIMES, CENTER } from "@/lib/center-info";
-import { formatDayDate, formatDayNumber, formatMonth, formatWeekday, formatWholePrice } from "@/lib/format";
+import { formatDayDate, formatDayNumber, formatMonth, formatWeekday } from "@/lib/format";
 import { useGaragedVehicles, useHydrated, useNow } from "@/lib/local-store";
-import type { FaceliftPackage } from "@/lib/packages";
-import { buildBookingMessage, buildWhatsAppLink, packageLabel } from "@/lib/whatsapp-requests";
+import { buildBookingMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { displayTime } from "./time";
 import { OTHER_VEHICLE, VehiclePicker, resolveVehicleText } from "./VehiclePicker";
 
@@ -16,9 +15,10 @@ const DAYS_AHEAD = 8;
 
 /**
  * حجز موعد فحص: السيارة · اليوم (لوح خلايا 1a) · الساعة — يُرسل طلباً على واتساب ويؤكَّد بشرياً.
- * من صفحة باقة ترهيم يصبح حجز معاينة لتلك الباقة، وتحمل الرسالة سطر «الخدمة».
+ * من صفحة عرض تصفية يصير طلب ذلك العرض، وتحمل الرسالة سطر «الخدمة».
  */
-export function BookingForm({ vehicleId, pkg }: { vehicleId?: string; pkg?: FaceliftPackage }) {
+export function BookingForm({ vehicleId, offer }: { vehicleId?: string; offer?: { slug: string; label: string } }) {
+  const pkg = offer;
   const hydrated = useHydrated();
   const vehicles = useGaragedVehicles();
   const now = useNow();
@@ -55,7 +55,7 @@ export function BookingForm({ vehicleId, pkg }: { vehicleId?: string; pkg?: Face
       dayLabel: formatDayDate(day),
       time: `${t.time} ${t.period === "ص" ? "صباحاً" : "مساءً"}`,
       notes: notes.trim(),
-      service: pkg ? `معاينة باقة ${packageLabel(pkg)}` : undefined,
+      service: pkg ? pkg.label : undefined,
     });
     window.open(buildWhatsAppLink(message), "_blank", "noopener,noreferrer");
     setSent(true);
@@ -68,11 +68,8 @@ export function BookingForm({ vehicleId, pkg }: { vehicleId?: string; pkg?: Face
           {pkg && (
             <div className="blueprint pkg-booking">
               <Corners />
-              <span className="t-code">FACELIFT</span>
-              <span className="pkg-booking-name">معاينة: {packageLabel(pkg)}</span>
-              <span className="pkg-booking-sub">
-                السعر الشامل الثابت <span className="t-data">{formatWholePrice(pkg.price)}</span> ر.س
-              </span>
+              <span className="pkg-booking-name">{pkg.label}</span>
+              <span className="pkg-booking-sub">السعر بعد الفحص</span>
             </div>
           )}
           <p className="lead-note" style={{ marginTop: pkg ? 14 : 20 }}>

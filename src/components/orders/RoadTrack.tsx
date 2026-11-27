@@ -100,7 +100,7 @@ export function RoadTrack({
 }
 
 /** شريط المراحل الست المختصر (1c) — لقائمة «طلباتي» */
-export function StageBar({ stages }: { stages: OrderStage[] }) {
+export function StageBar({ stages }: { stages: { key: string; state: OrderStage["state"] }[] }) {
   return (
     <div className="progress-6" style={{ gridTemplateColumns: `repeat(${stages.length}, 1fr)` }} aria-hidden="true">
       {stages.map((stage) => (

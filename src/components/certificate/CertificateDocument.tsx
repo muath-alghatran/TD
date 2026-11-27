@@ -1,37 +1,28 @@
 import { Shield, Wordmark } from "@/components/brand/Brand";
-import { WORK_KIND_LABEL, type CertificateData, type CertificateStage } from "@/lib/certificate-schema";
+import type { CertificateData } from "@/lib/certificate-schema";
 import { formatFullDate, toArabicDigits } from "@/lib/format";
 import { vehicleLabel } from "@/lib/garage";
-import { BodyworkStageArt } from "./BodyworkStageArt";
 import { QrCode } from "./QrCode";
-
-/** «قبل» و«بعد» بارزتان في السمكرة (المرحلة 9) */
-const HIGHLIGHT: Partial<Record<CertificateStage["stage"], string>> = { before: "قبل", painted: "بعد" };
 
 function Example() {
   return <span className="cert-example">مثال</span>;
 }
 
 /**
- * قالب شهادة الإصلاح الرقمية — HTML/CSS واحد للشاشة والـPDF (A4 عمودي). يأخذ بيانات الشهادة
- * فقط: النموذج التوضيحي يمرر certificate-sample.ts، والمرحلة 9 ستمرر بيانات القاعدة للقالب نفسه.
- * بلا اسم العميل ولا جواله، وبلا توقيعات أو أختام مصطنعة.
+ * قالب الكشفية — تقرير فحص الكهرباء. HTML/CSS واحد للشاشة والـPDF (A4 عمودي): القطع المركبة
+ * فوق، وتحتها الكشفية بقراءات قبل وبعد، ثم الضمان ورمز التحقق. بلا اسم العميل ولا جواله،
+ * وبلا توقيعات أو أختام مصطنعة. «نموذج توضيحي» يُقرأ مرة واحدة: العلامة المائية رسم CSS
+ * مخفي عن قارئ الشاشة.
  */
 export function CertificateDocument({ data }: { data: CertificateData }) {
   const { vehicle, warranty } = data;
   return (
-    <article className={`cert${data.sample ? " is-sample" : ""}`} aria-label={`شهادة إصلاح رقمية ${data.number}`}>
-      {data.sample && (
-        <div className="cert-watermark" aria-hidden="true">
-          <span>نموذج توضيحي</span>
-          <span>نموذج توضيحي</span>
-          <span>نموذج توضيحي</span>
-        </div>
-      )}
+    <article className={`cert${data.sample ? " is-sample" : ""}`} aria-label={`كشفية كهرباء رقم ${data.number}`}>
+      {data.sample && <div className="cert-watermark" aria-hidden="true" />}
 
       {data.sample && (
         <p className="cert-banner" role="note">
-          <b>هذا نموذج توضيحي.</b> الشهادة الفعلية تُصدر لسيارتك بعد إنجاز العمل في مركز ترست درايف.
+          <b>هذا نموذج توضيحي.</b> الكشفية الفعلية تصدر لسيارتك مع التسليم في مركز ترست درايف.
         </p>
       )}
 
@@ -47,10 +38,10 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
           </span>
         </div>
         <div>
-          <h1 className="cert-title">شهادة إصلاح رقمية</h1>
+          <h1 className="cert-title">كشفية كهرباء</h1>
           <dl className="cert-meta">
             <div>
-              <dt>رقم الشهادة</dt>
+              <dt>رقم الكشفية</dt>
               <dd className="t-data">{data.number}</dd>
             </div>
             <div>
@@ -88,69 +79,61 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
         </dl>
       </section>
 
-      <section className="cert-sec" aria-labelledby="cert-works">
-        <h2 id="cert-works" className="cert-h">
-          سجل الأعمال
+      <section className="cert-sec" aria-labelledby="cert-parts">
+        <h2 id="cert-parts" className="cert-h">
+          القطع المركبة
         </h2>
-        {data.works.map((work) => (
-          <div key={`${work.date}-${work.kind}`} className="cert-work">
-            <div className="cert-work-hd">
-              <span className="tag tag-outline">{WORK_KIND_LABEL[work.kind]}</span>
-              <b>{work.title}</b>
-              <span className="cert-date">{formatFullDate(new Date(work.date))}</span>
-            </div>
+        <div className="cert-table-wrap">
+          <table className="cert-table">
+            <thead>
+              <tr>
+                <th scope="col">القطعة</th>
+                <th scope="col">الجودة</th>
+                <th scope="col">الكمية</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.parts.map((part) => (
+                <tr key={part.name}>
+                  <td>{part.name}</td>
+                  <td>{part.grade ?? "—"}</td>
+                  <td>{toArabicDigits(part.qty)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-            {work.parts.length > 0 && (
-              <div className="cert-table-wrap">
-                <table className="cert-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">القطعة</th>
-                      <th scope="col">رقم القطعة</th>
-                      <th scope="col">الجودة</th>
-                      <th scope="col">المنشأ</th>
-                      <th scope="col">الكمية</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {work.parts.map((part) => (
-                      <tr key={part.name}>
-                        <td>{part.name}</td>
-                        <td className="t-data">{part.number}</td>
-                        <td>{part.tier}</td>
-                        <td>{part.origin ?? "—"}</td>
-                        <td>{toArabicDigits(part.qty)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {data.sample && <p className="cert-note">أرقام القطع في هذا النموذج أمثلة.</p>}
-              </div>
-            )}
-
-            {work.stages.length > 0 && (
-              <div className="cert-stages">
-                {work.stages.map((s) => (
-                  <figure key={s.stage} className={`cert-stage${HIGHLIGHT[s.stage] ? " is-key" : ""}`}>
-                    <div className="cert-stage-img">
-                      {s.photo ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- صورة الورشة في قالب يُطبع PDF
-                        <img src={s.photo.src} alt={s.photo.alt} />
-                      ) : (
-                        <>
-                          <BodyworkStageArt stage={s.stage} className="cert-art" />
-                          <span className="cert-illus">صورة توضيحية</span>
-                        </>
-                      )}
-                      {HIGHLIGHT[s.stage] && <span className="cert-ba">{HIGHLIGHT[s.stage]}</span>}
-                    </div>
-                    <figcaption>{s.label}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+      <section className="cert-sec" aria-labelledby="cert-readings">
+        <h2 id="cert-readings" className="cert-h">
+          الكشفية
+        </h2>
+        <p className="cert-note">قراءات فحص الكهرباء بالأجهزة قبل الشغل وبعده.</p>
+        <div className="cert-table-wrap">
+          <table className="cert-table cert-readings">
+            <thead>
+              <tr>
+                <th scope="col">الفحص</th>
+                <th scope="col">قبل{data.sample && <span className="cert-example">قيم مثال</span>}</th>
+                <th scope="col">بعد{data.sample && <span className="cert-example">قيم مثال</span>}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.readings.map((r) => (
+                <tr key={r.label}>
+                  <th scope="row">{r.label}</th>
+                  <td>
+                    <span className="cert-val">{r.before}</span>
+                  </td>
+                  <td>
+                    <span className="cert-val">{r.after}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {warranty && (
@@ -165,10 +148,7 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
             </div>
             <div>
               <dt>المدة</dt>
-              <dd>
-                {warranty.term}
-                {warranty.termIsExample && <Example />}
-              </dd>
+              <dd>{warranty.term}</dd>
             </div>
             <div>
               <dt>الحالة عند الإصدار</dt>
@@ -181,7 +161,7 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
       )}
 
       <footer className="cert-foot">
-        <QrCode value={data.verifyUrl} size={116} label="رمز QR للتحقق من الشهادة" />
+        <QrCode value={data.verifyUrl} size={116} label="رمز QR للتحقق من الكشفية" />
         <div>
           <p>صادرة إلكترونياً من نظام ترست درايف — تحقّق من صحتها عبر الرمز.</p>
           <p className="t-data cert-link">{data.verifyUrl.replace(/^https?:\/\//, "")}</p>

@@ -9,7 +9,7 @@ export default function GaragePage() {
   return (
     <>
       <main className="screen has-tabbar">
-        <TabHead title="كراجي" code="MY GARAGE">
+        <TabHead title="كراجي">
           مركباتك المحفوظة — تحددها مرة واحدة، ولا نسألك عنها مرة ثانية.
         </TabHead>
         <div className="page">
