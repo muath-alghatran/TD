@@ -1,0 +1,194 @@
+/**
+ * «طلبات مثال» للوحة التجريبية: طلبات متنوعة بأنواعها ومراحلها لعملاء مثال بأرقام وهمية
+ * واضحة (0500000xxx). لا تظهر في «طلباتي» لعميل حقيقي لأن أرقامها مختلفة.
+ * لا مبالغ مخترعة: المعتمد منها طلبات مفاتيح بسعر الباقة المعلن (700 ر.س)، والباقي
+ * «تحت المراجعة» بلا مبلغ حتى يعتمده المشرف.
+ */
+import { KEY_PACKAGE } from "@/data/keys";
+import { applyPatch, buildRequest } from "./requests";
+import type { NewRequest, RequestRow, RequestStage } from "./types";
+
+interface Sample {
+  input: NewRequest;
+  /** قبل كم ساعة أُرسل */
+  hoursAgo: number;
+  stages: { stage: RequestStage; patch?: Partial<RequestRow> }[];
+}
+
+function day(offsetDays: number, from: Date): string {
+  const d = new Date(from);
+  d.setDate(d.getDate() + offsetDays);
+  // الجمعة إجازة: نقدّمه يوماً
+  if (d.getDay() === 5) d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function sampleRequests(now: Date = new Date()): RequestRow[] {
+  const samples: Sample[] = [
+    {
+      input: {
+        kind: "booking",
+        customer_name: "عبدالله (مثال)",
+        customer_phone: "0500000101",
+        vehicle_id: null,
+        vehicle_slug: "toyota-camry",
+        vehicle_label: "تويوتا كامري ٢٠١٩",
+        service_key: "electrical-check",
+        service_label: "فحص كهرباء وكمبيوتر",
+        slot_date: day(1, now),
+        slot_time: "10:00",
+        notes: "لمبة المكينة شابة",
+        details: [],
+      },
+      hoursAgo: 2,
+      stages: [],
+    },
+    {
+      input: {
+        kind: "keys",
+        customer_name: "فهد (مثال)",
+        customer_phone: "0500000102",
+        vehicle_id: null,
+        vehicle_slug: "hyundai-elantra",
+        vehicle_label: "هيونداي إلنترا ٢٠٢١",
+        service_key: "two-keys-programming",
+        service_label: "مفتاحين مع البرمجة",
+        slot_date: null,
+        slot_time: null,
+        notes: "",
+        details: [
+          { label: "نوع المفتاح", value: "بصمة" },
+          { label: "طريقة الاستلام", value: "تركيب وبرمجة في المركز" },
+        ],
+      },
+      hoursAgo: 5,
+      stages: [{ stage: "confirmed", patch: { approved_date: day(2, now), approved_time: "17:00", amount: KEY_PACKAGE.price, payment_type: "full" } }],
+    },
+    {
+      input: {
+        kind: "tasfiya",
+        customer_name: "سعد (مثال)",
+        customer_phone: "0500000103",
+        vehicle_id: null,
+        vehicle_slug: "honda-accord",
+        vehicle_label: "هوندا أكورد ٢٠١٥",
+        service_key: "accord-2013-2017",
+        service_label: "تصفية كهرباء أكورد",
+        slot_date: day(3, now),
+        slot_time: "16:30",
+        notes: "",
+        details: [{ label: "الجودة", value: "وكالة" }],
+      },
+      hoursAgo: 26,
+      stages: [],
+    },
+    {
+      input: {
+        kind: "part",
+        customer_name: "ماجد (مثال)",
+        customer_phone: "0500000104",
+        vehicle_id: null,
+        vehicle_slug: "nissan-patrol",
+        vehicle_label: "نيسان باترول ٢٠١٧",
+        service_key: "alternator",
+        service_label: "دينمو",
+        slot_date: null,
+        slot_time: null,
+        notes: "",
+        details: [
+          { label: "الجودة", value: "درجة أولى" },
+          { label: "طريقة الاستلام", value: "تركيب في مركز حائل" },
+        ],
+        promise_days_min: 3,
+        promise_days_max: 4,
+      },
+      hoursAgo: 50,
+      stages: [],
+    },
+    {
+      input: {
+        kind: "tow",
+        customer_name: "نواف (مثال)",
+        customer_phone: "0500000105",
+        vehicle_id: null,
+        vehicle_slug: "gmc-yukon",
+        vehicle_label: "جي إم سي يوكن ٢٠١٦",
+        service_key: "tow",
+        service_label: "طلب سطحة",
+        slot_date: null,
+        slot_time: null,
+        notes: "",
+        details: [
+          { label: "المشكلة", value: "ما تشتغل" },
+          { label: "الموقع", value: "حي النقرة" },
+        ],
+      },
+      hoursAgo: 1,
+      stages: [],
+    },
+    {
+      input: {
+        kind: "keys",
+        customer_name: "خالد (مثال)",
+        customer_phone: "0500000107",
+        vehicle_id: null,
+        vehicle_slug: "toyota-land-cruiser",
+        vehicle_label: "تويوتا لاندكروزر ٢٠١٤",
+        service_key: "two-keys-programming",
+        service_label: "مفتاحين مع البرمجة",
+        slot_date: null,
+        slot_time: null,
+        notes: "",
+        details: [
+          { label: "نوع المفتاح", value: "ما أعرف، حددوه لي" },
+          { label: "طريقة الاستلام", value: "تركيب وبرمجة في المركز" },
+        ],
+      },
+      hoursAgo: 30,
+      stages: [
+        { stage: "confirmed", patch: { approved_date: day(0, now), approved_time: "10:30", amount: KEY_PACKAGE.price, payment_type: "full" } },
+        { stage: "paid", patch: { payment_confirmation: "moyasar" } },
+        { stage: "prep" },
+        { stage: "install" },
+      ],
+    },
+    {
+      input: {
+        kind: "keys",
+        customer_name: "تركي (مثال)",
+        customer_phone: "0500000106",
+        vehicle_id: null,
+        vehicle_slug: "toyota-hilux",
+        vehicle_label: "تويوتا هايلكس ٢٠٢٠",
+        service_key: "two-keys-programming",
+        service_label: "مفتاحين مع البرمجة",
+        slot_date: null,
+        slot_time: null,
+        notes: "",
+        details: [
+          { label: "نوع المفتاح", value: "عادي" },
+          { label: "طريقة الاستلام", value: "تركيب وبرمجة في المركز" },
+        ],
+      },
+      hoursAgo: 120,
+      stages: [
+        { stage: "confirmed", patch: { approved_date: day(-2, now), approved_time: "18:00", amount: KEY_PACKAGE.price, payment_type: "cash" } },
+        { stage: "paid", patch: { payment_confirmation: "cash" } },
+        { stage: "prep" },
+        { stage: "install" },
+        { stage: "ready" },
+        { stage: "delivered" },
+      ],
+    },
+  ];
+
+  return samples.map((sample, i) => {
+    const created = new Date(now.getTime() - sample.hoursAgo * 3_600_000);
+    let row = buildRequest(sample.input, created, `sample-${now.getTime().toString(36)}-${i}`);
+    sample.stages.forEach((step, j) => {
+      const at = new Date(created.getTime() + (j + 1) * 3_600_000);
+      row = applyPatch(row, { ...step.patch, stage: step.stage }, "supervisor", at > now ? now : at);
+    });
+    return row;
+  });
+}

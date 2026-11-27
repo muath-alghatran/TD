@@ -1,0 +1,112 @@
+/**
+ * أنواع المخزن التجريبي — بنفس شكل جداول Supabase القادمة (أعمدة snake_case، والمبالغ بالهللة،
+ * والأوقات ISO). حين تُربط القاعدة يبقى هذا الشكل والصفحات كما هي.
+ */
+
+export type RequestKind = "booking" | "keys" | "part" | "tasfiya" | "tow";
+
+/**
+ * مراحل المسار الحالية: الطلب ← التأكيد ← الدفع ← التجهيز ← التركيب ← (جاهز للاستلام) ← التسليم،
+ * و«ملغي» خارج التسلسل. العميل يرى الطلب «تحت المراجعة» والتأكيد «معتمد».
+ */
+export type RequestStage = "requested" | "confirmed" | "paid" | "prep" | "install" | "ready" | "delivered" | "cancelled";
+
+export type PaymentType = "full" | "deposit" | "cash";
+
+/** من أكد الدفع: محاكاة ميسّر، أو المشرف استلم الكاش */
+export type PaymentConfirmation = "moyasar" | "cash";
+
+export type DemoRole = "manager" | "supervisor";
+
+export interface RequestDetail {
+  label: string;
+  value: string;
+}
+
+export interface StageEvent {
+  stage: RequestStage;
+  at: string;
+  by: "customer" | DemoRole;
+}
+
+/** جدول requests */
+export interface RequestRow {
+  id: string;
+  /** رمز قصير للمراسلة — «TD-24817» */
+  code: string;
+  kind: RequestKind;
+  stage: RequestStage;
+
+  customer_name: string;
+  /** 05xxxxxxxx */
+  customer_phone: string;
+
+  /** معرّف السيارة في كراجي إن جاءت منه */
+  vehicle_id: string | null;
+  /** من src/data/vehicles.ts، أو null لسيارة «أخرى» */
+  vehicle_slug: string | null;
+  /** «تويوتا كامري ٢٠٢٢» */
+  vehicle_label: string;
+
+  /** slug الخدمة أو الباقة أو نوع القطعة أو العرض */
+  service_key: string;
+  /** الاسم كما يظهر للعميل والمشرف */
+  service_label: string;
+
+  /** الموعد الذي طلبه العميل — «2026-12-01» و«09:30» */
+  slot_date: string | null;
+  slot_time: string | null;
+  notes: string;
+  /** تفاصيل منظمة: نوع المفتاح، طريقة الاستلام، الجودة، الموقع… */
+  details: RequestDetail[];
+
+  /* — الاعتماد من اللوحة — */
+  approved_date: string | null;
+  approved_time: string | null;
+  /** بالهللة */
+  amount: number | null;
+  payment_type: PaymentType | null;
+  payment_confirmation: PaymentConfirmation | null;
+
+  /** وعد القطعة بالأيام من الدفع (طلبات القطع) — العدّاد يبدأ من paid_at */
+  promise_days_min: number | null;
+  promise_days_max: number | null;
+
+  created_at: string;
+  updated_at: string;
+  approved_at: string | null;
+  paid_at: string | null;
+  delivered_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  history: StageEvent[];
+}
+
+/** ما يرسله النموذج — الباقي يملؤه المخزن */
+export type NewRequest = Pick<
+  RequestRow,
+  | "kind"
+  | "customer_name"
+  | "customer_phone"
+  | "vehicle_id"
+  | "vehicle_slug"
+  | "vehicle_label"
+  | "service_key"
+  | "service_label"
+  | "slot_date"
+  | "slot_time"
+  | "notes"
+  | "details"
+> &
+  Partial<Pick<RequestRow, "promise_days_min" | "promise_days_max">>;
+
+/** جدول users (عميل الموقع) */
+export interface DemoUser {
+  name: string;
+  /** 05xxxxxxxx */
+  phone: string;
+  signed_in_at: string;
+}
+
+/** جدول price_overrides: مفتاح السعر ← المبلغ بالهللة */
+export type PriceOverrides = Record<string, number>;
