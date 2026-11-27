@@ -5,15 +5,16 @@ import { Shield } from "@/components/brand/Brand";
 import { TabBar } from "@/components/shell/TabBar";
 import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
+import { FaqSection } from "@/components/home/FaqSection";
 import { CENTER, COMMITMENTS, FACADE_FOCUS, FACADE_PHOTO, HOW_WE_WORK, TEAM, WORKSHOP_PHOTOS } from "@/lib/center-info";
+import { getSite, listFaq } from "@/lib/data";
+import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
 export const metadata: Metadata = {
   title: "هوية ترست درايف",
-  description: CENTER.identity,
+  description: `${CENTER.legalName} في ${CENTER.city}: ${CENTER.specialty} لكل السيارات. نؤمن بأن الموثوقية تبدأ من الوضوح والشفافية.`,
 };
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * هوية ترست درايف — تجمع الاتجاهات الثلاثة:
@@ -21,7 +22,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * التزاماتنا SPEC 01—06 (1a) · كيف نعمل على الطريق والسطحة تحويلة جانبية (1b) ·
  * ورقة تماس لصور الورشة وختم «بإدارة سعودية» (1c).
  */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [site, faq] = await Promise.all([getSite(), listFaq("support")]);
   const showSheet = WORKSHOP_PHOTOS.length >= 3;
 
   return (
@@ -33,7 +35,7 @@ export default function AboutPage() {
               src={FACADE_PHOTO}
               alt="واجهة مركز ترست درايف في حائل"
               fill
-              sizes="(max-width: 720px) 100vw, 720px"
+              sizes="100vw"
               loading="eager"
               fetchPriority="high"
               style={{ objectFit: "cover", objectPosition: FACADE_FOCUS }}
@@ -45,9 +47,6 @@ export default function AboutPage() {
               <Shield size={56} alt="TD" />
               <h1 className="about-title">{CENTER.nameAr}</h1>
               <div className="flex flex-wrap items-center gap-2.5" style={{ marginTop: 10 }}>
-                <span className="t-code" style={{ color: "var(--fg)", fontSize: 11 }}>
-                  TRUST DRIVE · HAIL
-                </span>
                 <span className="tag" style={{ color: "var(--fg)", fontWeight: 600 }}>
                   <Icon name="badgeCheck" size={13} />
                   بإدارة سعودية
@@ -64,6 +63,38 @@ export default function AboutPage() {
           <p className="prose" style={{ marginTop: 12 }}>
             {CENTER.identity}
           </p>
+          <p className="prose about-specialty">
+            <b>تخصصنا الحالي:</b> كهرباء السيارات والمفاتيح لكل السيارات، ومعها المكيف قطعه وكهربته. نفحص الكهرباء والكمبيوتر
+            بالأجهزة، ونبدّل البطارية والدينمو والسلف، ونشتغل على الحساسات والأنوار والفيوزات، ونوفر مفتاحين جديدين مع
+            برمجتهن. وتستلم مع سيارتك الكشفية: قراءات الكهرباء قبل الشغل وبعده.
+          </p>
+
+          <section className="blueprint about-center" style={{ marginTop: 22 }} aria-labelledby="center-title">
+            <Corners />
+            <h2 id="center-title" className="t-disp" style={{ fontSize: 17 }}>
+              المركز
+            </h2>
+            <dl className="about-center-grid">
+              <div>
+                <dt>الاسم الرسمي</dt>
+                <dd>{site.legal_name}</dd>
+              </div>
+              <div>
+                <dt>المدينة</dt>
+                <dd>{site.city}</dd>
+              </div>
+              {site.address && (
+                <div>
+                  <dt>العنوان</dt>
+                  <dd>{site.address}</dd>
+                </div>
+              )}
+              <div>
+                <dt>الدوام</dt>
+                <dd>{hoursSentence(site)}</dd>
+              </div>
+            </dl>
+          </section>
 
           {/* التزاماتنا (1a) */}
           <section className="blueprint" style={{ marginTop: 28 }} aria-labelledby="commitments-title">
@@ -72,14 +103,12 @@ export default function AboutPage() {
               <h2 id="commitments-title" className="t-disp" style={{ fontSize: 17 }}>
                 التزاماتنا
               </h2>
-              <span className="t-code">SPEC 01—06</span>
             </div>
             <ul>
-              {COMMITMENTS.map((c, i) => (
-                <li key={c.text} className="spec-line">
-                  <span className="n ltr">{pad(i + 1)}</span>
-                  <span>{c.text}</span>
+              {COMMITMENTS.map((c) => (
+                <li key={c.text} className="spec-line spec-line-plain">
                   <Icon name={c.icon} size={20} />
+                  <span>{c.text}</span>
                 </li>
               ))}
             </ul>
@@ -97,9 +126,7 @@ export default function AboutPage() {
                 <li key={step.text} className="route-stop">
                   <i aria-hidden="true" />
                   <div className="route-stop-hd">
-                    <span className="t-code" style={{ fontSize: 12, letterSpacing: "0.08em" }}>
-                      {pad(i + 1)}
-                    </span>
+                    <span className="route-n">{i + 1}</span>
                     <Icon name={step.icon} size={18} />
                   </div>
                   <div className="route-stop-say">{step.text}</div>
@@ -110,8 +137,8 @@ export default function AboutPage() {
               <i aria-hidden="true" />
               <Icon name="truck" size={22} />
               <div>
-                <div className="t-code">تحويلة · DETOUR</div>
-                <p style={{ fontSize: 14.5, lineHeight: 1.7, marginTop: 6 }}>{CENTER.towPromise}</p>
+                <div className="detour-label">تحويلة على الطريق</div>
+                <p style={{ fontSize: 14.5, lineHeight: 1.7, marginTop: 6 }}>{CENTER.towPromise} لتعطل التشغيل والأعطال الكهربائية.</p>
                 <Link href="/tow" className="sec-link" style={{ marginTop: 6 }}>
                   اطلب سطحة
                   <Icon name="chevronLeft" size={15} />
@@ -127,13 +154,13 @@ export default function AboutPage() {
                 <h2 id="sheet-title" className="sec-title">
                   من الورشة
                 </h2>
-                <span className="t-code">CONTACT SHEET 01—{pad(WORKSHOP_PHOTOS.length)}</span>
+
               </div>
               <div className="contact-sheet">
-                {WORKSHOP_PHOTOS.map((photo, i) => (
+                {WORKSHOP_PHOTOS.map((photo) => (
                   <figure key={photo.src} className="duotone">
                     <Image src={photo.src} alt={photo.caption} fill sizes="240px" style={{ objectFit: "cover" }} />
-                    <span className="frame-no ltr">{pad(i + 1)}</span>
+
                   </figure>
                 ))}
               </div>
@@ -177,8 +204,8 @@ export default function AboutPage() {
             <Shield size={46} />
             <div>
               <div className="stamp-title">بإدارة سعودية</div>
-              <div className="t-code" style={{ marginTop: 6 }}>
-                SAUDI-MANAGED · HAIL · KSA
+              <div className="hint" style={{ marginTop: 4 }}>
+                {site.legal_name}، {site.city}
               </div>
             </div>
           </div>
@@ -212,8 +239,10 @@ export default function AboutPage() {
           </div>
           <Link href="/booking" className="btn btn-secondary btn-lg btn-block" style={{ marginTop: 10 }}>
             <Icon name="calendarCheck" size={20} />
-            احجز موعد فحص
+            احجز موعد
           </Link>
+
+          <FaqSection items={faq} className="faq-sec" />
         </div>
       </main>
       <TabBar />

@@ -2,18 +2,24 @@ import type { Metadata } from "next";
 import { GarageScreen } from "@/components/garage/GarageScreen";
 import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
+import { listVehicles } from "@/lib/data";
 
-export const metadata: Metadata = { title: "كراجي" };
+export const metadata: Metadata = {
+  title: "كراجي",
+  description: "سياراتك المحفوظة في ترست درايف — تحددها مرة وحدة، ومنها تطلب القطعة أو تحجز موعدك.",
+  robots: { index: false, follow: true },
+};
 
-export default function GaragePage() {
+export default async function GaragePage() {
+  const vehicles = await listVehicles();
   return (
     <>
       <main className="screen has-tabbar">
-        <TabHead title="كراجي">
-          مركباتك المحفوظة — تحددها مرة واحدة، ولا نسألك عنها مرة ثانية.
+        <TabHead title="كراجي" narrow={false}>
+          سياراتك المحفوظة — تحددها مرة وحدة، ولا نسألك عنها مرة ثانية.
         </TabHead>
         <div className="page">
-          <GarageScreen />
+          <GarageScreen vehicles={vehicles} />
         </div>
       </main>
       <TabBar />
