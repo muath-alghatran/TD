@@ -6,11 +6,17 @@ import type { OpeningPeriod } from "@/data/site";
 
 const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-/** «16:30» ← «4:30 م» */
-export function clock12(hhmm: string): string {
+/** «16:30» ← {time: "4:30", period: "م"} — لعرض الرقم معزولاً لاتينياً والفترة بعده */
+export function clockParts(hhmm: string): { time: string; period: "ص" | "م" } {
   const [h, m] = hhmm.split(":").map(Number);
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`;
+  return { time: `${h12}:${String(m).padStart(2, "0")}`, period: h < 12 ? "ص" : "م" };
+}
+
+/** «16:30» ← «4:30 م» */
+export function clock12(hhmm: string): string {
+  const { time, period } = clockParts(hhmm);
+  return `${time} ${period}`;
 }
 
 /** «كل الأيام عدا الجمعة» */

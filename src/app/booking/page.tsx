@@ -1,28 +1,48 @@
 import type { Metadata } from "next";
-import { BookingForm } from "@/components/requests/BookingForm";
+import { BookingForm, type BookingOffer } from "@/components/requests/BookingForm";
 import { AppBar } from "@/components/shell/AppBar";
-import { getTasfiyaOffer } from "@/lib/data";
+import { CENTER } from "@/lib/center-info";
+import { getBookingRules, getTasfiyaOffer, listGrades, listServices, listVehicles } from "@/lib/data";
 import { formatYearRange } from "@/lib/format";
 
-/** ‎?package=‎ من صفحة عرض تصفية: الحجز يصير طلب ذلك العرض */
-async function offerFrom(slug: string | string[] | undefined) {
+/** ‎?package=‎ من صفحة عرض تصفية (و‎?grade=‎ بالجودة المختارة): الحجز يصير طلب ذلك العرض */
+async function offerFrom(slug: unknown, grade: unknown): Promise<BookingOffer | null> {
   if (typeof slug !== "string") return null;
   const offer = await getTasfiyaOffer(slug);
-  return offer ? { slug: offer.slug, label: `${offer.title} ${formatYearRange(offer.year_from, offer.year_to)}` } : null;
+  if (!offer) return null;
+  const grades = await listGrades();
+  return {
+    slug: offer.slug,
+    label: `${offer.title} ${formatYearRange(offer.year_from, offer.year_to)}`,
+    gradeName: grades.find((g) => g.key === grade)?.name ?? null,
+  };
 }
 
 export async function generateMetadata({ searchParams }: PageProps<"/booking">): Promise<Metadata> {
-  const offer = await offerFrom((await searchParams).package);
-  return { title: offer ? `طلب عرض — ${offer.label}` : "حجز موعد" };
+  const { package: slug, grade } = await searchParams;
+  const offer = await offerFrom(slug, grade);
+  return {
+    title: offer ? `طلب عرض: ${offer.label}` : "حجز موعد",
+    description: `احجز موعدك في ${CENTER.legalName} من التقويم: فحص الكهرباء والكمبيوتر، والبطارية، والدينمو والسلف، والمفاتيح، وكهرباء المكيف. كل الأيام عدا الجمعة.`,
+  };
 }
 
 export default async function BookingPage({ searchParams }: PageProps<"/booking">) {
-  const { vehicle, package: packageSlug } = await searchParams;
-  const offer = await offerFrom(packageSlug);
+  const { vehicle, package: slug, grade, service } = await searchParams;
+  const [offer, services, rules, vehicles] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), listVehicles()]);
   return (
     <>
       <AppBar title={offer ? "طلب عرض" : "حجز موعد"} backHref={offer ? `/packages/${offer.slug}` : "/"} />
-      <BookingForm vehicleId={typeof vehicle === "string" ? vehicle : undefined} offer={offer ?? undefined} />
+      <main className="screen has-actionbar">
+        <BookingForm
+          services={services}
+          rules={rules}
+          vehicles={vehicles}
+          initialService={typeof service === "string" ? service : undefined}
+          vehicleId={typeof vehicle === "string" ? vehicle : undefined}
+          offer={offer ?? undefined}
+        />
+      </main>
     </>
   );
 }

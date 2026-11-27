@@ -22,18 +22,21 @@ export function Choice<T extends string>({
   variant = "seg",
   name,
   hideLegend = false,
+  className,
 }: {
   legend: ReactNode;
   options: ChoiceOption<T>[];
   value: T | null;
   onChange: (value: T) => void;
-  variant?: "seg" | "cards";
+  /** seg: أزرار صغيرة متجاورة · split: خياران بعرض متساوٍ · cards: بطاقات عمودية */
+  variant?: "seg" | "split" | "cards";
   name?: string;
   hideLegend?: boolean;
+  className?: string;
 }) {
   const autoName = useId();
   return (
-    <fieldset className={`choice-set choice-${variant}`}>
+    <fieldset className={`choice-set choice-${variant}${className ? ` ${className}` : ""}`}>
       <legend className={hideLegend ? "sr-only" : "label"}>{legend}</legend>
       <div className="choice-row">
         {options.map((opt) => (
