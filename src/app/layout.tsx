@@ -9,7 +9,7 @@ import { CENTER } from "@/lib/center-info";
 import { SITE_URL } from "@/lib/certificate-sample";
 import { getSite } from "@/lib/data/site";
 import { MOTION_INIT_SCRIPT } from "@/lib/motion";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 /* الخطوط (docs/brief-v1.2.md §3): Barlow Condensed لأرقام العناوين واللاتيني، وBarlow للنص
@@ -72,8 +72,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1d2d3d" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 

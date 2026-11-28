@@ -12,8 +12,8 @@ const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] =
 
 /**
  * «ماذا تحتاج اليوم؟» (docs/brief-v1.2.md §4.10) — ست خدمات بلا ترقيم. نفس الـDOM للوضعين:
- * شبكة بطاقات في الفاتح (عمودان، وثلاثة من الآيباد)، وصفوف في الليلي — والفرق رموز
- * (--svc-cols و--svc-tpl) في بلوك الثيم.
+ * شبكة بطاقات في الفاتح (عمودان، وثلاثة من الآيباد)، وصفوف في الليلي (عمود، وعمودان على
+ * الآيباد، وثلاثة على الكمبيوتر) — والفرق رموز (--svc-cols و--svc-tpl) في بلوك الثيم.
  */
 export function ServicesBoard() {
   return (
@@ -33,7 +33,9 @@ export function ServicesBoard() {
                   <span className="svc-name">{svc.name}</span>{" "}
                   <span className="svc-hint">{svc.hint}</span>
                 </span>
-                <Icon name="arrowUpLeft" size={18} strokeWidth={2} className="svc-go" />
+                {/* سهم مائل في بطاقة الفاتح، ورأس سهم في صف الليلي (--svc-go-diag و--svc-go-chev) */}
+                <Icon name="arrowUpLeft" size={18} strokeWidth={2} className="svc-go svc-go-diag" />
+                <Icon name="chevronLeft" size={18} strokeWidth={2} className="svc-go svc-go-chev" />
               </Link>
             </li>
           ))}

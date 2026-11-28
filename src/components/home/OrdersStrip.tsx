@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useDemoUser, useMyRequests } from "@/lib/demo/hooks";
 import { isActive } from "@/lib/demo/stages";
 import { toArabicDigits } from "@/lib/format";
+import { WireNode } from "./WireNode";
 
 /** نص الشارة بجانب العنوان: «٣ طلبات نشطة» بصيغ العدد العربية */
 function activeBadge(n: number): string | null {
@@ -29,6 +30,7 @@ export function OrdersStrip() {
 
   return (
     <section className="card orders-strip" aria-labelledby="orders-strip-title">
+      <WireNode kind="ring" />
       <div className="orders-strip-row">
         <span className="tile-ic">
           <Icon name="route" size={22} strokeWidth={1.75} />

@@ -6,6 +6,7 @@ import type { SiteRow } from "@/lib/data/site";
 import { toArabicDigits } from "@/lib/format";
 import { clock12, openDaysLabel } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
+import { WireNode } from "@/components/home/WireNode";
 
 const POLICIES = [
   { href: "/privacy", label: "سياسة الخصوصية" },
@@ -24,6 +25,8 @@ export function SiteFooter({ site }: { site: SiteRow }) {
   return (
     <footer className="site-footer">
       <div className="page">
+        {/* آخر سلك الصفحة: رمز الأرضي عند شريط الثقة — يظهر في الرئيسية بالوضع الليلي فقط */}
+        <WireNode kind="ground" />
         <section className="card trust" aria-label="بيانات المنشأة">
           <div className="trust-row">
             <Shield size={40} />

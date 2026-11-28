@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { toArabicDigits } from "@/lib/format";
 
 const ORDINALS = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن"];
@@ -20,6 +21,10 @@ export interface OtpHandle {
  * خانات كود التحقق (docs/brief-v1.2.md §4.15): خانة لكل رقم، وعددها خاصية (4 الآن، و6 لاحقاً بلا
  * إعادة تصميم). الترتيب LTR. الكتابة تنقل للخانة التالية، وBackspace يرجع، واللصق أو تعبئة
  * الجوال للكود كاملاً يتوزع على الخانات، ومع آخر رقم يُستدعى onComplete.
+ *
+ * في الليلي خط دائرة يمر خلف الخانات (زخرفي، يظهر بالرمز --otp-wire): من عقدة كهرمانية يساراً
+ * إلى عقدة صاعقة يميناً، ويتلوّن كهرمانياً حتى آخر خانة معبأة (--n من --len)، وتضيء عقدة
+ * الصاعقة عند اكتمال الكود الصحيح.
  */
 export function OtpInput({
   length,
@@ -106,36 +111,46 @@ export function OtpInput({
     }
   }
 
+  const filled = digits.filter(Boolean).length;
+
   return (
-    <div
-      className={`otp${invalid ? " is-wrong" : ""}${success ? " is-ok" : ""}`}
-      role="group"
-      aria-label={`كود التحقق من ${toArabicDigits(length)} أرقام`}
-      dir="ltr"
-      style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
-    >
-      {digits.map((digit, i) => (
-        <input
-          key={i}
-          ref={(el) => {
-            cells.current[i] = el;
-          }}
-          className={`otp-cell${digit ? " is-filled" : ""}`}
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          name={`code-${i + 1}`}
-          autoComplete={i === 0 ? "one-time-code" : "off"}
-          spellCheck={false}
-          aria-label={`الرقم ${ORDINALS[i] ?? toArabicDigits(i + 1)}`}
-          aria-invalid={invalid || undefined}
-          readOnly={disabled}
-          value={digit}
-          onChange={(e) => write(i, e.target.value)}
-          onKeyDown={(e) => onKeyDown(i, e)}
-          onFocus={(e) => e.target.select()}
-        />
-      ))}
+    <div className={`otp-wrap${success ? " is-ok" : ""}`} dir="ltr" style={{ "--n": filled, "--len": length } as CSSProperties}>
+      <span className="otp-wire" aria-hidden="true" />
+      <span className="otp-wire otp-wire-on" aria-hidden="true" />
+      <span className="otp-node otp-node-start" aria-hidden="true" />
+      <span className="otp-node otp-node-end" aria-hidden="true">
+        <Icon name="zap" size={14} />
+      </span>
+      <div
+        className={`otp${invalid ? " is-wrong" : ""}${success ? " is-ok" : ""}`}
+        role="group"
+        aria-label={`كود التحقق من ${toArabicDigits(length)} أرقام`}
+        dir="ltr"
+        style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
+      >
+        {digits.map((digit, i) => (
+          <input
+            key={i}
+            ref={(el) => {
+              cells.current[i] = el;
+            }}
+            className={`otp-cell${digit ? " is-filled" : ""}`}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            name={`code-${i + 1}`}
+            autoComplete={i === 0 ? "one-time-code" : "off"}
+            spellCheck={false}
+            aria-label={`الرقم ${ORDINALS[i] ?? toArabicDigits(i + 1)}`}
+            aria-invalid={invalid || undefined}
+            readOnly={disabled}
+            value={digit}
+            onChange={(e) => write(i, e.target.value)}
+            onKeyDown={(e) => onKeyDown(i, e)}
+            onFocus={(e) => e.target.select()}
+          />
+        ))}
+      </div>
     </div>
   );
 }

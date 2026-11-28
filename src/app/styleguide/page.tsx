@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
 import { RoadTrack } from "@/components/orders/RoadTrack";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { ActButton } from "@/components/ui/ActButton";
 import { Callout } from "@/components/ui/Callout";
 import { Field } from "@/components/ui/Field";
@@ -73,9 +74,9 @@ const SAMPLE_STAGES: OrderStage[] = [
 const MOTION = [
   "انتقال الصفحات: تلاشٍ وصعود 10px في 240ms، وشريط التبويبات والرأس العلوي ثابتان.",
   "ظهور أقسام الرئيسية مع التمرير مرة واحدة: صعود 12px وتلاشٍ 360ms، وبطاقات الشبكة متتابعة 60ms.",
-  "الحالة الحية: نبض النقطة 1.8 ثانية، وسريان الخط المتقطع 0.9 ثانية.",
+  "الحالة الحية: نبض النقطة 1.8 ثانية، وسريان الخط المتقطع 0.9 ثانية، وتوهج سلك الصفحة في الليلي.",
   "اللمس: الزر ينضغط 2% في 120ms، والبطاقة الرابط ترتفع 2px عند المرور على الكمبيوتر فقط.",
-  "الدخول: حالة نجاح خضراء 360ms بعد الكود الصحيح، واهتزاز خفيف للكود الخطأ.",
+  "الدخول: حالة نجاح 360ms بعد الكود الصحيح (خضراء في الفاتح، وإضاءة عقدة الصاعقة في الليلي)، واهتزاز خفيف للكود الخطأ.",
   "مع تقليل الحركة يبقى التلاشي فقط، وبدون JavaScript كل المحتوى ظاهر.",
 ];
 
@@ -105,10 +106,14 @@ export const metadata: Metadata = pageMetadata({
 export default function StyleguidePage() {
   return (
     <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
-      <h1 style={{ fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", fontWeight: 700, marginBottom: 8 }}>دليل التصميم</h1>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
+        <h1 style={{ fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", fontWeight: 700 }}>دليل التصميم</h1>
+        <ThemeToggle />
+      </div>
       <p className="lead-note" style={{ marginBottom: 36 }}>
-        نظام الجولة 2: الاتجاه «أ» للوضع الفاتح. بطاقات بيضاء بحد خفيف وزوايا ناعمة، وبلوك كحلي واحد للحدث المهم، ولون مشبع
-        واحد للحالة الحية والتركيز. الرموز في{" "}
+        نظام الجولة 2: الاتجاه «أ» للوضع الفاتح و«ب» للوضع الليلي. في الفاتح بطاقات بيضاء بزوايا ناعمة وبلوك كحلي للحدث
+        المهم، وفي الليلي أرضية كحلية غامقة وبطاقات بحد وكهرماني للحالة الحية. بدّل الوضع من الزر جنب العنوان وشوف
+        نفس المكونات. الرموز في{" "}
         <span dir="ltr" translate="no">
           globals.css
         </span>
@@ -305,7 +310,10 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="البلوك الكحلي: الطلب النشط" note="شارة الحالة الحية، والعدّاد والطلب «تحت المراجعة» فقط، والمسار مولّد من عدد المراحل.">
+      <Section
+        title="البلوك الكحلي: الطلب النشط"
+        note="شارة الحالة الحية، والعدّاد والطلب «تحت المراجعة» فقط، والمسار مولّد من عدد المراحل: خط مستقيم بدرع في الفاتح، ودائرة مطبوعة بصاعقة في الليلي."
+      >
         <div className="steel block run" style={{ maxWidth: 380 }}>
           <div className="run-top">
             <span className="live-badge">
@@ -343,12 +351,21 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="خانات كود التحقق" note="المعبأة بخلفية مربع الأيقونة، والنشطة بحد --live وهالة. العدد من طول الكود.">
-        <div className="otp" dir="ltr" role="group" aria-label="نموذج خانات الكود" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))", maxWidth: 318 }}>
-          <input className="otp-cell is-filled" name="sg-code-1" aria-label="الرقم الأول" defaultValue="0" readOnly inputMode="numeric" autoComplete="off" />
-          <input className="otp-cell is-filled" name="sg-code-2" aria-label="الرقم الثاني" defaultValue="0" readOnly inputMode="numeric" autoComplete="off" />
-          <input className="otp-cell" name="sg-code-3" aria-label="الرقم الثالث" defaultValue="" readOnly inputMode="numeric" autoComplete="off" />
-          <input className="otp-cell" name="sg-code-4" aria-label="الرقم الرابع" defaultValue="" readOnly inputMode="numeric" autoComplete="off" />
+      <Section title="خانات كود التحقق" note="العدد من طول الكود. في الليلي يمر خلفها خط دائرة يتلوّن كهرمانياً مع كل رقم.">
+        {/* نفس تركيب OtpInput: الغلاف يحمل خط الدائرة الزخرفي الذي يظهر في الليلي */}
+        <div className="otp-wrap" dir="ltr" style={{ "--n": 2, "--len": 4, maxWidth: 342 } as CSSProperties}>
+          <span className="otp-wire" aria-hidden="true" />
+          <span className="otp-wire otp-wire-on" aria-hidden="true" />
+          <span className="otp-node otp-node-start" aria-hidden="true" />
+          <span className="otp-node otp-node-end" aria-hidden="true">
+            <Icon name="zap" size={14} />
+          </span>
+          <div className="otp" dir="ltr" role="group" aria-label="نموذج خانات الكود" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
+            <input className="otp-cell is-filled" name="sg-code-1" aria-label="الرقم الأول" defaultValue="0" readOnly inputMode="numeric" autoComplete="off" />
+            <input className="otp-cell is-filled" name="sg-code-2" aria-label="الرقم الثاني" defaultValue="0" readOnly inputMode="numeric" autoComplete="off" />
+            <input className="otp-cell" name="sg-code-3" aria-label="الرقم الثالث" defaultValue="" readOnly inputMode="numeric" autoComplete="off" />
+            <input className="otp-cell" name="sg-code-4" aria-label="الرقم الرابع" defaultValue="" readOnly inputMode="numeric" autoComplete="off" />
+          </div>
         </div>
       </Section>
 

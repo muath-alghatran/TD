@@ -45,6 +45,8 @@
   --tile-fg: var(--a-800);
   --inset: #f2f2f3;
   --line: #e4e4e7;
+  /* الخانة بلا حد في الفاتح، وبحد --line في الليلي */
+  --cell-line: transparent;
   /* حد أوضح لزر صغير داخل خانة ولنقاط الصفحات، ولون السهم الزخرفي */
   --line-strong: #c9ced4;
   --arrow: #9aa3ab;
@@ -61,6 +63,8 @@
   /* الحالة الحية: فوق الفاتح هنا، وفوق الكحلي داخل .steel */
   --live: #1f5fd0;
   --live-on-steel: #6aa6ff;
+  /* شارة الحالة الحية حبة بخلفية --tile هنا؛ والليلي يعرّف --badge-live-bg و-fg و-line (مستطيل
+     كهرماني بحد). لا تُعرَّف في الفاتح: القيمة الاحتياطية تُقرأ عند العنصر، فتتبع البلوك الكحلي. */
 
   /* — بلوك «ما يحدث الآن» الكحلي (الطلب النشط، المفاتيح) وما بداخله — */
   --steel-bg: var(--a-900);
@@ -69,6 +73,21 @@
   --steel-track: #3b566f;
   --steel-stop: #5f7d99;
   --steel-border: transparent;
+  /* حد البلوك والطلب حي: شفاف في الفاتح، وكهرماني في الليلي */
+  --steel-border-live: transparent;
+  /* ما بداخل البلوك: في الفاتح قيم فوق الكحلي، وفي الليلي نفس أدوار الصفحة */
+  --steel-fg: #ffffff;
+  --steel-muted: var(--a-300);
+  --steel-text-2: var(--a-200);
+  --steel-ink: var(--a-300);
+  --steel-code: var(--a-400);
+  --steel-tile: var(--a-800);
+  --steel-tile-fg: #ffffff;
+  --steel-btn-bg: #ffffff;
+  --steel-btn-bg-hover: var(--a-200);
+  --steel-btn-fg: var(--a-900);
+  --steel-road-done: var(--a-400);
+  --steel-road-label: var(--a-400);
 
   /* — أدوار مساندة: كانت في النظام السابق، وتتبع الآن رموز الجولة 2 — */
   --surface: #e9e9ea;
@@ -91,9 +110,9 @@
   --wait: #805708;
   --wait-lit: #f2b33c;
   --wait-film: #80570816;
-  --spec: #68767f;
+  --spec: #5a676f;
   --spec-lit: #9fb2bd;
-  --spec-film: #68767f16;
+  --spec-film: #5a676f16;
 
   /* — أسماء أقدم مربوطة بالأدوار، فتتبعها شاشات مسار القطع ولوحة التحكم في الوضعين — */
   --paper: var(--bg);
@@ -126,28 +145,108 @@
   /* داخل البلوك الكحلي الزر حبة كاملة */
   --r-btn-steel: 999px;
   --r-pill: 999px;
+  /* صف القائمة، والشارة، وشارة الحالة الحية: حبوب في الفاتح، ومستطيلات في الليلي */
+  --r-row: var(--r-card);
+  --r-tag: 999px;
+  --r-badge: 999px;
 
   /* — الفروق البنيوية بين الوضعين: رموز لا محددات مكررة — */
   /* قائمة الخدمات: شبكة بطاقات في الفاتح، وصفوف في الليلي */
   --svc-cols: 2;
   --svc-cols-md: 3;
-  /* سلك الصفحة (الليلي فقط) وشريط تقدم العدّاد (الفاتح فقط) */
+  --svc-cols-lg: 3;
+  /* سلك الصفحة (الليلي فقط): none أو block، وكم يبتعد المحتوى عن حافة العمود ليترك له مكاناً */
   --wire: none;
+  --wire-inset: var(--gutter);
+  /* شريط تقدم العدّاد (الفاتح فقط)، وخانته: مربع في الفاتح، وصف بفاصلين في الليلي.
+     ‎--cd-bg و--cd-color يعرّفهما الليلي فقط (الاحتياطي عند العنصر: --inset و--head). */
   --cd-bar: block;
-  /* مقاسات تختلف بين الوضعين */
-  --h1-size: 27px;
-  --h1-lh: 38px;
-  --sec-size: 22px;
-  --sec-lh: 32px;
+  --cd-pad: 12px 14px;
+  --cd-r: 16px;
+  --cd-rule-w: 0px;
+  --cd-align: center;
+  /* شكل المسار: خط مستقيم في الفاتح، ودائرة مطبوعة متعرجة في الليلي */
+  --road-straight: block;
+  --road-circuit: none;
+  /* سهم بطاقة الخدمة: مائل في الفاتح، ورأس سهم في الليلي */
+  --svc-go-diag: block;
+  --svc-go-chev: none;
+  /* مقاسات تختلف بين الوضعين: الجوال، ثم الكمبيوتر (تُختار في body) */
+  --h1-size-sm: 27px;
+  --h1-lh-sm: 38px;
+  --h1-size-lg: 36px;
+  --h1-lh-lg: 48px;
+  --sec-size-sm: 22px;
+  --sec-lh-sm: 32px;
+  --sec-size-lg: 26px;
+  --sec-lh-lg: 36px;
   --cd-size: 32px;
   --price-size: 64px;
   /* بطاقة الخدمة: مربع الأيقونة فوق والسهم في الطرف، والنص تحتهما */
   --svc-tpl: "ic go" auto "tx tx" 1fr / minmax(0, 1fr) auto;
   --svc-min-h: 142px;
-  /* الواجهة: ارتفاع الصورة، وكم تطلع الورقة فوقها، ولون حبة الشعار والأزرار */
-  --hero-h: 336px;
+  --svc-pad-b: 16px;
+  --svc-pad-i: 16px;
+  --svc-gap: 12px;
+  /* الواجهة: ارتفاع الصورة على الجوال، وكم يطلع النص فوقها، وشكل حبة الشعار والأزرار */
+  --hero-h-sm: 336px;
   --hero-lift: 30px;
   --hero-chip: rgb(16 26 36 / 0.84);
+  --hero-logo-pad: 10px 16px;
+  --hero-logo-scale: 1;
+  --hero-btn-bg: rgb(16 26 36 / 0.84);
+  --hero-btn-line: transparent;
+  --hero-btn-r: 50%;
+  --hero-sheet-pad: 26px;
+  /* تدرّج الصورة إلى لون الصفحة (الليلي فقط) */
+  --hero-fade: none;
+  /* شريط التبويبات */
+  --tabbar-bg: color-mix(in srgb, var(--card) 72%, var(--bg));
+  /* هامش نهاية المحتوى في الرئيسية، ولون ما يُكتب فوق --live، وخانتا الدوام */
+  --home-pad-end: var(--gutter);
+  --live-ink: #ffffff;
+  --visit-cell-bg: var(--inset);
+  /* سلك الصفحة: لون الجزء الحي والجزء الهادئ وعقدته */
+  --wire-on: #f2b33c;
+  --wire-off: #35506a;
+  --wire-node: #5f7d99;
+  /* الدخول (§4.15): بطاقة ومربع أيقونة في الفاتح؛ وفي الليلي بلا بطاقة، ودرع، وخط دائرة خلف
+     الخانات. ألوان الخانة المعبأة والنشطة يعرّفها الليلي فقط (الاحتياطي عند العنصر). */
+  --login-card-bg: var(--card);
+  --login-card-line: var(--line);
+  --login-card-pad: 24px 20px 20px;
+  --login-head-dir: row;
+  --login-head-align: center;
+  --login-ic: grid;
+  --login-shield: none;
+  --login-title-size: 23px;
+  --login-title-lh: 32px;
+  --login-sub-size: 14px;
+  --login-sub-lh: 22px;
+  --login-num-bg: var(--inset);
+  --login-num-pad: 14px;
+  --login-num-justify: space-between;
+  --login-num-size: 21px;
+  --login-resend-order: 0;
+  --otp-wire: none;
+  --otp-pad: 0px;
+  --otp-h: 66px;
+  --otp-size: 32px;
+  --otp-gap: 10px;
+  --appbar-btn-r: 50%;
+  --demo-line: transparent;
+  /* بلوك الطلب النشط، وشريط العروض، وصورة الواجهة على الكمبيوتر */
+  --run-pad: 18px;
+  --run-gap: 16px;
+  --run-title-size: 21px;
+  --run-title-lh: 32px;
+  --run-foot-pad: 14px;
+  --keypkg-pad: 22px 20px 20px;
+  --pkg-w: 236px;
+  --pkg-media-h: 124px;
+  --pkg-media-r: 12px;
+  --rail-bleed-s: var(--gutter);
+  --hero-media-r: 28px;
   /* شريط «عرض تجريبي» */
   --demo-bg: #fdf3dc;
   --demo-fg: #6b4a06;
@@ -188,96 +287,382 @@
 
 /* — الوضع الليلي: اختيار صريح من المستخدم، أو إعداد الجهاز إن لم يختر — للشاشة فقط، فالطباعة
      فاتحة دائماً. الرموز معرّفة مرتين (السمة ثم إعداد الجهاز): أي تعديل يُكتب في الاثنين معاً.
-     المرحلة 1 من الجولة 2: الألوان الليلية الحالية على الأدوار الجديدة؛ والاتجاه «ب» في المرحلة 2. — */
+     الاتجاه «ب»: أرضية كحلية غامقة، وبطاقات بحد وزوايا أصغر، وكهرماني للحالة الحية. — */
 @media screen {
   :root[data-theme="dark"] {
-    --bg: var(--a-900);
-    --card: #243749;
-    --tile: var(--a-800);
-    --tile-fg: var(--a-200);
-    --inset: var(--a-900);
-    --line: #3a5169;
-    --line-strong: #4a6886;
-    --arrow: #7f96ab;
-    --fg: var(--n-100);
+    /* — الأدوار · الليلي «ب» (docs/brief-v1.2.md §3) — */
+    --bg: #0f1822;
+    --card: #172431;
+    --tile: #1f3040;
+    --tile-fg: #b5d9fd;
+    --inset: #0f1822;
+    --line: #2c455d;
+    --cell-line: var(--line);
+    --line-strong: #5f7d99;
+    --arrow: #5f7d99;
+    --fg: #f5f5f8;
     --head: #ffffff;
-    --muted: color-mix(in srgb, var(--n-100) 72%, transparent);
-    --ink-accent: var(--a-300);
-    --btn-bg: var(--a-400);
-    --btn-bg-hover: var(--a-300);
-    --btn-fg: var(--a-900);
-    --btn-line: color-mix(in srgb, var(--n-100) 45%, transparent);
+    --muted: #a8c4de;
+    --text-2: #c9dcee;
+    --ink-accent: #b5d9fd;
+    --btn-bg: #f5f5f8;
+    --btn-bg-hover: #ffffff;
+    --btn-fg: #0f1822;
+    --btn-line: #5f7d99;
     --btn-line-w: 1px;
-    --live: #6aa6ff;
-    --steel-bg: #283e53;
-    --steel-inset: var(--a-900);
-    --steel-line: #3d5873;
-    --steel-track: #4a6886;
-    --steel-stop: #7f9bb5;
-    --surface: var(--a-800);
+    /* الحالة الحية كهرمانية، وشارتها مستطيل بحد */
+    --live: #f2b33c;
+    --live-on-steel: #f2b33c;
+    --badge-live-bg: rgb(242 179 60 / 0.14);
+    --badge-live-fg: #f8d48a;
+    --badge-live-line: rgb(242 179 60 / 0.5);
+    /* البلوك بلون البطاقة وحدّها، وما بداخله بأدوار الصفحة نفسها */
+    --steel-bg: #172431;
+    --steel-inset: #0f1822;
+    --steel-line: #2c455d;
+    --steel-track: #35506a;
+    --steel-stop: #5f7d99;
+    --steel-border: #2c455d;
+    --steel-border-live: rgb(242 179 60 / 0.5);
+    --steel-fg: #f5f5f8;
+    --steel-muted: #a8c4de;
+    --steel-text-2: #c9dcee;
+    --steel-ink: #b5d9fd;
+    --steel-code: #a8c4de;
+    --steel-tile: #1f3040;
+    --steel-tile-fg: #b5d9fd;
+    --steel-btn-bg: #f5f5f8;
+    --steel-btn-bg-hover: #ffffff;
+    --steel-btn-fg: #0f1822;
+    --steel-road-done: #a8c4de;
+    --steel-road-label: #a8c4de;
+    --surface: #1f3040;
     --accent: var(--a-400);
     --accent-hover: var(--a-300);
     --accent-press: var(--a-200);
-    --on-accent: var(--a-900);
-    --hair: color-mix(in srgb, var(--n-100) 9%, transparent);
-    --dash: color-mix(in srgb, var(--n-100) 40%, transparent);
-    --tint: color-mix(in srgb, var(--n-100) 6%, transparent);
+    --on-accent: #0f1822;
+    --hair: color-mix(in srgb, #f5f5f8 9%, transparent);
+    --dash: color-mix(in srgb, #f5f5f8 40%, transparent);
+    --tint: color-mix(in srgb, #f5f5f8 6%, transparent);
+    --tag-accent-bg: var(--tile);
+    --tag-accent-fg: #b5d9fd;
     --ok: #3fd9a0;
     --ok-film: #3fd9a020;
     --wait: #f2b33c;
     --wait-film: #f2b33c20;
     --spec: #9fb2bd;
     --spec-film: #9fb2bd20;
-    --demo-bg: #3a3320;
-    --demo-fg: #f6cf7d;
-    --stroke: #4a6886;
-    --frame: #152230;
+    --demo-bg: #2a2b25;
+    --demo-fg: #f8d48a;
+    --stroke: #35506a;
+    --frame: #0a1118;
+    --tabbar-bg: #131e29;
+    /* — الزوايا · الليلي «ب»: بطاقة 14، صف 12، مربع أيقونة 10، خانة 8، حقل 12، زر 10 و12 — */
+    --r-card: 14px;
+    --r-block: 14px;
+    --r-sheet: 0px;
+    --r-tile: 10px;
+    --r-cell: 8px;
+    --r-inner: 10px;
+    --r-field: 12px;
+    --r-btn: 10px;
+    --r-btn-page: 12px;
+    --r-btn-steel: 10px;
+    --r-row: 12px;
+    --r-tag: 6px;
+    --r-badge: 8px;
+    /* — الفروق البنيوية — */
+    --svc-cols: 1;
+    --svc-cols-md: 2;
+    --svc-cols-lg: 3;
+    --svc-tpl: "ic tx go" auto / auto minmax(0, 1fr) auto;
+    --svc-min-h: 68px;
+    --svc-pad-b: 10px;
+    --svc-pad-i: 14px 10px;
+    --svc-gap: 8px;
+    --svc-align: center;
+    --svc-go-diag: none;
+    --svc-go-chev: block;
+    --wire: block;
+    --wire-inset: 48px;
+    --cd-bar: none;
+    --cd-pad: 12px 0;
+    --cd-r: 0px;
+    --cd-bg: transparent;
+    --cd-rule-w: 1px;
+    --cd-color: #f2b33c;
+    --cd-align: flex-end;
+    --road-straight: none;
+    --road-circuit: block;
+    --h1-size-sm: 30px;
+    --h1-lh-sm: 42px;
+    --h1-size-lg: 38px;
+    --h1-lh-lg: 52px;
+    --sec-size-sm: 24px;
+    --sec-lh-sm: 34px;
+    --sec-size-lg: 28px;
+    --sec-lh-lg: 38px;
+    --cd-size: 44px;
+    --price-size: 76px;
+    --hero-h-sm: 330px;
+    --hero-lift: 40px;
+    --hero-chip: transparent;
+    --hero-logo-pad: 0px;
+    --hero-logo-scale: 1.14;
+    --hero-btn-bg: rgb(15 24 34 / 0.72);
+    --hero-btn-line: rgb(255 255 255 / 0.24);
+    --hero-btn-r: 10px;
+    --hero-sheet-pad: 0px;
+    --hero-sheet-bg: transparent;
+    --hero-fade: block;
+    --home-pad-end: 16px;
+    --live-ink: #0f1822;
+    --visit-cell-bg: transparent;
+    --login-card-bg: transparent;
+    --login-card-line: transparent;
+    --login-card-pad: 4px 4px 0;
+    --login-head-dir: column;
+    --login-head-align: flex-start;
+    --login-ic: none;
+    --login-shield: block;
+    --login-title-size: 28px;
+    --login-title-lh: 40px;
+    --login-sub-size: 15px;
+    --login-sub-lh: 24px;
+    --login-num-bg: transparent;
+    --login-num-pad: 0px;
+    --login-num-justify: flex-start;
+    --login-num-size: 22px;
+    --login-resend-order: 1;
+    --otp-wire: block;
+    --otp-pad: 30px;
+    --otp-h: 72px;
+    --otp-size: 34px;
+    --otp-gap: 12px;
+    --otp-line: #35506a;
+    --otp-fill-line: #f2b33c;
+    --otp-fill-bg: #1c2a33;
+    --otp-fill-fg: #f2b33c;
+    --otp-fill-halo: 0 0 0 3px rgb(242 179 60 / 0.14);
+    --otp-focus-line: #f5f5f8;
+    --otp-focus-halo: 0 0 0 0.5px #f5f5f8;
+    --otp-caret: #f5f5f8;
+    --otp-ok: #f2b33c;
+    --otp-wrong-style: dashed;
+    --step-done-bg: #f2b33c;
+    --step-done-fg: #0f1822;
+    --appbar-btn-r: 10px;
+    --demo-line: rgb(242 179 60 / 0.5);
+    --run-pad: 16px;
+    --run-gap: 14px;
+    --run-title-size: 23px;
+    --run-title-lh: 34px;
+    --run-foot-pad: 0px;
+    --run-foot-rule: transparent;
+    --keypkg-pad: 20px 18px 18px;
+    --pkg-w: 226px;
+    --pkg-media-h: 118px;
+    --pkg-media-r: 8px;
+    --rail-bleed-s: 4px;
+    --hero-media-r: 14px;
+    --price-tag-bg: transparent;
+    --price-tag-line: #5f7d99;
+    --price-tag-fg: #d6ebff;
+    --road-line: #35506a;
+    --road-stop: #5f7d99;
+    --road-done: #a8c4de;
+    --road-label: #a8c4de;
+    --road-label-on: #f2b33c;
+    --font-head-ar: "Changa";
     color-scheme: dark;
   }
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: var(--a-900);
-    --card: #243749;
-    --tile: var(--a-800);
-    --tile-fg: var(--a-200);
-    --inset: var(--a-900);
-    --line: #3a5169;
-    --line-strong: #4a6886;
-    --arrow: #7f96ab;
-    --fg: var(--n-100);
+    /* — الأدوار · الليلي «ب» (docs/brief-v1.2.md §3) — */
+    --bg: #0f1822;
+    --card: #172431;
+    --tile: #1f3040;
+    --tile-fg: #b5d9fd;
+    --inset: #0f1822;
+    --line: #2c455d;
+    --cell-line: var(--line);
+    --line-strong: #5f7d99;
+    --arrow: #5f7d99;
+    --fg: #f5f5f8;
     --head: #ffffff;
-    --muted: color-mix(in srgb, var(--n-100) 72%, transparent);
-    --ink-accent: var(--a-300);
-    --btn-bg: var(--a-400);
-    --btn-bg-hover: var(--a-300);
-    --btn-fg: var(--a-900);
-    --btn-line: color-mix(in srgb, var(--n-100) 45%, transparent);
+    --muted: #a8c4de;
+    --text-2: #c9dcee;
+    --ink-accent: #b5d9fd;
+    --btn-bg: #f5f5f8;
+    --btn-bg-hover: #ffffff;
+    --btn-fg: #0f1822;
+    --btn-line: #5f7d99;
     --btn-line-w: 1px;
-    --live: #6aa6ff;
-    --steel-bg: #283e53;
-    --steel-inset: var(--a-900);
-    --steel-line: #3d5873;
-    --steel-track: #4a6886;
-    --steel-stop: #7f9bb5;
-    --surface: var(--a-800);
+    /* الحالة الحية كهرمانية، وشارتها مستطيل بحد */
+    --live: #f2b33c;
+    --live-on-steel: #f2b33c;
+    --badge-live-bg: rgb(242 179 60 / 0.14);
+    --badge-live-fg: #f8d48a;
+    --badge-live-line: rgb(242 179 60 / 0.5);
+    /* البلوك بلون البطاقة وحدّها، وما بداخله بأدوار الصفحة نفسها */
+    --steel-bg: #172431;
+    --steel-inset: #0f1822;
+    --steel-line: #2c455d;
+    --steel-track: #35506a;
+    --steel-stop: #5f7d99;
+    --steel-border: #2c455d;
+    --steel-border-live: rgb(242 179 60 / 0.5);
+    --steel-fg: #f5f5f8;
+    --steel-muted: #a8c4de;
+    --steel-text-2: #c9dcee;
+    --steel-ink: #b5d9fd;
+    --steel-code: #a8c4de;
+    --steel-tile: #1f3040;
+    --steel-tile-fg: #b5d9fd;
+    --steel-btn-bg: #f5f5f8;
+    --steel-btn-bg-hover: #ffffff;
+    --steel-btn-fg: #0f1822;
+    --steel-road-done: #a8c4de;
+    --steel-road-label: #a8c4de;
+    --surface: #1f3040;
     --accent: var(--a-400);
     --accent-hover: var(--a-300);
     --accent-press: var(--a-200);
-    --on-accent: var(--a-900);
-    --hair: color-mix(in srgb, var(--n-100) 9%, transparent);
-    --dash: color-mix(in srgb, var(--n-100) 40%, transparent);
-    --tint: color-mix(in srgb, var(--n-100) 6%, transparent);
+    --on-accent: #0f1822;
+    --hair: color-mix(in srgb, #f5f5f8 9%, transparent);
+    --dash: color-mix(in srgb, #f5f5f8 40%, transparent);
+    --tint: color-mix(in srgb, #f5f5f8 6%, transparent);
+    --tag-accent-bg: var(--tile);
+    --tag-accent-fg: #b5d9fd;
     --ok: #3fd9a0;
     --ok-film: #3fd9a020;
     --wait: #f2b33c;
     --wait-film: #f2b33c20;
     --spec: #9fb2bd;
     --spec-film: #9fb2bd20;
-    --demo-bg: #3a3320;
-    --demo-fg: #f6cf7d;
-    --stroke: #4a6886;
-    --frame: #152230;
+    --demo-bg: #2a2b25;
+    --demo-fg: #f8d48a;
+    --stroke: #35506a;
+    --frame: #0a1118;
+    --tabbar-bg: #131e29;
+    /* — الزوايا · الليلي «ب»: بطاقة 14، صف 12، مربع أيقونة 10، خانة 8، حقل 12، زر 10 و12 — */
+    --r-card: 14px;
+    --r-block: 14px;
+    --r-sheet: 0px;
+    --r-tile: 10px;
+    --r-cell: 8px;
+    --r-inner: 10px;
+    --r-field: 12px;
+    --r-btn: 10px;
+    --r-btn-page: 12px;
+    --r-btn-steel: 10px;
+    --r-row: 12px;
+    --r-tag: 6px;
+    --r-badge: 8px;
+    /* — الفروق البنيوية — */
+    --svc-cols: 1;
+    --svc-cols-md: 2;
+    --svc-cols-lg: 3;
+    --svc-tpl: "ic tx go" auto / auto minmax(0, 1fr) auto;
+    --svc-min-h: 68px;
+    --svc-pad-b: 10px;
+    --svc-pad-i: 14px 10px;
+    --svc-gap: 8px;
+    --svc-align: center;
+    --svc-go-diag: none;
+    --svc-go-chev: block;
+    --wire: block;
+    --wire-inset: 48px;
+    --cd-bar: none;
+    --cd-pad: 12px 0;
+    --cd-r: 0px;
+    --cd-bg: transparent;
+    --cd-rule-w: 1px;
+    --cd-color: #f2b33c;
+    --cd-align: flex-end;
+    --road-straight: none;
+    --road-circuit: block;
+    --h1-size-sm: 30px;
+    --h1-lh-sm: 42px;
+    --h1-size-lg: 38px;
+    --h1-lh-lg: 52px;
+    --sec-size-sm: 24px;
+    --sec-lh-sm: 34px;
+    --sec-size-lg: 28px;
+    --sec-lh-lg: 38px;
+    --cd-size: 44px;
+    --price-size: 76px;
+    --hero-h-sm: 330px;
+    --hero-lift: 40px;
+    --hero-chip: transparent;
+    --hero-logo-pad: 0px;
+    --hero-logo-scale: 1.14;
+    --hero-btn-bg: rgb(15 24 34 / 0.72);
+    --hero-btn-line: rgb(255 255 255 / 0.24);
+    --hero-btn-r: 10px;
+    --hero-sheet-pad: 0px;
+    --hero-sheet-bg: transparent;
+    --hero-fade: block;
+    --home-pad-end: 16px;
+    --live-ink: #0f1822;
+    --visit-cell-bg: transparent;
+    --login-card-bg: transparent;
+    --login-card-line: transparent;
+    --login-card-pad: 4px 4px 0;
+    --login-head-dir: column;
+    --login-head-align: flex-start;
+    --login-ic: none;
+    --login-shield: block;
+    --login-title-size: 28px;
+    --login-title-lh: 40px;
+    --login-sub-size: 15px;
+    --login-sub-lh: 24px;
+    --login-num-bg: transparent;
+    --login-num-pad: 0px;
+    --login-num-justify: flex-start;
+    --login-num-size: 22px;
+    --login-resend-order: 1;
+    --otp-wire: block;
+    --otp-pad: 30px;
+    --otp-h: 72px;
+    --otp-size: 34px;
+    --otp-gap: 12px;
+    --otp-line: #35506a;
+    --otp-fill-line: #f2b33c;
+    --otp-fill-bg: #1c2a33;
+    --otp-fill-fg: #f2b33c;
+    --otp-fill-halo: 0 0 0 3px rgb(242 179 60 / 0.14);
+    --otp-focus-line: #f5f5f8;
+    --otp-focus-halo: 0 0 0 0.5px #f5f5f8;
+    --otp-caret: #f5f5f8;
+    --otp-ok: #f2b33c;
+    --otp-wrong-style: dashed;
+    --step-done-bg: #f2b33c;
+    --step-done-fg: #0f1822;
+    --appbar-btn-r: 10px;
+    --demo-line: rgb(242 179 60 / 0.5);
+    --run-pad: 16px;
+    --run-gap: 14px;
+    --run-title-size: 23px;
+    --run-title-lh: 34px;
+    --run-foot-pad: 0px;
+    --run-foot-rule: transparent;
+    --keypkg-pad: 20px 18px 18px;
+    --pkg-w: 226px;
+    --pkg-media-h: 118px;
+    --pkg-media-r: 8px;
+    --rail-bleed-s: 4px;
+    --hero-media-r: 14px;
+    --price-tag-bg: transparent;
+    --price-tag-line: #5f7d99;
+    --price-tag-fg: #d6ebff;
+    --road-line: #35506a;
+    --road-stop: #5f7d99;
+    --road-done: #a8c4de;
+    --road-label: #a8c4de;
+    --road-label-on: #f2b33c;
+    --font-head-ar: "Changa";
     color-scheme: dark;
   }
 }
@@ -466,6 +851,8 @@ img {
 .cell {
   border-radius: var(--r-cell);
   background: var(--inset);
+  /* حد داخلي (لا يغيّر المقاس): شفاف في الفاتح، و--line في الليلي */
+  box-shadow: inset 0 0 0 1px var(--cell-line);
 }
 
 /* صبغة ثنائية اللون على الصور — الفولاذي فوق درجات الصورة */
@@ -484,20 +871,20 @@ img {
 /* — البلوك الكحلي «ما يحدث الآن»: يعيد تعريف الأدوار لما بداخله — */
 .steel {
   --bg: var(--steel-bg);
-  --fg: #ffffff;
+  --fg: var(--steel-fg);
   --head: #ffffff;
-  --muted: var(--a-300);
+  --muted: var(--steel-muted);
   --card: var(--steel-inset);
   --inset: var(--steel-inset);
-  --tile: var(--a-800);
-  --tile-fg: #ffffff;
+  --tile: var(--steel-tile);
+  --tile-fg: var(--steel-tile-fg);
   --line: var(--steel-line);
   --line-strong: var(--steel-stop);
   --live: var(--live-on-steel, #6aa6ff);
-  --ink-accent: var(--a-300);
-  --btn-bg: #ffffff;
-  --btn-bg-hover: var(--a-200);
-  --btn-fg: var(--a-900);
+  --ink-accent: var(--steel-ink);
+  --btn-bg: var(--steel-btn-bg);
+  --btn-bg-hover: var(--steel-btn-bg-hover);
+  --btn-fg: var(--steel-btn-fg);
   --btn-line: var(--steel-stop);
   --btn-line-w: 1px;
   --r-btn: var(--r-btn-steel);
@@ -510,17 +897,17 @@ img {
   --hair: color-mix(in srgb, var(--n-100) 9%, transparent);
   --dash: color-mix(in srgb, var(--n-100) 45%, transparent);
   --tint: color-mix(in srgb, var(--n-100) 7%, transparent);
-  --tag-accent-bg: var(--a-800);
-  --tag-accent-fg: #ffffff;
+  --tag-accent-bg: var(--steel-tile);
+  --tag-accent-fg: var(--steel-tile-fg);
   --text: #ffffff;
-  --text-2: var(--a-200);
-  --text-3: var(--a-300);
+  --text-2: var(--steel-text-2);
+  --text-3: var(--steel-muted);
   --rule: var(--steel-line);
   --rule-2: color-mix(in srgb, var(--n-100) 9%, transparent);
   --road-line: var(--steel-track);
   --road-stop: var(--steel-stop);
-  --road-done: var(--a-400);
-  --road-label: var(--a-400);
+  --road-done: var(--steel-road-done);
+  --road-label: var(--steel-road-label);
   --road-surface: var(--steel-bg);
   background: var(--bg);
   color: var(--fg);
@@ -529,6 +916,10 @@ img {
 .steel.block {
   border-radius: var(--r-block);
   border: 1px solid var(--steel-border);
+}
+/* الطلب حي: في الليلي حد البلوك كهرماني (§4.6) */
+.steel.block.is-live {
+  border-color: var(--steel-border-live);
 }
 
 /*── الأزرار (§4.3): ارتفاع 48، وزر الصفحة الأساسي 54، وكل هدف لمس 44 على الأقل ──*/
@@ -650,7 +1041,7 @@ img {
   min-height: 24px;
   padding: 2px 10px;
   border: 1px solid transparent;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-tag);
   background: var(--tint);
   color: var(--fg);
   font-size: 12px;
@@ -688,13 +1079,20 @@ img {
   gap: 8px;
   min-height: 30px;
   padding: 2px 12px;
-  border-radius: var(--r-pill);
-  background: var(--tile);
-  color: var(--tile-fg);
+  border-radius: var(--r-badge);
+  background: var(--badge-live-bg, var(--tile));
+  box-shadow: inset 0 0 0 1px var(--badge-live-line, transparent);
+  color: var(--badge-live-fg, var(--tile-fg));
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
+}
+/* طلب منتهٍ أو ملغي: شارة محايدة بلا لون الحالة الحية */
+.live-badge.is-still {
+  background: var(--tile);
+  box-shadow: none;
+  color: var(--tile-fg);
 }
 .live-dot {
   position: relative;
@@ -723,7 +1121,7 @@ img {
   font-size: 12px;
   min-height: 24px;
   padding: 2px 10px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-tag);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1917,7 +2315,7 @@ body:has(.actionbar) {
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: var(--appbar-btn-r);
   background: var(--card);
   color: var(--head);
   transition: background-color 0.15s var(--ease);
@@ -1961,7 +2359,7 @@ body:has(.actionbar) {
   inset-inline: 0;
   bottom: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--card) 72%, var(--bg));
+  background: var(--tabbar-bg);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -2084,12 +2482,27 @@ body:has(.actionbar) {
   line-height: 1.95;
   text-wrap: pretty;
 }
+/* مقاسات العناوين والواجهة: رموز الثيم تحمل قيمة الجوال وقيمة الكمبيوتر، وهنا تُختار حسب العرض.
+   على body لا على :root، حتى لا يغلبها بلوك الوضع الليلي (محدِّده أقوى من :root داخل media). */
+body {
+  --h1-size: var(--h1-size-sm);
+  --h1-lh: var(--h1-lh-sm);
+  --sec-size: var(--sec-size-sm);
+  --sec-lh: var(--sec-lh-sm);
+  --hero-h: var(--hero-h-sm);
+}
+@media (min-width: 768px) {
+  body {
+    --hero-h: 400px;
+  }
+}
 @media (min-width: 1024px) {
-  :root {
-    --h1-size: 36px;
-    --h1-lh: 48px;
-    --sec-size: 26px;
-    --sec-lh: 36px;
+  body {
+    --h1-size: var(--h1-size-lg);
+    --h1-lh: var(--h1-lh-lg);
+    --sec-size: var(--sec-size-lg);
+    --sec-lh: var(--sec-lh-lg);
+    --hero-h: 460px;
   }
 }
 
@@ -2099,10 +2512,20 @@ body:has(.actionbar) {
 
 /* — إيقاع الرئيسية: 14 بين البطاقات، و28 قبل كل قسم بعنوان — */
 .home-block {
-  margin-top: 14px;
+  --gap-top: 14px;
+  margin-top: var(--gap-top);
 }
 .home-sec {
-  margin-top: 28px;
+  --gap-top: 28px;
+  margin-top: var(--gap-top);
+}
+/* محتوى الرئيسية يبتعد عن حافة العمود بقدر --wire-inset: الهامش العادي في الفاتح، و48px في
+   الليلي ليمر سلك الصفحة. --pad-s يحمل هذا الهامش لتُحسب منه مواضع السلك وعقده. */
+main.home > .page,
+.hero-sheet-in {
+  --pad-s: var(--wire-inset);
+  position: relative;
+  padding-inline: var(--pad-s) var(--home-pad-end);
 }
 /* الطلب النشط وبطاقة «طلباتي»: تحت بعض، وجنب بعض على الكمبيوتر */
 .home-pair {
@@ -2151,9 +2574,12 @@ body:has(.actionbar) {
   align-items: center;
   gap: 8px;
   height: 44px;
-  padding-inline: 10px 16px;
+  padding-inline: var(--hero-logo-pad);
   border-radius: var(--r-pill);
   background: var(--hero-chip);
+  /* بلا حبة في الليلي يكبر الشعار قليلاً (الدرع 32px) من جهة بدايته */
+  transform: scale(var(--hero-logo-scale));
+  transform-origin: right center;
 }
 .hero-tools {
   display: flex;
@@ -2162,10 +2588,27 @@ body:has(.actionbar) {
 .hero-top .icon-btn {
   width: 44px;
   height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--hero-chip);
+  border: 1px solid var(--hero-btn-line);
+  border-radius: var(--hero-btn-r);
+  background: var(--hero-btn-bg);
   color: #ffffff;
+}
+/* الليلي: الصورة تذوب في لون الصفحة من فوق (تحت الشعار) ومن تحت (تحت العنوان) */
+.hero-fade {
+  display: var(--hero-fade);
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.hero-fade-top {
+  top: 0;
+  height: 120px;
+  background: linear-gradient(to bottom, rgb(15 24 34 / 0.88), rgb(15 24 34 / 0));
+}
+.hero-fade-bottom {
+  bottom: 0;
+  height: 170px;
+  background: linear-gradient(to bottom, rgb(15 24 34 / 0), rgb(15 24 34 / 0.9) 70%, var(--bg));
 }
 .hero-top .icon-btn:hover {
   background: rgb(16 26 36 / 0.96);
@@ -2174,9 +2617,10 @@ body:has(.actionbar) {
   position: relative;
   z-index: 2;
   margin-top: calc(-1 * var(--hero-lift));
-  padding-top: 26px;
+  padding-top: var(--hero-sheet-pad);
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-  background: var(--bg);
+  /* في الليلي بلا ورقة: العنوان فوق تدرّج الصورة مباشرة */
+  background: var(--hero-sheet-bg, var(--bg));
 }
 .hero-sheet-in {
   display: flex;
@@ -2198,18 +2642,12 @@ body:has(.actionbar) {
   color: var(--text-2);
 }
 @media (min-width: 768px) {
-  :root {
-    --hero-h: 400px;
-  }
   .hero-top-in {
     padding-inline: var(--gutter);
   }
 }
 /* الكمبيوتر: نفس الفكرة بعرض الحاوية — الصورة داخل عمود المحتوى بزوايا علوية، والرأس العلوي فوقها */
 @media (min-width: 1024px) {
-  :root {
-    --hero-h: 460px;
-  }
   .hero {
     width: 100%;
     max-width: calc(var(--page-max) + 2 * var(--gutter));
@@ -2217,14 +2655,295 @@ body:has(.actionbar) {
     padding: 20px var(--gutter) 0;
   }
   .hero-media {
-    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    border-radius: var(--hero-media-r) var(--hero-media-r) 0 0;
   }
   .hero-sheet {
-    padding-top: 30px;
+    padding-top: calc(var(--hero-sheet-pad) * 30 / 26);
   }
+  /* عمود الواجهة له هامشه؛ يبقى للنص ما يزيد عنه لمكان السلك (صفر في الفاتح) */
   .hero-sheet .page {
-    padding-inline: 0;
+    --pad-s: calc(var(--wire-inset) - var(--gutter));
+    padding-inline: var(--pad-s) 0;
   }
+}
+
+/*── سلك الصفحة (§4.14): للوضع الليلي في الرئيسية فقط، وزخرفي كله ──
+   خط رأسي 2px مركزه 23px من حافة العمود (المحتوى يبدأ بعد 48px). كل قسم يرسم قطعته من فوق
+   هامشه إلى آخره، فيتصل الخط بلا قياس. كهرماني متوهج من صاعقة العنوان إلى عقدة الطلب النشط،
+   ثم هادئ بعقدة عند كل عنوان قسم ووصلة لكل صف خدمة، وينتهي برمز الأرضي عند شريط الثقة.
+   يظهر بالرمز --wire (none في الفاتح)، ومواضعه من --pad-s (هامش بداية الحاوية). */
+main.home > .page::before,
+.hero-sheet-in::before,
+main.home > .home-pair::after {
+  content: "";
+  display: var(--wire);
+  position: absolute;
+  inset-inline-start: calc(var(--pad-s) - 26px);
+  top: calc(-1 * var(--gap-top, 0px));
+  bottom: 0;
+  width: 2px;
+  background: var(--wire-off);
+  pointer-events: none;
+}
+/* الجزء الحي: من العنوان، ثم «زرنا في المركز»، إلى عقدة الطلب النشط */
+.hero-sheet-in::before,
+main.home > .page.is-on::before,
+main.home > .home-pair::after {
+  background: var(--wire-on);
+  box-shadow: 0 0 10px rgb(242 179 60 / 0.6);
+}
+.hero-sheet-in::before {
+  top: 22px;
+}
+main.home > .home-pair::after {
+  bottom: auto;
+  height: calc(var(--gap-top) + 36px);
+}
+/* العقد */
+.wire-node {
+  display: var(--wire);
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.wire-bolt {
+  inset-inline-start: calc(var(--pad-s) - 36px);
+  top: 10px;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wire-on);
+  box-shadow: 0 0 0 5px rgb(242 179 60 / 0.2);
+  color: var(--live-ink);
+}
+/* display من --wire (block)، والتوسيط بـgrid حين يظهر */
+.wire-bolt svg {
+  display: block;
+  margin: 5px;
+  fill: currentColor;
+  stroke: none;
+}
+.wire-dot {
+  inset-inline-start: calc(var(--pad-s) - 31px);
+  top: 30px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--wire-on);
+}
+.wire-ring {
+  inset-inline-start: calc(var(--pad-s) - 32px);
+  top: 30px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wire-node);
+  border-radius: 50%;
+  background: var(--bg);
+}
+/* عقدة الطلب النشط: حلقة كهرمانية، ووصلتها الأفقية إلى البلوك، ونبضها حين يكون الطلب حياً */
+.journey-slot,
+.orders-strip {
+  --pad-s: 0px;
+}
+.journey-slot {
+  position: relative;
+}
+.wire-live {
+  inset-inline-start: -33px;
+  top: 28px;
+  width: 33px;
+  height: 16px;
+  /* الوصلة: 25px من الخط إلى حافة البلوك */
+  background: linear-gradient(var(--wire-on), var(--wire-on)) left center / 25px 2px no-repeat;
+}
+.wire-live::before,
+.wire-live::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 16px;
+  border-radius: 50%;
+}
+.wire-live::before {
+  background: var(--wire-on);
+  opacity: 0;
+}
+.wire-live::after {
+  border: 3px solid var(--wire-on);
+  background: var(--bg);
+}
+/* عقدة عنوان القسم */
+main.home .sec-title {
+  position: relative;
+}
+main.home .sec-title::before {
+  content: "";
+  display: var(--wire);
+  position: absolute;
+  inset-inline-start: -32px;
+  top: calc((var(--sec-lh) - 14px) / 2);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wire-node);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.keypkg-sec > .wire-ring {
+  top: 26px;
+}
+/* وصلة لكل صف خدمة: من الخط إلى حافة الصف، ونقطة على الخط */
+main.home .svc-board > li {
+  position: relative;
+}
+main.home .svc-board > li::before,
+main.home .svc-board > li::after {
+  content: "";
+  display: var(--wire);
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+main.home .svc-board > li::before {
+  inset-inline-start: -26px;
+  width: 25px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--wire-off);
+}
+main.home .svc-board > li::after {
+  inset-inline-start: -29px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--wire-node);
+}
+/* من الآيباد القائمة عمودان ثم ثلاثة: الوصلة لأول بطاقة في كل صف فقط */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  main.home .svc-board > li:nth-child(2n)::before,
+  main.home .svc-board > li:nth-child(2n)::after {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  main.home .svc-board > li:not(:nth-child(3n + 1))::before,
+  main.home .svc-board > li:not(:nth-child(3n + 1))::after {
+    display: none;
+  }
+  /* بطاقة «طلباتي» في العمود الثاني: عقدتها ليست على الخط */
+  .orders-strip > .wire-node {
+    display: none;
+  }
+}
+/* آخر السلك في الفوتر: قطعة من آخر الصفحة إلى رمز الأرضي عند شريط الثقة */
+.site-footer .wire-ground {
+  display: none;
+}
+body:has(main.home) .site-footer > .page {
+  --pad-s: var(--wire-inset);
+  position: relative;
+  padding-inline: var(--pad-s) var(--home-pad-end);
+}
+body:has(main.home) .site-footer > .page::before {
+  content: "";
+  display: var(--wire);
+  position: absolute;
+  inset-inline-start: calc(var(--pad-s) - 26px);
+  /* من فوق هامش آخر الصفحة (28px) إلى الرمز */
+  top: -28px;
+  height: 58px;
+  width: 2px;
+  background: var(--wire-off);
+}
+body:has(main.home) .site-footer .wire-ground {
+  display: var(--wire);
+  inset-inline-start: calc(var(--pad-s) - 34px);
+  top: 29px;
+  color: var(--wire-node);
+  background: var(--bg);
+}
+
+/*── الدائرة المطبوعة (§4.8، الليلي): نفس مراحل المسار بخط متعرج بزوايا 45° ──*/
+.road-art {
+  min-width: 0;
+}
+.road {
+  display: var(--road-straight);
+}
+.circuit {
+  display: var(--road-circuit);
+  width: 100%;
+  height: 56px;
+  overflow: visible;
+}
+.cx-base,
+.cx-over {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cx-base {
+  stroke: var(--road-line);
+}
+.cx-seg.done .cx-over {
+  stroke: var(--road-done);
+}
+/* الخط الساري: شرطات بلون --live نحو المرحلة التالية */
+.cx-seg.flow .cx-over {
+  stroke: var(--live);
+  stroke-dasharray: 5 4;
+  stroke-linecap: butt;
+}
+.cx-gap {
+  fill: var(--road-surface);
+}
+.cx-dot {
+  fill: var(--road-surface);
+  stroke: var(--road-stop);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cx-stop.done .cx-dot {
+  fill: var(--road-done);
+  stroke: var(--road-done);
+}
+.cx-stop.is-next .cx-dot {
+  stroke: var(--live);
+}
+.cx-stop.failed .cx-dot {
+  stroke-dasharray: 3 2.5;
+}
+/* هالة ثابتة حول المرحلة التالية؛ والنبض يحرّكها حين تُسمح الحركة */
+.cx-pulse {
+  fill: none;
+  stroke: var(--live);
+  stroke-width: 2;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.35);
+}
+/* المرحلة الحالية: قرص كهرماني وهالته، وفيه صاعقة */
+.cx-halo {
+  fill: var(--live);
+  opacity: 0.2;
+}
+.cx-disc {
+  fill: var(--live);
+}
+.cx-bolt {
+  color: var(--live-ink);
+}
+.cx-bolt svg {
+  fill: currentColor;
+  stroke: none;
+}
+.cx-mark {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* زر أيقونة عام: 44×44 */
@@ -2304,6 +3023,7 @@ body:has(.actionbar) {
   font-weight: 500;
   color: var(--head);
   text-align: center;
+  background: var(--visit-cell-bg);
 }
 /* من الآيباد: صف واحد — العنوان، ثم الخانتان، ثم «افتح الخريطة» */
 @media (min-width: 768px) {
@@ -2333,8 +3053,8 @@ body:has(.actionbar) {
 .run {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px;
+  gap: var(--run-gap);
+  padding: var(--run-pad);
   min-width: 0;
 }
 .run-top {
@@ -2349,7 +3069,7 @@ body:has(.actionbar) {
   font-size: 16px;
   line-height: 20px;
   letter-spacing: 0.04em;
-  color: var(--a-400);
+  color: var(--steel-code);
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -2365,8 +3085,8 @@ body:has(.actionbar) {
 .run-title {
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 21px;
-  line-height: 32px;
+  font-size: var(--run-title-size);
+  line-height: var(--run-title-lh);
   color: var(--head);
 }
 .run-vehicle {
@@ -2393,8 +3113,9 @@ body:has(.actionbar) {
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  padding-top: var(--run-foot-pad);
+  /* في الليلي بلا فاصل: العدّاد فوقه يحمل الفاصلين */
+  border-top: 1px solid var(--run-foot-rule, var(--line));
 }
 .run-others {
   font-size: 13px;
@@ -2449,12 +3170,16 @@ body:has(.actionbar) {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
+  padding: var(--cd-pad);
+  /* فاصلان فوق وتحت في الليلي فقط (السماكة صفر في الفاتح، فلا يتغير المقاس) */
+  border-block: var(--cd-rule-w) solid var(--line);
+  border-radius: var(--cd-r);
+  background: var(--cd-bg, var(--inset));
+  box-shadow: none;
 }
 .cd-row {
   display: flex;
-  align-items: center;
+  align-items: var(--cd-align);
   justify-content: space-between;
   gap: 12px;
 }
@@ -2489,7 +3214,7 @@ body:has(.actionbar) {
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;
-  color: var(--cd-fg, var(--head));
+  color: var(--cd-color, var(--head));
 }
 .cd-left {
   font-size: 12px;
@@ -2613,7 +3338,7 @@ body:has(.actionbar) {
 .road-label::after {
   content: attr(data-label);
   opacity: 0;
-  color: var(--head);
+  color: var(--road-label-on, var(--head));
   font-weight: 600;
 }
 .road-label.on::after {
@@ -2812,7 +3537,7 @@ html[data-motion="ok"] .journey-replay {
 .svc-board {
   display: grid;
   grid-template-columns: repeat(var(--svc-cols), minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--svc-gap);
   margin-top: 12px;
 }
 .svc-board > li {
@@ -2823,9 +3548,12 @@ html[data-motion="ok"] .journey-replay {
   flex: 1;
   display: grid;
   grid-template: var(--svc-tpl);
+  align-items: var(--svc-align, start);
   gap: 12px;
   min-height: var(--svc-min-h);
-  padding: 16px;
+  padding-block: var(--svc-pad-b);
+  padding-inline: var(--svc-pad-i);
+  border-radius: var(--r-row);
   color: inherit;
   transition: border-color 0.15s var(--ease);
 }
@@ -2848,6 +3576,12 @@ html[data-motion="ok"] .journey-replay {
   grid-area: go;
   color: var(--arrow);
 }
+.svc-go-diag {
+  display: var(--svc-go-diag);
+}
+.svc-go-chev {
+  display: var(--svc-go-chev);
+}
 .svc-name {
   font-weight: 600;
   font-size: 16px;
@@ -2862,6 +3596,11 @@ html[data-motion="ok"] .journey-replay {
 @media (min-width: 768px) {
   .svc-board {
     grid-template-columns: repeat(var(--svc-cols-md), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .svc-board {
+    grid-template-columns: repeat(var(--svc-cols-lg), minmax(0, 1fr));
   }
 }
 
@@ -2879,13 +3618,16 @@ html[data-motion="ok"] .journey-replay {
 .pkg-rail {
   display: flex;
   gap: 12px;
-  /* يمتد لحافتي الشاشة فيظهر جزء من البطاقة التالية، وهامش رأسي صغير لحلقة التركيز */
-  margin: 8px calc(-1 * var(--gutter)) 0;
-  padding: 4px var(--gutter);
+  /* يمتد لحافة الشاشة فيظهر جزء من البطاقة التالية، وهامش رأسي صغير لحلقة التركيز.
+     في الليلي لا يمتد من جهة البداية حتى لا يمر فوق سلك الصفحة (--rail-bleed-s). */
+  margin-block: 8px 0;
+  margin-inline: calc(-1 * var(--rail-bleed-s)) calc(-1 * var(--home-pad-end));
+  padding-block: 4px;
+  padding-inline: var(--rail-bleed-s) var(--home-pad-end);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
+  scroll-padding-inline: var(--rail-bleed-s) var(--home-pad-end);
   scrollbar-width: none;
 }
 .pkg-rail::-webkit-scrollbar {
@@ -2894,7 +3636,7 @@ html[data-motion="ok"] .journey-replay {
 .pkg-rail > li {
   flex: none;
   display: flex;
-  width: 236px;
+  width: var(--pkg-w);
   scroll-snap-align: start;
 }
 .pkg-card {
@@ -2915,8 +3657,8 @@ html[data-motion="ok"] .journey-replay {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 124px;
-  border-radius: 12px;
+  height: var(--pkg-media-h);
+  border-radius: var(--pkg-media-r);
   background: var(--surface);
   overflow: hidden;
 }
@@ -2977,8 +3719,12 @@ html[data-motion="ok"] .journey-replay {
   align-items: center;
   gap: 6px 8px;
 }
+/* في الليلي الشارة بحد بلا خلفية (رموز --price-tag-* يعرّفها الليلي فقط) */
 .pkg-amount-pending {
   min-height: 26px;
+  background: var(--price-tag-bg, var(--tag-accent-bg));
+  border-color: var(--price-tag-line, transparent);
+  color: var(--price-tag-fg, var(--tag-accent-fg));
 }
 .pkg-amount {
   font-size: 13px;
@@ -3010,7 +3756,8 @@ html[data-motion="ok"] .journey-replay {
   .pkg-rail {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 12px 0 0;
+    margin-block: 12px 0;
+    margin-inline: 0;
     padding: 0;
     overflow: visible;
     scroll-snap-type: none;
@@ -4312,6 +5059,49 @@ a.contact-row:hover {
     animation: road-flow 0.9s linear infinite;
   }
 
+  /* الدائرة المطبوعة (الليلي): سريان الشرطات 0.9s، ونبض المرحلة التالية وعقدة السلك 1.8s */
+  .circuit.is-live .cx-seg.flow .cx-over {
+    animation: cx-flow 0.9s linear infinite;
+  }
+  .circuit.is-live .cx-pulse,
+  .journey-slot.has-order .wire-live::before {
+    animation: live-pulse 1.8s ease-out infinite;
+  }
+  /* دخولها: الوصلات والمحطات تضيء متتالية، ثم يظهر قرص المرحلة الحالية (بدل سير الدرع) */
+  .circuit[data-motion="journey"] {
+    --road-step: 0.56s;
+  }
+  .circuit[data-motion="progress"] {
+    --road-step: 0.4s;
+  }
+  html[data-journey="play"] .circuit[data-motion]:not(.is-running) .cx-over,
+  html[data-journey="play"] .circuit[data-motion]:not(.is-running) .cx-pulse {
+    opacity: 0;
+  }
+  html[data-journey="play"] .circuit[data-motion]:not(.is-running) .cx-stop.done .cx-dot,
+  html[data-journey="play"] .circuit[data-motion]:not(.is-running) .cx-mark {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  .circuit.is-running[data-motion] .cx-seg.done .cx-over {
+    animation: journey-fade 0.3s linear both;
+    animation-delay: calc(var(--i) * var(--road-step));
+  }
+  .circuit.is-running[data-motion] .cx-stop.done .cx-dot,
+  .circuit.is-running[data-motion] .cx-mark {
+    animation: road-stop-in 0.36s var(--ease) both;
+    animation-delay: calc(var(--i) * var(--road-step));
+  }
+  .circuit.is-running[data-motion="progress"] .cx-seg.flow .cx-over {
+    animation:
+      journey-fade 0.3s var(--ease) both,
+      cx-flow 0.9s linear infinite;
+    animation-delay: calc(var(--c) * 0.4s), 0s;
+  }
+  .circuit.is-running[data-motion="progress"] .cx-pulse {
+    animation-delay: calc(var(--c) * 0.4s);
+  }
+
   /* التبديل إلى الطلب النشط في الخانة نفسها: تلاشٍ لا قفزة */
   .journey-slot.has-order > .journey-layer:first-child {
     transition:
@@ -4432,6 +5222,12 @@ a.contact-row:hover {
   100% {
     transform: scale(2.6);
     opacity: 0;
+  }
+}
+/* شرطات الدائرة المطبوعة تسري دورتين (18 = 2 × (5 + 4)) نحو المرحلة التالية */
+@keyframes cx-flow {
+  to {
+    stroke-dashoffset: -18;
   }
 }
 /* الشرطات تنزاح دورتين (16px) نحو المرحلة التالية — يساراً في العربية */
@@ -5935,6 +6731,7 @@ a.order-row:active {
   padding: 10px 14px;
   border-radius: var(--r-inner);
   background: var(--demo-bg);
+  box-shadow: inset 0 0 0 1px var(--demo-line);
   color: var(--demo-fg);
   font-size: 13px;
   line-height: 20px;
@@ -5973,6 +6770,7 @@ a.order-row:active {
   padding: 8px var(--gutter);
   border-radius: 0;
   background: none;
+  box-shadow: none;
 }
 
 /*── الرئيسية: «تخصصاتنا» وشريط المفاتيح ──*/
@@ -6037,7 +6835,7 @@ a.order-row:active {
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 22px 20px 20px;
+  padding: var(--keypkg-pad);
 }
 .keypkg > :not(.keypkg-art) {
   position: relative;
@@ -6661,9 +7459,9 @@ body:has(.cert-print) .site-header {
   color: var(--live);
 }
 .login-step.is-done .login-step-dot {
-  border-color: var(--btn-bg);
-  background: var(--btn-bg);
-  color: var(--btn-fg);
+  border-color: var(--step-done-bg, var(--btn-bg));
+  background: var(--step-done-bg, var(--btn-bg));
+  color: var(--step-done-fg, var(--btn-fg));
 }
 .login-step-line {
   flex: 1;
@@ -6672,7 +7470,7 @@ body:has(.cert-print) .site-header {
   background: var(--line-strong);
 }
 .login-step-line.is-done {
-  background: var(--btn-bg);
+  background: var(--step-done-bg, var(--btn-bg));
 }
 /* البطاقة: نفسها للخطوتين ولصفحة «أنت داخل» */
 .login-card {
@@ -6680,8 +7478,10 @@ body:has(.cert-print) .site-header {
   flex-direction: column;
   gap: 20px;
   margin-top: 16px;
-  padding: 24px 20px 20px;
+  padding: var(--login-card-pad);
+  border-color: var(--login-card-line);
   border-radius: 24px;
+  background: var(--login-card-bg);
 }
 .login-top {
   display: flex;
@@ -6690,13 +7490,19 @@ body:has(.cert-print) .site-header {
 }
 .login-head {
   display: flex;
-  align-items: center;
+  flex-direction: var(--login-head-dir);
+  align-items: var(--login-head-align);
   gap: 12px;
 }
 .login-ic {
+  display: var(--login-ic);
   width: 52px;
   height: 52px;
   border-radius: 16px;
+}
+/* الليلي: درع TD فوق العنوان بدل مربع الأيقونة */
+.login-shield {
+  display: var(--login-shield);
 }
 .login-head-text {
   flex: 1;
@@ -6707,14 +7513,14 @@ body:has(.cert-print) .site-header {
 .login-title {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 23px;
-  line-height: 32px;
+  font-size: var(--login-title-size);
+  line-height: var(--login-title-lh);
   color: var(--head);
   overflow-wrap: anywhere;
 }
 .login-sub {
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--login-sub-size);
+  line-height: var(--login-sub-lh);
   color: var(--text-2);
 }
 .login-fields {
@@ -6725,15 +7531,18 @@ body:has(.cert-print) .site-header {
 .login-num {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px;
+  justify-content: var(--login-num-justify);
+  gap: 14px;
+  padding: 0 var(--login-num-pad);
   border-radius: var(--r-inner);
+  /* في الليلي الرقم سطر عادي بلا خانة */
+  background: var(--login-num-bg);
+  box-shadow: none;
 }
 .login-num-value {
   font-family: var(--font-num);
   font-weight: 600;
-  font-size: 21px;
+  font-size: var(--login-num-size);
   line-height: 26px;
   letter-spacing: 0.04em;
   color: var(--head);
@@ -6757,24 +7566,82 @@ body:has(.cert-print) .site-header {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* خانات الكود: LTR، خانة لكل رقم */
+/* خانات الكود: LTR، خانة لكل رقم. الغلاف يحمل خط الدائرة الزخرفي في الليلي (--otp-wire). */
+.otp-wrap {
+  position: relative;
+  padding-inline: var(--otp-pad);
+}
+.otp-wire,
+.otp-node {
+  display: var(--otp-wire);
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+/* الخط: من العقدة الكهرمانية يساراً إلى عقدة الصاعقة يميناً */
+.otp-wire {
+  left: 8px;
+  right: 14px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--otp-line);
+}
+/* الجزء الكهرماني: حتى بداية أول خانة فارغة — 22px إلى أول خانة، ثم خانة وفراغها لكل رقم */
+.otp-wire-on {
+  right: auto;
+  width: calc(22px + var(--n) * (100% - 60px + var(--otp-gap)) / var(--len));
+  background: var(--live);
+  box-shadow: 0 0 10px rgb(242 179 60 / 0.6);
+}
+.otp-node-start {
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--live);
+}
+.otp-node-end {
+  right: 0;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--line-strong);
+}
+.otp-node-end svg {
+  display: block;
+  margin: 5px;
+  fill: currentColor;
+  stroke: none;
+}
+/* الكود صحيح: تضيء عقدة الصاعقة قبل الانتقال */
+.otp-wrap.is-ok .otp-node-end {
+  border-color: var(--live);
+  background: var(--live);
+  color: var(--live-ink);
+  box-shadow: 0 0 0 5px rgb(242 179 60 / 0.2);
+}
 .otp {
+  position: relative;
   display: grid;
-  gap: 10px;
+  gap: var(--otp-gap);
 }
 .otp-cell {
   width: 100%;
-  height: 66px;
+  height: var(--otp-h);
   padding: 0;
-  border: 1.5px solid var(--line-strong);
+  border: 1.5px solid var(--otp-line, var(--line-strong));
   border-radius: var(--r-field);
   background: var(--card);
   text-align: center;
   font-family: var(--font-num);
   font-weight: 600;
-  font-size: 32px;
+  font-size: var(--otp-size);
   color: var(--head);
-  caret-color: var(--live);
+  caret-color: var(--otp-caret, var(--live));
   transition:
     border-color 0.15s var(--ease),
     background-color 0.15s var(--ease),
@@ -6782,26 +7649,29 @@ body:has(.cert-print) .site-header {
 }
 /* المعبأة: خلفية --tile وحد أزرق فولاذي */
 .otp-cell.is-filled {
-  border-color: var(--ink-accent);
-  background: var(--tile);
+  border-color: var(--otp-fill-line, var(--ink-accent));
+  background: var(--otp-fill-bg, var(--tile));
+  box-shadow: var(--otp-fill-halo, none);
+  color: var(--otp-fill-fg, var(--head));
 }
 /* النشطة: حد 2px بلون --live (نصف البكسل الزائد ظل، فلا يتحرك شيء) وهالة */
 .otp-cell:focus-visible {
   outline: none;
-  border-color: var(--live);
+  border-color: var(--otp-focus-line, var(--live));
   background: var(--card);
-  box-shadow:
-    0 0 0 0.5px var(--live),
-    0 0 0 4px color-mix(in srgb, var(--live) 16%, transparent);
+  box-shadow: var(--otp-focus-halo, 0 0 0 0.5px var(--live), 0 0 0 4px color-mix(in srgb, var(--live) 16%, transparent));
+  color: var(--head);
 }
+/* في الليلي الكهرماني لون الخانة المعبأة، فالكود الخطأ بحد متقطع ليتميز عنها */
 .otp-cell[aria-invalid="true"] {
   border-color: var(--wait);
+  border-style: var(--otp-wrong-style, solid);
 }
 /* كود صحيح: حالة نجاح قصيرة بلون --ok قبل الانتقال */
 .otp.is-ok .otp-cell {
-  border-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 10%, var(--card));
-  color: var(--ok);
+  border-color: var(--otp-ok, var(--ok));
+  background: color-mix(in srgb, var(--otp-ok, var(--ok)) 10%, var(--card));
+  color: var(--otp-ok, var(--ok));
   box-shadow: none;
 }
 .login-resend {
@@ -6810,6 +7680,8 @@ body:has(.cert-print) .site-header {
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
+  /* في الليلي يأتي بعد زر التأكيد (--login-resend-order) */
+  order: var(--login-resend-order);
   margin-block: -12px;
   font-size: 13px;
   line-height: 20px;
@@ -7436,8 +8308,10 @@ body:has(.cert-print) .site-header {
   color: var(--muted);
   text-align: center;
 }
+/* يوم الإجازة: اسمه نص يُقرأ، فيبقى بتباين كامل ويتميز بخط تحته بدل البهتان */
 .cal-grid th.is-closed {
-  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
 }
 .cal-grid td {
   padding: 0;

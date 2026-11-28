@@ -7,6 +7,7 @@ import { signOut } from "@/lib/demo/auth";
 import { useDemoUser } from "@/lib/demo/hooks";
 import { useHydrated } from "@/lib/local-store";
 import { LoginPanel } from "./LoginPanel";
+import { LoginMark } from "./LoginMark";
 
 /** مسار داخلي آمن للرجوع بعد الدخول — لا روابط خارجية */
 export function safeNext(next: string | undefined): string {
@@ -24,9 +25,7 @@ export function LoginScreen({ next }: { next?: string }) {
     return (
       <div className="card login-card login-in">
         <div className="login-head">
-          <span className="tile-ic login-ic">
-            <Icon name="user" size={26} strokeWidth={1.75} />
-          </span>
+          <LoginMark icon="user" />
           <div className="login-head-text">
             <h1 className="login-title">أنت داخل باسم {user.name}</h1>
             <p className="login-sub">

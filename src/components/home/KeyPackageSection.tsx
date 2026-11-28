@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { LivePrice } from "@/components/ui/LivePrice";
 import { keyPackagePriceKey, type KeyPackageRow } from "@/lib/data/keys";
+import { WireNode } from "./WireNode";
 
 /** رسمة مفتاحين خطية خافتة في طرف البلوك — زخرفية، لا تلمس النص */
 function KeysArt() {
@@ -40,7 +41,8 @@ function KeysArt() {
  */
 export function KeyPackageSection({ pkg }: { pkg: KeyPackageRow }) {
   return (
-    <section className="page home-sec" aria-labelledby="keypkg-title">
+    <section className="page home-sec keypkg-sec" aria-labelledby="keypkg-title">
+      <WireNode kind="ring" />
       <div className="steel block keypkg" data-reveal>
         <KeysArt />
         <p className="keypkg-kicker">متجر المفاتيح</p>

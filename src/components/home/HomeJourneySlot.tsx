@@ -4,6 +4,7 @@ import { useMyRequests } from "@/lib/demo/hooks";
 import { isActive } from "@/lib/demo/stages";
 import { ActiveRequest } from "./ActiveRequest";
 import { RoadJourney } from "./RoadJourney";
+import { WireNode } from "./WireNode";
 
 /**
  * خانة واحدة تحت شريط «زرنا في المركز»: الطلب النشط لا يُعرف على الخادم (بيانات الجهاز)،
@@ -24,6 +25,8 @@ export function HomeJourneySlot() {
           <ActiveRequest />
         </div>
       )}
+      {/* عقدة السلك (الليلي): آخر الجزء الكهرماني، وتنبض والطلب حي. بعد الطبقتين حتى تبقى الأولى :first-child */}
+      <WireNode kind="live" />
     </div>
   );
 }

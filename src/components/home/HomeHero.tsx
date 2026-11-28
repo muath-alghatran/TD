@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { UserMenu } from "@/components/shell/UserMenu";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER, FACADE_FOCUS_HOME, FACADE_PHOTO } from "@/lib/center-info";
+import { WireNode } from "./WireNode";
 
 /**
  * الواجهة (docs/brief-v1.2.md §4.4): صورة المركز بألوانها الحقيقية، وتحتها «ورقة» بلون الصفحة
@@ -25,6 +26,9 @@ export function HomeHero() {
             fetchPriority="high"
             style={{ objectFit: "cover", objectPosition: FACADE_FOCUS_HOME }}
           />
+          {/* الليلي: الصورة تتدرّج من فوق ومن تحت إلى لون الصفحة (--hero-fade) */}
+          <span className="hero-fade hero-fade-top" aria-hidden="true" />
+          <span className="hero-fade hero-fade-bottom" aria-hidden="true" />
         </div>
 
         <div className="hero-top">
@@ -43,6 +47,7 @@ export function HomeHero() {
 
       <div className="hero-sheet">
         <div className="page hero-sheet-in">
+          <WireNode kind="bolt" />
           <h1 className="hero-title">{CENTER.headline}</h1>
           <p className="hero-sub">{CENTER.specialty}</p>
           <Link href="/about" className="sec-link hero-about">

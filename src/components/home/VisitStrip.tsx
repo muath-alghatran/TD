@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteRow } from "@/lib/data/site";
 import { openDaysLabel, periodRange } from "@/lib/hours";
+import { WireNode } from "./WireNode";
 
 /**
  * «زرنا في المركز» (§4.5): بطاقة بعرض المحتوى، وكلها رابط واحد للخريطة — مربع الأيقونة والعنوان
@@ -9,7 +10,8 @@ import { openDaysLabel, periodRange } from "@/lib/hours";
  */
 export function VisitStrip({ site }: { site: SiteRow }) {
   return (
-    <section className="page home-block" aria-label="زرنا في المركز">
+    <section className="page home-block is-on" aria-label="زرنا في المركز">
+      <WireNode kind="dot" />
       <a href={site.map_url} target="_blank" rel="noopener noreferrer" className="card visit">
         <span className="visit-row">
           <span className="tile-ic">

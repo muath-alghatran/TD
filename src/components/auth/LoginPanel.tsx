@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { LoginMark } from "./LoginMark";
 import { DEMO_CODE, isValidCode, isValidName, isValidPhone, normalizePhone, signIn } from "@/lib/demo/auth";
 import type { DemoUser } from "@/lib/demo/types";
 import { useNowSeconds } from "@/lib/use-now";
@@ -160,9 +161,7 @@ export function LoginPanel({
       {step === "phone" ? (
         <form className="card login-card" onSubmit={sendCode} noValidate>
           <div className="login-head">
-            <span className="tile-ic login-ic">
-              <Icon name="user" size={26} strokeWidth={1.75} />
-            </span>
+            <LoginMark icon="user" />
             <div className="login-head-text">
               <Heading className="login-title">ادخل برقم جوالك</Heading>
               {intro && <p className="login-sub">{intro}</p>}
@@ -230,9 +229,7 @@ export function LoginPanel({
         >
           <div className="login-top">
             <div className="login-head">
-              <span className="tile-ic login-ic">
-                <Icon name="messageCheck" size={26} strokeWidth={1.75} />
-              </span>
+              <LoginMark icon="messageCheck" />
               <div className="login-head-text">
                 <Heading className="login-title">أدخل كود التحقق</Heading>
                 <p className="login-sub" role="status">
