@@ -106,6 +106,7 @@ export function AdminDashboard({
         <div className="adm-role">
           <Choice<DemoRole>
             legend="الدور"
+            name="role"
             variant="seg"
             value={role}
             onChange={(r) => void setRole(r)}

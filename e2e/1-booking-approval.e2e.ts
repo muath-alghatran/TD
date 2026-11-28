@@ -22,6 +22,9 @@ test("دخول تجريبي، ثم حجز على التقويم، ثم اعتم�
   await expect(customer.locator(".cal-day.is-closed").first()).toBeVisible();
   await customer.getByRole("button", { name: "الشهر السابق" }).click();
   await expect(customer.getByRole("button", { name: "الشهر السابق" })).toBeDisabled();
+  // الحجز يبدأ من الغد: يوم اليوم معطّل، وتحت التقويم رابط واتساب لموعد اليوم
+  await expect(customer.locator(".cal-day.is-today")).toHaveAttribute("aria-disabled", "true");
+  await expect(customer.getByRole("link", { name: "موعد اليوم؟ كلّمنا على واتساب" })).toBeVisible();
   await customer.locator('.cal-day:not([aria-disabled="true"])').first().click();
   // الفترة ثم الوقت: أول خيار متاح (الضغط على البطاقة الظاهرة، والراديو نفسه مخفي بصرياً)
   await customer.locator('fieldset:has(> legend:text-is("الفترة")) .choice-opt:not(.is-disabled)').first().click();
@@ -34,7 +37,7 @@ test("دخول تجريبي، ثم حجز على التقويم، ثم اعتم�
   await expect(customer.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
 
   await customer.goto("/orders");
-  const status = customer.locator(".order-row .tag").first();
+  const status = customer.locator(".order-row .live-badge").first();
   await expect(status).toHaveText("تحت المراجعة");
 
   // اللوحة في نافذة ثانية: اعتماد بمبلغ كامل وإرسال على واتساب

@@ -102,6 +102,7 @@ export function ApproveForm({
       <div className="form-block" style={{ marginTop: 12 }}>
         <Choice<PaymentType>
           legend="نوع المبلغ"
+            name="payment_type"
           variant="seg"
           value={payment}
           onChange={setPayment}

@@ -1,6 +1,7 @@
 /**
  * منطق تقويم الحجز — دوال نقية تُختبر: شبكة الشهر من السبت إلى الجمعة، ونافذة الأشهر
- * الثلاثة من اليوم، والأيام المغلقة (الجمعة)، والمواعيد الماضية في يوم اليوم.
+ * الثلاثة من اليوم، والأيام المغلقة (الجمعة)، وأول يوم يُحجز (الغد حسب min_lead_days)،
+ * والمواعيد الماضية في يوم اليوم إن سُمح بحجزه.
  */
 import type { BookingPeriodRow, BookingRulesRow } from "@/data/booking";
 
@@ -76,13 +77,26 @@ export function weekdayHeaders(weekStartsOn: number): { name: string; short: str
   });
 }
 
-export type DayState = "open" | "closed" | "past" | "beyond";
+export type DayState = "open" | "closed" | "past" | "soon" | "beyond";
 
-/** حالة يوم في التقويم: مفتوح، أو مغلق (الجمعة)، أو مضى، أو بعد نافذة الحجز */
-export function dayState(d: Date, rules: Pick<BookingRulesRow, "closed_weekdays">, window: BookingWindow): DayState {
+/** نفس اليوم بعد n يوماً */
+export function addDays(d: Date, n: number): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+
+/**
+ * حالة يوم في التقويم: مفتوح، أو مغلق (الجمعة)، أو مضى، أو قريب (اليوم وما قبل أول يوم يُحجز
+ * حسب min_lead_days)، أو بعد نافذة الحجز.
+ */
+export function dayState(
+  d: Date,
+  rules: Pick<BookingRulesRow, "closed_weekdays"> & Partial<Pick<BookingRulesRow, "min_lead_days">>,
+  window: BookingWindow,
+): DayState {
   const day = startOfDay(d);
   if (day < window.start) return "past";
   if (day > window.end) return "beyond";
+  if (day < addDays(window.start, rules.min_lead_days ?? 0)) return "soon";
   if (rules.closed_weekdays.includes(day.getDay())) return "closed";
   return "open";
 }

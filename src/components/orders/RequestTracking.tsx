@@ -7,13 +7,15 @@ import { AppBar } from "@/components/shell/AppBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
-import { CUSTOMER_STAGE_LABEL, KIND_LABEL, PAYMENT_TYPE_NAME, requestProgress } from "@/lib/demo/stages";
+import { KIND_LABEL, PAYMENT_TYPE_NAME, isActive, requestProgress } from "@/lib/demo/stages";
 import type { RequestRow, RequestStage } from "@/lib/demo/types";
 import { formatClock, formatShortDate } from "@/lib/format";
 import { formatSar } from "@/lib/money";
 import { slotLabel } from "@/lib/request-format";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
+import { PromiseCountdown } from "./PromiseCountdown";
 import { RoadTrack } from "./RoadTrack";
+import { StatusBadge } from "./StatusBadge";
 
 const STAGE_NOTE: Partial<Record<RequestStage, string>> = {
   requested: "طلبك عندنا تحت المراجعة. خلال ١٢ ساعة كحد أقصى يوصلك على واتساب التأكيد والمبلغ، كامل أو عربون، ورابط الدفع.",
@@ -44,36 +46,33 @@ export function RequestTracking({ request }: { request: RequestRow }) {
 
   return (
     <>
-      <AppBar title="تتبع الطلب" backHref="/orders" trailing={<span className="appbar-meta">{request.code}</span>} />
+      <AppBar title="تتبع الطلب" backHref="/orders" titleAs="div" trailing={<span className="appbar-meta">{request.code}</span>} />
       <DemoBanner>الحالات يغيّرها المشرف من لوحة التحكم</DemoBanner>
       <main className="screen has-actionbar">
         <div className="page narrow">
           <div className="job-head">
-            <span className="box-ic">
-              <Icon name={request.kind === "keys" ? "key" : request.kind === "tow" ? "truck" : "car"} size={24} />
+            <span className="tile-ic">
+              <Icon name={request.kind === "keys" ? "key" : request.kind === "tow" ? "truck" : "car"} size={22} strokeWidth={1.75} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h1 className="t-disp" style={{ fontSize: 18, lineHeight: 1.3 }}>
-                {request.service_label}
-              </h1>
-              <div style={{ fontSize: 13, color: "var(--muted)" }}>
+              <h1 className="job-title">{request.service_label}</h1>
+              <div className="job-sub">
                 {KIND_LABEL[request.kind]} لسيارة {request.vehicle_label}
               </div>
-            </div>
-            <span className={request.stage === "cancelled" ? "tag tag-dashed" : request.stage === "delivered" ? "tag tag-neutral" : "tag tag-accent"}>
-              {CUSTOMER_STAGE_LABEL[request.stage]}
-            </span>
+            </div>{" "}
+            <StatusBadge stage={request.stage} />
           </div>
 
           <section className="steel block track-road" aria-label="مرحلة الطلب">
             <p className="track-now">{request.stage === "cancelled" ? (request.cancel_reason ?? "أُلغي الطلب") : STAGE_NOTE[request.stage]}</p>
-            <RoadTrack stages={progress.stages} currentIndex={progress.currentIndex} delivered={progress.delivered} />
+            {request.stage === "requested" && <PromiseCountdown createdAt={request.created_at} />}
+            <RoadTrack stages={progress.stages} currentIndex={progress.currentIndex} delivered={progress.delivered} live={isActive(request)} />
           </section>
 
           {approved && (
             <section className="card approved" aria-labelledby="approved-title">
               <h2 id="approved-title" className="approved-title">
-                <Icon name="badgeCheck" size={20} />
+                <Icon name="circleCheck" size={20} strokeWidth={2} />
                 معتمد
               </h2>
               <dl className="approved-grid">
@@ -108,7 +107,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
           )}
 
 
-          <h2 className="sec-title" style={{ marginTop: 26 }}>
+          <h2 className="sec-title" style={{ marginTop: 28 }}>
             مراحل الطلب
           </h2>
           <ol className="timeline">
@@ -140,7 +139,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
           </ol>
 
           <section className="card req-details" aria-labelledby="details-title">
-            <h2 id="details-title" className="t-disp" style={{ fontSize: 16 }}>
+            <h2 id="details-title" className="req-details-title">
               تفاصيل الطلب
             </h2>
             <dl>

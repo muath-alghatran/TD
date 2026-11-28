@@ -118,6 +118,7 @@ export function KeysOrderForm({
         <div className="form-block">
           <Choice<KeyTypeChoice>
             legend="نوع المفتاح"
+            name="key_type"
             value={keyType}
             onChange={setKeyType}
             variant="cards"
@@ -136,6 +137,7 @@ export function KeysOrderForm({
         <div className="form-block">
           <Choice<KeyFulfillmentRow["key"]>
             legend="طريقة الاستلام"
+            name="pickup"
             value={method}
             onChange={setMethod}
             variant="cards"

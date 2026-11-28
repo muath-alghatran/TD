@@ -9,7 +9,8 @@ import { Icon } from "@/components/ui/Icon";
 export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
     <>
-      <AppBar title={title} />
+      {/* عنوان الصفحة h1 داخل المقال، فعنوان الرأس نص عادي: h1 واحد فقط */}
+      <AppBar title={title} titleAs="div" />
       <main className="screen">
         <article className="page narrow policy">
           <p className="policy-draft" role="note">

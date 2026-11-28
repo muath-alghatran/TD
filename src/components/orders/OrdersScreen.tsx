@@ -5,47 +5,55 @@ import { loginHref } from "@/components/shell/UserMenu";
 import { Icon } from "@/components/ui/Icon";
 import { signOut } from "@/lib/demo/auth";
 import { useDemoUser, useMyRequests } from "@/lib/demo/hooks";
-import { CUSTOMER_STAGE_LABEL, KIND_LABEL, requestProgress } from "@/lib/demo/stages";
+import { KIND_LABEL, isActive, requestProgress } from "@/lib/demo/stages";
 import type { RequestRow } from "@/lib/demo/types";
 import { dayWord, formatDayDate, formatPrice } from "@/lib/format";
 import { findOrderVehicle, vehicleLabel } from "@/lib/garage";
 import { useGaragedVehicles, useHydrated, useLocalOrders } from "@/lib/local-store";
 import { orderDaysLabel, orderProgress } from "@/lib/order-progress";
 import { orderCode } from "@/lib/orders";
-import { amountLabel, requestWhen } from "@/lib/request-format";
-import { StageBar } from "./RoadTrack";
-
-function tagClass(r: RequestRow): string {
-  if (r.stage === "cancelled") return "tag tag-dashed";
-  if (r.stage === "delivered") return "tag tag-neutral";
-  return "tag tag-accent";
-}
+import { amountLabel, requestWhen, slotLabel } from "@/lib/request-format";
+import { PromiseCountdown } from "./PromiseCountdown";
+import { RoadTrack, StageBar } from "./RoadTrack";
+import { StatusBadge } from "./StatusBadge";
 
 function RequestRowLink({ request }: { request: RequestRow }) {
   const progress = requestProgress(request);
   const amount = amountLabel(request);
+  const active = isActive(request);
+  // «تحت المراجعة»: العدّاد يحمل وعد الرد، فيبقى من السطر الموعد المطلوب إن وُجد
+  const requestedSlot = request.stage === "requested" ? slotLabel(request.slot_date, request.slot_time) : null;
+  const note =
+    request.stage === "cancelled"
+      ? (request.cancel_reason ?? "أُلغي الطلب")
+      : request.stage === "requested"
+        ? requestedSlot
+          ? `طلبت موعد ${requestedSlot}`
+          : ""
+        : requestWhen(request);
   return (
     <Link href={`/orders/${request.id}`} className="order-row">
       <div className="order-top">
         <div style={{ minWidth: 0 }}>
           <div className="order-name">{request.service_label}</div>
           <div className="order-sub">
-            <span className="t-data" style={{ fontSize: 12 }}>
+            <span className="t-data" translate="no">
               {request.code}
             </span>
             {"، "}
             {KIND_LABEL[request.kind]} لسيارة {request.vehicle_label}
           </div>
+        </div>{" "}
+        <StatusBadge stage={request.stage} />
+      </div>
+      {/* العدّاد والطلب «تحت المراجعة» فقط؛ وباقي المراحل على سطر الموعد تحت المسار */}
+      {request.stage === "requested" && <PromiseCountdown createdAt={request.created_at} />}
+      <RoadTrack stages={progress.stages} currentIndex={progress.currentIndex} delivered={progress.delivered} live={active} />
+      {(note || amount) && (
+        <div className="order-foot">
+          <span>{note}</span> {amount && <span className="order-amount">{amount}</span>}
         </div>
-        <span className={tagClass(request)}>{CUSTOMER_STAGE_LABEL[request.stage]}</span>
-      </div>
-      <StageBar stages={progress.stages} />
-      <div className="flex items-center justify-between gap-3" style={{ marginTop: 10, fontSize: 12.5 }}>
-        <span style={{ color: "var(--muted)" }}>
-          {request.stage === "cancelled" ? (request.cancel_reason ?? "أُلغي الطلب") : requestWhen(request)}
-        </span>
-        {amount && <span style={{ fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>{amount}</span>}
-      </div>
+      )}
     </Link>
   );
 }
@@ -67,40 +75,34 @@ export function OrdersScreen() {
     <>
       {!user ? (
         <div className="card empty" style={{ marginTop: 20 }}>
-          <span className="box-ic">
-            <Icon name="user" size={22} />
+          <span className="tile-ic">
+            <Icon name="user" size={22} strokeWidth={1.75} />
           </span>
-          <div className="t-disp" style={{ fontSize: 19 }}>
-            سجّل دخولك وتشوف طلباتك
-          </div>
+          <h2 className="empty-title">سجّل دخولك وتشوف طلباتك</h2>
           <p>طلباتك مربوطة برقم جوالك، وتتابع كل طلب هنا من «تحت المراجعة» لين التسليم.</p>
-          <Link href={loginHref("/orders")} className="btn btn-primary">
-            <Icon name="user" size={18} />
+          <Link href={loginHref("/orders")} className="btn btn-primary btn-lg">
             دخول برقم الجوال
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </Link>
         </div>
       ) : requests.length === 0 ? (
         <div className="card empty" style={{ marginTop: 20 }}>
-          <span className="box-ic">
-            <Icon name="package" size={22} />
+          <span className="tile-ic">
+            <Icon name="package" size={22} strokeWidth={1.75} />
           </span>
-          <div className="t-disp" style={{ fontSize: 19 }}>
-            ما عندك طلبات بعد
-          </div>
+          <h2 className="empty-title">ما عندك طلبات بعد</h2>
           <p>احجز موعد، أو اطلب مفتاحك، وتابع طلبك هنا خطوة بخطوة.</p>
           <div className="flex flex-wrap justify-center gap-2.5">
             <Link href="/booking" className="btn btn-primary">
-              <Icon name="calendarCheck" size={18} />
               احجز موعد
             </Link>
             <Link href="/keys" className="btn btn-secondary">
-              <Icon name="key" size={18} />
               اطلب مفتاحك
             </Link>
           </div>
         </div>
       ) : (
-        <div className="card orders-list" style={{ marginTop: 20 }}>
+        <div className="orders-list" style={{ marginTop: 20 }}>
           {requests.map((r) => (
             <RequestRowLink key={r.id} request={r} />
           ))}
@@ -121,7 +123,7 @@ export function OrdersScreen() {
           <h2 id="legacy-title" className="sec-title">
             طلبات قطع سابقة على هذا الجهاز
           </h2>
-          <div className="card" style={{ marginTop: 12 }}>
+          <div className="orders-list" style={{ marginTop: 12 }}>
             {[...legacy]
               .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
               .map((order) => {
@@ -133,7 +135,7 @@ export function OrdersScreen() {
                       <div style={{ minWidth: 0 }}>
                         <div className="order-name">{order.partName}</div>
                         <div className="order-sub">
-                          <span className="t-data" style={{ fontSize: 12 }}>
+                          <span className="t-data" translate="no">
                             {orderCode(order.id)}
                           </span>
                           {"، "}
@@ -145,8 +147,8 @@ export function OrdersScreen() {
                       </span>
                     </div>
                     <StageBar stages={progress.stages} />
-                    <div className="flex items-center justify-between gap-3" style={{ marginTop: 10, fontSize: 12.5 }}>
-                      <span style={{ color: "var(--muted)" }}>
+                    <div className="order-foot">
+                      <span>
                         {progress.failed
                           ? "سجّلناها ونبلغك فور توفرها"
                           : progress.delivered
@@ -156,7 +158,7 @@ export function OrdersScreen() {
                               : `خلال ${orderDaysLabel(order)} من الدفع`}
                       </span>
                       {!order.pricePending && (
-                        <span style={{ fontSize: 13, fontWeight: 600 }}>
+                        <span className="order-amount">
                           <span className="t-data">{formatPrice(order.totalPrice)}</span> ر.س
                         </span>
                       )}

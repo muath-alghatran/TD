@@ -81,8 +81,8 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
       <main className="screen has-actionbar">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-        <section className="steel pkg-hero" aria-labelledby="pkg-title">
-          <div className="page narrow">
+        <div className="page narrow">
+          <section className="steel block pkg-hero" aria-labelledby="pkg-title">
             {photo ? (
               <figure className="pkg-hero-photo">
                 <Image
@@ -105,8 +105,8 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
               {offer.brand_ar} {offer.model_ar}، موديلات {years}
             </p>
             <p className="pkg-hero-incl">{content.includesLine}</p>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <div className="page narrow">
           <div style={{ marginTop: 22 }}>

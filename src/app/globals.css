@@ -156,6 +156,7 @@
   --road-stop: var(--line-strong);
   --road-done: var(--ink-accent);
   --road-label: var(--muted);
+  --road-surface: var(--card);
 
   /* — الخطوط (next/font يحمّلها في layout.tsx) —
      متغير next/font يحمل مع كل خط وجهاً بديلاً («… Fallback» = Arial المحلي) يغطي كل الحروف،
@@ -482,6 +483,7 @@ img {
   --road-stop: var(--steel-stop);
   --road-done: var(--a-400);
   --road-label: var(--a-400);
+  --road-surface: var(--steel-bg);
   background: var(--bg);
   color: var(--fg);
 }
@@ -1411,24 +1413,30 @@ select:focus-visible,
 }
 .lay {
   flex: none;
-  padding: 8px 14px;
-  border: 1px solid var(--divider);
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-2);
-  background: transparent;
+  color: var(--head);
+  background: var(--card);
   white-space: nowrap;
-  transition: 0.15s var(--ease);
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
 }
 .lay[aria-pressed="true"],
 .lay[aria-current="page"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 .lay:hover:not([aria-pressed="true"]):not([aria-current="page"]) {
-  border-color: var(--accent);
-  color: var(--fg);
+  border-color: var(--line-strong);
 }
 
 .key {
@@ -2504,11 +2512,11 @@ body:has(.actionbar) {
   background: var(--road-done);
 }
 .road-stop.next {
-  background: var(--bg);
+  background: var(--road-surface);
   border: 2px solid var(--road-stop);
 }
 .road-stop.failed {
-  background: var(--bg);
+  background: var(--road-surface);
   border: 2px dashed var(--road-stop);
 }
 .road-stop.is-next {
@@ -2962,7 +2970,8 @@ html[data-motion="ok"] .journey-replay {
 
 /* صفحة الباقة: الرأس حقل فولاذي فيه الرسم بخط المخطط */
 .pkg-hero {
-  padding-block: 20px 24px;
+  margin-top: 8px;
+  padding: 20px 20px 22px;
 }
 .pkg-hero-art {
   stroke-width: 2px;
@@ -2976,14 +2985,17 @@ html[data-motion="ok"] .journey-replay {
 .pkg-hero-photo {
   position: relative;
   aspect-ratio: 16 / 9;
-  margin-top: 14px;
+  margin: 0 0 12px;
+  overflow: hidden;
+  border-radius: 14px;
 }
 .pkg-title {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(26px, 7vw, 32px);
-  line-height: 1.25;
+  font-size: var(--h1-size);
+  line-height: var(--h1-lh);
   margin-top: 8px;
+  text-wrap: balance;
 }
 .pkg-hero-sub {
   font-size: 14px;
@@ -3051,7 +3063,7 @@ html[data-motion="ok"] .journey-replay {
 .note-line svg {
   flex: none;
   margin-top: 2px;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 
 /* بطاقة مركبة في كراجي */
@@ -3196,17 +3208,24 @@ html[data-motion="ok"] .journey-replay {
 /*═══════════════════════════════════════════════════════════════
   طلباتي وتتبع الطلب
 ═══════════════════════════════════════════════════════════════*/
+/* «طلباتي»: كل طلب بطاقة كلها رابط — الشارة، والعدّاد أو سطر الموعد، والمسار (§5) */
+.orders-list {
+  display: grid;
+  gap: 12px;
+}
 .order-row {
-  display: block;
-  padding: 14px;
-  color: var(--fg);
-  transition: background-color 0.15s var(--ease);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: inherit;
+  transition: border-color 0.15s var(--ease);
 }
 .order-row:hover {
-  background: var(--tint);
-}
-.order-row + .order-row {
-  border-top: 1px solid var(--divider);
+  border-color: var(--line-strong);
 }
 .order-top {
   display: flex;
@@ -3215,41 +3234,71 @@ html[data-motion="ok"] .journey-replay {
   gap: 12px;
 }
 .order-name {
-  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--fg);
+  overflow-wrap: anywhere;
 }
 .order-sub {
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--muted);
-  margin-top: 2px;
 }
+.order-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.order-amount {
+  flex: none;
+  font-weight: 600;
+  color: var(--head);
+  white-space: nowrap;
+}
+/* شريط المراحل المختصر — لطلبات القطع السابقة */
 .progress-6 {
   display: grid;
   gap: 4px;
-  margin-top: 12px;
 }
 .progress-6 i {
   height: 4px;
-  background: var(--hair);
+  border-radius: 2px;
+  background: var(--line);
 }
 .progress-6 i.done {
-  background: var(--accent);
+  background: var(--ink-accent);
 }
 .progress-6 i.current {
-  background: linear-gradient(to left, var(--accent) 55%, var(--hair) 55%);
+  background: linear-gradient(to left, var(--ink-accent) 55%, var(--line) 55%);
 }
 .progress-6 i.failed {
   background: var(--spec);
 }
 
-/* ترويسة الطلب */
+/* ترويسة الطلب في صفحة التتبع */
 .job-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 16px;
+}
+.job-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--head);
+  overflow-wrap: anywhere;
+}
+.job-sub {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
 }
 /* خلايا الوعد: الطلب · الموعد المحسوب · المتبقي */
 .promise-cells {
@@ -3261,10 +3310,10 @@ html[data-motion="ok"] .journey-replay {
   min-width: 0;
 }
 .promise-cells > div + div {
-  border-inline-start: 1px solid var(--divider);
+  border-inline-start: 1px solid var(--line);
 }
 .cell-k {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .cell-v {
@@ -3283,7 +3332,7 @@ html[data-motion="ok"] .journey-replay {
   color: var(--ink-accent);
 }
 .cell-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -3291,13 +3340,13 @@ html[data-motion="ok"] .journey-replay {
 /* كيف حسبنا الموعد: شريط مقسوم بمدة كل جزء */
 .calc {
   padding: 12px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--line);
 }
 .calc-hd {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .calc-bar {
   display: flex;
@@ -3307,6 +3356,7 @@ html[data-motion="ok"] .journey-replay {
 }
 .calc-bar i {
   min-width: 18px;
+  border-radius: 4px;
   background: var(--accent);
 }
 .calc-bar i.part {
@@ -3321,7 +3371,7 @@ html[data-motion="ok"] .journey-replay {
   display: flex;
   gap: 3px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -3329,13 +3379,17 @@ html[data-motion="ok"] .journey-replay {
   min-width: 18px;
 }
 
-/* مراحل العمل عمودياً (1a) */
+/* مراحل الطلب عمودياً: بطاقة، والمرحلة الحالية بلون الحالة الحية */
 .timeline {
-  margin-top: 16px;
+  margin-top: 12px;
+  padding: 18px 16px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
 }
 .tl-row {
   display: grid;
-  grid-template-columns: 22px 1fr;
+  grid-template-columns: 24px 1fr;
   column-gap: 12px;
 }
 .tl-rail {
@@ -3344,43 +3398,44 @@ html[data-motion="ok"] .journey-replay {
   align-items: center;
 }
 .tl-node {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex: none;
   display: grid;
   place-items: center;
+  border-radius: 50%;
 }
 .tl-node.done {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
 }
 .tl-node.current {
-  border: 1.5px solid var(--accent);
+  border: 2px solid var(--live);
 }
 .tl-node.current::after {
   content: "";
   width: 10px;
   height: 10px;
-  background: var(--accent);
+  border-radius: 50%;
+  background: var(--live);
 }
 .tl-node.next {
-  border: 1px dashed var(--dash);
+  border: 2px solid var(--line-strong);
 }
 .tl-node.failed {
-  border: 1.5px solid var(--spec);
+  border: 2px solid var(--spec);
   color: var(--spec);
 }
 .tl-line {
   flex: 1;
-  width: 1px;
+  width: 2px;
   min-height: 12px;
-  background: var(--accent);
+  border-radius: 1px;
+  background: var(--btn-bg);
   transform-origin: top;
 }
 .tl-line.dashed {
-  width: 0;
-  background: none;
-  border-inline-start: 1px dashed var(--dash);
+  background: var(--line-strong);
 }
 .tl-body {
   padding-bottom: 20px;
@@ -3396,22 +3451,23 @@ html[data-motion="ok"] .journey-replay {
   gap: 8px;
 }
 .tl-title {
-  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 16px;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--fg);
 }
 .tl-row.is-next .tl-title {
+  font-weight: 500;
   color: var(--muted);
 }
 .tl-time {
-  font: 500 12px/1.2 var(--font-body);
+  font: 500 12px/1.5 var(--font-body);
   color: var(--muted);
   white-space: nowrap;
 }
 .tl-time.now {
   font-weight: 600;
-  color: var(--ink-accent);
+  color: var(--live);
 }
 .tl-note {
   font-size: 13px;
@@ -3422,7 +3478,8 @@ html[data-motion="ok"] .journey-replay {
 /* جدول السعر داخل مرحلته */
 .ledger {
   margin-top: 10px;
-  border: 1px solid var(--divider);
+  border-radius: var(--r-cell);
+  background: var(--inset);
   padding: 10px 12px;
   font-size: 13px;
 }
@@ -3450,8 +3507,7 @@ html[data-motion="ok"] .journey-replay {
   gap: 12px;
   padding-top: 8px;
   margin-top: 6px;
-  border-top: 1px solid var(--fg);
-  font-family: var(--font-heading);
+  border-top: 1px solid var(--line-strong);
   font-weight: 600;
   font-size: 15px;
 }
@@ -3467,7 +3523,8 @@ html[data-motion="ok"] .journey-replay {
   gap: 12px;
   padding: 14px;
   border: 1px dashed var(--dash);
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-radius: var(--r-inner);
+  background: var(--tile);
   color: var(--ink-accent);
 }
 .media-slot p {
@@ -3480,12 +3537,19 @@ html[data-motion="ok"] .journey-replay {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 14px;
-  margin-top: 18px;
+  padding: 16px;
+  margin-top: 14px;
 }
-.warranty > svg {
-  color: var(--accent);
-  flex: none;
+.warranty-title {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--fg);
+}
+.warranty-sub {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
 }
 
 /*═══════════════════════════════════════════════════════════════
@@ -3526,36 +3590,37 @@ html[data-motion="ok"] .journey-replay {
   margin-top: 12px;
 }
 
-/* التزاماتنا SPEC 01—06 (1a) */
+/* التزاماتنا: قائمة داخل بطاقة */
 .spec-list-hd {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--divider);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
 }
 .spec-line {
   display: grid;
   grid-template-columns: 26px 1fr 20px;
   gap: 10px;
   align-items: center;
-  padding: 12px 14px;
-  font-size: 14.5px;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 24px;
 }
 .spec-line + .spec-line {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--line);
 }
 .spec-line .n {
-  font-family: var(--font-heading);
+  font-family: var(--font-num);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .spec-line svg {
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 
-/* كيف نعمل: محطات على الطريق، والسطحة تحويلة جانبية (1b) */
+/* كيف نعمل: محطات على الطريق، والسطحة تحويلة جانبية */
 .route {
   position: relative;
   margin-top: 18px;
@@ -3567,15 +3632,16 @@ html[data-motion="ok"] .journey-replay {
   bottom: 0;
   inset-inline-start: 6px;
   width: 28px;
-  border-inline-start: 1px solid var(--divider);
-  border-inline-end: 1px solid var(--divider);
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
 }
 .route-center {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 10px;
+  bottom: 10px;
   inset-inline-start: 19px;
-  border-inline-start: 2px dashed var(--accent);
+  border-inline-start: 2px dashed var(--line-strong);
 }
 .route-stop {
   position: relative;
@@ -3587,24 +3653,27 @@ html[data-motion="ok"] .journey-replay {
   inset-inline-start: -32px;
   width: 12px;
   height: 12px;
-  background: var(--accent);
+  border-radius: 50%;
+  background: var(--btn-bg);
 }
 .route-stop-hd {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 .route-stop-say {
-  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 17px;
-  line-height: 1.45;
-  margin-top: 5px;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--fg);
+  margin-top: 4px;
 }
 .detour {
   position: relative;
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-inner);
+  background: var(--card);
   padding: 12px 14px;
   display: flex;
   gap: 10px;
@@ -3615,23 +3684,25 @@ html[data-motion="ok"] .journey-replay {
   top: 20px;
   inset-inline-start: -27px;
   width: 26px;
-  border-top: 2px dashed var(--accent);
+  border-top: 2px dashed var(--line-strong);
 }
 .detour > svg {
-  color: var(--accent);
+  color: var(--ink-accent);
   flex: none;
 }
 
-/* ورقة التماس (1c): صور الورشة المرقّمة */
+/* صور الورشة */
 .contact-sheet {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: 6px;
 }
 .contact-sheet figure {
   position: relative;
   height: 112px;
   margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
 }
 .contact-sheet img {
   width: 100%;
@@ -3640,12 +3711,13 @@ html[data-motion="ok"] .journey-replay {
 }
 .frame-no {
   position: absolute;
-  bottom: 4px;
-  inset-inline-start: 4px;
+  bottom: 6px;
+  inset-inline-start: 6px;
   z-index: 2;
-  padding: 1px 5px;
-  background: var(--bg);
-  font: 600 10px/1.3 var(--font-heading);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--card);
+  font: 600 11px/1.4 var(--font-num);
 }
 
 /* الفريق */
@@ -3657,7 +3729,9 @@ html[data-motion="ok"] .journey-replay {
 }
 .team .photo {
   height: 132px;
-  border: 1px solid var(--divider);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
 }
 .team .photo img {
   width: 100%;
@@ -3665,7 +3739,7 @@ html[data-motion="ok"] .journey-replay {
   object-fit: cover;
 }
 
-/* ختم «بإدارة سعودية» (1c) */
+/* بطاقة «بإدارة سعودية» */
 .stamp {
   display: flex;
   align-items: center;
@@ -3676,8 +3750,9 @@ html[data-motion="ok"] .journey-replay {
 .stamp-title {
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 20px;
-  line-height: 1.2;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--head);
 }
 
 /*═══════════════════════════════════════════════════════════════
@@ -3690,13 +3765,11 @@ html[data-motion="ok"] .journey-replay {
   margin-bottom: 10px;
 }
 
-/* شبكة الأيام: خلايا متساوية بخطوط شعرية */
+/* شبكة الأيام (مسار القطع القديم) */
 .day-board {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--divider);
-  border: 1px solid var(--divider);
+  gap: 6px;
 }
 .day-cell {
   display: flex;
@@ -3704,30 +3777,33 @@ html[data-motion="ok"] .journey-replay {
   align-items: center;
   gap: 2px;
   padding: 10px 4px;
-  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
   color: var(--fg);
-  transition: background-color 0.15s var(--ease);
+  transition: border-color 0.15s var(--ease);
 }
 .day-cell:hover {
-  background: var(--tint);
+  border-color: var(--btn-bg);
 }
 .day-cell .wd {
   font-size: 12px;
   color: var(--muted);
 }
 .day-cell .dn {
-  font-family: var(--font-heading);
+  font-family: var(--font-num);
   font-weight: 600;
   font-size: 22px;
   line-height: 1.1;
 }
 .day-cell .mo {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .day-cell[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 .day-cell[aria-pressed="true"] .wd,
 .day-cell[aria-pressed="true"] .mo {
@@ -3742,61 +3818,71 @@ html[data-motion="ok"] .journey-replay {
 }
 .chip {
   min-width: 64px;
-  padding: 9px 12px;
-  border: 1px solid var(--divider);
-  font-family: var(--font-heading);
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
   font-weight: 600;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  color: var(--fg);
-  transition: 0.15s var(--ease);
+  color: var(--head);
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
 }
 .chip:hover {
-  border-color: var(--accent);
+  border-color: var(--btn-bg);
 }
 .chip[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
-/* اختيار مركبة من كراجي */
+/* اختيار مركبة من كراجي (مسار القطع القديم) */
 .choice {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--divider);
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
   text-align: start;
   color: var(--fg);
-  transition: 0.15s var(--ease);
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
 }
 .choice + .choice {
   margin-top: 8px;
 }
 .choice:hover {
-  border-color: var(--accent);
+  border-color: var(--line-strong);
 }
 .choice .dot {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   flex: none;
-  border: 1.5px solid var(--divider);
+  border: 2px solid var(--line-strong);
   border-radius: 50%;
 }
 .choice[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--tint);
+  border-color: var(--btn-bg);
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--btn-bg);
 }
 .choice[aria-pressed="true"] .dot {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: inset 0 0 0 3px var(--bg);
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  box-shadow: inset 0 0 0 3px var(--tile);
 }
 
-/* «أي جيل؟» في سنة التحول (المرحلة 4): الجيل ورمزه اللاتيني وسنواته */
+/* «أي جيل؟» في سنة التحول: الجيل ورمزه اللاتيني وسنواته */
 .gen-say {
   flex: 1;
   min-width: 0;
@@ -3806,79 +3892,108 @@ html[data-motion="ok"] .journey-replay {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 10px;
-  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 15.5px;
-  line-height: 1.3;
+  font-size: 15px;
+  line-height: 24px;
 }
 .gen-sub {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .gen-hint {
   margin: 0 0 10px;
 }
-/* رمز الجيل — بيانات نظام لاتينية بخط البيانات وبلون خافت كما في بطاقة كراجي المرجعية (XV70 · 2.5L) */
+/* رمز الجيل — بيانات نظام لاتينية */
 .gen-code {
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
 
-/* خطوات مرقّمة قصيرة */
+/* خطوات مرقّمة قصيرة: بطاقة، وكل خطوة برقمها في دائرة */
 .steps {
   counter-reset: step;
+  padding: 4px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
 }
 .steps li {
   display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 10px;
-  align-items: baseline;
-  padding: 10px 0;
-  font-size: 14.5px;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 0;
+  font-size: 15px;
+  line-height: 24px;
 }
 .steps li + li {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--line);
 }
 .steps li::before {
   counter-increment: step;
-  content: "0" counter(step);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--muted);
-  direction: ltr;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tile);
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--tile-fg);
 }
 
-/* صفوف التواصل */
+/* صفوف التواصل داخل بطاقة */
 .contact-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
   color: var(--fg);
   transition: background-color 0.15s var(--ease);
 }
-.contact-row:hover {
+.contact-row:first-child {
+  border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
+}
+.contact-row:last-child {
+  border-radius: 0 0 calc(var(--r-card) - 1px) calc(var(--r-card) - 1px);
+}
+a.contact-row:hover {
   background: var(--tint);
 }
 .contact-row + .contact-row {
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--line);
+}
+.contact-row > span:nth-of-type(2),
+.contact-row > span:only-of-type {
+  min-width: 0;
+}
+.contact-row .t-disp {
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--fg);
+}
+.contact-row > svg:first-child {
+  flex: none;
+  color: var(--ink-accent);
 }
 .contact-row .chev {
+  flex: none;
   margin-inline-start: auto;
-  color: var(--muted);
+  color: var(--arrow);
 }
 
 /* مركبة في كراجي */
 .garage-item {
-  padding: 16px 14px;
-}
-.garage-item + .garage-item {
-  border-top: 1px solid var(--divider);
+  padding: 16px;
 }
 .garage-meta {
   display: flex;
@@ -3886,8 +4001,9 @@ html[data-motion="ok"] .journey-replay {
   gap: 12px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px dashed var(--hair);
-  font-size: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 20px;
   color: var(--muted);
 }
 .garage-actions {
@@ -3897,19 +4013,53 @@ html[data-motion="ok"] .journey-replay {
   margin-top: 12px;
 }
 
-/* حالة فارغة */
+/* حالة فارغة: بطاقة في الوسط — مربع أيقونة، وعنوان، وسطر، وزر */
 .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   padding: 28px 20px;
   text-align: center;
 }
-.empty .box-ic {
-  margin: 0 auto 14px;
+.empty .box-ic,
+.empty .tile-ic {
+  margin-bottom: 6px;
+}
+.empty .t-disp,
+.empty-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--head);
 }
 .empty p {
   font-size: 14px;
+  line-height: 22px;
   color: var(--muted);
-  margin: 6px auto 18px;
   max-width: 36ch;
+  margin: 0 auto 10px;
+}
+/* صفحة 404 */
+.not-found {
+  margin-top: 28px;
+}
+.not-found-code {
+  margin: 0;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--head);
+}
+.not-found-title {
+  font-size: 22px;
+  line-height: 32px;
+}
+.empty .not-found-sub {
+  margin-bottom: 0;
+  color: var(--text-2);
 }
 
 /*══ الحركة — transform وopacity فقط، وكلها داخل no-preference: مع تقليل الحركة
@@ -4409,19 +4559,23 @@ html[data-motion="ok"] .journey-replay {
   margin-top: 10px;
 }
 
-/* كل القطع: الفئات الـ14 قابلة للطي */
+/* كل القطع: كل فئة بطاقة، وصفوف القطع داخلها بفواصل */
 .pcat-list {
-  margin-top: 10px;
-  border-top: 1px solid var(--divider);
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
 }
 .pcat {
-  border-bottom: 1px solid var(--divider);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
 }
 .pcat > summary {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 15px 0;
+  min-height: 56px;
+  padding: 14px 16px;
   cursor: pointer;
   list-style: none;
 }
@@ -4430,12 +4584,12 @@ html[data-motion="ok"] .journey-replay {
 }
 .pcat-name {
   flex: 1;
-  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 16.5px;
+  font-size: 16px;
+  line-height: 24px;
 }
 .pcat-count {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .pcat-chev {
@@ -4446,33 +4600,36 @@ html[data-motion="ok"] .journey-replay {
   transform: rotate(180deg);
 }
 .pcat ul {
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 .pcat-type {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 11px 12px;
+  min-height: 48px;
+  padding: 10px 16px;
   text-align: start;
-  border-inline-start: 2px solid var(--hair);
+  color: inherit;
 }
 .pcat-type:hover {
   background: var(--tint);
-  border-inline-start-color: var(--accent);
 }
 .pcat-type-name {
   flex: 1;
   font-size: 15px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--fg);
 }
 .pcat-type-price {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
 .pcat-go {
   flex: none;
-  color: var(--accent);
+  color: var(--arrow);
 }
 
 /* بطاقة الشفافية: الجودة جنباً إلى جنب (حتى 3 ظاهرة) */
@@ -5909,7 +6066,7 @@ html[data-motion="ok"] .journey-replay {
   padding: 12px 0;
 }
 .line-item + .line-item {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--line);
 }
 .line-main {
   display: flex;
@@ -5918,9 +6075,10 @@ html[data-motion="ok"] .journey-replay {
   min-width: 0;
 }
 .line-main b {
-  font-family: var(--font-heading);
   font-weight: 600;
   font-size: 16px;
+  line-height: 24px;
+  color: var(--fg);
 }
 .line-note {
   font-size: 13px;
@@ -5953,23 +6111,24 @@ html[data-motion="ok"] .journey-replay {
   line-height: 1.65;
 }
 .check-list li + li {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--line);
 }
 .check-list svg {
   flex: none;
   margin-top: 4px;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 .route-n {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--divider);
-  font-family: var(--font-heading);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tile);
+  font-family: var(--font-num);
   font-weight: 700;
-  font-size: 13px;
-  color: var(--ink-accent);
+  font-size: 14px;
+  color: var(--tile-fg);
 }
 
 /*── شريط الثقة والفوتر (§4.13) ──*/
@@ -6140,11 +6299,14 @@ body:has(.cert-print) .site-header {
 
 /*── متجر المفاتيح ──*/
 .keys-hero {
-  padding-block: 22px 24px;
+  margin-top: 8px;
+  padding: 22px 20px 20px;
 }
 .keys-title {
-  font-size: clamp(26px, 7vw, 34px);
-  line-height: 1.25;
+  font-size: var(--h1-size);
+  line-height: var(--h1-lh);
+  font-weight: 700;
+  text-wrap: balance;
 }
 .keys-pkg {
   display: flex;
@@ -6152,17 +6314,22 @@ body:has(.cert-print) .site-header {
   gap: 14px;
   margin-top: 16px;
   padding: 14px 16px;
+  border-radius: 16px;
+}
+.keys-pkg > svg {
+  flex: none;
+  color: var(--ink-accent);
 }
 .keys-pkg-name {
   font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: clamp(19px, 5vw, 23px);
-  line-height: 1.35;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 30px;
 }
 .keys-pkg-type {
-  margin-top: 2px;
   font-size: 14px;
-  color: var(--muted);
+  line-height: 22px;
+  color: var(--text-2);
 }
 .choice-price-row {
   display: flex;
@@ -6172,7 +6339,6 @@ body:has(.cert-print) .site-header {
   gap: 4px 12px;
 }
 .choice-price {
-  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -6191,7 +6357,7 @@ body:has(.cert-print) .site-header {
 /* اختيار السيارة: الماركة والموديل والسنة */
 .vehicle-selects {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin-top: 12px;
 }
 @media (min-width: 768px) {
@@ -6206,11 +6372,13 @@ body:has(.cert-print) .site-header {
   align-items: flex-start;
   gap: 6px;
   margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-cell);
+  background: var(--demo-bg);
+  color: var(--demo-fg);
   font-size: 13px;
+  line-height: 20px;
   font-weight: 600;
-  color: var(--fg);
-  padding-inline-start: 10px;
-  border-inline-start: 2px solid var(--wait);
 }
 
 /*── الدخول (§4.15): مؤشر الخطوتين، والبطاقة، وخانات الكود ──*/
@@ -6495,45 +6663,52 @@ body:has(.cert-print) .site-header {
   padding: 20px;
   margin-bottom: 24px;
 }
+/* حالة نجاح: لون --ok */
 .sent-ic {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--accent);
-  color: var(--accent);
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ok) 12%, var(--card));
+  color: var(--ok);
 }
 .sent-title {
-  font-size: clamp(24px, 6.4vw, 30px);
+  font-size: 23px;
+  line-height: 32px;
+  font-weight: 700;
   outline: none;
 }
 .sent-say {
-  font-size: 15.5px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--text-2);
   max-width: 52ch;
 }
 .sent-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--divider);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
+  margin-top: 4px;
+}
+.sent-meta > div {
+  padding: 10px 14px;
+  border-radius: var(--r-cell);
+  background: var(--inset);
 }
 .sent-meta dt {
   font-size: 12px;
+  line-height: 18px;
   color: var(--muted);
 }
 .sent-meta dd {
   font-weight: 600;
-  margin-top: 2px;
+  color: var(--head);
 }
 .sent-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 6px;
   width: 100%;
 }
 .sent-actions .btn {
@@ -6544,28 +6719,36 @@ body:has(.cert-print) .site-header {
 .orders-user {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 0 10px;
+  margin-top: 8px;
   font-size: 13px;
+  line-height: 20px;
   color: var(--muted);
 }
 .orders-user button {
   background: none;
   border: 0;
   cursor: pointer;
-  padding: 4px 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
 }
+/* بلوك مرحلة الطلب: سطر الحالة، والعدّاد والطلب «تحت المراجعة»، والمسار */
 .track-road {
-  margin-top: 18px;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 18px;
 }
 .track-now {
   font-size: 15px;
-  line-height: 1.75;
+  line-height: 24px;
+  color: var(--text-2);
 }
 .approved {
-  margin-top: 18px;
+  margin-top: 14px;
   padding: 16px;
 }
 .approved-title {
@@ -6573,41 +6756,60 @@ body:has(.cert-print) .site-header {
   align-items: center;
   gap: 8px;
   font-size: 18px;
-  color: var(--ink-accent);
+  line-height: 28px;
+}
+.approved-title svg {
+  color: var(--ok);
 }
 .approved-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px 18px;
+  gap: 8px;
   margin-top: 12px;
+}
+.approved-grid > div {
+  padding: 10px 14px;
+  border-radius: var(--r-cell);
+  background: var(--inset);
 }
 .approved-grid dt,
 .req-details dt {
   font-size: 12px;
+  line-height: 18px;
   color: var(--muted);
 }
 .approved-grid dd {
-  margin-top: 2px;
   font-size: 15px;
   font-weight: 600;
+  color: var(--head);
 }
 .approved-grid dd b {
-  font-size: 20px;
+  font-family: var(--font-num);
+  font-size: 22px;
+  letter-spacing: 0.02em;
 }
 .approved-pay {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--divider);
-  font-size: 13.5px;
-  line-height: 1.7;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 22px;
   color: var(--text-2);
 }
+.approved-pay svg {
+  flex: none;
+  color: var(--ok);
+}
 .req-details {
-  margin-top: 24px;
+  margin-top: 14px;
   padding: 16px;
+}
+.req-details-title {
+  font-size: 18px;
+  line-height: 28px;
 }
 .req-details dl {
   display: grid;
@@ -6615,21 +6817,24 @@ body:has(.cert-print) .site-header {
   margin-top: 10px;
 }
 .req-details dd {
-  margin-top: 1px;
-  font-size: 14.5px;
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
 }
 
 /*── قطع الكهرباء والمكيف ──*/
 .parts-intro {
-  padding-top: 22px;
+  padding-top: 8px;
 }
 .parts-title {
-  font-size: clamp(24px, 6.6vw, 32px);
-  line-height: 1.3;
+  font-size: var(--h1-size);
+  line-height: var(--h1-lh);
+  font-weight: 700;
+  text-wrap: balance;
 }
 .parts-vehicle {
-  margin-top: 18px;
-  padding: 14px;
+  margin-top: 16px;
+  padding: 16px;
 }
 .parts-vehicle-row {
   display: flex;
@@ -6638,26 +6843,30 @@ body:has(.cert-print) .site-header {
 }
 .parts-vehicle-row > svg {
   flex: none;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 .parts-vehicle-label {
-  font-family: var(--font-heading);
   font-weight: 600;
   font-size: 16px;
+  line-height: 24px;
 }
+/* «غيّر»: زر صغير بحد */
 .parts-vehicle .chg,
 .chg {
   flex: none;
-  padding: 6px 12px;
-  font-size: 13px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  font: inherit;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--ink-accent);
-  background: none;
-  border: 1px solid var(--divider);
+  color: var(--head);
   cursor: pointer;
 }
 .chg:hover {
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--fg) 5%, var(--card));
 }
 .search-field {
   position: relative;
@@ -6665,32 +6874,37 @@ body:has(.cert-print) .site-header {
 .search-field > svg {
   position: absolute;
   top: 50%;
-  inset-inline-start: 12px;
+  inset-inline-start: 16px;
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
 }
 .search-field .input {
-  padding-inline-start: 38px;
+  padding-inline-start: 44px;
 }
 .search-results {
   margin-top: 8px;
-  border: 1px solid var(--divider);
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
 }
 .search-hit {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 12px;
+  min-height: 52px;
+  padding: 12px 14px;
   background: none;
   border: 0;
+  font: inherit;
   color: var(--fg);
   cursor: pointer;
   text-align: start;
 }
 .search-results li + li .search-hit {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--line);
 }
 .search-hit:hover {
   background: var(--tint);
@@ -6700,34 +6914,34 @@ body:has(.cert-print) .site-header {
   min-width: 0;
 }
 .search-hit-name {
-  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 15.5px;
+  font-size: 15px;
 }
 .search-hit-also {
   margin-inline-start: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .search-hit > svg {
   flex: none;
-  color: var(--accent);
+  color: var(--arrow);
 }
+/* رسالة خارج النطاق */
 .scope-note {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   margin-top: 10px;
   padding: 12px 14px;
-  background: var(--surface);
-  border-inline-start: 2px solid var(--accent);
+  border-radius: var(--r-inner);
+  background: var(--tile);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 22px;
 }
 .scope-note > svg {
   flex: none;
-  margin-top: 4px;
-  color: var(--accent);
+  margin-top: 2px;
+  color: var(--ink-accent);
 }
 .common-parts {
   display: grid;
@@ -6744,94 +6958,112 @@ body:has(.cert-print) .site-header {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 14px;
-  min-height: 72px;
-  color: var(--fg);
+  padding: 14px 16px;
+  min-height: 76px;
+  color: inherit;
+  transition: border-color 0.15s var(--ease);
 }
 .common-part:hover {
-  border-color: var(--accent);
+  border-color: var(--line-strong);
 }
 .common-part-name {
-  font-family: var(--font-heading);
   font-weight: 600;
   font-size: 16px;
+  line-height: 24px;
+  color: var(--fg);
 }
 .common-part-also {
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--muted);
-  padding-inline-end: 18px;
+  padding-inline-end: 20px;
 }
 .common-part-go {
   position: absolute;
-  bottom: 12px;
-  inset-inline-end: 10px;
-  color: var(--accent);
+  bottom: 14px;
+  inset-inline-end: 12px;
+  color: var(--arrow);
 }
+/* فئة في الكتالوج الثابت: بطاقة بعنوانها وصفوفها */
 .pcat-group {
-  border-bottom: 1px solid var(--divider);
-  padding-bottom: 8px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.pcat-group li + li .pcat-type {
+  border-top: 1px solid var(--line);
 }
 .part-title {
   font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: clamp(26px, 7vw, 34px);
-  line-height: 1.22;
+  font-weight: 700;
+  font-size: var(--h1-size);
+  line-height: var(--h1-lh);
+  color: var(--head);
   outline: none;
   scroll-margin-top: 80px;
 }
 .pcat-group-name {
-  padding: 14px 0 6px;
-  font-size: 16.5px;
+  padding: 14px 16px 8px;
+  font-size: 17px;
+  line-height: 26px;
 }
 
 /*── صفحات السياسات (مسودات) ──*/
 .policy {
-  padding-top: 20px;
+  padding-top: 8px;
   padding-bottom: 32px;
 }
 .policy-draft {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px dashed var(--wait);
-  background: var(--wait-film);
-  color: var(--wait);
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--r-inner);
+  background: var(--demo-bg);
+  color: var(--demo-fg);
   font-size: 13px;
+  line-height: 20px;
 }
 .policy-title {
   margin-top: 14px;
-  font-size: clamp(26px, 7vw, 32px);
+  font-size: var(--h1-size);
+  line-height: var(--h1-lh);
+  font-weight: 700;
 }
 .policy-sec {
   margin-top: 24px;
 }
 .policy-h {
   font-size: 18px;
-  margin-bottom: 8px;
+  line-height: 28px;
+  margin-bottom: 6px;
 }
 .policy-sec p,
 .policy-list li {
   font-size: 15px;
-  line-height: 1.9;
+  line-height: 28px;
   color: var(--text-2);
 }
 .policy-list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   padding-inline-start: 18px;
   list-style: disc;
 }
 .policy-list b {
   color: var(--fg);
 }
+/* ما ينتظر قرار المالك */
 .owner-pending {
-  padding: 1px 6px;
+  padding: 1px 8px;
   border: 1px dashed var(--dash);
+  border-radius: 6px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .policy-table-wrap {
+  padding: 4px 12px;
   overflow-x: auto;
 }
 
@@ -6859,7 +7091,8 @@ body:has(.cert-print) .site-header {
   padding: 16px;
 }
 .booking-summary-title {
-  font-size: 17px;
+  font-size: 18px;
+  line-height: 28px;
 }
 .booking-summary dl {
   display: grid;
@@ -6868,28 +7101,30 @@ body:has(.cert-print) .site-header {
 }
 .booking-summary dt {
   font-size: 12px;
+  line-height: 18px;
   color: var(--muted);
 }
 .booking-summary dd {
-  margin-top: 1px;
   font-size: 15px;
+  line-height: 24px;
   font-weight: 600;
+  color: var(--head);
 }
 .booking-summary-note {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed var(--divider);
-  font-size: 13.5px;
-  line-height: 1.7;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 22px;
   color: var(--text-2);
 }
 .booking-summary-note svg {
   flex: none;
-  margin-top: 4px;
-  color: var(--accent);
+  margin-top: 2px;
+  color: var(--ink-accent);
 }
 .choice-seg .choice-row {
   display: grid;
@@ -6911,13 +7146,29 @@ body:has(.cert-print) .site-header {
 .choice-seg .choice-opt {
   min-width: 0;
 }
+/* أزرار الوقت والفترة: المختار بلون الزر الأساسي، وغير المتاح باهت (§5) */
+.choice-seg .choice-opt input:checked + .choice-face,
+.choice-split .choice-opt input:checked + .choice-face {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  box-shadow: none;
+}
+.choice-seg .choice-opt input:checked + .choice-face .choice-label,
+.choice-split .choice-opt input:checked + .choice-face .choice-label,
+.choice-split .choice-opt input:checked + .choice-face .choice-hint {
+  color: var(--btn-fg);
+}
 
 .cal {
-  border: 1px solid var(--divider);
-  padding: 10px;
+  /* الحشوة الجانبية 8 فتبلغ خانة اليوم 44px على عرض 390 */
+  padding: 12px 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
 }
 .cal-skeleton {
-  height: 360px;
+  height: 380px;
+  border-radius: var(--r-card);
   background: var(--tint);
 }
 .cal-hd {
@@ -6926,6 +7177,10 @@ body:has(.cert-print) .site-header {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 8px;
+  padding-inline: 4px;
+}
+.cal-hd .icon-btn {
+  border-radius: 50%;
 }
 .cal-hd .icon-btn:disabled {
   opacity: 0.35;
@@ -6933,6 +7188,7 @@ body:has(.cert-print) .site-header {
 }
 .cal-month {
   font-size: 17px;
+  line-height: 26px;
 }
 .cal-grid {
   width: 100%;
@@ -6942,7 +7198,7 @@ body:has(.cert-print) .site-header {
 }
 .cal-grid th {
   padding: 4px 0 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   text-align: center;
@@ -6953,43 +7209,54 @@ body:has(.cert-print) .site-header {
 .cal-grid td {
   padding: 0;
 }
+/* اليوم: المتاح خانة فاتحة، والمختار بلون الزر الأساسي، وغير المتاح باهت */
 .cal-day {
   display: grid;
   place-items: center;
   width: 100%;
   aspect-ratio: 1;
-  min-height: 40px;
+  min-height: 44px;
   max-height: 56px;
-  border: 1px solid var(--hair);
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-heading);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--inset);
+  color: var(--head);
+  font: inherit;
   font-weight: 600;
-  font-size: 17px;
+  font-size: 16px;
   cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease);
 }
 .cal-day:hover:not([aria-disabled="true"]) {
-  border-color: var(--accent);
+  border-color: var(--btn-bg);
 }
 .cal-day[aria-disabled="true"] {
   cursor: not-allowed;
+  background: transparent;
   color: var(--muted);
   opacity: 0.5;
-  background: transparent;
-  border-style: dashed;
-  border-color: var(--hair);
+  font-weight: 400;
 }
+/* يوم اليوم: حلقة، وهو معطّل لأن الحجز يبدأ من الغد */
 .cal-day.is-today {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--line-strong);
+  opacity: 1;
 }
 .cal-day[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 .cal-note {
   margin-top: 8px;
+  padding-inline: 4px;
+}
+.cal-today-link {
+  margin-top: 2px;
+  padding-inline: 4px;
+  font-size: 14px;
 }
 
 /*── لوحة التحكم التجريبية /admin ──*/
@@ -7044,18 +7311,21 @@ body:has(.cert-print) .site-header {
   }
 }
 .adm-stats > div {
-  padding: 10px 12px;
-  border: 1px solid var(--divider);
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
 }
 .adm-stats dt {
   font-size: 12px;
   color: var(--muted);
 }
 .adm-stats dd {
-  font-family: var(--font-heading);
+  font-family: var(--font-num);
   font-weight: 700;
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1.2;
+  color: var(--head);
 }
 .adm-filters {
   display: grid;
@@ -7119,7 +7389,7 @@ body:has(.cert-print) .site-header {
   line-height: 1.5;
 }
 .adm-table tr.is-selected td {
-  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  background: var(--tile);
 }
 .adm-row-btn {
   display: flex;
@@ -7135,7 +7405,6 @@ body:has(.cert-print) .site-header {
   font: inherit;
 }
 .adm-row-btn b {
-  font-family: var(--font-heading);
   font-size: 15px;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -7150,14 +7419,16 @@ body:has(.cert-print) .site-header {
   flex-direction: column;
   gap: 6px;
   width: 100%;
-  padding: 12px 14px;
-  background: var(--bg);
+  padding: 14px 16px;
+  font: inherit;
   color: var(--fg);
   text-align: start;
   cursor: pointer;
 }
 .adm-card.is-selected {
-  border-color: var(--accent);
+  border-color: var(--btn-bg);
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--btn-bg);
 }
 .adm-card-top {
   display: flex;
@@ -7173,7 +7444,6 @@ body:has(.cert-print) .site-header {
 }
 .adm-panel {
   padding: 16px;
-  background: var(--bg);
 }
 .adm-panel-hd {
   display: flex;
@@ -7195,7 +7465,7 @@ body:has(.cert-print) .site-header {
   gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed var(--divider);
+  border-top: 1px solid var(--line);
 }
 .adm-facts dt {
   font-size: 12px;
@@ -7232,8 +7502,8 @@ body:has(.cert-print) .site-header {
 }
 .adm-msg {
   margin: 12px 0;
-  border: 1px solid var(--divider);
-  background: var(--surface);
+  border-radius: var(--r-inner);
+  background: var(--inset);
 }
 .adm-msg-hd {
   display: flex;
@@ -7260,8 +7530,8 @@ body:has(.cert-print) .site-header {
   gap: 8px;
 }
 .adm-stage[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--ink-accent);
+  border-color: var(--btn-bg);
+  background: var(--tile);
 }
 .adm-cancel .sec-link {
   background: none;
@@ -7321,22 +7591,29 @@ body:has(.cert-print) .site-header {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--divider);
-  border-inline-start: 2px solid var(--accent);
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
 }
 .tow-head > svg {
   flex: none;
-  margin-top: 4px;
-  color: var(--accent);
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 12px;
+  border-radius: var(--r-tile);
+  background: var(--tile);
+  color: var(--ink-accent);
 }
 .tow-say {
   font-size: 15px;
-  line-height: 1.75;
+  line-height: 24px;
 }
 .tow-scope {
   margin-top: 4px;
   font-size: 14px;
+  line-height: 22px;
   font-weight: 600;
   color: var(--ink-accent);
 }
@@ -7344,7 +7621,7 @@ body:has(.cert-print) .site-header {
 /*── كراجي ──*/
 .garage-grid {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   margin-top: 20px;
 }
 @media (min-width: 768px) {
@@ -7356,9 +7633,6 @@ body:has(.cert-print) .site-header {
   .garage-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-.garage-grid .garage-item + .garage-item {
-  border-top: 1px solid var(--divider);
 }
 .garage-art {
   display: block;
@@ -7387,27 +7661,34 @@ body:has(.cert-print) .site-header {
 }
 .about-center-grid {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin-top: 10px;
+}
+.about-center-grid > div {
+  padding: 10px 14px;
+  border-radius: var(--r-cell);
+  background: var(--inset);
 }
 .about-center-grid dt {
   font-size: 12px;
+  line-height: 18px;
   color: var(--muted);
 }
 .about-center-grid dd {
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 24px;
+  color: var(--head);
 }
 .spec-line.spec-line-plain {
   grid-template-columns: 22px 1fr;
 }
 .spec-line.spec-line-plain svg {
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 .detour-label {
-  font-family: var(--font-heading);
   font-weight: 600;
   font-size: 13px;
+  line-height: 20px;
   color: var(--ink-accent);
 }

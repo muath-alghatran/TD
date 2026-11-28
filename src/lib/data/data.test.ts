@@ -19,6 +19,7 @@ import {
   listMessageTemplates,
   listServices,
   listTasfiyaOffers,
+  warrantyLabel,
   warrantyMonthsFor,
 } from "./index";
 
@@ -43,8 +44,15 @@ describe("src/data — شكل الجداول", () => {
     expect(GRADES.map((g) => g.name)).toEqual(["وكالة", "درجة أولى"]);
   });
 
-  it("الضمان: كل فئة × جودة لها مدة، وكلها ٣ أشهر الآن", () => {
-    for (const c of PART_CATEGORIES) for (const g of GRADES) expect(warrantyMonthsFor(WARRANTY_RULES, c.key, g.key)).toBe(3);
+  it("الضمان: كل فئة × جودة لها صف، والمدد غير محددة لين يحددها المالك", () => {
+    for (const c of PART_CATEGORIES) {
+      for (const g of GRADES) {
+        expect(WARRANTY_RULES.some((r) => r.category_key === c.key && r.grade_key === g.key)).toBe(true);
+        expect(warrantyMonthsFor(WARRANTY_RULES, c.key, g.key)).toBeNull();
+      }
+    }
+    expect(warrantyLabel(null)).toBe("مدة الضمان تتحدد مع تأكيد السعر");
+    expect(warrantyLabel(3)).toBe("ضمان ٣ أشهر");
   });
 
   it("أنواع القطع كلها في فئات الكهرباء والمكيف، ومفاتيحها فريدة", () => {

@@ -14,7 +14,7 @@ import { CITIES } from "@/lib/city-catalog";
 import type { GradeKey, GradeRow } from "@/lib/data/grades";
 import { OUT_OF_SCOPE_MESSAGE, type PartCategoryRow, type PartTypeRow } from "@/lib/data/parts";
 import type { VehicleRow } from "@/lib/data/vehicles";
-import { warrantyMonthsFor, type WarrantyRuleRow } from "@/lib/data/warranty";
+import { WARRANTY_PENDING_LINE, warrantyMonthsFor, type WarrantyRuleRow } from "@/lib/data/warranty";
 import { logDemandGap } from "@/lib/demand-gap";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
@@ -27,6 +27,11 @@ import type { PromiseMode } from "@/lib/promise-engine";
 import { buildPartNotFoundMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
 const CENTER_CITY = CITIES.find((c) => c.n === CENTER.city) ?? CITIES[0];
+/** تلميح طريقة الاستلام: المدى بالأيام من بيانات التوريد، بلا اسم المدينة */
+function pickupHint(daysMin: number, daysMax: number): string {
+  return `نفس اليوم إذا القطعة متوفرة، أو خلال ${dayRangeWord(daysMin, daysMax)}، ونأكدها لك في رسالة التأكيد`;
+}
+
 const SENT_SAY = "خلال ١٢ ساعة كحد أقصى يوصلك على واتساب التأكيد والسعر والمبلغ، كامل أو عربون، ورابط الدفع.";
 
 /**
@@ -358,6 +363,7 @@ function PartRequest({
         <div className="form-block">
           <Choice<GradeKey>
             legend="الجودة"
+            name="grade"
             value={grade}
             onChange={setGrade}
             variant="cards"
@@ -371,7 +377,7 @@ function PartRequest({
                     <span className="choice-price">السعر عند التأكيد</span>
                   </span>
                 ),
-                hint: months !== null ? `ضمان ${monthsWord(months)} يشمل القطعة والتركيب عندنا` : "الضمان يتأكد في رسالة التأكيد",
+                hint: months !== null ? `ضمان ${monthsWord(months)} يشمل القطعة والتركيب عندنا` : WARRANTY_PENDING_LINE,
               };
             })}
           />
@@ -380,12 +386,13 @@ function PartRequest({
         <div className="form-block">
           <Choice<PromiseMode>
             legend="طريقة الاستلام"
+            name="pickup"
             value={mode}
             onChange={setMode}
             variant="cards"
             options={[
-              { value: "fit", label: `تركيب في مركز ${CENTER.city}`, hint: `خلال ${dayRangeWord(fitPromise.daysMin, fitPromise.days)} من الدفع` },
-              { value: "ship", label: "توصيل إلى مدينتك", hint: `خلال ${dayRangeWord(shipPromise.daysMin, shipPromise.days)} من الدفع إلى ${city.n}` },
+              { value: "fit", label: `تركيب في مركز ${CENTER.city}`, hint: pickupHint(fitPromise.daysMin, fitPromise.days) },
+              { value: "ship", label: "توصيل إلى مدينتك", hint: pickupHint(shipPromise.daysMin, shipPromise.days) },
             ]}
           />
           {mode === "ship" && (

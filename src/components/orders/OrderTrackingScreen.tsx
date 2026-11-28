@@ -6,6 +6,7 @@ import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
+import { WARRANTY_PENDING_LINE } from "@/lib/data/warranty";
 import {
   dayRangeWord,
   dayWord,
@@ -14,7 +15,6 @@ import {
   formatPrice,
   formatShortDate,
   formatWeekday,
-  monthsWord,
   remainingParts,
   toArabicDigits,
 } from "@/lib/format";
@@ -159,7 +159,6 @@ export function OrderTrackingScreen({ id }: { id: string }) {
   const vehicle = findOrderVehicle(vehicles, order);
   const part = catalogPart(order.partOem);
   const tier = order.qualityTier ?? part?.tier ?? null;
-  const warrantyMonths = order.warrantyMonths ?? part?.war ?? null;
   const requested = new Date(order.requestedAt);
   const requestedClock = formatClock(requested);
   const code = orderCode(order.id);
@@ -328,18 +327,16 @@ export function OrderTrackingScreen({ id }: { id: string }) {
             })}
           </MotionTimeline>
 
-          {warrantyMonths && !progress.failed ? (
+          {/* مدد الضمان لم يحددها المالك بعد (src/data/warranty-rules.ts): لا تُعرض مدة محفوظة مع الطلب القديم */}
+          {!progress.failed ? (
             <div className="card warranty">
-              <Icon name="scrollText" size={26} />
-              <div style={{ flex: 1 }}>
-                <div className="t-disp" style={{ fontSize: 16 }}>
-                  ضمان مكتوب {monthsWord(warrantyMonths)}
-                </div>
-                <div style={{ fontSize: 12.5, color: "var(--muted)" }}>
-                  {order.mode === "fit" ? "ضمان واحد يشمل القطعة والتركيب معًا" : "على القطعة"}
-                </div>
+              <span className="tile-ic">
+                <Icon name="scrollText" size={22} strokeWidth={1.75} />
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="warranty-title">{WARRANTY_PENDING_LINE}</div>
+                <div className="warranty-sub">{order.mode === "fit" ? "ضمان واحد يشمل القطعة والتركيب معًا" : "على القطعة"}</div>
               </div>
-              <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ink-accent)" }}>مع التسليم</span>
             </div>
           ) : null}
         </div>

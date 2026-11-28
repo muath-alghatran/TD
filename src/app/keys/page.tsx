@@ -30,14 +30,14 @@ export default async function KeysPage() {
     <>
       <AppBar title="متجر المفاتيح" titleAs="div" />
       <main className="screen has-actionbar">
-        <section className="steel keys-hero" aria-labelledby="keys-title">
-          <div className="page narrow">
+        <div className="page narrow">
+          <section className="steel block keys-hero" aria-labelledby="keys-title">
             <h1 id="keys-title" className="keys-title">
               مفاتيح جديدة لسيارتك
             </h1>
-            <div className="card keys-pkg">
-              <span className="keypkg-ic">
-                <Icon name="key" size={24} />
+            <div className="cell keys-pkg">
+              <span className="tile-ic">
+                <Icon name="key" size={22} strokeWidth={1.75} />
               </span>
               <div>
                 <p className="keys-pkg-name">
@@ -46,17 +46,17 @@ export default async function KeysPage() {
                 <p className="keys-pkg-type">{pkg.type_line}</p>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section className="page narrow" aria-labelledby="keys-faq-title" style={{ marginTop: 22 }}>
+        <section className="page narrow" aria-labelledby="keys-faq-title" style={{ marginTop: 14 }}>
           <h2 id="keys-faq-title" className="sr-only">
             أسئلة عن الباقة
           </h2>
           <FaqList items={faq} />
         </section>
 
-        <h2 className="page narrow sec-title" style={{ marginTop: 26 }}>
+        <h2 className="page narrow sec-title" style={{ marginTop: 28 }}>
           اطلب مفتاحك
         </h2>
         <KeysOrderForm pkg={pkg} types={types} fulfillment={fulfillment} vehicles={vehicles} />

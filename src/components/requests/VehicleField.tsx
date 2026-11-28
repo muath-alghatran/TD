@@ -114,7 +114,8 @@ export function VehicleField({
               <input
                 type="radio"
                 className="sr-only"
-                name={`${id}-mode`}
+                name="vehicle"
+                value={`garage:${v.id}`}
                 checked={isGarage(v.id)}
                 onChange={() => set({ mode: { kind: "garage", id: v.id } })}
               />
@@ -131,7 +132,8 @@ export function VehicleField({
             <input
               type="radio"
               className="sr-only"
-              name={`${id}-mode`}
+              name="vehicle"
+              value="list"
               checked={draft.mode.kind === "list"}
               onChange={() => set({ mode: { kind: "list" } })}
             />
@@ -144,7 +146,8 @@ export function VehicleField({
             <input
               type="radio"
               className="sr-only"
-              name={`${id}-mode`}
+              name="vehicle"
+              value="other"
               checked={draft.mode.kind === "other"}
               onChange={() => set({ mode: { kind: "other" } })}
             />

@@ -2,16 +2,21 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import type { BookingRulesRow } from "@/lib/data/booking";
 import { bookingWindow, dayHasSlots, dayState, monthGrid, sameDay, weekdayHeaders, windowMonths } from "@/lib/calendar";
 import { formatDayDate, formatDayNumber, toArabicDigits } from "@/lib/format";
 import { dayKey } from "@/lib/request-format";
 
+/** نص رسالة واتساب الجاهزة لمن يبي موعد اليوم نفسه */
+const TODAY_MESSAGE = "السلام عليكم، أبي موعد اليوم إذا فيه مجال — Trust Drive";
+
 const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { month: "long", year: "numeric" });
 
 /**
  * تقويم شهري يفتح على الشهر الحالي واليوم مميز، والتنقل بين الشهر الحالي والثلاثة القادمة فقط.
- * الأعمدة من السبت إلى الجمعة وكل أسبوع صف. الجمعة والماضي وما بعد النافذة معطّلة. الأسهم
+ * الأعمدة من السبت إلى الجمعة وكل أسبوع صف. الجمعة والماضي وما بعد النافذة معطّلة، ويوم
+ * اليوم كذلك لأن الحجز يبدأ من الغد (وتحت التقويم رابط واتساب لموعد اليوم). الأسهم
  * تنقل بين الأيام (شبكة بتركيز متنقل)، وكل يوم يُقرأ بتاريخه الكامل.
  */
 export function BookingCalendar({
@@ -118,7 +123,17 @@ export function BookingCalendar({
                 const key = dayKey(d);
                 const isToday = sameDay(d, now);
                 const label = `${formatDayDate(d)}${isToday ? "، اليوم" : ""}${
-                  state === "closed" ? "، مغلق" : state === "past" ? "، مضى" : state === "beyond" ? "، بعد فترة الحجز" : !open ? "، ما فيه مواعيد متبقية" : ""
+                  state === "closed"
+                    ? "، مغلق"
+                    : state === "past"
+                      ? "، مضى"
+                      : state === "soon"
+                        ? "، الحجز يبدأ من الغد"
+                        : state === "beyond"
+                          ? "، بعد فترة الحجز"
+                          : !open
+                            ? "، ما فيه مواعيد متبقية"
+                            : ""
                 }`;
                 return (
                   <td key={i}>
@@ -147,6 +162,13 @@ export function BookingCalendar({
       <p className="hint cal-note">
         الجمعة إجازة. الحجز متاح لين {formatDayDate(win.end)}، لمدة {toArabicDigits(rules.window_months)} أشهر من اليوم.
       </p>
+      {/* الحجز يبدأ من الغد (min_lead_days في src/data/booking.ts): موعد اليوم بالتواصل */}
+      {rules.min_lead_days > 0 && (
+        <a href={buildWhatsAppLink(TODAY_MESSAGE)} target="_blank" rel="noopener noreferrer" className="sec-link cal-today-link">
+          موعد اليوم؟ كلّمنا على واتساب
+          <Icon name="chevronLeft" size={18} strokeWidth={2} />
+        </a>
+      )}
     </div>
   );
 }

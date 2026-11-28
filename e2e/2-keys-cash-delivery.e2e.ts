@@ -17,7 +17,7 @@ test("طلب مفتاح بتركيب في المركز، ثم اعتماد بع�
   await expect(customer.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
   await expect(customer.locator(".sent-say")).toContainText("خلال ١٢ ساعة كحد أقصى يوصلك على واتساب التأكيد والمبلغ، كامل أو عربون، ورابط الدفع.");
   await customer.getByRole("link", { name: "عرض طلباتي" }).click();
-  const status = customer.locator(".job-head .tag");
+  const status = customer.locator(".job-head .live-badge");
   await expect(status).toHaveText("تحت المراجعة");
 
   const admin = await context.newPage();

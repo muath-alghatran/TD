@@ -18,12 +18,13 @@ export function RequestSent({ request, say, onAnother, anotherLabel }: { request
 
   return (
     <section className="card sent" aria-labelledby="sent-title">
-      <span className="sent-ic">
+      <span className="tile-ic sent-ic">
         <Icon name="check" size={26} strokeWidth={2} />
       </span>
-      <h1 id="sent-title" ref={titleRef} tabIndex={-1} className="sent-title">
+      {/* h2: الصفحة التي تعرضه لها h1 في رأسها أو في واجهتها */}
+      <h2 id="sent-title" ref={titleRef} tabIndex={-1} className="sent-title">
         وصل طلبك
-      </h1>
+      </h2>
       <p className="sent-say">{say}</p>
       <dl className="sent-meta">
         <div>
@@ -37,8 +38,8 @@ export function RequestSent({ request, say, onAnother, anotherLabel }: { request
       </dl>
       <div className="sent-actions">
         <Link href={`/orders/${request.id}`} className="btn btn-primary btn-lg">
-          <Icon name="route" size={20} />
           عرض طلباتي
+          <Icon name="chevronLeft" size={18} strokeWidth={2} />
         </Link>
         {onAnother && (
           <button type="button" className="btn btn-secondary btn-lg" onClick={onAnother}>

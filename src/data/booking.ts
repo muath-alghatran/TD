@@ -2,7 +2,8 @@
  * جدول booking_rules — قواعد الحجز في /booking (صف واحد).
  * كل الأيام عدا الجمعة، بفترتين: صباحية 9:00 إلى 12:00 ومسائية 16:00 إلى 19:30.
  * مواعيد الوصول كل نصف ساعة داخل الفترتين، وآخر موعد 7:30 م (الخطوة 4، ومسجّل في docs/decisions.md).
- * نافذة الحجز ثلاثة أشهر من اليوم.
+ * نافذة الحجز ثلاثة أشهر من اليوم، وأول يوم يُحجز هو الغد (min_lead_days) — وموعد اليوم نفسه
+ * بالتواصل على واتساب. المالك ترك حجز اليوم مفتوحاً: غيّر min_lead_days إلى 0 ليرجع متاحاً.
  */
 
 export interface BookingPeriodRow {
@@ -21,6 +22,8 @@ export interface BookingRulesRow {
   week_starts_on: number;
   /** كم شهراً قادماً يُسمح بالحجز فيه، من اليوم */
   window_months: number;
+  /** أقل عدد أيام قبل الموعد: 1 = الحجز يبدأ من الغد، و0 = يُحجز في نفس اليوم */
+  min_lead_days: number;
   periods: BookingPeriodRow[];
 }
 
@@ -28,6 +31,7 @@ export const BOOKING_RULES: BookingRulesRow = {
   closed_weekdays: [5],
   week_starts_on: 6,
   window_months: 3,
+  min_lead_days: 1,
   periods: [
     {
       key: "morning",

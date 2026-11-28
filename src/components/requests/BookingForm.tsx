@@ -163,6 +163,7 @@ export function BookingForm({
               <div className="form-block">
                 <Choice<string>
                   legend="الخدمة"
+            name="service"
                   value={service}
                   onChange={setService}
                   variant="cards"
@@ -195,6 +196,7 @@ export function BookingForm({
               <div className="form-block">
                 <Choice<string>
                   legend="الفترة"
+            name="period"
                   variant="split"
                   value={periodKey}
                   onChange={(k) => {
@@ -215,6 +217,7 @@ export function BookingForm({
               <div className="form-block">
                 <Choice<string>
                   legend="الوقت"
+            name="time"
                   value={time}
                   onChange={setTime}
                   variant="seg"

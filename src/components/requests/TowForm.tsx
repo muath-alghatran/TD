@@ -113,7 +113,7 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
         </ol>
 
         <div className="form-block">
-          <Choice<Reason> legend="وش صار للسيارة؟" variant="seg" value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />
+          <Choice<Reason> legend="وش صار للسيارة؟" name="reason" variant="seg" value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />
           {tried && !reason && (
             <p className="form-error" role="alert">
               اختر وش صار للسيارة.

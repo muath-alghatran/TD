@@ -8,8 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { GradeKey, GradeRow } from "@/lib/data/grades";
 import type { TasfiyaOffer, TasfiyaPartRow } from "@/lib/data/tasfiya";
 import type { WarrantyRuleRow } from "@/lib/data/warranty";
-import { warrantyMonthsFor } from "@/lib/data/warranty";
-import { monthsWord } from "@/lib/format";
+import { WARRANTY_PENDING_LINE, warrantyLabel, warrantyMonthsFor } from "@/lib/data/warranty";
 import { formatSar } from "@/lib/money";
 import { useTasfiyaPrices } from "./TasfiyaPrice";
 
@@ -40,6 +39,7 @@ export function TasfiyaGradeSection({
       <section className="card grade-box" aria-label="الجودة والسعر">
         <Choice
           legend="الجودة"
+            name="grade"
           options={grades.map((g) => ({ value: g.key, label: g.name }))}
           value={grade}
           onChange={setGrade}
@@ -76,7 +76,7 @@ export function TasfiyaGradeSection({
                 </span>{" "}
                 <span className="line-side">
                   <span className="tag tag-neutral">{gradeName}</span>{" "}
-                  {months !== null && <span className="line-war">ضمان {monthsWord(months)}</span>}
+                  {months !== null && <span className="line-war">{warrantyLabel(months)}</span>}
                 </span>
               </li>
             );
@@ -84,6 +84,8 @@ export function TasfiyaGradeSection({
         </ul>
         <p className="hint" style={{ marginTop: 8 }}>
           الضمان مكتوب ويشمل القطعة والتركيب عندنا.
+          {/* المدة مكتوبة جنب كل قطعة حين تتحدد، وإلا سطر واحد هنا */}
+          {parts.some((part) => warrantyMonthsFor(rules, part.category_key, grade) === null) && <> {WARRANTY_PENDING_LINE}.</>}
         </p>
       </section>
 
