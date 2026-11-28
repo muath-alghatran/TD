@@ -19,7 +19,7 @@ export function AppBar({
     <header className="appbar">
       <div className="appbar-in">
         <Link href={backHref} className="appbar-btn" aria-label="رجوع">
-          <Icon name="chevronRight" size={22} />
+          <Icon name="chevronRight" size={20} strokeWidth={2} />
         </Link>
         <Title className="appbar-title">{title}</Title>
         <div style={{ justifySelf: "center" }}>{trailing}</div>

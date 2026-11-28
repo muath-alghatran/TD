@@ -4,24 +4,85 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { DEMO_CODE, isValidName, isValidPhone, normalizePhone, signIn } from "@/lib/demo/auth";
 import type { DemoUser } from "@/lib/demo/types";
+import { useNowSeconds } from "@/lib/use-now";
+import { OtpInput, type OtpHandle } from "./OtpInput";
+
+/** مهلة «إعادة الإرسال» بالثواني */
+const RESEND_SECONDS = 45;
+
+/** 45 ← «0:45» */
+function minutesClock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+type Step = "phone" | "code";
+
+/** مؤشر الخطوتين: «رقمك» ثم «الكود» */
+function LoginSteps({ step }: { step: Step }) {
+  const onCode = step === "code";
+  return (
+    <ol className="login-steps" aria-label="خطوات الدخول">
+      <li className={`login-step${onCode ? " is-done" : " is-current"}`} aria-current={onCode ? undefined : "step"}>
+        <span className="login-step-dot" aria-hidden="true">
+          {onCode ? <Icon name="check" size={14} strokeWidth={3} /> : "1"}
+        </span>
+        رقمك
+        {onCode && <span className="sr-only"> (تمّت)</span>}
+      </li>
+      <li className={`login-step-line${onCode ? " is-done" : ""}`} aria-hidden="true" />
+      <li className={`login-step${onCode ? " is-current" : ""}`} aria-current={onCode ? "step" : undefined}>
+        <span className="login-step-dot" aria-hidden="true">
+          2
+        </span>
+        الكود
+      </li>
+    </ol>
+  );
+}
 
 /**
- * الدخول برقم الجوال: الرقم 05xxxxxxxx والاسم، ثم «أرسلنا لك كود التحقق على واتساب».
- * في العرض التجريبي لا يُرسل شيء، والكود 0000 مكتوب في الشريط.
+ * الدخول برقم الجوال (docs/brief-v1.2.md §4.15) — قالب واحد للخطوتين: مؤشر «رقمك» ثم «الكود»،
+ * وتحته البطاقة. الخطوة الأولى الاسم والجوال، والثانية خانات كود التحقق: التأكيد تلقائي مع آخر
+ * رقم، و«إعادة الإرسال» بعد 45 ثانية، و«تغيير الرقم» يرجع والرقم معبأ.
+ * في العرض التجريبي لا يُرسل شيء، والكود 0000 مكتوب في شريط العرض التجريبي.
  */
-export function LoginPanel({ onDone, intro }: { onDone: (user: DemoUser) => void; intro?: string }) {
+export function LoginPanel({
+  onDone,
+  intro,
+  heading = "h1",
+  codeLength = DEMO_CODE.length,
+}: {
+  onDone: (user: DemoUser) => void;
+  /** السطر تحت عنوان خطوة الرقم */
+  intro?: string;
+  /** h1 في صفحة الدخول، و h3 داخل النافذة (عنوانها h2) */
+  heading?: "h1" | "h3";
+  /** عدد أرقام الكود: 4 الآن، ويصير 6 مع الكود الحقيقي */
+  codeLength?: number;
+}) {
   const id = useId();
-  const [step, setStep] = useState<"phone" | "code">("phone");
+  const Heading = heading;
+  const [step, setStep] = useState<Step>("phone");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const codeRef = useRef<HTMLInputElement>(null);
+  const [wrong, setWrong] = useState(false);
+  /** متى يُسمح بإعادة الإرسال (ثوانٍ منذ epoch) */
+  const [resendAt, setResendAt] = useState(0);
+  const now = useNowSeconds();
+  const otpRef = useRef<OtpHandle>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const backToPhone = useRef(false);
 
   useEffect(() => {
-    if (step === "code") codeRef.current?.focus();
+    if (step === "code") otpRef.current?.focus();
+    else if (backToPhone.current) {
+      backToPhone.current = false;
+      phoneRef.current?.focus();
+    }
   }, [step]);
 
   function sendCode(e: FormEvent) {
@@ -34,126 +95,187 @@ export function LoginPanel({ onDone, intro }: { onDone: (user: DemoUser) => void
     }
     if (!isValidPhone(normalized)) {
       setError("رقم الجوال يبدأ بـ 05 ومن عشرة أرقام، مثل 0551234567.");
+      phoneRef.current?.focus();
       return;
     }
     setPhone(normalized);
     setError(null);
+    setCode("");
+    setResendAt(Math.floor(Date.now() / 1000) + RESEND_SECONDS);
     setStep("code");
   }
 
-  async function verify(e: FormEvent) {
-    e.preventDefault();
+  async function verify(value: string) {
     if (busy) return;
+    if (value.length < codeLength) {
+      otpRef.current?.focus();
+      return;
+    }
     setBusy(true);
-    const user = await signIn({ name, phone, code });
+    const user = await signIn({ name, phone, code: value });
     setBusy(false);
     if (!user) {
       setError("الكود غير صحيح. اكتبه مرة ثانية.");
-      codeRef.current?.select();
+      setWrong(true);
+      setCode("");
+      otpRef.current?.reset();
       return;
     }
     setError(null);
     onDone(user);
   }
 
+  function changeNumber() {
+    backToPhone.current = true;
+    setStep("phone");
+    setCode("");
+    setError(null);
+    setWrong(false);
+  }
+
+  const resendLeft = now === null ? RESEND_SECONDS : Math.max(0, resendAt - now);
+
   return (
     <div className="login-panel">
+      <LoginSteps step={step} />
+
       {step === "phone" ? (
-        <form onSubmit={sendCode} noValidate>
-          {intro && <p className="lead-note" style={{ marginTop: 0 }}>{intro}</p>}
-          <div className="form-block" style={{ marginTop: 14 }}>
-            <label className="label" htmlFor={`${id}-name`}>
-              الاسم
-            </label>
-            <input
-              ref={nameRef}
-              id={`${id}-name`}
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-              placeholder="مثل: سعد"
-            />
+        <form className="card login-card" onSubmit={sendCode} noValidate>
+          <div className="login-head">
+            <span className="tile-ic login-ic">
+              <Icon name="user" size={26} strokeWidth={1.75} />
+            </span>
+            <div className="login-head-text">
+              <Heading className="login-title">ادخل برقم جوالك</Heading>
+              {intro && <p className="login-sub">{intro}</p>}
+            </div>
           </div>
-          <div className="form-block">
-            <label className="label" htmlFor={`${id}-phone`}>
-              رقم الجوال
-            </label>
-            <input
-              id={`${id}-phone`}
-              className="input ltr-input"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              inputMode="tel"
-              autoComplete="tel-national"
-              placeholder="05xxxxxxxx"
-              dir="ltr"
-              aria-describedby={`${id}-phone-hint`}
-            />
-            <p id={`${id}-phone-hint`} className="hint">
-              نرسل لك كود التحقق على واتساب.
-            </p>
+
+          <div className="login-fields">
+            <div>
+              <label className="label" htmlFor={`${id}-name`}>
+                الاسم
+              </label>
+              <input
+                ref={nameRef}
+                id={`${id}-name`}
+                name="name"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                placeholder="مثل: سعد"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor={`${id}-phone`}>
+                رقم الجوال
+              </label>
+              <input
+                ref={phoneRef}
+                id={`${id}-phone`}
+                name="phone"
+                type="tel"
+                className="input ltr-input"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                inputMode="tel"
+                autoComplete="tel-national"
+                placeholder="05xxxxxxxx"
+                dir="ltr"
+                aria-describedby={`${id}-phone-hint`}
+              />
+              <p id={`${id}-phone-hint`} className="hint">
+                نرسل لك كود التحقق على واتساب.
+              </p>
+            </div>
           </div>
+
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ marginTop: 16 }}>
-            <Icon name="messageCircle" size={20} />
+          <button type="submit" className="btn btn-primary btn-lg btn-block">
             أرسل كود التحقق
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </button>
         </form>
       ) : (
-        <form onSubmit={verify} noValidate>
-          <div className="login-sent" role="status">
-            <Icon name="check" size={18} />
-            <span>
-              أرسلنا لك كود التحقق على واتساب إلى <span className="t-data">{phone}</span>
-            </span>
+        <form
+          className="card login-card"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void verify(code);
+          }}
+          noValidate
+        >
+          <div className="login-top">
+            <div className="login-head">
+              <span className="tile-ic login-ic">
+                <Icon name="messageCheck" size={26} strokeWidth={1.75} />
+              </span>
+              <div className="login-head-text">
+                <Heading className="login-title">أدخل كود التحقق</Heading>
+                <p className="login-sub" role="status">
+                  أرسلنا لك كود التحقق على واتساب
+                </p>
+              </div>
+            </div>
+            <div className="cell login-num">
+              <span className="login-num-value" translate="no">
+                {phone}
+              </span>{" "}
+              <button type="button" className="login-link" onClick={changeNumber}>
+                تغيير الرقم
+              </button>
+            </div>
           </div>
-          <p className="demo-code-note">
-            عرض تجريبي: الكود <b className="t-data">{DEMO_CODE}</b>
-          </p>
-          <div className="form-block">
-            <label className="label" htmlFor={`${id}-code`}>
-              كود التحقق
-            </label>
-            <input
-              ref={codeRef}
-              id={`${id}-code`}
-              className="input ltr-input code-input"
-              value={code}
-              onChange={(e) => setCode(e.target.value.slice(0, 6))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="••••"
-              dir="ltr"
-              maxLength={6}
-            />
+
+          <OtpInput
+            handle={otpRef}
+            length={codeLength}
+            invalid={wrong}
+            onChange={(value) => {
+              setCode(value);
+              if (value !== "") {
+                setWrong(false);
+                setError(null);
+              }
+            }}
+            onComplete={(value) => void verify(value)}
+          />
+
+          <div className="login-resend">
+            <span>ما وصلك الكود؟</span>{" "}
+            {resendLeft > 0 ? (
+              <span>
+                إعادة الإرسال بعد{" "}
+                <span className="login-resend-time" role="timer">
+                  {minutesClock(resendLeft)}
+                </span>
+              </span>
+            ) : (
+              // في العرض التجريبي لا يُرسل شيء: يعيد العدّاد فقط
+              <button type="button" className="login-link" onClick={() => setResendAt(Math.floor(Date.now() / 1000) + RESEND_SECONDS)}>
+                إعادة الإرسال
+              </button>
+            )}
           </div>
+
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ marginTop: 16 }} aria-disabled={busy}>
-            <Icon name="user" size={20} />
+          <button type="submit" className="btn btn-primary btn-lg btn-block" aria-disabled={busy}>
             تأكيد الدخول
-          </button>
-          <button
-            type="button"
-            className="sec-link login-back"
-            onClick={() => {
-              setStep("phone");
-              setCode("");
-              setError(null);
-            }}
-          >
-            تغيير الرقم
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </button>
         </form>
       )}
+
+      <p className="login-foot">بالدخول تتابع طلباتك وتحفظ سياراتك في كراجي</p>
     </div>
   );
 }

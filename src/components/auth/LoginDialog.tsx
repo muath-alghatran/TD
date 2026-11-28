@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DemoBanner } from "@/components/shell/DemoBanner";
 import { Icon } from "@/components/ui/Icon";
 import { useDemoUser } from "@/lib/demo/hooks";
-import { readUser } from "@/lib/demo/auth";
+import { DEMO_CODE, readUser } from "@/lib/demo/auth";
 import type { DemoUser } from "@/lib/demo/types";
 import { LoginPanel } from "./LoginPanel";
 
 /**
  * بوابة الدخول للنماذج: «أرسل الطلب» بدون دخول يفتح الدخول في نافذة فوق النموذج نفسه، وبعد
  * التحقق يكمل الإرسال — فيرجع العميل لنفس الخطوة ببياناته كما هي. نافذة dialog أصلية:
- * التركيز يبقى داخلها، وEscape يغلقها.
+ * التركيز يبقى داخلها، وEscape يغلقها. بنفس قالب صفحة الدخول: الشريط التجريبي ومؤشر الخطوتين.
  */
 export function useLoginGate() {
   const user = useDemoUser();
@@ -73,11 +74,8 @@ export function LoginDialog({
           <Icon name="x" size={18} />
         </button>
       </div>
-      <p className="demo-inline">
-        <Icon name="info" size={15} />
-        عرض تجريبي — البيانات على هذا الجهاز فقط
-      </p>
-      {open && <LoginPanel key={round} onDone={onDone} intro="طلبك محفوظ كما هو، وبعد الدخول نرسله مباشرة." />}
+      <DemoBanner bare code={DEMO_CODE} />
+      {open && <LoginPanel key={round} heading="h3" onDone={onDone} intro="طلبك محفوظ كما هو، وبعد الدخول نرسله مباشرة." />}
     </dialog>
   );
 }

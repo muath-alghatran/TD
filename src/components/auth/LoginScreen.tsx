@@ -22,22 +22,27 @@ export function LoginScreen({ next }: { next?: string }) {
 
   if (hydrated && user) {
     return (
-      <div className="card empty" style={{ marginTop: 20 }}>
-        <span className="box-ic">
-          <Icon name="user" size={22} />
-        </span>
-        <div className="t-disp" style={{ fontSize: 19 }}>
-          أنت داخل باسم {user.name}
+      <div className="card login-card login-in">
+        <div className="login-head">
+          <span className="tile-ic login-ic">
+            <Icon name="user" size={26} strokeWidth={1.75} />
+          </span>
+          <div className="login-head-text">
+            <h1 className="login-title">أنت داخل باسم {user.name}</h1>
+            <p className="login-sub">
+              رقمك{" "}
+              <span className="t-data" translate="no">
+                {user.phone}
+              </span>
+            </p>
+          </div>
         </div>
-        <p>
-          رقمك <span className="t-data">{user.phone}</span>
-        </p>
-        <div className="flex flex-wrap justify-center gap-2.5">
-          <Link href={target} className="btn btn-primary">
+        <div className="login-in-actions">
+          <Link href={target} className="btn btn-primary btn-lg">
             كمّل
-            <Icon name="chevronLeft" size={16} />
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </Link>
-          <button type="button" className="btn btn-secondary" onClick={() => void signOut()}>
+          <button type="button" className="btn btn-secondary btn-lg" onClick={() => void signOut()}>
             <Icon name="logOut" size={18} />
             خروج
           </button>
@@ -46,9 +51,5 @@ export function LoginScreen({ next }: { next?: string }) {
     );
   }
 
-  return (
-    <div style={{ marginTop: 20 }}>
-      <LoginPanel onDone={() => router.replace(target)} intro="ادخل برقم جوالك عشان ترسل طلباتك وتتابعها من «طلباتي»." />
-    </div>
-  );
+  return <LoginPanel onDone={() => router.replace(target)} intro="عشان ترسل طلباتك وتتابعها من «طلباتي»." />;
 }

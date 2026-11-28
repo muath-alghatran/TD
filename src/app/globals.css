@@ -148,6 +148,9 @@
   --hero-h: 336px;
   --hero-lift: 30px;
   --hero-chip: rgb(16 26 36 / 0.84);
+  /* شريط «عرض تجريبي» */
+  --demo-bg: #fdf3dc;
+  --demo-fg: #6b4a06;
   /* المسار خارج البلوك الكحلي */
   --road-line: var(--line-strong);
   --road-stop: var(--line-strong);
@@ -224,6 +227,8 @@
     --wait-film: #f2b33c20;
     --spec: #9fb2bd;
     --spec-film: #9fb2bd20;
+    --demo-bg: #3a3320;
+    --demo-fg: #f6cf7d;
     --stroke: #4a6886;
     --frame: #152230;
     color-scheme: dark;
@@ -268,6 +273,8 @@
     --wait-film: #f2b33c20;
     --spec: #9fb2bd;
     --spec-film: #9fb2bd20;
+    --demo-bg: #3a3320;
+    --demo-fg: #f6cf7d;
     --stroke: #4a6886;
     --frame: #152230;
     color-scheme: dark;
@@ -1831,40 +1838,43 @@ body:has(.actionbar) {
   top: 0;
   z-index: 30;
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
 }
 .appbar-in {
-  max-width: calc(var(--read-max) + 12px);
+  max-width: calc(var(--read-max) + 2 * var(--gutter));
   margin-inline: auto;
-  height: 56px;
+  height: 64px;
   display: grid;
-  grid-template-columns: 52px 1fr 52px;
+  grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto);
   align-items: center;
-  padding: 0 6px;
+  gap: 8px;
+  padding: 0 16px;
 }
 .appbar-title {
   text-align: center;
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 17px;
-  line-height: 1.3;
+  line-height: 26px;
   color: var(--head);
 }
+/* زر الرجوع: دائرة بيضاء بحد */
 .appbar-btn {
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
-  justify-self: center;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
   color: var(--head);
+  transition: background-color 0.15s var(--ease);
 }
 .appbar-btn:hover {
-  background: var(--tint);
+  background: color-mix(in srgb, var(--fg) 6%, var(--card));
 }
 .appbar-meta {
   justify-self: center;
-  font: 500 11px/1 var(--font-body);
+  font: 600 13px/1 var(--font-num);
   letter-spacing: 0.04em;
   color: var(--muted);
   direction: ltr;
@@ -4017,6 +4027,11 @@ html[data-motion="ok"] .journey-replay {
     animation-delay: calc(var(--c) * 0.4s);
   }
 
+  /* كود خطأ: اهتزاز خفيف للخانات مرة واحدة */
+  .otp.is-wrong {
+    animation: otp-shake 0.32s var(--ease) both;
+  }
+
   /* الحالة الحية (§6): نبض النقطة 1.8s، وسريان الخط المتقطع 0.9s */
   .live-badge:not(.is-still) .live-dot::before,
   .road.is-live .road-stop.is-next::before {
@@ -4112,6 +4127,24 @@ html[data-motion="ok"] .journey-replay {
   }
   to {
     transform: none;
+  }
+}
+@keyframes otp-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  88% {
+    transform: translateX(2px);
   }
 }
 @keyframes live-pulse {
@@ -5512,34 +5545,52 @@ html[data-motion="ok"] .journey-replay {
   background: var(--tint);
 }
 
-/*── شريط «عرض تجريبي» ──*/
-.demo-banner {
-  background: var(--wait-film);
-  border-bottom: 1px solid color-mix(in srgb, var(--wait) 45%, transparent);
-  color: var(--wait);
+/*── شريط «عرض تجريبي»: ملاحظة بزوايا داخل الصفحة، وشريط ثابت في لوحة التحكم ──*/
+.demo-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-inner);
+  background: var(--demo-bg);
+  color: var(--demo-fg);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 20px;
 }
-.demo-banner.is-sticky {
+.demo-note svg {
+  flex: none;
+}
+.demo-note b {
+  font-weight: 700;
+}
+/* صيغة الدخول: سطران */
+.demo-note-text {
+  display: flex;
+  flex-direction: column;
+}
+.demo-code {
+  font-family: var(--font-num);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.demo-wrap {
+  margin-top: 12px;
+}
+.demo-bar {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: color-mix(in srgb, var(--wait-film), var(--bg) 92%);
+  background: var(--demo-bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--demo-fg) 22%, transparent);
 }
-.demo-banner-in {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+.demo-bar > .demo-note {
   max-width: calc(var(--page-max) + 2 * var(--gutter));
   margin-inline: auto;
   padding: 8px var(--gutter);
-}
-.demo-banner-in svg {
-  flex: none;
-  margin-top: 3px;
-}
-.demo-banner b {
-  font-weight: 700;
+  border-radius: 0;
+  background: none;
 }
 
 /*── الرئيسية: «تخصصاتنا» وشريط المفاتيح ──*/
@@ -6162,83 +6213,277 @@ body:has(.cert-print) .site-header {
   border-inline-start: 2px solid var(--wait);
 }
 
-/*── الدخول ──*/
+/*── الدخول (§4.15): مؤشر الخطوتين، والبطاقة، وخانات الكود ──*/
 .ltr-input {
   direction: ltr;
   text-align: right;
   font-family: var(--font-data);
   letter-spacing: 0.04em;
 }
-.code-input {
-  font-size: 22px;
-  letter-spacing: 0.4em;
-  text-align: center;
+/* عمود الدخول: بعرض الجوال، وفي وسط الصفحة على الشاشات الأعرض */
+.login-col {
+  max-width: calc(440px + 2 * var(--gutter));
 }
-.login-sent {
+.login-panel {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+}
+/* مؤشر الخطوتين */
+.login-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.login-step {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border-inline-start: 2px solid var(--accent);
+}
+.login-step.is-current,
+.login-step.is-done {
+  color: var(--head);
+}
+.login-step-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card);
+  font-family: var(--font-num);
+  font-weight: 700;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1;
+  color: var(--muted);
 }
-.login-sent svg {
-  flex: none;
-  margin-top: 4px;
-  color: var(--accent);
+.login-step.is-current .login-step-dot {
+  border-color: var(--live);
+  color: var(--live);
 }
-.demo-code-note {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border: 1px dashed color-mix(in srgb, var(--wait) 60%, transparent);
-  background: var(--wait-film);
-  color: var(--wait);
-  font-size: 13.5px;
+.login-step.is-done .login-step-dot {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
 }
-.demo-code-note b {
-  font-size: 16px;
-  letter-spacing: 0.2em;
-  color: var(--fg);
+.login-step-line {
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line-strong);
 }
-.login-back {
-  margin-top: 14px;
-  background: none;
+.login-step-line.is-done {
+  background: var(--btn-bg);
+}
+/* البطاقة: نفسها للخطوتين ولصفحة «أنت داخل» */
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+  padding: 24px 20px 20px;
+  border-radius: 24px;
+}
+.login-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.login-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.login-ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.login-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.login-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 32px;
+  color: var(--head);
+  overflow-wrap: anywhere;
+}
+.login-sub {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
+}
+.login-fields {
+  display: grid;
+  gap: 16px;
+}
+/* الرقم الذي أُرسل له الكود، ومعه «تغيير الرقم» */
+.login-num {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  border-radius: var(--r-inner);
+}
+.login-num-value {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 26px;
+  letter-spacing: 0.04em;
+  color: var(--head);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.login-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
   border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-accent);
   cursor: pointer;
-  padding: 6px 0;
 }
+.login-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* خانات الكود: LTR، خانة لكل رقم */
+.otp {
+  display: grid;
+  gap: 10px;
+}
+.otp-cell {
+  width: 100%;
+  height: 66px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-field);
+  background: var(--card);
+  text-align: center;
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 32px;
+  color: var(--head);
+  caret-color: var(--live);
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+/* المعبأة: خلفية --tile وحد أزرق فولاذي */
+.otp-cell.is-filled {
+  border-color: var(--ink-accent);
+  background: var(--tile);
+}
+/* النشطة: حد 2px بلون --live (نصف البكسل الزائد ظل، فلا يتحرك شيء) وهالة */
+.otp-cell:focus-visible {
+  outline: none;
+  border-color: var(--live);
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px var(--live),
+    0 0 0 4px color-mix(in srgb, var(--live) 16%, transparent);
+}
+.otp-cell[aria-invalid="true"] {
+  border-color: var(--wait);
+}
+.login-resend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin-block: -12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.login-resend-time {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--head);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.login-card .form-error {
+  margin-top: 0;
+}
+.login-foot {
+  margin: 16px 16px 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+/* «أنت داخل باسم…» */
+.login-in {
+  margin-top: 22px;
+}
+.login-in-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+/* نافذة الدخول فوق النموذج: هي البطاقة، فبطاقة اللوحة داخلها بلا حد ولا حشوة */
 .login-dialog {
   width: min(440px, calc(100vw - 2 * var(--gutter)));
   max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 18px;
-  border: 1px solid var(--divider);
-  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
   color: var(--fg);
   box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
 }
 .login-dialog::backdrop {
   background: color-mix(in srgb, var(--n-900) 55%, transparent);
 }
 .login-dialog-hd {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 14px;
 }
 .login-dialog-title {
-  font-size: 19px;
-  line-height: 1.35;
+  font-size: 18px;
+  line-height: 28px;
 }
-.demo-inline {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0 14px;
-  font-size: 12.5px;
-  color: var(--wait);
+.login-dialog .login-steps {
+  margin-top: 16px;
+}
+.login-dialog .login-card {
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.login-dialog .login-title {
+  font-size: 20px;
+  line-height: 30px;
+}
+.login-dialog .login-foot {
+  margin-top: 14px;
 }
 
 /*── «وصل طلبك» ──*/

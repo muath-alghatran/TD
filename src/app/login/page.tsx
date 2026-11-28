@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { LoginScreen } from "@/components/auth/LoginScreen";
 import { AppBar } from "@/components/shell/AppBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
+import { TabBar } from "@/components/shell/TabBar";
 import { DEMO_CODE } from "@/lib/demo/auth";
 
 export const metadata: Metadata = pageMetadata({
@@ -12,19 +13,22 @@ export const metadata: Metadata = pageMetadata({
   noindex: true,
 });
 
+/**
+ * قالب الدخول (docs/brief-v1.2.md §4.15): رأس «الدخول» · شريط العرض التجريبي · مؤشر الخطوتين ·
+ * البطاقة. عنوان الصفحة h1 داخل البطاقة، فعنوان الرأس نص عادي.
+ */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
   return (
     <>
-      <AppBar title="الدخول" />
-      <DemoBanner>
-        كود التحقق <b className="t-data">{DEMO_CODE}</b>
-      </DemoBanner>
-      <main className="screen">
-        <div className="page narrow">
+      <AppBar title="الدخول" titleAs="div" />
+      <main className="screen has-tabbar">
+        <div className="page login-col">
+          <DemoBanner bare code={DEMO_CODE} />
           <LoginScreen next={typeof next === "string" ? next : undefined} />
         </div>
       </main>
+      <TabBar />
     </>
   );
 }
