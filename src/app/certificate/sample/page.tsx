@@ -27,7 +27,7 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
   const { print } = await searchParams;
   if (print === "1") {
     return (
-      <main className="cert-print">
+      <main id="main" className="cert-print">
         <CertificateDocument data={SAMPLE_CERTIFICATE} />
       </main>
     );
@@ -36,7 +36,7 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
   return (
     <PageTransition>
       <AppBar title="الكشفية" backHref="/orders" titleAs="div" />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <div className="page cert-page">
           <p className="lead-note" style={{ marginTop: 20, marginBottom: 16 }}>
             هكذا تبدو الكشفية اللي تستلمها مع سيارتك: القطع المركبة بجودتها، وقراءات فحص الكهرباء قبل الشغل وبعده،

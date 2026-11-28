@@ -69,7 +69,7 @@ export default async function HomePage() {
   return (
     <>
       <PageTransition>
-        <main className="screen has-tabbar">
+        <main id="main" className="screen has-tabbar">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
           <HomeHero />
           <VisitStrip site={site} />

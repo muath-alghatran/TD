@@ -31,7 +31,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageTransition>
-        <main className="screen has-tabbar">
+        <main id="main" className="screen has-tabbar">
           <section className="about-hero hero steel" aria-label="ترست درايف">
             <div className="hero-media duotone">
               <Image

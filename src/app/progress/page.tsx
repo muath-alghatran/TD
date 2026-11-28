@@ -73,7 +73,7 @@ export default function ProgressPage() {
   const done = ROUND2.filter((s) => s.status === "done").length;
 
   return (
-    <main className="screen">
+    <main id="main" className="screen">
       <div className="page prog">
         <header className="prog-head">
           <h1 className="tab-title">لوحة المنجز</h1>

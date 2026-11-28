@@ -23,7 +23,7 @@ export function PartsScreen({ vehicleId, fresh, query = "" }: { vehicleId?: stri
   const hydrated = useHydrated();
   if (!hydrated) {
     return (
-      <main className="stage">
+      <main id="main" className="stage">
         <span className="idle">جارٍ التحميل…</span>
       </main>
     );

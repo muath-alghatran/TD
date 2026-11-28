@@ -89,9 +89,9 @@ export function BookingCalendar({
         >
           <Icon name="chevronRight" size={18} />
         </button>
-        <h3 className="cal-month" aria-live="polite">
+        <h2 className="cal-month" aria-live="polite">
           {MONTH.format(new Date(shown.year, shown.month, 1))}
-        </h3>
+        </h2>
         <button
           type="button"
           className="icon-btn"

@@ -17,7 +17,7 @@ export default async function TowPage() {
   return (
     <PageTransition>
       <AppBar title="طلب سطحة" />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <TowForm vehicles={vehicles} />
       </main>
     </PageTransition>

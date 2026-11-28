@@ -19,7 +19,7 @@ export default function OrdersPage() {
     <>
       <PageTransition>
         <DemoBanner>حالات الطلبات تتحدث من لوحة التحكم التجريبية</DemoBanner>
-        <main className="screen has-tabbar">
+        <main id="main" className="screen has-tabbar">
           <TabHead title="طلباتي">كل طلباتك بوعودها المحسوبة في مكان واحد، من «تحت المراجعة» لين التسليم.</TabHead>
           <div className="page narrow">
             <OrdersScreen />

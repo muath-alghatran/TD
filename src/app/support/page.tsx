@@ -31,7 +31,7 @@ export default async function SupportPage() {
   return (
     <PageTransition>
       <AppBar title="الدعم والتواصل" />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <div className="page">
           <p className="lead-note" style={{ marginTop: 20 }}>
             نرد عليك على واتساب، أو اتصل بنا مباشرة. رسالتك تصل للفريق في {site.legal_name} بـ{site.city}.

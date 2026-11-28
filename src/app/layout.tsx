@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, Changa, IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
 import { ChromeGate } from "@/components/shell/ChromeGate";
+import { FocusReveal } from "@/components/shell/FocusReveal";
 import { LocalDataCleanup } from "@/components/shell/LocalDataCleanup";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
@@ -92,7 +93,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full">
+        {/* أول ما يصله مستخدم لوحة المفاتيح: يتخطى الرأس إلى محتوى الصفحة */}
+        <a href="#main" className="skip-link">
+          انتقل إلى المحتوى
+        </a>
         <LocalDataCleanup />
+        <FocusReveal />
         <ChromeGate>
           <SiteHeader />
         </ChromeGate>

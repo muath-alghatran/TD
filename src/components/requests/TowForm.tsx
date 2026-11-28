@@ -138,6 +138,7 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
             </p>
           )}
           <input
+            name="location"
             className="input"
             style={{ marginTop: 8 }}
             value={locationText}
@@ -170,6 +171,8 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
           </label>
           <textarea
             id="tow-notes"
+            name="notes"
+            autoComplete="off"
             className="textarea"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

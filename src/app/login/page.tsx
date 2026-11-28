@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <>
       <PageTransition>
         <AppBar title="الدخول" titleAs="div" />
-        <main className="screen has-tabbar">
+        <main id="main" className="screen has-tabbar">
           <div className="page login-col">
             <DemoBanner bare code={DEMO_CODE} />
             <LoginScreen next={typeof next === "string" ? next : undefined} />

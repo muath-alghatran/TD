@@ -30,7 +30,7 @@ export default async function KeysPage() {
   return (
     <PageTransition>
       <AppBar title="متجر المفاتيح" titleAs="div" />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <div className="page narrow">
           <section className="steel block keys-hero" aria-labelledby="keys-title">
             <h1 id="keys-title" className="keys-title">
@@ -42,7 +42,11 @@ export default async function KeysPage() {
               </span>
               <div>
                 <p className="keys-pkg-name">
-                  {pkg.name} — <LivePrice priceKey={keyPackagePriceKey(pkg.slug)} base={pkg.price} className="keypkg-price" />
+                  {pkg.name}{" "}
+                  {/* الشرطة تنزل مع السعر إذا انكسر السطر، ولا تبقى معلّقة آخره */}
+                  <span className="whitespace-nowrap">
+                    — <LivePrice priceKey={keyPackagePriceKey(pkg.slug)} base={pkg.price} className="keypkg-price" />
+                  </span>
                 </p>
                 <p className="keys-pkg-type">{pkg.type_line}</p>
               </div>

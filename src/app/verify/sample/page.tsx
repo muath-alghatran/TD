@@ -16,7 +16,7 @@ export default function VerifySamplePage() {
   return (
     <PageTransition>
       <AppBar title="التحقق من الكشفية" titleAs="div" />
-      <main className="screen">
+      <main id="main" className="screen">
         <div className="page verify-page">
           <VerifyView data={SAMPLE_CERTIFICATE} status="valid" />
         </div>

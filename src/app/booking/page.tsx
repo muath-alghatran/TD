@@ -38,7 +38,7 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
   return (
     <PageTransition>
       <AppBar title={offer ? "طلب عرض" : "حجز موعد"} backHref={offer ? `/packages/${offer.slug}` : "/"} />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <BookingForm
           services={services}
           rules={rules}

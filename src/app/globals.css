@@ -351,6 +351,31 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* رابط تخطّي الرأس: مخفي فوق الشاشة ويظهر حين يأخذ تركيز لوحة المفاتيح */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 300;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-btn);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 15px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+/* هدف رابط التخطّي يأخذ التركيز بلا حلقة حول الصفحة كلها */
+main:focus {
+  outline: none;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -1486,7 +1511,9 @@ select:focus-visible,
   padding: 16px 18px;
   border: 1px solid var(--divider);
   background: transparent;
-  transition: 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
   position: relative;
 }
 .spec + .spec {
@@ -1605,7 +1632,10 @@ select:focus-visible,
   border: 1px solid var(--divider);
   cursor: pointer;
   background: transparent;
-  transition: 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 .pick + .pick {
   margin-top: 10px;
@@ -1625,7 +1655,9 @@ select:focus-visible,
   margin-top: 3px;
   border: 1.5px solid var(--divider);
   border-radius: 50%;
-  transition: 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
 }
 .pick.on .box {
   border-color: var(--accent);
@@ -1994,8 +2026,10 @@ body:has(.actionbar) {
 .sec-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   min-height: 44px;
+  min-width: 44px;
   font-size: 15px;
   font-weight: 600;
   color: var(--ink-accent);
@@ -2013,6 +2047,10 @@ body:has(.actionbar) {
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
+}
+/* كلمة قصيرة («خروج»): الهدف 44px ونصها على حافة الصف */
+.tab-head-row > .sec-link {
+  justify-content: flex-end;
 }
 .tab-title {
   font-family: var(--font-heading);
@@ -2755,6 +2793,10 @@ html[data-motion="ok"] .journey-replay {
   font-size: 15px;
   line-height: 26px;
   color: var(--text-2);
+}
+/* قسم الأسئلة في «عن TD» والدعم: نفس مسافة أقسام الرئيسية */
+.faq-sec {
+  margin-top: 28px;
 }
 .faq-more {
   display: flex;
@@ -5501,6 +5543,7 @@ a.order-row:active {
   /* طباعة صفحة النموذج نفسها (Ctrl+P): الشهادة وحدها، بلا الأشرطة ولا المقدمة */
   .appbar,
   .actionbar,
+  .skip-link,
   .cert-page > .lead-note {
     display: none !important;
   }
@@ -5559,8 +5602,8 @@ a.order-row:active {
 .verify-title {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 24px;
-  line-height: 1.25;
+  font-size: var(--h1-size);
+  line-height: var(--h1-lh);
 }
 .verify-sub {
   margin-top: 4px;
@@ -5750,6 +5793,7 @@ a.order-row:active {
   align-items: center;
   gap: 10px;
   flex: none;
+  min-height: 44px;
 }
 .wm-on-light,
 .wm-on-dark {
@@ -6318,6 +6362,7 @@ a.order-row:active {
 }
 /* الفوتر في كل الصفحات إلا الطباعة */
 body:has(.cert-print) .site-footer,
+body:has(.cert-print) .skip-link,
 body:has(.cert-print) .site-header {
   display: none;
 }
@@ -7583,6 +7628,8 @@ body:has(.cert-print) .site-header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
+  min-height: 44px;
   gap: 2px;
   background: none;
   border: 0;

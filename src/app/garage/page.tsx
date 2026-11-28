@@ -18,7 +18,7 @@ export default async function GaragePage() {
   return (
     <>
       <PageTransition>
-        <main className="screen has-tabbar">
+        <main id="main" className="screen has-tabbar">
           <TabHead title="كراجي" narrow={false}>
             سياراتك المحفوظة — تحددها مرة وحدة، ولا نسألك عنها مرة ثانية.
           </TabHead>

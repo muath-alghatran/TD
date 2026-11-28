@@ -12,7 +12,7 @@ export function PolicyPage({ title, intro, children }: { title: string; intro: s
     <PageTransition>
       {/* عنوان الصفحة h1 داخل المقال، فعنوان الرأس نص عادي: h1 واحد فقط */}
       <AppBar title={title} titleAs="div" />
-      <main className="screen">
+      <main id="main" className="screen">
         <article className="page narrow policy">
           <p className="policy-draft" role="note">
             <Icon name="fileText" size={16} />

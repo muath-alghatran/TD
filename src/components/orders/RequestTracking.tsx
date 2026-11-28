@@ -48,7 +48,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
     <>
       <AppBar title="تتبع الطلب" backHref="/orders" titleAs="div" trailing={<span className="appbar-meta">{request.code}</span>} />
       <DemoBanner>الحالات يغيّرها المشرف من لوحة التحكم</DemoBanner>
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <div className="page narrow">
           <div className="job-head">
             <span className="tile-ic">

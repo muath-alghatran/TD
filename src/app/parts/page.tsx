@@ -29,7 +29,7 @@ export default async function PartsPage() {
   return (
     <PageTransition>
       <AppBar title="قطع الكهرباء" titleAs="div" />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <div className="page narrow">
           <header className="parts-intro">
             <h1 className="parts-title">قطع الكهرباء والمكيف لأشهر السيارات</h1>

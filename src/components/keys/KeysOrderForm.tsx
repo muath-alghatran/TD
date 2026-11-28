@@ -167,6 +167,8 @@ export function KeysOrderForm({
           </label>
           <textarea
             id="keys-notes"
+            name="notes"
+            autoComplete="off"
             className="textarea"
             rows={3}
             maxLength={300}

@@ -137,7 +137,7 @@ export function OrderTrackingScreen({ id }: { id: string }) {
     return (
       <>
         <AppBar title="تتبع الطلب" backHref="/orders" />
-        <main className="page">
+        <main id="main" className="page">
           <div className="card empty" style={{ marginTop: 24 }}>
             <span className="box-ic">
               <Icon name="route" size={22} />
@@ -170,7 +170,7 @@ export function OrderTrackingScreen({ id }: { id: string }) {
   return (
     <>
       <AppBar title="تتبع الطلب" backHref="/orders" trailing={<span className="appbar-meta">{code}</span>} />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <div className="page">
           <div className="job-head">
             <span className="box-ic">

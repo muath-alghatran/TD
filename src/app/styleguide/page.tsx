@@ -1,32 +1,65 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
 import { RoadTrack } from "@/components/orders/RoadTrack";
 import { ActButton } from "@/components/ui/ActButton";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import type { OrderStage } from "@/lib/order-progress";
 import { Callout } from "@/components/ui/Callout";
 import { Field } from "@/components/ui/Field";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ruler } from "@/components/ui/Ruler";
 import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
+import type { OrderStage } from "@/lib/order-progress";
 
 const STATUSES: PromiseStatus[] = ["ok", "wait", "spec"];
 
+/** أدوار الألوان (docs/brief-v1.2.md §3) — القيم في globals.css، وتتبدل مع الوضع */
 const SWATCHES = [
-  ["--bg", "الخلفية"],
-  ["--surface", "السطح"],
+  ["--bg", "خلفية الصفحة"],
+  ["--card", "البطاقة"],
+  ["--tile", "مربع الأيقونة"],
+  ["--inset", "الخانة"],
+  ["--line", "الحد"],
   ["--fg", "النص"],
-  ["--accent", "الفولاذي"],
-  ["--ink-accent", "نص الهوية"],
-  ["--steel-bg", "الحقل الفولاذي"],
-  ["--ok", "متوفر"],
+  ["--head", "العناوين"],
+  ["--muted", "النص الثانوي"],
+  ["--ink-accent", "الأزرق الفولاذي"],
+  ["--btn-bg", "الزر الأساسي"],
+  ["--steel-bg", "البلوك الكحلي"],
+  ["--live", "الحالة الحية والتركيز"],
+  ["--ok", "نجاح"],
   ["--wait", "يحتاج تأكيد"],
   ["--spec", "طلب خاص"],
 ] as const;
 
-const ICONS: IconName[] = ["cog", "calendarCheck", "truck", "route", "warehouse", "headset", "receipt", "camera", "scrollText", "messageCircle", "phone", "mapPin"];
+const RADII = [
+  ["--r-sheet", "ورقة الواجهة"],
+  ["--r-block", "البلوك الكحلي"],
+  ["--r-card", "البطاقة"],
+  ["--r-field", "الحقل"],
+  ["--r-btn", "الزر"],
+  ["--r-tile", "مربع الأيقونة"],
+  ["--r-cell", "الخانة"],
+] as const;
+
+const ICONS: IconName[] = [
+  "zap",
+  "calendarCheck",
+  "key",
+  "truck",
+  "warehouse",
+  "headset",
+  "arrowUpLeft",
+  "copy",
+  "messageCheck",
+  "circleCheck",
+  "scrollText",
+  "messageCircle",
+  "phone",
+  "mapPin",
+];
 
 const SAMPLE_STAGES: OrderStage[] = [
   { key: "requested", label: "استلمنا طلبك", short: "الطلب", note: "", at: null, state: "done" },
@@ -37,10 +70,26 @@ const SAMPLE_STAGES: OrderStage[] = [
   { key: "delivered", label: "التسليم", short: "التسليم", note: "", at: null, state: "next" },
 ];
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+const MOTION = [
+  "انتقال الصفحات: تلاشٍ وصعود 10px في 240ms، وشريط التبويبات والرأس العلوي ثابتان.",
+  "ظهور أقسام الرئيسية مع التمرير مرة واحدة: صعود 12px وتلاشٍ 360ms، وبطاقات الشبكة متتابعة 60ms.",
+  "الحالة الحية: نبض النقطة 1.8 ثانية، وسريان الخط المتقطع 0.9 ثانية.",
+  "اللمس: الزر ينضغط 2% في 120ms، والبطاقة الرابط ترتفع 2px عند المرور على الكمبيوتر فقط.",
+  "الدخول: حالة نجاح خضراء 360ms بعد الكود الصحيح، واهتزاز خفيف للكود الخطأ.",
+  "مع تقليل الحركة يبقى التلاشي فقط، وبدون JavaScript كل المحتوى ظاهر.",
+];
+
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section className="mb-14">
-      <h2 className="t-eyebrow mb-4 block text-[var(--text-3)]">{title}</h2>
+    <section style={{ marginBottom: 44 }}>
+      <h2 className="sec-title" style={{ marginBottom: note ? 4 : 14 }}>
+        {title}
+      </h2>
+      {note && (
+        <p className="hint" style={{ marginBottom: 14 }}>
+          {note}
+        </p>
+      )}
       {children}
     </section>
   );
@@ -55,18 +104,26 @@ export const metadata: Metadata = pageMetadata({
 
 export default function StyleguidePage() {
   return (
-    <main className="mx-auto max-w-[900px] px-5 py-10">
-      <h1 className="t-disp mb-3 text-[32px]">دليل التصميم — Trust Drive</h1>
-      <p className="lead-note mb-10">
-        نظام Industry: Barlow Condensed للعناوين، Barlow للنص والأرقام اللاتينية، وIBM Plex Sans Arabic للعربي. أزرق
-        فولاذي واحد للهوية، والألوان المشبعة لحالة التوفر فقط. المرجع: docs/design/TD_App_Directions.html
+    <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
+      <h1 style={{ fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", fontWeight: 700, marginBottom: 8 }}>دليل التصميم</h1>
+      <p className="lead-note" style={{ marginBottom: 36 }}>
+        نظام الجولة 2: الاتجاه «أ» للوضع الفاتح. بطاقات بيضاء بحد خفيف وزوايا ناعمة، وبلوك كحلي واحد للحدث المهم، ولون مشبع
+        واحد للحالة الحية والتركيز. الرموز في{" "}
+        <span dir="ltr" translate="no">
+          globals.css
+        </span>
+        ، والمراجع في{" "}
+        <span dir="ltr" translate="no">
+          docs/design/round2/
+        </span>
+        .
       </p>
 
-      <Section title="الألوان — الأدوار">
-        <div className="grid grid-cols-3 gap-3">
+      <Section title="الألوان" note="كل لون دور، والمكوّن يقرأ الدور لا القيمة. الوضع الليلي يبدّل القيم فقط.">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {SWATCHES.map(([token, label]) => (
             <div key={token}>
-              <div className="card" style={{ height: 56, background: `var(${token})` }} />
+              <div style={{ height: 56, background: `var(${token})`, border: "1px solid var(--line)", borderRadius: "var(--r-cell)" }} />
               <div className="t-code" style={{ marginTop: 6 }}>
                 {token}
               </div>
@@ -76,61 +133,222 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="الخط — الأدوار">
-        <div className="t-disp" style={{ fontSize: 32 }}>
-          كهرباء سيارات ومفاتيح في حائل
-        </div>
-        <p className="prose" style={{ marginTop: 8 }}>
-          نص الجسم بخط Barlow للاتيني وIBM Plex Sans Arabic للعربي — السعر 434.03 ر.س، والموعد خلال ٣ أيام.
-        </p>
-        <div className="t-code" style={{ marginTop: 8 }}>
-          --font-data
-        </div>
-        <p className="hint">رموز تقنية فقط (أسماء متغيرات التصميم) — لا ملصقات إنجليزية تزيينية في الواجهة.</p>
-      </Section>
-
-      <Section title="Blueprint — الإطار وعلامات التسجيل">
-        <div className="card" style={{ padding: 16 }}>
-          <div className="t-disp" style={{ fontSize: 16 }}>
-            نؤمن بأن الموثوقية تبدأ من الوضوح والشفافية
+      <Section title="الخط" note="عناوين العربي Readex Pro في الفاتح (وChanga في الليلي)، والنص IBM Plex Sans Arabic، والأرقام Barlow Condensed.">
+        <div className="card" style={{ padding: 18, display: "grid", gap: 14 }}>
+          <div>
+            <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", color: "var(--head)" }}>
+              كهرباء سيارات ومفاتيح في حائل
+            </div>
+            <div className="hint">عنوان الصفحة</div>
+          </div>
+          <div>
+            <div className="sec-title">ماذا تحتاج اليوم؟</div>
+            <div className="hint">عنوان القسم</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 16, lineHeight: "24px", fontWeight: 600, color: "var(--head)" }}>متجر المفاتيح</div>
+            <div className="hint">عنوان البطاقة بخط النص</div>
+          </div>
+          <div>
+            <p style={{ fontSize: 15, lineHeight: "26px" }}>نفحص السيارة ونرسل لك السعر مفصّلاً قبل أي عمل، ولا نبدأ إلا بموافقتك.</p>
+            <div className="hint">نص الجسم</div>
+          </div>
+          <div>
+            <div style={{ fontFamily: "var(--font-num)", fontWeight: 600, fontSize: "var(--cd-size)", lineHeight: 1, color: "var(--head)" }} translate="no">
+              09:42:18
+            </div>
+            <div className="hint">الأرقام الكبيرة: العدّاد والسعر</div>
           </div>
         </div>
       </Section>
 
-      <Section title="الأزرار — btn">
+      <Section title="الزوايا">
+        <div className="flex flex-wrap gap-3">
+          {RADII.map(([token, label]) => (
+            <div key={token} style={{ width: 104 }}>
+              <div style={{ height: 64, background: "var(--card)", border: "1px solid var(--line-strong)", borderRadius: `var(${token})` }} />
+              <div className="t-code" style={{ marginTop: 6 }}>
+                {token}
+              </div>
+              <div style={{ fontSize: 12.5 }}>{label}</div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="البطاقة ومربع الأيقونة والخانة">
+        <div className="card" style={{ padding: 14, display: "grid", gap: 12, maxWidth: 380 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span className="tile-ic">
+              <Icon name="mapPin" size={22} strokeWidth={1.75} />
+            </span>
+            <div>
+              <div style={{ fontSize: 16, lineHeight: "24px", fontWeight: 600, color: "var(--head)" }}>زرنا في المركز</div>
+              <div className="hint">كل الأيام عدا الجمعة</div>
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <span className="cell" style={{ padding: "7px 10px", textAlign: "center", fontSize: 13 }}>
+              9:00 ص – 12:00 م
+            </span>
+            <span className="cell" style={{ padding: "7px 10px", textAlign: "center", fontSize: 13 }}>
+              4:00 م – 7:30 م
+            </span>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="الأزرار" note="الزر يقول وش يصير بالضبط. زر أساسي واحد في الشاشة.">
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn btn-primary btn-lg">
-            <Icon name="messageCircle" size={20} />
-            تواصل معنا
+          <button type="button" className="btn btn-primary btn-lg">
+            أرسل الطلب
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </button>
-          <button className="btn btn-secondary btn-lg">
-            <Icon name="calendarCheck" size={20} />
-            احجز موعد فحص
+          <button type="button" className="btn btn-primary">
+            أضف سيارتك
           </button>
-          <button className="btn btn-secondary btn-icon" aria-label="اتصال">
+          <button type="button" className="btn btn-secondary">
+            عرض طلباتي
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
+          </button>
+          <button type="button" className="btn btn-ghost">
+            تراجع
+          </button>
+          <button type="button" className="btn btn-secondary btn-icon" aria-label="اتصال مباشر">
             <Icon name="phone" size={20} />
           </button>
-          <button className="btn btn-primary" disabled>
+          <button type="button" className="btn btn-primary" disabled>
             غير متاح
           </button>
         </div>
       </Section>
 
-      <Section title="الوسوم — tag">
-        <div className="flex flex-wrap gap-3">
-          <span className="tag tag-accent">قيد التجهيز</span>
+      <Section title="الشارات والوسوم">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="live-badge">
+            <span className="live-dot" aria-hidden="true" />
+            تحت المراجعة
+          </span>
+          <span className="live-badge is-still">
+            <span className="live-dot" aria-hidden="true" />
+            تم التسليم
+          </span>
+          <span className="tag tag-accent">السعر بعد الفحص</span>
           <span className="tag tag-outline">
             <Icon name="badgeCheck" size={13} />
             بإدارة سعودية
           </span>
-          <span className="tag tag-neutral">مكتمل</span>
-          <span className="tag tag-dashed">غير متوفرة</span>
+          <span className="tag tag-neutral">وكالة</span>
+          <span className="tag tag-dashed">نموذج</span>
+        </div>
+        <div className="flex flex-wrap gap-3" style={{ marginTop: 12 }}>
+          {STATUSES.map((s) => (
+            <StatusPill key={s} status={s} />
+          ))}
+          <Tag oe>وكالة</Tag>
+          <Tag>درجة أولى</Tag>
         </div>
       </Section>
 
-      <Section title="الطريق — تتبع الطلب (1b)">
-        <div className="steel" style={{ padding: "4px 16px 16px" }}>
-          <RoadTrack stages={SAMPLE_STAGES} currentIndex={3} delivered={false} />
+      <Section title="الحقول وبطاقات الاختيار" note="ارتفاع 54، وخط 16، والتركيز بحد --live وهالة. المختار بحد 2px وخلفية مربع الأيقونة.">
+        <div style={{ display: "grid", gap: 14, maxWidth: 380 }}>
+          <div>
+            <label className="label" htmlFor="sg-name">
+              الاسم
+            </label>
+            <input id="sg-name" name="sg-name" className="input" placeholder="مثل: سعد" autoComplete="off" />
+            <p className="hint">نخاطبك فيه في رسالة التأكيد.</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="sg-year">
+              السنة
+            </label>
+            <select id="sg-year" name="sg-year" autoComplete="off" defaultValue="">
+              <option value="">اختر السنة</option>
+              <option value="2018">٢٠١٨</option>
+            </select>
+          </div>
+          <fieldset className="choice-set choice-cards">
+            <legend className="label">نوع المفتاح</legend>
+            <div className="choice-row">
+              <label className="choice-opt">
+                <input type="radio" className="sr-only" name="sg-key" value="smart" defaultChecked />
+                <span className="choice-face">
+                  <span className="choice-label">بصمة</span> <span className="choice-hint">مفتاح ذكي</span>
+                </span>
+              </label>
+              <label className="choice-opt">
+                <input type="radio" className="sr-only" name="sg-key" value="remote" />
+                <span className="choice-face">
+                  <span className="choice-label">عادي</span> <span className="choice-hint">مفتاح بريموت</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="choice-set choice-seg">
+            <legend className="label">الجودة</legend>
+            <div className="choice-row">
+              <label className="choice-opt">
+                <input type="radio" className="sr-only" name="sg-grade" value="oem" defaultChecked />
+                <span className="choice-face">
+                  <span className="choice-label">وكالة</span>
+                </span>
+              </label>
+              <label className="choice-opt">
+                <input type="radio" className="sr-only" name="sg-grade" value="first" />
+                <span className="choice-face">
+                  <span className="choice-label">درجة أولى</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </Section>
+
+      <Section title="البلوك الكحلي: الطلب النشط" note="شارة الحالة الحية، والعدّاد والطلب «تحت المراجعة» فقط، والمسار مولّد من عدد المراحل.">
+        <div className="steel block run" style={{ maxWidth: 380 }}>
+          <div className="run-top">
+            <span className="live-badge">
+              <span className="live-dot" aria-hidden="true" />
+              تحت المراجعة
+            </span>
+            <span className="run-code" translate="no">
+              TD-00000
+            </span>
+          </div>
+          <div className="cell cd">
+            <div className="cd-row">
+              <div className="cd-say">
+                <span className="cd-say-main">الرد على واتساب</span> <span className="cd-say-sub">خلال ١٢ ساعة كحد أقصى</span>
+              </div>
+              <div className="cd-clock">
+                <span className="cd-digits" translate="no">
+                  09:42:18
+                </span>{" "}
+                <span className="cd-left">باقي على الرد</span>
+              </div>
+            </div>
+            <div className="cd-bar" aria-hidden="true">
+              <i style={{ width: "19%" }} />
+            </div>
+          </div>
+          <RoadTrack stages={SAMPLE_STAGES} currentIndex={3} delivered={false} live />
+          <div className="run-foot">
+            <span className="run-others">نموذج للعرض</span>
+            <button type="button" className="btn btn-primary run-go">
+              تابع طلبك
+              <Icon name="chevronLeft" size={18} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="خانات كود التحقق" note="المعبأة بخلفية مربع الأيقونة، والنشطة بحد --live وهالة. العدد من طول الكود.">
+        <div className="otp" dir="ltr" role="group" aria-label="نموذج خانات الكود" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))", maxWidth: 318 }}>
+          <input className="otp-cell is-filled" name="sg-code-1" aria-label="الرقم الأول" defaultValue="0" readOnly inputMode="numeric" autoComplete="off" />
+          <input className="otp-cell is-filled" name="sg-code-2" aria-label="الرقم الثاني" defaultValue="0" readOnly inputMode="numeric" autoComplete="off" />
+          <input className="otp-cell" name="sg-code-3" aria-label="الرقم الثالث" defaultValue="" readOnly inputMode="numeric" autoComplete="off" />
+          <input className="otp-cell" name="sg-code-4" aria-label="الرقم الرابع" defaultValue="" readOnly inputMode="numeric" autoComplete="off" />
         </div>
       </Section>
 
@@ -138,90 +356,46 @@ export default function StyleguidePage() {
         <KsaPlate plate="ر ن ح ٤٧٢٩" />
       </Section>
 
-      <Section title="الأيقونات — Lucide">
-        <div className="flex flex-wrap gap-4" style={{ color: "var(--accent)" }}>
+      <Section title="الأيقونات" note="من Icon.tsx فقط، بخط 1.75 داخل مربع الأيقونة.">
+        <div className="flex flex-wrap gap-3">
           {ICONS.map((name) => (
-            <Icon key={name} name={name} size={24} label={name} />
+            <span key={name} className="tile-ic" title={name}>
+              <Icon name={name} size={22} strokeWidth={1.75} label={name} />
+            </span>
           ))}
         </div>
       </Section>
 
-      <Section title="Sheet — لوح الورق (الشاشات القائمة)">
-        <Sheet>
-          <p className="text-[14.5px] text-[var(--text-2)]">
-            لوح الورق بعلامات التسجيل الأربع خارج الزوايا — لبطاقات مسار القطع ولوحة التحكم.
-          </p>
-        </Sheet>
-      </Section>
-
-      <Section title="Field — الحقل الفولاذي">
-        <Field eyebrow="مخطط المركبة" meta="PLATE 01 · GENERAL ARRANGEMENT">
-          <svg viewBox="0 0 900 120" className="block w-full">
-            <Ruler />
-          </svg>
-          <div className="p-4 text-[13.5px] text-[var(--glint)]">الحقل الفولاذي — خلفية المخططات الهندسية.</div>
-        </Field>
-      </Section>
-
-      <Section title="Ruler — مسطرة الإحداثيات">
-        <Field eyebrow="A–H × 1–4">
-          <svg viewBox="0 0 900 400" className="block w-full">
-            <Ruler />
-          </svg>
-        </Field>
-      </Section>
-
-      <Section title="StatusPill — حالات الوعد الثلاث">
-        <div className="flex flex-wrap gap-3">
-          {STATUSES.map((s) => (
-            <StatusPill key={s} status={s} />
+      <Section title="الحركة">
+        <ul className="card" style={{ padding: "6px 18px", listStyle: "none" }}>
+          {MOTION.map((line, i) => (
+            <li key={line} style={{ padding: "10px 0", borderTop: i ? "1px solid var(--line)" : undefined, fontSize: 14.5, lineHeight: "24px" }}>
+              {line}
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
-      <Section title="Tag — وسوم الجودة">
-        <div className="flex flex-wrap gap-3">
-          <Tag oe>وكالة</Tag>
-          <Tag>بديل معتمد</Tag>
-          <Tag>درجة أولى</Tag>
-        </div>
-      </Section>
-
-      <Section title="Callout — الرقم المؤطَّر">
-        <div className="flex flex-wrap items-center gap-3">
-          <Callout n={1} />
-          <Callout n={2} />
-          <Callout n={3} gap />
-        </div>
-      </Section>
-
-      <Section title="ActButton — زر الشاشات القائمة">
-        <div className="flex max-w-xs flex-col gap-3">
-          <ActButton variant="primary">إتمام الطلب والدفع</ActButton>
-          <ActButton variant="secondary">تجربة من البداية</ActButton>
-          <ActButton variant="primary" disabled>
-            غير متاح
-          </ActButton>
-        </div>
-      </Section>
-
-      <Section title="مزيج — بطاقة قطعة">
-        <Sheet>
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
+      <Section title="مكونات الشاشات السابقة" note="لطلبات القطع السابقة في اللوحة ولمخطط السيارة. تُراجع مع المرحلة 3.">
+        <div style={{ display: "grid", gap: 14 }}>
+          <Sheet>
+            <p style={{ fontSize: 14.5, color: "var(--text-2)" }}>بطاقة بحشوة أوسع لمسار القطع السابق وصفحات اللوحة.</p>
+          </Sheet>
+          <div className="flex max-w-xs flex-col gap-3">
+            <ActButton variant="primary">إتمام الطلب والدفع</ActButton>
+            <ActButton variant="secondary">تجربة من البداية</ActButton>
+          </div>
+          <Field eyebrow="مخطط المركبة">
+            <svg viewBox="0 0 900 120" className="block w-full" aria-hidden="true">
+              <Ruler />
+            </svg>
+            <div className="flex items-center gap-3 p-4">
               <Callout n={1} />
-              <div>
-                <div className="t-disp text-[15.5px] font-medium">فحمات فرامل أمامية</div>
-                <div className="t-data mt-1 text-[11.5px] text-[var(--text-3)]">04465-33471</div>
-              </div>
+              <Callout n={2} />
+              <Callout n={3} gap />
             </div>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-[var(--rule-2)] pt-3">
-            <Tag oe>وكالة</Tag>
-            <Tag>ضمان ١٢ شهر</Tag>
-            <StatusPill status="ok" label="متوفر ومؤكد · يوم واحد" />
-          </div>
-        </Sheet>
+          </Field>
+        </div>
       </Section>
     </main>
   );

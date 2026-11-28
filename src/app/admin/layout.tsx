@@ -29,7 +29,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        {children}
+        <main id="main">{children}</main>
       </div>
     </>
   );

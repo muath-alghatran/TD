@@ -79,7 +79,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
   return (
     <PageTransition>
       <AppBar title="عروض تصفية الكهرباء" backHref="/#packages" titleAs="div" />
-      <main className="screen has-actionbar">
+      <main id="main" className="screen has-actionbar">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
         <div className="page narrow">

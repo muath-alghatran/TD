@@ -165,7 +165,7 @@ export function VehicleField({
             <label className="label" htmlFor={`${id}-brand`}>
               الماركة
             </label>
-            <select id={`${id}-brand`} value={draft.brand} onChange={(e) => set({ brand: e.target.value, slug: "" })}>
+            <select id={`${id}-brand`} name="brand" autoComplete="off" value={draft.brand} onChange={(e) => set({ brand: e.target.value, slug: "" })}>
               <option value="">اختر الماركة</option>
               {brands.map((b) => (
                 <option key={b} value={b}>
@@ -178,7 +178,7 @@ export function VehicleField({
             <label className="label" htmlFor={`${id}-model`}>
               الموديل
             </label>
-            <select id={`${id}-model`} value={draft.slug} disabled={!draft.brand} onChange={(e) => set({ slug: e.target.value })}>
+            <select id={`${id}-model`} name="model" autoComplete="off" value={draft.slug} disabled={!draft.brand} onChange={(e) => set({ slug: e.target.value })}>
               <option value="">{draft.brand ? "اختر الموديل" : "اختر الماركة أول"}</option>
               {models.map((m) => (
                 <option key={m.slug} value={m.slug}>
@@ -191,7 +191,7 @@ export function VehicleField({
             <label className="label" htmlFor={`${id}-year`}>
               السنة
             </label>
-            <select id={`${id}-year`} value={draft.year} onChange={(e) => set({ year: e.target.value })}>
+            <select id={`${id}-year`} name="year" autoComplete="off" value={draft.year} onChange={(e) => set({ year: e.target.value })}>
               <option value="">اختر السنة</option>
               {MODEL_YEARS.map((y) => (
                 <option key={y} value={y}>
@@ -210,6 +210,7 @@ export function VehicleField({
           </label>
           <input
             id={`${id}-other`}
+            name="vehicle_text"
             className="input"
             value={draft.otherText}
             onChange={(e) => set({ otherText: e.target.value })}

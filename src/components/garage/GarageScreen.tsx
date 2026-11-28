@@ -80,6 +80,8 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
           </label>
           <select
             id="g-brand"
+            name="brand"
+            autoComplete="off"
             value={brand}
             onChange={(e) => {
               setBrand(e.target.value);
@@ -100,9 +102,9 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
             الموديل
           </label>
           {isOtherBrand ? (
-            <input id="g-model" className="input" value={otherModel} onChange={(e) => setOtherModel(e.target.value)} placeholder="اكتب الموديل" />
+            <input id="g-model" name="model" autoComplete="off" className="input" value={otherModel} onChange={(e) => setOtherModel(e.target.value)} placeholder="اكتب الموديل" />
           ) : (
-            <select id="g-model" value={slug} disabled={!brand} onChange={(e) => setSlug(e.target.value)}>
+            <select id="g-model" name="model" autoComplete="off" value={slug} disabled={!brand} onChange={(e) => setSlug(e.target.value)}>
               <option value="">{brand ? "اختر الموديل" : "اختر الماركة أول"}</option>
               {models.map((m) => (
                 <option key={m.slug} value={m.slug}>
@@ -117,7 +119,7 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
           <label className="label" htmlFor="g-year">
             السنة
           </label>
-          <select id="g-year" value={year} onChange={(e) => setYear(e.target.value)}>
+          <select id="g-year" name="year" autoComplete="off" value={year} onChange={(e) => setYear(e.target.value)}>
             <option value="">اختر السنة</option>
             {MODEL_YEARS.map((y) => (
               <option key={y} value={y}>
@@ -132,7 +134,7 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
           <label className="label" htmlFor="g-other-brand">
             اسم الماركة
           </label>
-          <input id="g-other-brand" className="input" value={otherBrand} onChange={(e) => setOtherBrand(e.target.value)} placeholder="مثل: بيجو" />
+          <input id="g-other-brand" name="brand" autoComplete="off" className="input" value={otherBrand} onChange={(e) => setOtherBrand(e.target.value)} placeholder="مثل: بيجو" />
         </div>
       )}
       {!isOtherBrand && slug === OTHER && (
@@ -140,14 +142,14 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
           <label className="label" htmlFor="g-other-model">
             اسم الموديل
           </label>
-          <input id="g-other-model" className="input" value={otherModel} onChange={(e) => setOtherModel(e.target.value)} placeholder="اكتب الموديل" />
+          <input id="g-other-model" name="model" autoComplete="off" className="input" value={otherModel} onChange={(e) => setOtherModel(e.target.value)} placeholder="اكتب الموديل" />
         </div>
       )}
       <div style={{ marginTop: 10 }}>
         <label className="label" htmlFor="g-plate">
           اللوحة <span style={{ fontWeight: 400, color: "var(--muted)" }}>(اختياري)</span>
         </label>
-        <input id="g-plate" className="input" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="مثل: ر ن ح ٤٧٢٩" />
+        <input id="g-plate" name="plate" autoComplete="off" className="input" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="مثل: ر ن ح ٤٧٢٩" />
       </div>
       {tried && !valid && (
         <p className="form-error" role="alert">

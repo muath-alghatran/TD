@@ -266,6 +266,8 @@ export function BookingForm({
               </label>
               <textarea
                 id="booking-notes"
+                name="notes"
+                autoComplete="off"
                 className="textarea"
                 rows={3}
                 maxLength={300}

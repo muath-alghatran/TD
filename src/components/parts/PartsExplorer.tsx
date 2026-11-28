@@ -221,6 +221,7 @@ function PartsSearch({
         <Icon name="search" size={18} />
         <input
           id={`${id}-q`}
+          name="q"
           className="input"
           type="search"
           value={query}
@@ -400,7 +401,7 @@ function PartRequest({
               <label className="label" htmlFor="part-city">
                 المدينة
               </label>
-              <select id="part-city" value={cityName} onChange={(e) => setCityName(e.target.value)}>
+              <select id="part-city" name="city" autoComplete="off" value={cityName} onChange={(e) => setCityName(e.target.value)}>
                 {CITIES.map((c) => (
                   <option key={c.n} value={c.n}>
                     {c.n}
@@ -424,6 +425,8 @@ function PartRequest({
           </label>
           <textarea
             id="part-notes"
+            name="notes"
+            autoComplete="off"
             className="textarea"
             rows={3}
             maxLength={300}
