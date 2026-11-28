@@ -70,14 +70,17 @@ export default async function HomePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <HomeHero />
         <VisitStrip site={site} />
-        <HomeJourneySlot />
-        <OrdersStrip />
+        {/* الطلب النشط (أو طريق الزائر) وبطاقة «طلباتي»: تحت بعض، وجنب بعض على الكمبيوتر */}
+        <div className="page home-block home-pair">
+          <HomeJourneySlot />
+          <OrdersStrip />
+        </div>
         <ServicesBoard />
         <Specialties />
         <KeyPackageSection pkg={keyPackage} />
         <TasfiyaOffers offers={offers} photos={photos} includesLine={tasfiya.includesLine} />
         <PromisesRail />
-        <FaqSection items={faq} className="page faq-sec" />
+        <FaqSection items={faq} className="page home-sec faq-sec" />
         <IdentityStrip />
       </main>
       <TabBar />

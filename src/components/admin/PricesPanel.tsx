@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Corners } from "@/components/ui/Corners";
 import type { GradeRow } from "@/lib/data/grades";
 import { keyPackagePriceKey, type KeyPackageRow } from "@/lib/data/keys";
 import { tasfiyaPriceKey, type TasfiyaOffer } from "@/lib/data/tasfiya";
@@ -69,15 +68,13 @@ function PriceRow({ id, label, priceKey, base }: { id: string; label: string; pr
 export function PricesPanel({ keyPackage, offers, grades }: { keyPackage: KeyPackageRow; offers: TasfiyaOffer[]; grades: GradeRow[] }) {
   return (
     <div className="prices">
-      <section className="blueprint prices-sec" aria-labelledby="prices-keys">
-        <Corners />
+      <section className="card prices-sec" aria-labelledby="prices-keys">
         <h2 id="prices-keys" className="adm-h">
           باقة المفاتيح
         </h2>
         <PriceRow id="price-keys" label={keyPackage.name} priceKey={keyPackagePriceKey(keyPackage.slug)} base={keyPackage.price} />
       </section>
-      <section className="blueprint prices-sec" aria-labelledby="prices-tasfiya">
-        <Corners />
+      <section className="card prices-sec" aria-labelledby="prices-tasfiya">
         <h2 id="prices-tasfiya" className="adm-h">
           عروض تصفية الكهرباء
         </h2>

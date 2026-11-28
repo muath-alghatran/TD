@@ -3,7 +3,6 @@ import { pageMetadata } from "@/lib/seo";
 import { FaqList } from "@/components/home/FaqSection";
 import { KeysOrderForm } from "@/components/keys/KeysOrderForm";
 import { AppBar } from "@/components/shell/AppBar";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { LivePrice } from "@/components/ui/LivePrice";
 import { CENTER } from "@/lib/center-info";
@@ -36,8 +35,7 @@ export default async function KeysPage() {
             <h1 id="keys-title" className="keys-title">
               مفاتيح جديدة لسيارتك
             </h1>
-            <div className="blueprint keys-pkg">
-              <Corners />
+            <div className="card keys-pkg">
               <span className="keypkg-ic">
                 <Icon name="key" size={24} />
               </span>

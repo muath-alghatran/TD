@@ -4,7 +4,6 @@ import Link from "next/link";
 import { FaqSection } from "@/components/home/FaqSection";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
-import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import { getSite, listFaq } from "@/lib/data";
@@ -37,8 +36,7 @@ export default async function SupportPage() {
             نرد عليك على واتساب، أو اتصل بنا مباشرة. رسالتك تصل للفريق في {site.legal_name} بـ{site.city}.
           </p>
 
-          <section className="blueprint" style={{ marginTop: 18 }} aria-label="طرق التواصل">
-            <Corners />
+          <section className="card" style={{ marginTop: 18 }} aria-label="طرق التواصل">
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="contact-row">
               <span className="box-ic">
                 <Icon name="messageCircle" size={22} />
@@ -97,8 +95,7 @@ export default async function SupportPage() {
           <h2 className="sec-title" style={{ marginTop: 30 }}>
             طلبات سريعة
           </h2>
-          <nav className="blueprint" style={{ marginTop: 12 }} aria-label="طلبات سريعة">
-            <Corners />
+          <nav className="card" style={{ marginTop: 12 }} aria-label="طلبات سريعة">
             {QUICK.map((item) => (
               <Link key={item.href} href={item.href} className="contact-row">
                 <Icon name={item.icon} size={22} className="car-ic" />
@@ -117,8 +114,7 @@ export default async function SupportPage() {
         </div>
       </main>
       <ActionBar>
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg blueprint">
-          <Corners />
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
           <Icon name="messageCircle" size={20} />
           راسلنا على واتساب
         </a>

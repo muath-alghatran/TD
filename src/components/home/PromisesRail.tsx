@@ -1,4 +1,3 @@
-import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
 /** لا تكرر محطات «من طلبك إلى التسليم» ولا الأسئلة: وعود العمل نفسه */
@@ -10,18 +9,19 @@ const PROMISES: { icon: IconName; text: string }[] = [
   { icon: "truck", text: "سطحة مجانية عند موافقتك على السعر" },
 ];
 
-/** وعودنا على الطريق: بطاقات في شبكة تلتف — عمودان على الجوال، وخمسة على الكمبيوتر */
+/** وعودنا على الطريق: بطاقات في شبكة تلتف — عمودان على الجوال، وثلاثة على الآيباد، وخمسة على الكمبيوتر */
 export function PromisesRail() {
   return (
-    <section className="page" aria-labelledby="promises-title">
-      <h2 id="promises-title" className="sec-title" style={{ marginTop: 32 }}>
+    <section className="page home-sec" aria-labelledby="promises-title">
+      <h2 id="promises-title" className="sec-title">
         وعودنا على الطريق
       </h2>
       <ul className="promise-grid">
         {PROMISES.map((p) => (
-          <li key={p.text} className="blueprint promise-card">
-            <Corners />
-            <Icon name={p.icon} size={22} />
+          <li key={p.text} className="card promise-card">
+            <span className="tile-ic">
+              <Icon name={p.icon} size={22} strokeWidth={1.75} />
+            </span>
             <div>{p.text}</div>
           </li>
         ))}

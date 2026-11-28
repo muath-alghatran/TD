@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
 const SPECIALTIES: { id: string; title: string; say: string; points: string[]; href: string; cta: string; icon: IconName }[] = [
@@ -26,32 +25,29 @@ const SPECIALTIES: { id: string; title: string; say: string; points: string[]; h
 /** «تخصصاتنا»: بطاقتان، ولكل واحدة زر يفتح خدمتها — عمود واحد على الجوال، وعمودان من الآيباد */
 export function Specialties() {
   return (
-    <section className="page" aria-labelledby="specialties-title">
-      <div className="sec-hd">
-        <h2 id="specialties-title" className="sec-title">
-          تخصصاتنا
-        </h2>
-      </div>
+    <section className="page home-sec" aria-labelledby="specialties-title">
+      <h2 id="specialties-title" className="sec-title">
+        تخصصاتنا
+      </h2>
       <ul className="spec-cards">
         {SPECIALTIES.map((s) => (
-          <li key={s.id} className="blueprint spec-card">
-            <Corners />
-            <span className="box-ic">
-              <Icon name={s.icon} size={22} />
+          <li key={s.id} className="card spec-card">
+            <span className="tile-ic">
+              <Icon name={s.icon} size={22} strokeWidth={1.75} />
             </span>
             <h3 className="spec-card-title">{s.title}</h3>
             <p className="spec-card-say">{s.say}</p>
             <ul className="spec-card-points">
               {s.points.map((p) => (
                 <li key={p}>
-                  <Icon name="check" size={15} />
+                  <Icon name="check" size={16} strokeWidth={2} />
                   {p}
                 </li>
               ))}
             </ul>
             <Link href={s.href} className="btn btn-secondary spec-card-cta">
               {s.cta}
-              <Icon name="chevronLeft" size={16} />
+              <Icon name="chevronLeft" size={18} strokeWidth={2} />
             </Link>
           </li>
         ))}

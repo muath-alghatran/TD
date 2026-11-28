@@ -41,6 +41,8 @@ export interface SiteRow {
   /** أيام الإغلاق: 5 = الجمعة (ترقيم getDay في JavaScript) */
   closed_weekdays: number[];
   opening_periods: OpeningPeriod[];
+  /** وعد الرد على الطلب على واتساب بالساعات كحد أقصى — منه عدّاد «باقي على الرد» */
+  reply_within_hours: number;
 }
 
 export const SITE: SiteRow = {
@@ -64,4 +66,5 @@ export const SITE: SiteRow = {
     { key: "morning", name: "الفترة الصباحية", from: "09:00", to: "12:00" },
     { key: "evening", name: "الفترة المسائية", from: "16:00", to: "19:30" },
   ],
+  reply_within_hours: 12,
 };

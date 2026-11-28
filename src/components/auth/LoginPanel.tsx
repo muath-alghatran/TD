@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { DEMO_CODE, isValidName, isValidPhone, normalizePhone, signIn } from "@/lib/demo/auth";
 import type { DemoUser } from "@/lib/demo/types";
@@ -100,8 +99,7 @@ export function LoginPanel({ onDone, intro }: { onDone: (user: DemoUser) => void
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block blueprint" style={{ marginTop: 16 }}>
-            <Corners />
+          <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ marginTop: 16 }}>
             <Icon name="messageCircle" size={20} />
             أرسل كود التحقق
           </button>
@@ -139,8 +137,7 @@ export function LoginPanel({ onDone, intro }: { onDone: (user: DemoUser) => void
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block blueprint" style={{ marginTop: 16 }} aria-disabled={busy}>
-            <Corners />
+          <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ marginTop: 16 }} aria-disabled={busy}>
             <Icon name="user" size={20} />
             تأكيد الدخول
           </button>

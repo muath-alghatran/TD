@@ -37,6 +37,8 @@ export const CENTER = {
   mapUrl: SITE.map_url as string | null,
   /** «كل الأيام عدا الجمعة، 9:00 ص إلى 12:00 م و4:00 م إلى 7:30 م» */
   hours: hoursSentence(SITE) as string | null,
+  /** وعد الرد على واتساب بالساعات — عدّاد «باقي على الرد» يعدّ منه */
+  replyHours: SITE.reply_within_hours,
 } as const;
 
 /** الالتزامات الست — مأخوذة من نص الهوية حرفياً تقريباً (1a «التزاماتنا») */
@@ -95,3 +97,6 @@ export const FACADE_PHOTO = "/media/center-facade.jpg";
  * فنُبقي اللوحة «TRUST DRIVE» والدرع والباب المفتوح داخل الإطار. غيّرها إن تغيّرت الصورة.
  */
 export const FACADE_FOCUS = "12% 50%";
+
+/** نقطة التركيز لصورة الواجهة في الرئيسية (مرجع الجولة 2): الصورة أقصر، فتُزاح لتبقى اللوحة والباب معاً */
+export const FACADE_FOCUS_HOME = "30% 50%";

@@ -4,7 +4,6 @@ import { CertificateDocument } from "@/components/certificate/CertificateDocumen
 import { ShareSampleButton } from "@/components/certificate/ShareSampleButton";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { SAMPLE_CERTIFICATE, SAMPLE_PDF_PATH, SITE_URL } from "@/lib/certificate-sample";
 
@@ -46,8 +45,7 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
         </div>
       </main>
       <ActionBar>
-        <a href={SAMPLE_PDF_PATH} download="td-certificate-sample.pdf" className="btn btn-primary btn-lg blueprint">
-          <Corners />
+        <a href={SAMPLE_PDF_PATH} download="td-certificate-sample.pdf" className="btn btn-primary btn-lg">
           <Icon name="scrollText" size={20} />
           حمّل النموذج PDF
         </a>

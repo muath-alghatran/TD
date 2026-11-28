@@ -22,7 +22,7 @@ export function LoginScreen({ next }: { next?: string }) {
 
   if (hydrated && user) {
     return (
-      <div className="blueprint empty" style={{ marginTop: 20 }}>
+      <div className="card empty" style={{ marginTop: 20 }}>
         <span className="box-ic">
           <Icon name="user" size={22} />
         </span>

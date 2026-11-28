@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 
 /**
@@ -7,8 +6,7 @@ import { Icon } from "@/components/ui/Icon";
  */
 export function CertificateTeaser() {
   return (
-    <section className="blueprint cert-teaser" aria-labelledby="cert-teaser-title">
-      <Corners />
+    <section className="card cert-teaser" aria-labelledby="cert-teaser-title">
       <div className="cert-teaser-hd">
         <Icon name="scrollText" size={22} className="cert-teaser-ic" />
         <span className="tag tag-dashed">نموذج</span>

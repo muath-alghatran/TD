@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import type { CertificateData } from "@/lib/certificate-schema";
 import { formatFullDate } from "@/lib/format";
@@ -26,8 +25,7 @@ export function VerifyView({ data, status }: { data: CertificateData; status: Ce
         </p>
       )}
 
-      <section className="blueprint verify-status" aria-labelledby="verify-title">
-        <Corners />
+      <section className="card verify-status" aria-labelledby="verify-title">
         <Icon name="badgeCheck" size={30} className="verify-ic" />
         <div>
           <h1 id="verify-title" className="verify-title">
@@ -81,8 +79,7 @@ export function VerifyView({ data, status }: { data: CertificateData; status: Ce
         </section>
       )}
 
-      <Link href="/booking?service=electrical-check" className="btn btn-primary btn-lg btn-block blueprint" style={{ marginTop: 28 }}>
-        <Corners />
+      <Link href="/booking?service=electrical-check" className="btn btn-primary btn-lg btn-block" style={{ marginTop: 28 }}>
         <Icon name="calendarCheck" size={20} />
         احجز فحص كهرباء
       </Link>

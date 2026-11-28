@@ -6,7 +6,6 @@ import { RequestSent } from "@/components/requests/RequestSent";
 import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, resolveVehicle, type VehicleDraft } from "@/components/requests/VehicleField";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { LivePrice } from "@/components/ui/LivePrice";
 import { keyPackagePriceKey, type KeyFulfillmentRow, type KeyPackageRow, type KeyTypeRow } from "@/lib/data/keys";
@@ -181,8 +180,7 @@ export function KeysOrderForm({
       </form>
 
       <ActionBar>
-        <button type="submit" form="keys-form" className="btn btn-primary btn-lg blueprint" aria-disabled={!valid}>
-          <Corners />
+        <button type="submit" form="keys-form" className="btn btn-primary btn-lg" aria-disabled={!valid}>
           <Icon name="send" size={20} />
           أرسل الطلب
         </button>

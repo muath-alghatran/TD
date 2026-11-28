@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import type { RequestRow } from "@/lib/demo/types";
 
@@ -18,8 +17,7 @@ export function RequestSent({ request, say, onAnother, anotherLabel }: { request
   }, []);
 
   return (
-    <section className="blueprint sent" aria-labelledby="sent-title">
-      <Corners />
+    <section className="card sent" aria-labelledby="sent-title">
       <span className="sent-ic">
         <Icon name="check" size={26} strokeWidth={2} />
       </span>
@@ -38,8 +36,7 @@ export function RequestSent({ request, say, onAnother, anotherLabel }: { request
         </div>
       </dl>
       <div className="sent-actions">
-        <Link href={`/orders/${request.id}`} className="btn btn-primary btn-lg blueprint">
-          <Corners />
+        <Link href={`/orders/${request.id}`} className="btn btn-primary btn-lg">
           <Icon name="route" size={20} />
           عرض طلباتي
         </Link>

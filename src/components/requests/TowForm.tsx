@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { useLoginGate } from "@/components/auth/LoginDialog";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import type { VehicleRow } from "@/lib/data/vehicles";
@@ -180,8 +179,7 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
       </form>
 
       <ActionBar>
-        <button type="submit" form="tow-form" className="btn btn-primary btn-lg blueprint" aria-disabled={!valid}>
-          <Corners />
+        <button type="submit" form="tow-form" className="btn btn-primary btn-lg" aria-disabled={!valid}>
           <Icon name="truck" size={20} />
           أرسل طلب السطحة
         </button>

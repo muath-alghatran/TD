@@ -215,7 +215,7 @@ export function AdminDashboard({
           <div className={`adm-body${selected ? " has-panel" : ""}`}>
             <div className="adm-list">
               {visible.length === 0 ? (
-                <div className="blueprint empty">
+                <div className="card empty">
                   <span className="box-ic">
                     <Icon name="clipboardList" size={22} />
                   </span>
@@ -270,7 +270,7 @@ export function AdminDashboard({
                       <li key={r.id}>
                         <button
                           type="button"
-                          className={`blueprint adm-card${r.id === selectedId ? " is-selected" : ""}`}
+                          className={`card adm-card${r.id === selectedId ? " is-selected" : ""}`}
                           onClick={() => select(r.id)}
                           aria-pressed={r.id === selectedId}
                         >

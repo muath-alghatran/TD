@@ -26,21 +26,19 @@ export function TasfiyaCardPrice({ slug, base }: { slug: string; base: Prices })
   const set = [prices.agency, prices.first].filter((p): p is number => p !== null);
   if (set.length === 0) {
     return (
-      <div className="pkg-price">
-        <span className="pkg-amount pkg-amount-pending">السعر بعد الفحص</span>
-      </div>
+      <span className="pkg-price">
+        <span className="tag tag-accent pkg-amount-pending">السعر بعد الفحص</span>
+      </span>
     );
   }
   const min = Math.min(...set);
   return (
-    <div className="pkg-price">
-      <div className="pkg-price-row">
-        <span className="pkg-amount">
-          {set.length > 1 && "من "}
-          <b className="t-data">{formatSar(min)}</b> ر.س
-        </span>{" "}
-        <span className="tag tag-outline">سعر شامل ثابت</span>
-      </div>
-    </div>
+    <span className="pkg-price">
+      <span className="pkg-amount">
+        {set.length > 1 && "من "}
+        <b className="t-data">{formatSar(min)}</b> ر.س
+      </span>{" "}
+      <span className="tag tag-outline">سعر شامل ثابت</span>
+    </span>
   );
 }

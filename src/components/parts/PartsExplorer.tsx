@@ -8,7 +8,6 @@ import { RequestSent } from "@/components/requests/RequestSent";
 import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, resolveVehicle, type VehicleDraft } from "@/components/requests/VehicleField";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import { CITIES } from "@/lib/city-catalog";
@@ -87,8 +86,7 @@ export function PartsExplorer({
   }
 
   const vehicleBar = (
-    <section className="blueprint parts-vehicle" aria-label="سيارتك">
-      <Corners />
+    <section className="card parts-vehicle" aria-label="سيارتك">
       {chosen && !editingVehicle ? (
         <div className="parts-vehicle-row">
           <Icon name="car" size={22} />
@@ -439,8 +437,7 @@ function PartRequest({
         </p>
       </form>
       <ActionBar>
-        <button type="submit" form="part-form" className="btn btn-primary btn-lg blueprint" aria-disabled={!ready}>
-          <Corners />
+        <button type="submit" form="part-form" className="btn btn-primary btn-lg" aria-disabled={!ready}>
           <Icon name="send" size={20} />
           أرسل الطلب
         </button>

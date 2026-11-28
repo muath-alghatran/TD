@@ -5,7 +5,6 @@ import type { CSSProperties } from "react";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import { CUSTOMER_STAGE_LABEL, KIND_LABEL, PAYMENT_TYPE_NAME, requestProgress } from "@/lib/demo/stages";
@@ -66,15 +65,13 @@ export function RequestTracking({ request }: { request: RequestRow }) {
             </span>
           </div>
 
-          <section className="steel blueprint track-road" aria-label="مرحلة الطلب">
-            <Corners />
+          <section className="steel block track-road" aria-label="مرحلة الطلب">
             <p className="track-now">{request.stage === "cancelled" ? (request.cancel_reason ?? "أُلغي الطلب") : STAGE_NOTE[request.stage]}</p>
             <RoadTrack stages={progress.stages} currentIndex={progress.currentIndex} delivered={progress.delivered} />
           </section>
 
           {approved && (
-            <section className="blueprint approved" aria-labelledby="approved-title">
-              <Corners />
+            <section className="card approved" aria-labelledby="approved-title">
               <h2 id="approved-title" className="approved-title">
                 <Icon name="badgeCheck" size={20} />
                 معتمد
@@ -142,8 +139,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
             })}
           </ol>
 
-          <section className="blueprint req-details" aria-labelledby="details-title">
-            <Corners />
+          <section className="card req-details" aria-labelledby="details-title">
             <h2 id="details-title" className="t-disp" style={{ fontSize: 16 }}>
               تفاصيل الطلب
             </h2>
@@ -187,8 +183,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
       </main>
 
       <ActionBar>
-        <a href={followUp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg blueprint">
-          <Corners />
+        <a href={followUp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
           <Icon name="messageCircle" size={20} />
           اسأل عن طلبك على واتساب
         </a>

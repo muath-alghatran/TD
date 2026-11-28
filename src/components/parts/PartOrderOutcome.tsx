@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { orderDaysLabel } from "@/lib/order-progress";
 import { orderCode, type LocalOrder } from "@/lib/orders";
@@ -28,10 +27,9 @@ export function PartOrderOutcome({ placed, onAnother }: { placed: PlacedOrder; o
       href={whatsappLink}
       target="_blank"
       rel="noopener noreferrer"
-      className={opened ? "btn btn-secondary btn-block" : "btn btn-primary btn-lg btn-block blueprint"}
+      className={opened ? "btn btn-secondary btn-block" : "btn btn-primary btn-lg btn-block"}
       style={opened ? { marginTop: 10 } : undefined}
     >
-      {!opened && <Corners />}
       <Icon name="messageCircle" size={20} />
       {opened ? "افتح رسالة الطلب مرة أخرى" : "أرسل الطلب على واتساب"}
     </a>
@@ -60,10 +58,9 @@ export function PartOrderOutcome({ placed, onAnother }: { placed: PlacedOrder; o
       {!opened && sendLink}
       <Link
         href={`/orders/${order.id}`}
-        className={opened ? "btn btn-primary btn-lg btn-block blueprint" : "btn btn-secondary btn-block"}
+        className={opened ? "btn btn-primary btn-lg btn-block" : "btn btn-secondary btn-block"}
         style={opened ? undefined : { marginTop: 10 }}
       >
-        {opened && <Corners />}
         <Icon name="route" size={20} />
         تتبّع الطلب
       </Link>

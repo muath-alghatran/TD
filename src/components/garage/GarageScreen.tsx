@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import type { BodyType, VehicleRow } from "@/lib/data/vehicles";
@@ -70,8 +69,7 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
   }
 
   return (
-    <form className="blueprint garage-add" onSubmit={submit} noValidate aria-labelledby="add-title">
-      <Corners />
+    <form className="card garage-add" onSubmit={submit} noValidate aria-labelledby="add-title">
       <h2 id="add-title" className="t-disp" style={{ fontSize: 18 }}>
         أضف سيارتك
       </h2>
@@ -180,8 +178,7 @@ export function GarageScreen({ vehicles }: { vehicles: VehicleRow[] }) {
 
   if (garage.length === 0 && !adding) {
     return (
-      <div className="blueprint empty" style={{ marginTop: 20 }}>
-        <Corners />
+      <div className="card empty" style={{ marginTop: 20 }}>
         <span className="box-ic">
           <Icon name="car" size={24} />
         </span>
@@ -212,8 +209,7 @@ export function GarageScreen({ vehicles }: { vehicles: VehicleRow[] }) {
             const count = requests.filter((r) => r.vehicle_id === v.id).length;
             const hasVin = isCompleteVin(v.vin);
             return (
-              <li key={v.id} className="blueprint garage-item">
-                <Corners />
+              <li key={v.id} className="card garage-item">
                 <BodyArt body={bodyOf(v, vehicles)} className="garage-art" />
                 <div className="flex items-center gap-3">
                   <div style={{ flex: 1, minWidth: 0 }}>

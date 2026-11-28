@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { FaqList } from "@/components/home/FaqSection";
 import { AppBar } from "@/components/shell/AppBar";
 import { TasfiyaGradeSection } from "@/components/tasfiya/TasfiyaGradeSection";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import { CENTER } from "@/lib/center-info";
@@ -118,8 +117,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
             <h2 id="labor-title" className="sec-title">
               شغل اليد
             </h2>
-            <ul className="blueprint check-list" style={{ marginTop: 12 }}>
-              <Corners />
+            <ul className="card check-list" style={{ marginTop: 12 }}>
               {content.labor.map((item) => (
                 <li key={item}>
                   <Icon name="check" size={17} />

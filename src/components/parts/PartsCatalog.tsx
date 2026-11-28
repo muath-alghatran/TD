@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import type { PartCategoryRow, PartTypeRow } from "@/lib/data/parts";
 
@@ -18,8 +17,7 @@ export function PartsCatalog({ categories, types }: { categories: PartCategoryRo
         <ul className="common-parts">
           {common.map((t) => (
             <li key={t.key}>
-              <Link href={`/parts?part=${t.key}`} className="blueprint common-part" scroll>
-                <Corners />
+              <Link href={`/parts?part=${t.key}`} className="card common-part" scroll>
                 <span className="common-part-name">{t.name}</span>{" "}
                 <span className="common-part-also">{t.synonyms[0] ?? ""}</span>
                 <Icon name="chevronLeft" size={16} className="common-part-go" />

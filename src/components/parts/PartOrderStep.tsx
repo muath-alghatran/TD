@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { verifyPartOffer } from "@/app/actions/verify-price";
 import { Shield, Wordmark } from "@/components/brand/Brand";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { SearchSelect, type SearchOption } from "@/components/ui/SearchSelect";
 import { Sheet } from "@/components/ui/Sheet";
@@ -197,11 +196,10 @@ export function PartOrderStep({
             aria-labelledby={`${recvLabelId}-fit`}
             aria-describedby={`${recvLabelId}-fit-badge ${recvLabelId}-fit-perks`}
             tabIndex={mode === "fit" ? 0 : -1}
-            className="recv-card recv-fit steel blueprint"
+            className="recv-card recv-fit steel block"
             onClick={() => setMode("fit")}
             onKeyDown={onRadioKey}
           >
-            <Corners />
             <span className="recv-media duotone">
               <Image
                 src={FACADE_PHOTO}
@@ -391,8 +389,7 @@ export function PartOrderStep({
       </div>
 
       <div className="form-block">
-        <button type="button" className="btn btn-primary btn-lg btn-block blueprint" aria-disabled={submitting} onClick={submit}>
-          <Corners />
+        <button type="button" className="btn btn-primary btn-lg btn-block" aria-disabled={submitting} onClick={submit}>
           <Icon name="messageCircle" size={20} />
           {submitting ? "جارٍ التحقق من السعر…" : "أرسل الطلب عبر واتساب"}
         </button>

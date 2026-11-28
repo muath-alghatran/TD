@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
 const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] = [
@@ -11,32 +10,30 @@ const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] =
   { href: "/support", name: "الدعم", hint: "واتساب واتصال مباشر", icon: "headset" },
 ];
 
-/** «ماذا تحتاج اليوم؟» — ست خدمات بلا ترقيم: عمودان على الجوال، وثلاثة على الآيباد والكمبيوتر */
+/**
+ * «ماذا تحتاج اليوم؟» (docs/brief-v1.2.md §4.10) — ست خدمات بلا ترقيم. نفس الـDOM للوضعين:
+ * شبكة بطاقات في الفاتح (عمودان، وثلاثة من الآيباد)، وصفوف في الليلي — والفرق رموز
+ * (--svc-cols و--svc-tpl) في بلوك الثيم.
+ */
 export function ServicesBoard() {
   return (
-    <section className="page" aria-labelledby="services-title">
-      <div className="sec-hd">
-        <h2 id="services-title" className="sec-title">
-          ماذا تحتاج اليوم؟
-        </h2>
-      </div>
-      <nav className="blueprint" style={{ marginTop: 12 }} aria-labelledby="services-title">
-        <Corners />
+    <section className="page home-sec" aria-labelledby="services-title">
+      <h2 id="services-title" className="sec-title">
+        ماذا تحتاج اليوم؟
+      </h2>
+      <nav aria-labelledby="services-title">
         <ul className="svc-board">
           {SERVICES.map((svc) => (
             <li key={svc.href}>
-              <Link href={svc.href} className="svc-cell">
-                <span className="svc-cell-top">
-                  <Icon name={svc.icon} size={24} />
+              <Link href={svc.href} className="card svc-cell">
+                <span className="tile-ic svc-ic">
+                  <Icon name={svc.icon} size={22} strokeWidth={1.75} />
                 </span>
-                <span>
-                  <span className="svc-name" style={{ display: "block" }}>
-                    {svc.name}
-                  </span>{" "}
-                  <span className="svc-hint" style={{ display: "block" }}>
-                    {svc.hint}
-                  </span>
+                <span className="svc-text">
+                  <span className="svc-name">{svc.name}</span>{" "}
+                  <span className="svc-hint">{svc.hint}</span>
                 </span>
+                <Icon name="arrowUpLeft" size={18} strokeWidth={2} className="svc-go" />
               </Link>
             </li>
           ))}

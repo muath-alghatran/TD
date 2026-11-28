@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Shield } from "@/components/brand/Brand";
 import { TabBar } from "@/components/shell/TabBar";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { FaqSection } from "@/components/home/FaqSection";
 import { CENTER, COMMITMENTS, FACADE_FOCUS, FACADE_PHOTO, HOW_WE_WORK, TEAM, WORKSHOP_PHOTOS } from "@/lib/center-info";
@@ -71,8 +70,7 @@ export default async function AboutPage() {
             برمجتهن. وتستلم مع سيارتك الكشفية: قراءات الكهرباء قبل الشغل وبعده.
           </p>
 
-          <section className="blueprint about-center" style={{ marginTop: 22 }} aria-labelledby="center-title">
-            <Corners />
+          <section className="card about-center" style={{ marginTop: 22 }} aria-labelledby="center-title">
             <h2 id="center-title" className="t-disp" style={{ fontSize: 17 }}>
               المركز
             </h2>
@@ -99,8 +97,7 @@ export default async function AboutPage() {
           </section>
 
           {/* التزاماتنا (1a) */}
-          <section className="blueprint" style={{ marginTop: 28 }} aria-labelledby="commitments-title">
-            <Corners />
+          <section className="card" style={{ marginTop: 28 }} aria-labelledby="commitments-title">
             <div className="spec-list-hd">
               <h2 id="commitments-title" className="t-disp" style={{ fontSize: 17 }}>
                 التزاماتنا
@@ -201,8 +198,7 @@ export default async function AboutPage() {
           )}
 
           {/* ختم «بإدارة سعودية» (1c) */}
-          <div className="blueprint stamp">
-            <Corners />
+          <div className="card stamp">
             <Shield size={46} />
             <div>
               <div className="stamp-title">بإدارة سعودية</div>
@@ -217,10 +213,9 @@ export default async function AboutPage() {
               href={buildWhatsAppLink(HELLO_MESSAGE)}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary btn-lg blueprint"
+              className="btn btn-primary btn-lg"
               style={{ flex: 1 }}
             >
-              <Corners />
               <Icon name="messageCircle" size={20} />
               تواصل معنا
             </a>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { loginHref } from "@/components/shell/UserMenu";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { signOut } from "@/lib/demo/auth";
 import { useDemoUser, useMyRequests } from "@/lib/demo/hooks";
@@ -67,8 +66,7 @@ export function OrdersScreen() {
   return (
     <>
       {!user ? (
-        <div className="blueprint empty" style={{ marginTop: 20 }}>
-          <Corners />
+        <div className="card empty" style={{ marginTop: 20 }}>
           <span className="box-ic">
             <Icon name="user" size={22} />
           </span>
@@ -82,8 +80,7 @@ export function OrdersScreen() {
           </Link>
         </div>
       ) : requests.length === 0 ? (
-        <div className="blueprint empty" style={{ marginTop: 20 }}>
-          <Corners />
+        <div className="card empty" style={{ marginTop: 20 }}>
           <span className="box-ic">
             <Icon name="package" size={22} />
           </span>
@@ -103,8 +100,7 @@ export function OrdersScreen() {
           </div>
         </div>
       ) : (
-        <div className="blueprint orders-list" style={{ marginTop: 20 }}>
-          <Corners />
+        <div className="card orders-list" style={{ marginTop: 20 }}>
           {requests.map((r) => (
             <RequestRowLink key={r.id} request={r} />
           ))}
@@ -125,8 +121,7 @@ export function OrdersScreen() {
           <h2 id="legacy-title" className="sec-title">
             طلبات قطع سابقة على هذا الجهاز
           </h2>
-          <div className="blueprint" style={{ marginTop: 12 }}>
-            <Corners />
+          <div className="card" style={{ marginTop: 12 }}>
             {[...legacy]
               .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
               .map((order) => {

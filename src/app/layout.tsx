@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Barlow, Barlow_Condensed, Changa, IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
 import { ChromeGate } from "@/components/shell/ChromeGate";
 import { LocalDataCleanup } from "@/components/shell/LocalDataCleanup";
 import { SiteFooter } from "@/components/shell/SiteFooter";
@@ -11,8 +11,9 @@ import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-/* الخطوط حسب نظام Industry: Barlow Condensed للعناوين، Barlow للنص والأرقام اللاتينية،
-   وIBM Plex Sans Arabic لكل حرف عربي — ترتيبها في مجموعات الخطوط في globals.css (قاعدة 2). */
+/* الخطوط (docs/brief-v1.2.md §3): Barlow Condensed لأرقام العناوين واللاتيني، وBarlow للنص
+   والأرقام اللاتينية، وIBM Plex Sans Arabic خط النص العربي. عناوين العربي: Readex Pro في
+   الفاتح «أ» وChanga في الليلي «ب»، بالوزنين 600 و700 فقط. الترتيب في مجموعات globals.css. */
 const barlow = Barlow({
   variable: "--font-barlow",
   subsets: ["latin"],
@@ -29,6 +30,20 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-ibm-plex-sans-arabic",
   subsets: ["arabic", "latin"],
   weight: ["300", "400", "500", "600", "700"],
+});
+
+const readexPro = Readex_Pro({
+  variable: "--font-readex-pro",
+  subsets: ["arabic"],
+  weight: ["600", "700"],
+});
+
+const changa = Changa({
+  variable: "--font-changa",
+  subsets: ["arabic"],
+  weight: ["600", "700"],
+  // يُحمَّل حين يُستعمل فقط (الوضع الليلي)، فلا يزاحم خطوط الفاتح في أول تحميل
+  preload: false,
 });
 
 /** «كهرباء سيارات ومفاتيح في حائل — ترست درايف» — عنوان الرئيسية، وقالب بقية الصفحات */
@@ -68,7 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexSansArabic.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexSansArabic.variable} ${readexPro.variable} ${changa.variable} h-full antialiased`}
     >
       <head>
         {/* يطبّق الوضع المحفوظ قبل أول رسم لتفادي وميض الوضع الخاطئ */}

@@ -30,6 +30,11 @@ export function periodLabel(period: Pick<OpeningPeriod, "from" | "to">): string 
   return `${clock12(period.from)} إلى ${clock12(period.to)}`;
 }
 
+/** «9:00 ص – 12:00 م» — لخانتي الدوام في «زرنا في المركز» */
+export function periodRange(period: Pick<OpeningPeriod, "from" | "to">): string {
+  return `${clock12(period.from)} – ${clock12(period.to)}`;
+}
+
 /** «كل الأيام عدا الجمعة، 9:00 ص إلى 12:00 م و4:00 م إلى 7:30 م» */
 export function hoursSentence(site: { closed_weekdays: readonly number[]; opening_periods: readonly OpeningPeriod[] }): string {
   return `${openDaysLabel(site.closed_weekdays)}، ${site.opening_periods.map(periodLabel).join(" و")}`;

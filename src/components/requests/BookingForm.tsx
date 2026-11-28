@@ -5,7 +5,6 @@ import { useLoginGate } from "@/components/auth/LoginDialog";
 import { BookingCalendar } from "@/components/booking/BookingCalendar";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { periodOpen, periodSlots } from "@/lib/calendar";
 import type { BookingRulesRow } from "@/lib/data/booking";
@@ -114,8 +113,7 @@ export function BookingForm({
   }
 
   const summary = (
-    <aside className="blueprint booking-summary" aria-labelledby="summary-title">
-      <Corners />
+    <aside className="card booking-summary" aria-labelledby="summary-title">
       <h2 id="summary-title" className="booking-summary-title">
         ملخص الطلب
       </h2>
@@ -148,8 +146,7 @@ export function BookingForm({
     <>
       <form id="booking-form" className="page booking" onSubmit={submit} noValidate>
         {offer && (
-          <div className="blueprint pkg-booking">
-            <Corners />
+          <div className="card pkg-booking">
             <span className="pkg-booking-name">{offer.label}</span>
             <span className="pkg-booking-sub">
               {offer.gradeName ? `الجودة: ${offer.gradeName}. ` : ""}السعر بعد الفحص، ونأكده معك قبل أي شغل.
@@ -280,8 +277,7 @@ export function BookingForm({
       </form>
 
       <ActionBar>
-        <button type="submit" form="booking-form" className="btn btn-primary btn-lg blueprint" aria-disabled={!valid}>
-          <Corners />
+        <button type="submit" form="booking-form" className="btn btn-primary btn-lg" aria-disabled={!valid}>
           <Icon name="calendarCheck" size={20} />
           {offer ? "أرسل طلب العرض" : "أرسل طلب الحجز"}
         </button>

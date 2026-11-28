@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import {
@@ -139,8 +138,7 @@ export function OrderTrackingScreen({ id }: { id: string }) {
       <>
         <AppBar title="تتبع الطلب" backHref="/orders" />
         <main className="page">
-          <div className="blueprint empty" style={{ marginTop: 24 }}>
-            <Corners />
+          <div className="card empty" style={{ marginTop: 24 }}>
             <span className="box-ic">
               <Icon name="route" size={22} />
             </span>
@@ -201,8 +199,7 @@ export function OrderTrackingScreen({ id }: { id: string }) {
           </div>
 
           {/* الوعد: الطلب · الموعد المحسوب · المتبقي */}
-          <section className="blueprint" style={{ marginTop: 18 }} aria-label="الموعد المحسوب">
-            <Corners />
+          <section className="card" style={{ marginTop: 18 }} aria-label="الموعد المحسوب">
             <div className="promise-cells">
               <div>
                 <div className="cell-k">الطلب</div>
@@ -332,8 +329,7 @@ export function OrderTrackingScreen({ id }: { id: string }) {
           </MotionTimeline>
 
           {warrantyMonths && !progress.failed ? (
-            <div className="blueprint warranty">
-              <Corners />
+            <div className="card warranty">
               <Icon name="scrollText" size={26} />
               <div style={{ flex: 1 }}>
                 <div className="t-disp" style={{ fontSize: 16 }}>
@@ -350,8 +346,7 @@ export function OrderTrackingScreen({ id }: { id: string }) {
       </main>
 
       <ActionBar>
-        <a href={followUp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg blueprint">
-          <Corners />
+        <a href={followUp} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
           <Icon name="messageCircle" size={20} />
           تواصل مع الفني
         </a>

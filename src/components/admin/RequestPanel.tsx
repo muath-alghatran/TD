@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
 import { fillTemplate, findTemplate, type MessageTemplateRow } from "@/lib/data/messages";
@@ -55,8 +54,7 @@ export function RequestPanel({
   const readyMessage = readyTpl ? fillTemplate(readyTpl.body, { name: request.customer_name, service: request.service_label }) : "";
 
   return (
-    <section className="blueprint adm-panel" aria-labelledby="panel-title">
-      <Corners />
+    <section className="card adm-panel" aria-labelledby="panel-title">
       <div className="adm-panel-hd">
         <div style={{ minWidth: 0 }}>
           <span className="tag tag-outline">{KIND_LABEL[request.kind]}</span>

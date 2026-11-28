@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { DEFAULT_PROMISE_SETTINGS } from "@/lib/default-promise-settings";
@@ -174,8 +173,7 @@ export function PartTypeCard({
         )}
       </fieldset>
 
-      <div className="blueprint part-terms">
-        <Corners />
+      <div className="card part-terms">
         <ul aria-label="قبل الطلب">
           <li>
             <Icon name="scrollText" size={18} />
@@ -208,12 +206,11 @@ export function PartTypeCard({
       <div className="form-block">
         <button
           type="button"
-          className="btn btn-primary btn-lg btn-block blueprint"
+          className="btn btn-primary btn-lg btn-block"
           aria-disabled={!ready}
           aria-describedby={ready ? undefined : hintId}
           onClick={order}
         >
-          <Corners />
           اطلب القطعة
         </button>
         {!ready && (

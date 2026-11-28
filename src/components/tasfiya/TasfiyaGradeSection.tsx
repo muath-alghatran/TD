@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import type { GradeKey, GradeRow } from "@/lib/data/grades";
 import type { TasfiyaOffer, TasfiyaPartRow } from "@/lib/data/tasfiya";
@@ -38,8 +37,7 @@ export function TasfiyaGradeSection({
 
   return (
     <>
-      <section className="blueprint grade-box" aria-label="الجودة والسعر">
-        <Corners />
+      <section className="card grade-box" aria-label="الجودة والسعر">
         <Choice
           legend="الجودة"
           options={grades.map((g) => ({ value: g.key, label: g.name }))}
@@ -67,8 +65,7 @@ export function TasfiyaGradeSection({
         <h2 id="parts-title" className="sec-title">
           القطع الجديدة
         </h2>
-        <ul className="blueprint line-list" style={{ marginTop: 12 }}>
-          <Corners />
+        <ul className="card line-list" style={{ marginTop: 12 }}>
           {parts.map((part) => {
             const months = warrantyMonthsFor(rules, part.category_key, grade);
             return (
@@ -91,8 +88,7 @@ export function TasfiyaGradeSection({
       </section>
 
       <ActionBar>
-        <Link href={`/booking?package=${offer.slug}&grade=${grade}`} className="btn btn-primary btn-lg blueprint">
-          <Corners />
+        <Link href={`/booking?package=${offer.slug}&grade=${grade}`} className="btn btn-primary btn-lg">
           <Icon name="calendarCheck" size={20} />
           اطلب العرض
         </Link>

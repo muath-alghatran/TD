@@ -3,7 +3,6 @@ import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
 import { RoadTrack } from "@/components/orders/RoadTrack";
 import { ActButton } from "@/components/ui/ActButton";
-import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { OrderStage } from "@/lib/order-progress";
 import { Callout } from "@/components/ui/Callout";
@@ -67,7 +66,7 @@ export default function StyleguidePage() {
         <div className="grid grid-cols-3 gap-3">
           {SWATCHES.map(([token, label]) => (
             <div key={token}>
-              <div className="blueprint" style={{ height: 56, background: `var(${token})` }} />
+              <div className="card" style={{ height: 56, background: `var(${token})` }} />
               <div className="t-code" style={{ marginTop: 6 }}>
                 {token}
               </div>
@@ -91,8 +90,7 @@ export default function StyleguidePage() {
       </Section>
 
       <Section title="Blueprint — الإطار وعلامات التسجيل">
-        <div className="blueprint" style={{ padding: 16 }}>
-          <Corners />
+        <div className="card" style={{ padding: 16 }}>
           <div className="t-disp" style={{ fontSize: 16 }}>
             نؤمن بأن الموثوقية تبدأ من الوضوح والشفافية
           </div>
@@ -101,8 +99,7 @@ export default function StyleguidePage() {
 
       <Section title="الأزرار — btn">
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn btn-primary btn-lg blueprint">
-            <Corners />
+          <button className="btn btn-primary btn-lg">
             <Icon name="messageCircle" size={20} />
             تواصل معنا
           </button>

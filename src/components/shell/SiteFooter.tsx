@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
+import { Shield } from "@/components/brand/Brand";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteRow } from "@/lib/data/site";
 import { toArabicDigits } from "@/lib/format";
@@ -13,50 +14,39 @@ const POLICIES = [
 ];
 
 /**
- * بيانات المنشأة والفوتر — في كل الصفحات، وفي الرئيسية تحت بطاقة «نؤمن بأن الموثوقية…» مباشرة.
- * لا تُكتب «مرخصة» قبل صدور رخصة البلدية، وشارة منصة الأعمال تظهر حين يتوفر رقمها.
+ * شريط الثقة والفوتر — في كل الصفحات، وفي الرئيسية تحت بطاقة «نؤمن بأن الموثوقية…» مباشرة.
+ * شريط الثقة (docs/brief-v1.2.md §4.13): الدرع، و«منشأة سعودية مسجلة رسمياً»، والاسم التجاري،
+ * وخانة الرقم الوطني الموحد بزر «نسخ». لا تُكتب «مرخصة» قبل صدور رخصة البلدية، ولا تُعرض شارة
+ * توثيق غير موجودة: شارة منصة الأعمال تظهر فقط حين يتوفر رقمها في src/data/site.ts.
  */
 export function SiteFooter({ site }: { site: SiteRow }) {
   const year = new Date().getFullYear();
   return (
     <footer className="site-footer">
       <div className="page">
-        <section className="blueprint estab" aria-labelledby="estab-title">
-          <Corners />
-          <h2 id="estab-title" className="estab-title">
-            <Icon name="building" size={20} />
-            بيانات المنشأة
-          </h2>
-          <dl className="estab-grid">
-            <div>
-              <dt>الاسم التجاري</dt>
-              <dd>{site.legal_name}</dd>
+        <section className="card trust" aria-label="بيانات المنشأة">
+          <div className="trust-row">
+            <Shield size={40} />
+            <div className="trust-text">
+              <span className="trust-ok">
+                <Icon name="circleCheck" size={18} strokeWidth={2} />
+                منشأة سعودية مسجلة رسمياً
+              </span>{" "}
+              <span className="trust-name">{site.legal_name}</span>
+              {site.address && <span className="trust-name">{site.address}</span>}
             </div>
-            <div>
-              <dt>نوع المنشأة</dt>
-              <dd>{site.entity_type}</dd>
+          </div>
+          <div className="cell trust-num">
+            <div className="trust-num-text">
+              <span className="trust-num-label">الرقم الوطني الموحد</span>{" "}
+              <span className="trust-num-value" translate="no">
+                {site.unified_number}
+              </span>
             </div>
-            <div>
-              <dt>الرقم الوطني الموحد</dt>
-              <dd className="t-data">{site.unified_number}</dd>
-            </div>
-            <div>
-              <dt>المدينة</dt>
-              <dd>{site.city}</dd>
-            </div>
-            {site.address && (
-              <div>
-                <dt>العنوان</dt>
-                <dd>{site.address}</dd>
-              </div>
-            )}
-          </dl>
-          <p className="estab-note">
-            <Icon name="badgeCheck" size={17} />
-            منشأة سعودية مسجلة رسمياً
-          </p>
+            <CopyButton value={site.unified_number} what="الرقم الوطني الموحد" />
+          </div>
           {site.business_platform_id && (
-            <p className="estab-badge">
+            <p className="trust-badge">
               <Icon name="shield" size={17} />
               موثّقة في منصة الأعمال برقم <span className="t-data">{site.business_platform_id}</span>
             </p>
