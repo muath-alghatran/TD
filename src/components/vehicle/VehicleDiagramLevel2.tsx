@@ -15,7 +15,7 @@ export function VehicleDiagramLevel2({ zone, groups }: { zone: DiagramZone; grou
   return (
     <section className="zone-parts" aria-labelledby="zone-parts-title">
       <div className="zone-parts-hd">
-        <h3 id="zone-parts-title" className="zone-parts-title" tabIndex={-1}>
+        <h3 id="zone-parts-title" className="zone-parts-title">
           {zone.name}
         </h3>
         <span className="zone-parts-count">{typesWord(count)}</span>

@@ -28,6 +28,8 @@ test("مخطط السيارة: نقطتا الكهرباء والمكيف، وا
   await expect(page).toHaveURL(/zone=Z4/);
   const list = diagram.locator(".zone-parts");
   await expect(list.getByRole("heading", { level: 3, name: "الكهرباء والبطارية" })).toBeVisible();
+  // قارئ الشاشة يُبلَّغ بالنقطة المختارة وعدد أنواعها
+  await expect(diagram.getByRole("status")).toHaveText("الكهرباء والبطارية: ١٥ نوعاً");
   await expect(list.getByRole("link", { name: /دينمو/ })).toBeVisible();
   await expect(list.getByRole("link", { name: /كمبروسر مكيف/ })).toHaveCount(0);
 

@@ -245,7 +245,7 @@ export const OWNER_TODOS: OwnerTodo[] = [
   {
     item: "رقم توثيق منصة الأعمال",
     where: "src/data/site.ts — business_platform_id",
-    meanwhile: "مكان الشارة محجوز في كتلة بيانات المنشأة ويظهر لما يتوفر الرقم.",
+    meanwhile: "مكان الشارة محجوز في شريط الثقة ويظهر لما يتوفر الرقم.",
   },
   {
     item: "أسعار عروض تصفية الكهرباء الأربعة بالجودتين",

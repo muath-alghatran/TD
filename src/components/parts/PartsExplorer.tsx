@@ -21,7 +21,7 @@ import { logDemandGap } from "@/lib/demand-gap";
 import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
-import { dayRangeWord, monthsWord } from "@/lib/format";
+import { dayRangeWord, monthsWord, typesWord } from "@/lib/format";
 import { useGaragedVehicles, useHydrated } from "@/lib/local-store";
 import { offerPromise } from "@/lib/part-promise";
 import { createSearchGapTracker } from "@/lib/part-search-gap";
@@ -237,6 +237,10 @@ function PartsDiagram({
         selectedZone={zoneId}
         onSelectZone={onSelectZone}
       />
+      {/* قارئ الشاشة: يُعلَن اسم النقطة وعدد أنواعها حين تُختار (القائمة نفسها تحته) */}
+      <p className="sr-only" role="status">
+        {selected ? `${selected.zone.name}: ${typesWord(selected.groups.reduce((n, g) => n + g.types.length, 0))}` : ""}
+      </p>
       <div ref={listRef} className="zone-parts-slot">
         {selected && <VehicleDiagramLevel2 key={selected.zone.id} zone={selected.zone} groups={selected.groups} />}
       </div>

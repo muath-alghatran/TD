@@ -1941,7 +1941,8 @@ select:focus-visible,
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--r-pill);
+  /* حبة في الفاتح، ومستطيل بزاوية 8 في الليلي كباقي شاراته */
+  border-radius: var(--r-badge);
   font-size: 14px;
   font-weight: 600;
   color: var(--head);
@@ -5849,7 +5850,6 @@ a.order-row:active {
   font-size: 18px;
   line-height: 28px;
   color: var(--head);
-  outline: none;
 }
 .zone-parts-count {
   flex: none;
