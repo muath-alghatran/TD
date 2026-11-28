@@ -113,7 +113,7 @@ export function PartsOrderFlow({ initialVehicle, initialQuery = "" }: { initialV
   }
 
   return (
-    <main className="stage">
+    <main id="main" className="stage">
       {step === "identify" && (
         <>
           {query.trim() && (

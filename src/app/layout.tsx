@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Barlow, Barlow_Condensed, Changa, IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
+import { ChromeGate } from "@/components/shell/ChromeGate";
+import { FocusReveal } from "@/components/shell/FocusReveal";
 import { LocalDataCleanup } from "@/components/shell/LocalDataCleanup";
+import { SiteFooter } from "@/components/shell/SiteFooter";
+import { SiteHeader } from "@/components/shell/SiteHeader";
 import { CENTER } from "@/lib/center-info";
+import { SITE_URL } from "@/lib/certificate-sample";
+import { getSite } from "@/lib/data/site";
 import { MOTION_INIT_SCRIPT } from "@/lib/motion";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-/* الخطوط حسب نظام Industry: Barlow Condensed للعناوين، Barlow للنص والأرقام اللاتينية،
-   وIBM Plex Sans Arabic لكل حرف عربي — ترتيبها في مجموعات الخطوط في globals.css (قاعدة 2). */
+/* الخطوط (docs/brief-v1.2.md §3): Barlow Condensed لأرقام العناوين واللاتيني، وBarlow للنص
+   والأرقام اللاتينية، وIBM Plex Sans Arabic خط النص العربي. عناوين العربي: Readex Pro في
+   الفاتح «أ» وChanga في الليلي «ب»، بالوزنين 600 و700 فقط. الترتيب في مجموعات globals.css. */
 const barlow = Barlow({
   variable: "--font-barlow",
   subsets: ["latin"],
@@ -26,9 +33,27 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const readexPro = Readex_Pro({
+  variable: "--font-readex-pro",
+  subsets: ["arabic"],
+  weight: ["600", "700"],
+});
+
+const changa = Changa({
+  variable: "--font-changa",
+  subsets: ["arabic"],
+  weight: ["600", "700"],
+  // يُحمَّل حين يُستعمل فقط (الوضع الليلي)، فلا يزاحم خطوط الفاتح في أول تحميل
+  preload: false,
+});
+
+/** «كهرباء سيارات ومفاتيح في حائل — ترست درايف» — عنوان الرئيسية، وقالب بقية الصفحات */
+const HOME_TITLE = `${CENTER.tagline} — ${CENTER.nameAr}`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: `${CENTER.nameAr} (TD) — ${CENTER.tagline}`,
+    default: HOME_TITLE,
     template: `%s — ${CENTER.nameAr}`,
   },
   description: CENTER.summary,
@@ -36,8 +61,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ar_SA",
-    siteName: `${CENTER.nameAr} · ${CENTER.nameEn}`,
-    title: `${CENTER.nameAr} (TD) — ${CENTER.headline}`,
+    siteName: CENTER.nameAr,
+    title: HOME_TITLE,
     description: CENTER.summary,
   },
   twitter: {
@@ -47,18 +72,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1d2d3d" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const site = await getSite();
   return (
     <html
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexSansArabic.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexSansArabic.variable} ${readexPro.variable} ${changa.variable} h-full antialiased`}
     >
       <head>
         {/* يطبّق الوضع المحفوظ قبل أول رسم لتفادي وميض الوضع الخاطئ */}
@@ -67,8 +93,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full">
+        {/* أول ما يصله مستخدم لوحة المفاتيح: يتخطى الرأس إلى محتوى الصفحة */}
+        <a href="#main" className="skip-link">
+          انتقل إلى المحتوى
+        </a>
         <LocalDataCleanup />
+        <FocusReveal />
+        <ChromeGate>
+          <SiteHeader />
+        </ChromeGate>
         {children}
+        <ChromeGate>
+          <SiteFooter site={site} />
+        </ChromeGate>
       </body>
     </html>
   );

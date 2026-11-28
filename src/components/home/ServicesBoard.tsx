@@ -1,53 +1,46 @@
 import Link from "next/link";
-import { Corners } from "@/components/ui/Corners";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
-const SERVICES: { no: string; href: string; name: string; hint: string; icon: IconName }[] = [
-  { no: "01", href: "/parts", name: "قطع الغيار", hint: "لكل الماركات · بالاسم الذي تعرفه", icon: "cog" },
-  { no: "02", href: "/booking", name: "حجز موعد فحص", hint: "اختر اليوم والساعة", icon: "calendarCheck" },
-  { no: "03", href: "/tow", name: "طلب سطحة", hint: "مجانية عند موافقتك على السعر", icon: "truck" },
-  { no: "04", href: "/orders", name: "تتبع الطلب", hint: "خطوة بخطوة بالصور والفيديو", icon: "route" },
-  { no: "05", href: "/garage", name: "كراجي", hint: "مركباتك المحفوظة", icon: "warehouse" },
-  { no: "06", href: "/support", name: "الدعم والتواصل", hint: "واتساب · اتصال مباشر", icon: "headset" },
+const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] = [
+  { href: "/parts", name: "قطع الكهرباء", hint: "قطع الكهرباء والمكيف لأشهر السيارات", icon: "zap" },
+  { href: "/booking", name: "حجز موعد", hint: "اختر اليوم والوقت من التقويم", icon: "calendarCheck" },
+  { href: "/keys", name: "متجر المفاتيح", hint: "مفتاحين مع البرمجة بسعر موحد", icon: "key" },
+  { href: "/tow", name: "طلب سطحة", hint: "مجانية عند موافقتك على السعر", icon: "truck" },
+  { href: "/garage", name: "كراجي", hint: "سياراتك المحفوظة", icon: "warehouse" },
+  { href: "/support", name: "الدعم", hint: "واتساب واتصال مباشر", icon: "headset" },
 ];
 
-/** لوح الخدمات الست (1a): شبكة خلايا متساوية مرقّمة بخطوط شعرية */
+/**
+ * «ماذا تحتاج اليوم؟» (docs/brief-v1.2.md §4.10) — ست خدمات بلا ترقيم. نفس الـDOM للوضعين:
+ * شبكة بطاقات في الفاتح (عمودان، وثلاثة من الآيباد)، وصفوف في الليلي (عمود، وعمودان على
+ * الآيباد، وثلاثة على الكمبيوتر) — والفرق رموز (--svc-cols و--svc-tpl) في بلوك الثيم.
+ */
 export function ServicesBoard() {
   return (
-    <section className="page" aria-labelledby="services-title">
-      <div className="sec-hd">
-        <h2 id="services-title" className="sec-title">
-          ماذا تحتاج اليوم؟
-        </h2>
-        <span className="t-code">06 SERVICES</span>
-      </div>
-      <nav className="blueprint" style={{ marginTop: 12 }} aria-label="الخدمات">
-        <Corners />
-        <div className="svc-board">
+    <section className="page home-sec" aria-labelledby="services-title">
+      <h2 id="services-title" className="sec-title">
+        ماذا تحتاج اليوم؟
+      </h2>
+      <nav aria-labelledby="services-title">
+        <ul className="svc-board" data-reveal="grid">
           {SERVICES.map((svc) => (
-            <Link key={svc.no} href={svc.href} className="svc-cell">
-              <span className="svc-cell-top">
-                <Icon name={svc.icon} size={24} />
-                <span className="t-code" style={{ fontSize: 12, letterSpacing: "0.06em" }}>
-                  {svc.no}
+            <li key={svc.href}>
+              <Link href={svc.href} className="card svc-cell">
+                <span className="tile-ic svc-ic">
+                  <Icon name={svc.icon} size={22} strokeWidth={1.75} />
                 </span>
-              </span>
-              <span>
-                <span className="svc-name" style={{ display: "block" }}>
-                  {svc.name}
+                <span className="svc-text">
+                  <span className="svc-name">{svc.name}</span>{" "}
+                  <span className="svc-hint">{svc.hint}</span>
                 </span>
-                <span className="svc-hint" style={{ display: "block" }}>
-                  {svc.hint}
-                </span>
-              </span>
-            </Link>
+                {/* سهم مائل في بطاقة الفاتح، ورأس سهم في صف الليلي (--svc-go-diag و--svc-go-chev) */}
+                <Icon name="arrowUpLeft" size={18} strokeWidth={2} className="svc-go svc-go-diag" />
+                <Icon name="chevronLeft" size={18} strokeWidth={2} className="svc-go svc-go-chev" />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </nav>
-      <p className="note-line">
-        <Icon name="truck" size={15} />
-        إن تعذّر عليك الحضور نرسل لك سطحة، وتكون مجانية عند موافقتك على السعر.
-      </p>
     </section>
   );
 }

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>مرجع جولة 2 — الرئيسية — الوضع الفاتح «أ»</title>
+<!--
+  مرجع تصميم ثابت بعرض 390px — docs/design/round2/light-home.html
+  للمقارنة البصرية وأخذ القيم فقط. لا يُنسخ إلى المشروع كما هو: يُبنى بمكونات المشروع ورموز globals.css.
+  الصور تشير إلى ملفات public الحالية. الأيقونات مرسومة باليد: استخدم Icon.tsx بنفس المعنى.
+  التفاصيل في docs/brief-v1.2.md.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes td-pulse{0%{transform:scale(1);opacity:.75}80%,100%{transform:scale(2.6);opacity:0}}
+@keyframes td-flow{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div dir="rtl" style="width: 390px; height: 2712px; box-sizing: border-box; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #f2f2f3; color: #1d1f20; font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; font-size: 15px; line-height: 24px;">
+
+  <header style="position: relative; flex: none; height: 336px;">
+    <img src="../../../public/media/center-facade.jpg" alt="واجهة مركز ترست درايف في حائل وقت الغروب" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%;">
+    <div style="position: absolute; top: 14px; right: 16px; left: 16px; display: flex; align-items: center; justify-content: space-between;">
+      <a href="#" aria-label="ترست درايف — الرئيسية" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px 0 16px; border-radius: 999px; background: rgba(16, 26, 36, 0.84); text-decoration: none;">
+        <img src="../../../public/brand/td-shield.png" alt="" style="display: block; width: 28px; height: 31px;">
+        <img src="../../../public/brand/td-wordmark-light.png" alt="Trust Drive" style="display: block; width: 86px; height: 13px;">
+      </a>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" aria-label="الوضع الليلي" style="display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(16, 26, 36, 0.84); color: #ffffff;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
+        </button>
+        <button type="button" aria-label="حسابي" style="display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(16, 26, 36, 0.84); color: #ffffff;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main style="position: relative; flex: none; margin-top: -30px; padding: 26px 20px 28px; border-radius: 28px 28px 0 0; background: #f2f2f3; display: flex; flex-direction: column; gap: 14px;">
+
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <h1 style="margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; font-size: 27px; line-height: 38px; color: #1d2d3d; text-wrap: balance;">مركز صيانة وقطع غيار في حائل بإدارة سعودية</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 26px; color: #46525d;">متخصصون في كهرباء السيارات والمفاتيح</p>
+      <a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; color: #416180; text-decoration: none;">
+        هوية ترست درايف
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+      </a>
+    </div>
+
+    <a href="#" style="display: flex; flex-direction: column; gap: 12px; padding: 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+      <span style="display: flex; align-items: center; gap: 12px;">
+        <span style="flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #eef6ff; color: #416180;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 10c0 5.5-7.5 11.5-7.5 11.5S4.5 15.5 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+        </span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+          <span style="font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 17px; line-height: 26px; color: #1d2d3d;">زرنا في المركز</span>
+          <span style="font-size: 13px; line-height: 20px; color: #56606a;">كل الأيام عدا الجمعة</span>
+        </span>
+        <span style="flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: #416180;">
+          افتح الخريطة
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+        </span>
+      </span>
+      <span style="display: flex; gap: 8px;">
+        <span style="flex: 1; display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 10px; background: #f2f2f3; font-size: 13px; font-weight: 500; color: #1d2d3d;">9:00 ص – 12:00 م</span>
+        <span style="flex: 1; display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 10px; background: #f2f2f3; font-size: 13px; font-weight: 500; color: #1d2d3d;">4:00 م – 7:30 م</span>
+      </span>
+    </a>
+
+    <section aria-label="طلبك النشط" style="display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 22px; background: #1d2d3d; color: #ffffff;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: #2c455d; font-size: 13px; font-weight: 600;">
+          <span aria-hidden="true" style="position: relative; flex: none; width: 8px; height: 8px;">
+            <span style="position: absolute; inset: 0; border-radius: 50%; background: #6aa6ff; animation: td-pulse 1.8s ease-out infinite;"></span>
+            <span style="position: absolute; inset: 0; border-radius: 50%; background: #6aa6ff;"></span>
+          </span>
+          تحت المراجعة
+        </span>
+        <span dir="ltr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 16px; line-height: 20px; letter-spacing: 0.04em; color: #94bce3;">TD-89950</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column;">
+        <span style="font-size: 13px; line-height: 20px; color: #b5d9fd;">طلبك النشط</span>
+        <h2 style="margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 21px; line-height: 32px;">مفتاحين مع البرمجة</h2>
+        <span style="font-size: 14px; line-height: 22px; color: #d6ebff;">تويوتا كامري ٢٠١٨</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #16232f;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 14px; line-height: 22px; font-weight: 600;">الرد على واتساب</span>
+            <span style="font-size: 12px; line-height: 18px; color: #b5d9fd;">خلال ١٢ ساعة كحد أقصى</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <span dir="ltr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 32px; line-height: 34px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums;">09:42:18</span>
+            <span style="font-size: 12px; line-height: 18px; color: #b5d9fd;">باقي على الرد</span>
+          </div>
+        </div>
+        <div role="progressbar" aria-label="الوقت المنقضي من مدة الرد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="19" style="height: 4px; border-radius: 2px; background: #2c455d;">
+          <div style="width: 19%; height: 100%; border-radius: 2px; background: #6aa6ff;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="position: relative; height: 34px;">
+          <svg width="314" height="34" viewBox="0 0 314 34" fill="none" aria-hidden="true" style="display: block; overflow: visible;">
+            <path d="M26.2 17H287.8" stroke="#3b566f" stroke-width="2" stroke-linecap="round"/>
+            <path d="M272 17H242" stroke="#6aa6ff" stroke-width="2" stroke-dasharray="4 4" style="animation: td-flow 0.9s linear infinite;"/>
+            <circle cx="235.5" cy="17" r="6" stroke="#6aa6ff" stroke-width="2" style="transform-box: fill-box; transform-origin: center; animation: td-pulse 1.8s ease-out infinite;"/>
+            <circle cx="235.5" cy="17" r="5" fill="#1d2d3d" stroke="#6aa6ff" stroke-width="2"/>
+            <circle cx="183.2" cy="17" r="5" fill="#1d2d3d" stroke="#5f7d99" stroke-width="2"/>
+            <circle cx="130.8" cy="17" r="5" fill="#1d2d3d" stroke="#5f7d99" stroke-width="2"/>
+            <circle cx="78.5" cy="17" r="5" fill="#1d2d3d" stroke="#5f7d99" stroke-width="2"/>
+            <circle cx="26.2" cy="17" r="5" fill="#1d2d3d" stroke="#5f7d99" stroke-width="2"/>
+          </svg>
+          <img src="../../../public/brand/td-shield.png" alt="" style="position: absolute; top: 0; left: 273px; width: 30px; height: 34px;">
+        </div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; font-size: 12px; line-height: 18px; color: #94bce3;">
+          <li style="font-weight: 600; color: #ffffff;">الطلب</li>
+          <li>التأكيد</li>
+          <li>الدفع</li>
+          <li>التجهيز</li>
+          <li>التركيب</li>
+          <li>التسليم</li>
+        </ol>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #2c455d;">
+        <span style="font-size: 13px; line-height: 20px; color: #b5d9fd;">ومعه طلبان آخران</span>
+        <a href="#" style="display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 20px 0 14px; border-radius: 999px; background: #ffffff; font-size: 15px; font-weight: 600; color: #1d2d3d; text-decoration: none;">
+          تابع طلبك
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section aria-label="طلباتي" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px;">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <span style="flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #eef6ff; color: #416180;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H17a3.25 3.25 0 0 0 0-6.5H7a3.25 3.25 0 0 1 0-6.5h8.5"/></svg>
+        </span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <h2 style="margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 18px; line-height: 28px; color: #1d2d3d;">طلباتي</h2>
+            <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #eef6ff; font-size: 12px; font-weight: 600; color: #2c455d;">٣ طلبات نشطة</span>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 20px; color: #56606a;">كل طلباتك بوعودها المحسوبة في مكان واحد</p>
+        </div>
+      </div>
+      <a href="#" style="display: flex; align-items: center; justify-content: center; gap: 4px; height: 48px; border: 1.5px solid #1d2d3d; border-radius: 14px; font-weight: 600; color: #1d2d3d; text-decoration: none;">
+        عرض طلباتي
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+      </a>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+      <h2 style="margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; font-size: 22px; line-height: 32px; color: #1d2d3d;">ماذا تحتاج اليوم؟</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+        <a href="#" style="display: flex; flex-direction: column; gap: 12px; min-height: 142px; box-sizing: border-box; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #eef6ff; color: #416180;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11l-1 8L18.5 10.5H12l1-8Z"/></svg>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">قطع الكهرباء</span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">قطع الكهرباء والمكيف لأشهر السيارات</span>
+          </span>
+        </a>
+        <a href="#" style="display: flex; flex-direction: column; gap: 12px; min-height: 142px; box-sizing: border-box; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #eef6ff; color: #416180;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15.2l2 2 4-4.2"/></svg>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">حجز موعد</span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">اختر اليوم والوقت من التقويم</span>
+          </span>
+        </a>
+        <a href="#" style="display: flex; flex-direction: column; gap: 12px; min-height: 142px; box-sizing: border-box; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #eef6ff; color: #416180;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7l2.5 2.5M14 9.5l2 2"/></svg>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">متجر المفاتيح</span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">مفتاحين مع البرمجة بسعر موحد</span>
+          </span>
+        </a>
+        <a href="#" style="display: flex; flex-direction: column; gap: 12px; min-height: 142px; box-sizing: border-box; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #eef6ff; color: #416180;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">طلب سطحة</span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">مجانية عند موافقتك على السعر</span>
+          </span>
+        </a>
+        <a href="#" style="display: flex; flex-direction: column; gap: 12px; min-height: 142px; box-sizing: border-box; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #eef6ff; color: #416180;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5V9L12 4l8.5 5v11.5"/><path d="M7.5 20.5v-8h9v8M7.5 15.5h9"/></svg>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">كراجي</span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">سياراتك المحفوظة</span>
+          </span>
+        </a>
+        <a href="#" style="display: flex; flex-direction: column; gap: 12px; min-height: 142px; box-sizing: border-box; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #eef6ff; color: #416180;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13.5V12a7.5 7.5 0 0 1 15 0v1.5"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19a3.5 3.5 0 0 1-3.5 2.5H13"/></svg>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">الدعم</span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">واتساب واتصال مباشر</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-label="متجر المفاتيح" style="position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; margin-top: 14px; padding: 22px 20px 20px; border-radius: 22px; background: #1d2d3d; color: #ffffff;">
+      <svg width="88" height="112" viewBox="0 0 104 132" fill="none" stroke="#3b566f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; top: 26px; left: 14px;">
+        <g transform="rotate(12 70 66)"><rect x="50" y="24" width="42" height="86" rx="17" fill="#1d2d3d"/><path d="M63 24a8 8 0 0 1 16 0"/><circle cx="71" cy="48" r="5.5"/><circle cx="71" cy="68" r="5.5"/><circle cx="71" cy="88" r="5.5"/></g>
+        <g transform="rotate(-10 36 70)"><rect x="14" y="28" width="42" height="86" rx="17" fill="#1d2d3d"/><path d="M27 28a8 8 0 0 1 16 0"/><circle cx="35" cy="52" r="5.5"/><circle cx="35" cy="72" r="5.5"/><circle cx="35" cy="92" r="5.5"/></g>
+      </svg>
+      <span style="position: relative; font-size: 13px; line-height: 20px; color: #b5d9fd;">متجر المفاتيح</span>
+      <h2 style="position: relative; margin: 0; max-width: 216px; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 21px; line-height: 32px;">مفتاحين مع البرمجة</h2>
+      <div style="position: relative; display: flex; align-items: baseline; gap: 8px;">
+        <span dir="ltr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 64px; line-height: 66px;">700</span>
+        <span style="font-size: 18px; line-height: 26px; font-weight: 600; color: #d6ebff;">ر.س</span>
+      </div>
+      <p style="position: relative; margin: 0; max-width: 216px; font-size: 14px; line-height: 22px; color: #d6ebff;">النوع حسب سيارتك: بصمة أو عادي</p>
+      <a href="#" style="position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 48px; margin-top: 12px; padding: 0 24px 0 18px; border-radius: 999px; background: #ffffff; font-weight: 600; color: #1d2d3d; text-decoration: none;">
+        اطلب مفتاحك
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+      </a>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <h2 style="margin: 0; font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; font-size: 22px; line-height: 32px; color: #1d2d3d;">عروض تصفية الكهرباء</h2>
+        <p style="margin: 0; font-size: 13px; line-height: 20px; color: #56606a;">قطع جديدة بالجودة اللي تختارها، وشغل يد كامل</p>
+      </div>
+      <div style="display: flex; gap: 12px; margin: 0 -20px; padding: 0 20px; overflow: hidden;">
+        <a href="#" style="flex: none; display: flex; flex-direction: column; gap: 10px; width: 236px; box-sizing: border-box; padding: 10px 10px 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 124px; border-radius: 12px; background: #e9e9ea; color: #56606a;">
+            <svg width="72" height="32" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4a4 4 0 0 1 8 0h28a4 4 0 0 1 8 0h6v-5.5a3 3 0 0 0-2.4-2.9L48 10l-6.5-6.2A3 3 0 0 0 39.4 3H21.5A3 3 0 0 0 19 4.4L15 10l-8.6 1.7A3 3 0 0 0 4 14.6V20Z"/><circle cx="12" cy="20" r="4"/><circle cx="48" cy="20" r="4"/><path d="M17 10h29"/></svg>
+            <span style="font-size: 12px; line-height: 18px;">مكان صورة لاندكروزر</span>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 4px; padding: 0 6px;">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
+              <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">تصفية كهرباء لاندكروزر</span>
+              <span style="flex: none; font-size: 12px; line-height: 18px; color: #56606a;">٢٠٠٨–٢٠١٥</span>
+            </span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">فحص كهرباء كامل، وبواجي جديدة، وتنظيف اللهاة وحساس الهواء</span>
+            <span style="align-self: flex-start; display: inline-flex; align-items: center; height: 26px; margin-top: 4px; padding: 0 10px; border-radius: 999px; background: #eef6ff; font-size: 12px; font-weight: 600; color: #2c455d;">السعر بعد الفحص</span>
+          </span>
+        </a>
+        <a href="#" style="flex: none; display: flex; flex-direction: column; gap: 10px; width: 236px; box-sizing: border-box; padding: 10px 10px 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px; color: inherit; text-decoration: none;">
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 124px; border-radius: 12px; background: #e9e9ea; color: #56606a;">
+            <svg width="72" height="32" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4a4 4 0 0 1 8 0h28a4 4 0 0 1 8 0h6v-5.5a3 3 0 0 0-2.4-2.9L48 10l-6.5-6.2A3 3 0 0 0 39.4 3H21.5A3 3 0 0 0 19 4.4L15 10l-8.6 1.7A3 3 0 0 0 4 14.6V20Z"/><circle cx="12" cy="20" r="4"/><circle cx="48" cy="20" r="4"/><path d="M17 10h29"/></svg>
+            <span style="font-size: 12px; line-height: 18px;">مكان صورة أكورد</span>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 4px; padding: 0 6px;">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
+              <span style="font-weight: 600; font-size: 16px; line-height: 24px; color: #1d1f20;">تصفية كهرباء أكورد</span>
+              <span style="flex: none; font-size: 12px; line-height: 18px; color: #56606a;">٢٠١٣–٢٠١٧</span>
+            </span>
+            <span style="font-size: 13px; line-height: 20px; color: #56606a;">فحص كهرباء كامل، وبواجي جديدة، وتنظيف اللهاة وحساس الهواء</span>
+            <span style="align-self: flex-start; display: inline-flex; align-items: center; height: 26px; margin-top: 4px; padding: 0 10px; border-radius: 999px; background: #eef6ff; font-size: 12px; font-weight: 600; color: #2c455d;">السعر بعد الفحص</span>
+          </span>
+        </a>
+      </div>
+      <div aria-hidden="true" style="display: flex; justify-content: center; gap: 6px;">
+        <span style="width: 18px; height: 6px; border-radius: 3px; background: #1d2d3d;"></span>
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: #c9ced4;"></span>
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: #c9ced4;"></span>
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: #c9ced4;"></span>
+      </div>
+    </section>
+
+    <section aria-label="بيانات المنشأة" style="display: flex; flex-direction: column; gap: 14px; margin-top: 14px; padding: 16px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 18px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <img src="../../../public/brand/td-shield.png" alt="" style="flex: none; display: block; width: 40px; height: 45px;">
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; line-height: 24px; color: #106c48;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
+            منشأة سعودية مسجلة رسمياً
+          </span>
+          <span style="font-size: 13px; line-height: 20px; color: #56606a;">مركز ترست درايف لصيانة السيارات</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #f2f2f3;">
+        <div style="display: flex; flex-direction: column;">
+          <span style="font-size: 12px; line-height: 18px; color: #56606a;">الرقم الوطني الموحد</span>
+          <span dir="ltr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 24px; line-height: 28px; letter-spacing: 0.04em; color: #1d2d3d; text-align: right;">7050743280</span>
+        </div>
+        <button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: 1px solid #c9ced4; border-radius: 12px; background: #ffffff; font-family: inherit; font-size: 14px; font-weight: 600; color: #1d2d3d;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M5 15.5h-.5A1.5 1.5 0 0 1 3 14V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 15 5v.5"/></svg>
+          نسخ
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav aria-label="التنقل الرئيسي" style="flex: none; margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 72px; background: #fbfbfc; border-top: 1px solid #e4e4e7;">
+    <a href="#" aria-current="page" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; line-height: 18px; font-weight: 600; color: #1d2d3d; text-decoration: none;">
+      <span aria-hidden="true" style="position: absolute; top: -1px; width: 40px; height: 2px; border-radius: 0 0 2px 2px; background: #1d2d3d;"></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.5v-6h5v6"/></svg>
+      الرئيسية
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; line-height: 18px; color: #56606a; text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H17a3.25 3.25 0 0 0 0-6.5H7a3.25 3.25 0 0 1 0-6.5h8.5"/></svg>
+      طلباتي
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; line-height: 18px; color: #56606a; text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5V9L12 4l8.5 5v11.5"/><path d="M7.5 20.5v-8h9v8M7.5 15.5h9"/></svg>
+      كراجي
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; line-height: 18px; color: #56606a; text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.3 2.9 7.9 7 9.8 4.1-1.9 7-5.5 7-9.8V5.8L12 3Z"/></svg>
+      عن TD
+    </a>
+  </nav>
+
+</div>
+</body>
+</html>

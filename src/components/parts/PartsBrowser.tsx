@@ -2,10 +2,7 @@
 
 import { useEffect } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { VehicleDiagramLevel1 } from "@/components/vehicle/VehicleDiagramLevel1";
-import { VehicleDiagramLevel2 } from "@/components/vehicle/VehicleDiagramLevel2";
 import { formatListPrice, typesWord } from "@/lib/format";
-import { STOCK_MAKE } from "@/lib/part-promise";
 import { PART_CATEGORIES, PART_TYPES, fromPrice } from "@/lib/parts-offer";
 import { PRICING_SETTINGS } from "@/lib/pricing-settings";
 import { groupVin } from "@/lib/vin";
@@ -18,8 +15,8 @@ const TYPES_BY_CATEGORY = PART_CATEGORIES.map((c) => ({
 
 
 /**
- * مسار القطع لكل الماركات (المرحلة 5): السيارة · البحث · «كل القطع» بالفئات الـ14.
- * وهوندا لها المخطط التفاعلي (المرحلة 6) بين البحث والفئات.
+ * مسار القطع القديم لكل الماركات (المرحلة 5): السيارة · البحث · «كل القطع» بالفئات الـ14.
+ * غير موصول بأي صفحة الآن؛ صفحة القطع الحالية هي PartsExplorer وفيها مخطط السيارة.
  */
 export function PartsBrowser({
   vehicle,
@@ -30,8 +27,6 @@ export function PartsBrowser({
   openCategories,
   onToggleCategory,
   returnFocusTo,
-  selectedZone,
-  onSelectZone,
 }: {
   vehicle: SearchVehicle;
   initialQuery: string;
@@ -43,11 +38,10 @@ export function PartsBrowser({
   onToggleCategory: (key: string, open: boolean) => void;
   /** القطعة التي فُتحت بطاقتها — يعود إليها التركيز عند الرجوع، وإلا حقل البحث */
   returnFocusTo: string | null;
-  /** منطقة المخطط المختارة (هوندا) — تبقى مختارة بعد الرجوع من بطاقة */
-  selectedZone: string | null;
-  onSelectZone: (zoneId: string) => void;
+  /** كانتا لمخطط هوندا القديم؛ المخطط الآن في PartsExplorer (المرحلة 3 من brief v1.2) */
+  selectedZone?: string | null;
+  onSelectZone?: (zoneId: string) => void;
 }) {
-  const partVehicle = { make: vehicle.make, model: vehicle.model, generationCode: vehicle.generationCode ?? "" };
   useEffect(() => {
     if (!returnFocusTo) return;
     const opener =
@@ -77,14 +71,6 @@ export function PartsBrowser({
       <div className="form-block">
         <PartSearch vehicle={vehicle} initialQuery={initialQuery} onQueryChange={onQueryChange} onPick={onPick} />
       </div>
-
-      {/* المخطط لهوندا فقط (قرار المالك): مناطقه بمخزون المركز الحقيقي أو وعد التوريد */}
-      {vehicle.make === STOCK_MAKE && (
-        <div className="form-block">
-          <VehicleDiagramLevel1 vehicle={partVehicle} selectedZone={selectedZone} onSelectZone={onSelectZone} />
-          {selectedZone && <VehicleDiagramLevel2 zoneId={selectedZone} vehicle={partVehicle} onPick={onPick} />}
-        </div>
-      )}
 
       <div className="sec-hd">
         <h2 className="sec-title">كل القطع</h2>

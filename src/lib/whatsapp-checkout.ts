@@ -3,11 +3,12 @@
  * رابط wa.me يفتح واتساب العميل برسالة جاهزة، هو يراجعها ويرسلها بنفسه.
  * ليس إرسالاً آلياً نيابة عن أحد — مجرد رابط مُعبّأ مسبقاً، كـ mailto:.
  */
+import { SITE } from "@/data/site";
 import { dayRangeWord } from "./format";
 import type { PromiseMode } from "./promise-engine";
 
-/** بصيغة دولية بلا علامة + (متطلّب wa.me) — الرقم المحلي 0590478098 */
-export const BUSINESS_WHATSAPP_NUMBER = "966590478098";
+/** بصيغة دولية بلا علامة + (متطلّب wa.me) — من src/data/site.ts */
+export const BUSINESS_WHATSAPP_NUMBER = SITE.whatsapp;
 
 export function buildWhatsAppLink(message: string): string {
   return `https://wa.me/${BUSINESS_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

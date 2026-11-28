@@ -1,170 +1,293 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLoginGate } from "@/components/auth/LoginDialog";
+import { BookingCalendar } from "@/components/booking/BookingCalendar";
 import { ActionBar } from "@/components/shell/ActionBar";
-import { Corners } from "@/components/ui/Corners";
+import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
-import { BOOKING_TIMES, CENTER } from "@/lib/center-info";
-import { formatDayDate, formatDayNumber, formatMonth, formatWeekday, formatWholePrice } from "@/lib/format";
+import { periodOpen, periodSlots } from "@/lib/calendar";
+import type { BookingRulesRow } from "@/lib/data/booking";
+import type { ServiceRow } from "@/lib/data/services";
+import type { VehicleRow } from "@/lib/data/vehicles";
+import { createRequest } from "@/lib/demo/requests";
+import type { RequestRow } from "@/lib/demo/types";
+import { clock12, clockParts, periodLabel } from "@/lib/hours";
 import { useGaragedVehicles, useHydrated, useNow } from "@/lib/local-store";
-import type { FaceliftPackage } from "@/lib/packages";
-import { buildBookingMessage, buildWhatsAppLink, packageLabel } from "@/lib/whatsapp-requests";
-import { displayTime } from "./time";
-import { OTHER_VEHICLE, VehiclePicker, resolveVehicleText } from "./VehiclePicker";
+import { parseDay, slotLabel } from "@/lib/request-format";
+import { RequestSent } from "./RequestSent";
+import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, resolveVehicle, type VehicleDraft } from "./VehicleField";
 
-const DAYS_AHEAD = 8;
+export interface BookingOffer {
+  slug: string;
+  /** «تصفية كهرباء أكورد ٢٠١٣–٢٠١٧» */
+  label: string;
+  /** اسم الجودة المختارة في صفحة العرض، أو null */
+  gradeName: string | null;
+}
+
+const SENT_SAY =
+  "الرد خلال ١٢ ساعة كحد أقصى على واتساب. طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
 
 /**
- * حجز موعد فحص: السيارة · اليوم (لوح خلايا 1a) · الساعة — يُرسل طلباً على واتساب ويؤكَّد بشرياً.
- * من صفحة باقة ترهيم يصبح حجز معاينة لتلك الباقة، وتحمل الرسالة سطر «الخدمة».
+ * الحجز بالتقويم: الخدمة، ثم اليوم من التقويم، ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات،
+ * وملخص قبل الإرسال. «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
+ * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة.
  */
-export function BookingForm({ vehicleId, pkg }: { vehicleId?: string; pkg?: FaceliftPackage }) {
+export function BookingForm({
+  services,
+  rules,
+  vehicles,
+  initialService,
+  vehicleId,
+  offer,
+}: {
+  services: ServiceRow[];
+  rules: BookingRulesRow;
+  vehicles: VehicleRow[];
+  initialService?: string;
+  vehicleId?: string;
+  offer?: BookingOffer;
+}) {
   const hydrated = useHydrated();
-  const vehicles = useGaragedVehicles();
-  const now = useNow();
+  const nowMs = useNow();
+  const garage = useGaragedVehicles();
+  const { requireLogin, dialog } = useLoginGate();
 
-  const [picked, setPicked] = useState<string | null>(vehicleId ?? null);
-  const [otherText, setOtherText] = useState("");
-  const [dayIndex, setDayIndex] = useState<number | null>(null);
+  const [service, setService] = useState<string | null>(
+    offer ? "tasfiya" : services.some((s) => s.slug === initialService) ? (initialService as string) : null,
+  );
+  const [day, setDay] = useState<string | null>(null);
+  const [periodKey, setPeriodKey] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
+  const [draft, setDraft] = useState<VehicleDraft | null>(null);
   const [notes, setNotes] = useState("");
-  const [sent, setSent] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [sent, setSent] = useState<RequestRow | null>(null);
 
-  const fallback = vehicles.length > 0 ? vehicles[vehicles.length - 1].id : OTHER_VEHICLE;
-  const selected = picked && (picked === OTHER_VEHICLE || vehicles.some((v) => v.id === picked)) ? picked : fallback;
-  const vehicleText = resolveVehicleText(vehicles, selected, otherText);
+  const now = nowMs > 0 ? new Date(nowMs) : null;
+  const vehicleDraft = draft ?? (hydrated ? initialVehicleDraft(garage, vehicleId) : EMPTY_VEHICLE);
+  const chosen = resolveVehicle(vehicleDraft, garage, vehicles);
+  const serviceRow = services.find((s) => s.slug === service) ?? null;
+  const serviceLabel = offer ? offer.label : serviceRow?.name ?? null;
+  const dayDate = day ? parseDay(day) : null;
+  const period = rules.periods.find((p) => p.key === periodKey) ?? null;
+  const slots = period && dayDate && now ? periodSlots(period, dayDate, now) : [];
+  const valid = Boolean(serviceLabel && day && time && chosen);
 
-  const days =
-    now > 0
-      ? Array.from({ length: DAYS_AHEAD }, (_, i) => {
-          const d = new Date(now);
-          d.setHours(12, 0, 0, 0);
-          d.setDate(d.getDate() + i);
-          return d;
-        })
-      : [];
-  const day = dayIndex !== null ? days[dayIndex] : undefined;
-  const valid = Boolean(vehicleText && day && time);
+  function pickDay(next: string) {
+    setDay(next);
+    // الفترة والوقت يتبعان اليوم: ما يصلح في يوم قد لا يصلح في غيره
+    if (now && period && !periodOpen(period, parseDay(next), now)) setPeriodKey(null);
+    setTime(null);
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!valid || !day || !time) return;
-    const t = displayTime(time);
-    const message = buildBookingMessage({
-      vehicle: vehicleText,
-      dayLabel: formatDayDate(day),
-      time: `${t.time} ${t.period === "ص" ? "صباحاً" : "مساءً"}`,
-      notes: notes.trim(),
-      service: pkg ? `معاينة باقة ${packageLabel(pkg)}` : undefined,
+    setTried(true);
+    if (!valid || !chosen || !day || !time || !serviceLabel) return;
+    requireLogin(async (user) => {
+      const vehicle = rememberVehicle(vehicleDraft, chosen, vehicles, garage);
+      const row = await createRequest({
+        kind: offer ? "tasfiya" : "booking",
+        customer_name: user.name,
+        customer_phone: user.phone,
+        ...vehicle,
+        service_key: offer ? offer.slug : (service as string),
+        service_label: serviceLabel,
+        slot_date: day,
+        slot_time: time,
+        notes: notes.trim(),
+        details: offer?.gradeName ? [{ label: "الجودة", value: offer.gradeName }] : [],
+      });
+      setSent(row);
     });
-    window.open(buildWhatsAppLink(message), "_blank", "noopener,noreferrer");
-    setSent(true);
   }
+
+  if (sent) {
+    return (
+      <div className="page narrow" style={{ paddingTop: 20 }}>
+        <RequestSent request={sent} say={SENT_SAY} />
+      </div>
+    );
+  }
+
+  const summary = (
+    <aside className="card booking-summary" aria-labelledby="summary-title">
+      <h2 id="summary-title" className="booking-summary-title">
+        ملخص الطلب
+      </h2>
+      <dl>
+        <div>
+          <dt>الخدمة</dt>
+          <dd>{serviceLabel ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>السيارة</dt>
+          <dd>{chosen?.vehicle_label ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>اليوم</dt>
+          <dd>{dayDate ? slotLabel(day, null) : "—"}</dd>
+        </div>
+        <div>
+          <dt>الوقت</dt>
+          <dd>{time ? clock12(time) : "—"}</dd>
+        </div>
+      </dl>
+      <p className="booking-summary-note">
+        <Icon name="info" size={16} />
+        هذا طلب حجز، والاعتماد يوصلك على واتساب.
+      </p>
+    </aside>
+  );
 
   return (
     <>
-      <main className="screen has-actionbar">
-        <form id="booking-form" className="page" onSubmit={submit}>
-          {pkg && (
-            <div className="blueprint pkg-booking">
-              <Corners />
-              <span className="t-code">FACELIFT</span>
-              <span className="pkg-booking-name">معاينة: {packageLabel(pkg)}</span>
-              <span className="pkg-booking-sub">
-                السعر الشامل الثابت <span className="t-data">{formatWholePrice(pkg.price)}</span> ر.س
-              </span>
-            </div>
-          )}
-          <p className="lead-note" style={{ marginTop: pkg ? 14 : 20 }}>
-            {pkg
-              ? "اختر اليوم والساعة لمعاينة سيارتك في المركز، ونؤكد الموعد معك على واتساب قبل اعتماده."
-              : "اختر اليوم والساعة المناسبة لك، ونؤكد الموعد معك على واتساب قبل اعتماده."}
-          </p>
+      <form id="booking-form" className="page booking" onSubmit={submit} noValidate>
+        {offer && (
+          <div className="card pkg-booking">
+            <span className="pkg-booking-name">{offer.label}</span>
+            <span className="pkg-booking-sub">
+              {offer.gradeName ? `الجودة: ${offer.gradeName}. ` : ""}السعر بعد الفحص، ونأكده معك قبل أي شغل.
+            </span>
+          </div>
+        )}
+        <p className="lead-note" style={{ marginTop: offer ? 14 : 20 }}>
+          اختر اليوم والوقت المناسب لك، ونأكد الموعد معك على واتساب قبل اعتماده.
+        </p>
 
-          <div className="form-block">
-            <span className="label">السيارة</span>
-            {hydrated && (
-              <VehiclePicker
-                vehicles={vehicles}
-                value={selected}
-                onChange={setPicked}
-                otherText={otherText}
-                onOtherText={setOtherText}
-              />
+        <div className="booking-grid">
+          <div className="booking-main">
+            {!offer && (
+              <div className="form-block">
+                <Choice<string>
+                  legend="الخدمة"
+            name="service"
+                  value={service}
+                  onChange={setService}
+                  variant="cards"
+                  className="services-choice"
+                  options={services.map((s) => ({ value: s.slug, label: s.name, hint: s.hint }))}
+                />
+                {tried && !service && (
+                  <p className="form-error" role="alert">
+                    اختر الخدمة.
+                  </p>
+                )}
+              </div>
             )}
+
+            <fieldset className="form-block choice-set">
+              <legend className="label">اليوم</legend>
+              {now ? (
+                <BookingCalendar rules={rules} now={now} value={day} onChange={pickDay} />
+              ) : (
+                <div className="cal cal-skeleton" aria-hidden="true" />
+              )}
+              {tried && !day && (
+                <p className="form-error" role="alert">
+                  اختر اليوم من التقويم.
+                </p>
+              )}
+            </fieldset>
+
+            {dayDate && now && (
+              <div className="form-block">
+                <Choice<string>
+                  legend="الفترة"
+            name="period"
+                  variant="split"
+                  value={periodKey}
+                  onChange={(k) => {
+                    setPeriodKey(k);
+                    setTime(null);
+                  }}
+                  options={rules.periods.map((p) => ({
+                    value: p.key,
+                    label: p.name,
+                    hint: periodLabel(p),
+                    disabled: !periodOpen(p, dayDate, now),
+                  }))}
+                />
+              </div>
+            )}
+
+            {period && dayDate && (
+              <div className="form-block">
+                <Choice<string>
+                  legend="الوقت"
+            name="time"
+                  value={time}
+                  onChange={setTime}
+                  variant="seg"
+                  options={slots.map((s) => {
+                    const c = clockParts(s.time);
+                    return {
+                      value: s.time,
+                      label: (
+                        <>
+                          <span className="t-data">{c.time}</span> {c.period}
+                        </>
+                      ),
+                      disabled: s.past,
+                    };
+                  })}
+                />
+                <p className="hint">آخر موعد {clock12(rules.periods[rules.periods.length - 1].slots.at(-1) ?? "19:30")}.</p>
+              </div>
+            )}
+            {tried && day && !time && (
+              <p className="form-error" role="alert">
+                اختر الفترة والوقت.
+              </p>
+            )}
+
+            <div className="form-block">
+              {hydrated && (
+                <VehicleField
+                  vehicles={vehicles}
+                  garage={garage}
+                  draft={vehicleDraft}
+                  onChange={setDraft}
+                  notListedNote="اكتب سيارتك وحنا نتواصل معك"
+                />
+              )}
+              {tried && !chosen && (
+                <p className="form-error" role="alert">
+                  اختر سيارتك أو اكتبها.
+                </p>
+              )}
+            </div>
+
+            <div className="form-block">
+              <label className="label" htmlFor="booking-notes">
+                ملاحظات <span style={{ fontWeight: 400, color: "var(--muted)" }}>(اختياري)</span>
+              </label>
+              <textarea
+                id="booking-notes"
+                name="notes"
+                autoComplete="off"
+                className="textarea"
+                rows={3}
+                maxLength={300}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="صف المشكلة — مثل: البطارية تفضى بسرعة، أو المكيف يبرد شوي"
+              />
+            </div>
           </div>
-
-          <fieldset className="form-block">
-            <legend className="label">اليوم</legend>
-            <div className="day-board">
-              {days.map((d, i) => (
-                <button
-                  key={d.toISOString()}
-                  type="button"
-                  className="day-cell"
-                  aria-pressed={dayIndex === i}
-                  onClick={() => setDayIndex(i)}
-                >
-                  <span className="wd">{i === 0 ? "اليوم" : i === 1 ? "غداً" : formatWeekday(d)}</span>
-                  <span className="dn">{formatDayNumber(d)}</span>
-                  <span className="mo">{formatMonth(d)}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="form-block">
-            <legend className="label">الساعة المقترحة</legend>
-            <div className="chips">
-              {BOOKING_TIMES.map((slot) => {
-                const t = displayTime(slot);
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    className="chip"
-                    aria-pressed={time === slot}
-                    onClick={() => setTime(slot)}
-                  >
-                    <span className="ltr">{t.time}</span> <span style={{ fontSize: 12 }}>{t.period}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="hint">الساعة اقتراح منك، ونؤكدها حسب جدول الورشة.</p>
-          </fieldset>
-
-          <div className="form-block">
-            <label className="label" htmlFor="booking-notes">
-              وش تحتاج؟ <span style={{ fontWeight: 400, color: "var(--muted)" }}>(اختياري)</span>
-            </label>
-            <textarea
-              id="booking-notes"
-              className="textarea"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="صف المشكلة أو الخدمة — مثل: صوت في الفرامل الأمامية"
-            />
-          </div>
-
-          {sent && (
-            <div className="memo" role="status">
-              <b>فتحنا لك واتساب برسالة الحجز.</b> أرسلها، ونرد عليك بتأكيد الموعد.
-            </div>
-          )}
-        </form>
-      </main>
+          {summary}
+        </div>
+      </form>
 
       <ActionBar>
-        <button type="submit" form="booking-form" className="btn btn-primary btn-lg blueprint" disabled={!valid}>
-          <Corners />
-          <Icon name="messageCircle" size={20} />
-          {pkg ? "أرسل طلب المعاينة" : "أرسل طلب الحجز"}
+        <button type="submit" form="booking-form" className="btn btn-primary btn-lg" aria-disabled={!valid}>
+          <Icon name="calendarCheck" size={20} />
+          {offer ? "أرسل طلب العرض" : "أرسل طلب الحجز"}
         </button>
-        <a href={`tel:${CENTER.phoneTel}`} className="btn btn-secondary btn-icon" aria-label="اتصال مباشر">
-          <Icon name="phone" size={20} />
-        </a>
       </ActionBar>
+      {dialog}
     </>
   );
 }

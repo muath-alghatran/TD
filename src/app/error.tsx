@@ -4,7 +4,7 @@ import { Sheet } from "@/components/ui/Sheet";
 
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="stage">
+    <main id="main" className="stage">
       <div className="lede">
         <span className="t-eyebrow">خطأ غير متوقع</span>
         <h1>

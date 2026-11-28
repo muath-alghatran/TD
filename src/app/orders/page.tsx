@@ -1,23 +1,32 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CertificateTeaser } from "@/components/orders/CertificateTeaser";
 import { OrdersScreen } from "@/components/orders/OrdersScreen";
+import { DemoBanner } from "@/components/shell/DemoBanner";
 import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
+import { PageTransition } from "@/components/shell/PageTransition";
 
-export const metadata: Metadata = { title: "طلباتي" };
+export const metadata: Metadata = pageMetadata({
+  title: "طلباتي",
+  description: "كل طلباتك في ترست درايف بحالاتها ومراحلها: الحجز والمفاتيح والقطع والتصفية والسطحة.",
+  path: "/orders",
+  noindex: true,
+});
 
 export default function OrdersPage() {
   return (
     <>
-      <main className="screen has-tabbar">
-        <TabHead title="طلباتي" code="ORDERS">
-          كل طلب بمراحله من تأكيد التوفر حتى التسليم، وموعده محسوب من لحظة الدفع.
-        </TabHead>
-        <div className="page">
-          <OrdersScreen />
-          <CertificateTeaser />
-        </div>
-      </main>
+      <PageTransition>
+        <DemoBanner>حالات الطلبات تتحدث من لوحة التحكم التجريبية</DemoBanner>
+        <main id="main" className="screen has-tabbar">
+          <TabHead title="طلباتي">كل طلباتك بوعودها المحسوبة في مكان واحد، من «تحت المراجعة» لين التسليم.</TabHead>
+          <div className="page narrow">
+            <OrdersScreen />
+            <CertificateTeaser />
+          </div>
+        </main>
+      </PageTransition>
       <TabBar />
     </>
   );

@@ -1,66 +1,46 @@
 /**
- * شكل بيانات شهادة الإصلاح الرقمية — مدخل القالب الوحيد CertificateDocument.
- * النموذج التوضيحي (بوابة المراجعة) يمرر بيانات ثابتة من certificate-sample.ts،
- * والمرحلة 9 ستمرر بيانات حقيقية من القاعدة للقالب نفسه.
+ * شكل بيانات الكشفية — تقرير فحص الكهرباء بقراءات قبل وبعد، ومعه جدول القطع المركبة والضمان.
+ * مدخل القالب الوحيد CertificateDocument: النموذج يمرر بيانات ثابتة من certificate-sample.ts،
+ * والكشفية الحقيقية لاحقاً تمرر بيانات الطلب من القاعدة للقالب نفسه.
  */
 
-export type CertificateWorkKind = "parts" | "bodywork" | "facelift";
-
-export const WORK_KIND_LABEL: Record<CertificateWorkKind, string> = {
-  parts: "قطع وتركيب",
-  bodywork: "سمكرة ودهان",
-  facelift: "ترهيم",
-};
-
-export interface CertificatePart {
+export interface InstalledPart {
   name: string;
-  /** رقم القطعة — بيانات نظام بأرقام لاتينية (قاعدة 3) */
-  number: string;
-  tier: string;
-  origin: string | null;
+  /** «وكالة» أو «درجة أولى»، أو null لما لا جودة له (المفاتيح) */
+  grade: string | null;
   qty: number;
 }
 
-/** مراحل السمكرة الأربع بالترتيب */
-export type BodyworkStage = "before" | "stripped" | "filler" | "painted";
-
-export interface CertificateStage {
-  stage: BodyworkStage;
+/** قراءة من الفحص قبل الشغل وبعده — القيمة كما تُكتب (أرقام النظام لاتينية) */
+export interface KashfiyaReading {
   label: string;
-  /** صورة حقيقية من الورشة (اللوحة مطموسة) — أو رسم توضيحي حين لا صورة */
-  photo: { src: string; alt: string } | null;
-}
-
-export interface CertificateWork {
-  /** ISO */
-  date: string;
-  kind: CertificateWorkKind;
-  title: string;
-  parts: CertificatePart[];
-  stages: CertificateStage[];
+  before: string;
+  after: string;
 }
 
 export interface CertificateData {
   number: string;
   /** ISO */
   issuedAt: string;
-  /** نموذج توضيحي: لافتة وعلامة مائية، ولا شيء يوحي بشهادة حقيقية */
+  /** نموذج توضيحي: لافتة وعلامة مائية، وكل القيم «قيم مثال» */
   sample: boolean;
   vehicle: {
     make: string;
     model: string;
     year: number;
     generationCode: string;
-    /** كاملاً في الشهادة الحقيقية — ومموّهاً في النموذج */
+    /** كاملاً في الكشفية الحقيقية — ومموّهاً في النموذج */
     vin: string;
     vinIsExample: boolean;
   };
-  works: CertificateWork[];
-  /** null حين لم يحدد المركز الضمان — يُخفى القسم ولا تُخترع مدة (المرحلة 9) */
+  /** جدول القطع المركبة */
+  parts: InstalledPart[];
+  /** الكشفية: القراءات قبل وبعد */
+  readings: KashfiyaReading[];
+  /** null حين لا ضمان — يُخفى القسم ولا تُخترع مدة */
   warranty: {
     covers: string;
     term: string;
-    termIsExample: boolean;
     status: string;
   } | null;
   /** رابط صفحة التحقق في رمز QR */

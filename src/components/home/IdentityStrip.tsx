@@ -1,23 +1,23 @@
 import Link from "next/link";
 import { Shield } from "@/components/brand/Brand";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
+import { WireNode } from "./WireNode";
 
-/** شريط الهوية المختصر (1a) — يقود إلى صفحة «هوية ترست درايف» */
+/** بطاقة الهوية المختصرة — كلها رابط إلى صفحة «هوية ترست درايف» */
 export function IdentityStrip() {
   return (
-    <section className="page">
-      <Link href="/about" className="blueprint ident">
-        <Corners />
+    <section className="page home-sec">
+      <WireNode kind="ring" />
+      <Link href="/about" className="card ident" data-reveal>
         <Shield size={40} />
-        <div>
-          <div className="ident-say">{CENTER.belief}</div>
-          <span className="sec-link" style={{ marginTop: 6 }}>
+        <span className="ident-text">
+          <span className="ident-say">{CENTER.belief}</span>{" "}
+          <span className="ident-go">
             هوية ترست درايف
-            <Icon name="chevronLeft" size={15} />
+            <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </span>
-        </div>
+        </span>
       </Link>
     </section>
   );

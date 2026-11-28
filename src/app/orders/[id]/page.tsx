@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
-import { OrderTrackingScreen } from "@/components/orders/OrderTrackingScreen";
+import { pageMetadata } from "@/lib/seo";
+import { OrderRoute } from "@/components/orders/OrderRoute";
+import { PageTransition } from "@/components/shell/PageTransition";
 
-export const metadata: Metadata = { title: "تتبع الطلب" };
+export const metadata: Metadata = pageMetadata({
+  title: "تتبع الطلب",
+  description: "مراحل طلبك في ترست درايف من «تحت المراجعة» لين التسليم، والموعد والمبلغ بعد الاعتماد.",
+  noindex: true,
+});
 
 export default async function OrderTrackingPage({ params }: PageProps<"/orders/[id]">) {
   const { id } = await params;
-  return <OrderTrackingScreen id={id} />;
+  return (
+    <PageTransition>
+      <OrderRoute id={id} />
+    </PageTransition>
+  );
 }

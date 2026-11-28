@@ -1,7 +1,7 @@
 /**
- * بيانات نموذج شهادة الإصلاح التوضيحي (بوابة المراجعة بعد المرحلة 6) — ثابتة، بلا قاعدة بيانات
- * ولا إصدار حقيقي. كل ما فيها موسوم بأنه مثال: رقم هيكل مموّه، وأرقام قطع XXXXX-XXXXX،
- * والضمان «حسب نوع العمل» لأن المركز لم يحدد سياسته بعد. الشهادة الحقيقية في المرحلة 9.
+ * بيانات نموذج الكشفية التوضيحي — ثابتة، بلا قاعدة بيانات ولا إصدار حقيقي. كل ما فيها موسوم
+ * بأنه مثال: رقم هيكل مموّه، والقراءات «قيم مثال»، والضمان «حسب القطعة وجودتها» لأن المدد
+ * تأتي من جدول الضمان لكل قطعة.
  */
 import type { CertificateData } from "./certificate-schema";
 
@@ -11,46 +11,32 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://td-xi-six.
 export const SAMPLE_PDF_PATH = "/samples/td-certificate-sample.pdf";
 
 export const SAMPLE_CERTIFICATE: CertificateData = {
-  number: "TD-C-SAMPLE",
-  issuedAt: "2026-10-01",
+  number: "TD-K-SAMPLE",
+  issuedAt: "2026-11-27",
   sample: true,
   vehicle: {
     make: "هوندا",
     model: "أكورد",
-    year: 2019,
-    generationCode: "CV",
-    vin: "1HGCV1F3•••••••••",
+    year: 2015,
+    generationCode: "CR",
+    vin: "1HGCR2F3•••••••••",
     vinIsExample: true,
   },
-  works: [
-    {
-      date: "2026-09-14",
-      kind: "parts",
-      title: "قماش ومساعدات أمامية وفلتر زيت",
-      parts: [
-        { name: "قماش أمامي", number: "XXXXX-XXXXX", tier: "وكالة", origin: "اليابان", qty: 1 },
-        { name: "مساعدات أمامية", number: "XXXXX-XXXXX", tier: "أصلي", origin: "اليابان", qty: 2 },
-        { name: "فلتر زيت", number: "XXXXX-XXXXX", tier: "وكالة", origin: "اليابان", qty: 1 },
-      ],
-      stages: [],
-    },
-    {
-      date: "2026-09-20",
-      kind: "bodywork",
-      title: "الصدام الأمامي",
-      parts: [],
-      stages: [
-        { stage: "before", label: "قبل الإصلاح", photo: null },
-        { stage: "stripped", label: "بعد تقشير البوية والمعجون", photo: null },
-        { stage: "filler", label: "المعالجة بالمعجون والصنفرة", photo: null },
-        { stage: "painted", label: "بعد الرش", photo: null },
-      ],
-    },
+  parts: [
+    { name: "دينمو", grade: "وكالة", qty: 1 },
+    { name: "مفتاحين بصمة مع البرمجة", grade: null, qty: 2 },
+  ],
+  readings: [
+    { label: "صحة البطارية", before: "71%", after: "71%" },
+    { label: "جهد الشحن والمكينة شغالة", before: "12.6 V", after: "14.2 V" },
+    { label: "فحص السلف (جهد التشغيل)", before: "10.1 V", after: "10.4 V" },
+    { label: "الحساسات", before: "حساس الهواء خارج المدى", after: "كلها ضمن المدى" },
+    { label: "الأعطال المقروءة", before: "P0562، P0101", after: "لا يوجد" },
+    { label: "الأعطال الممسوحة", before: "—", after: "2" },
   ],
   warranty: {
     covers: "القطع والتركيب",
-    term: "حسب نوع العمل",
-    termIsExample: true,
+    term: "حسب القطعة وجودتها",
     status: "ساري",
   },
   verifyUrl: `${SITE_URL}/verify/sample`,

@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { Corners } from "@/components/ui/Corners";
 import { Icon } from "@/components/ui/Icon";
 import { SearchSelect } from "@/components/ui/SearchSelect";
 import { logDemandGap } from "@/lib/demand-gap";
@@ -249,8 +248,7 @@ export function VehicleIdentifyForm({ onIdentified }: { onIdentified: (result: V
         <VinField value={vin} onChange={setVin} selectedMake={make} knownMakes={CATALOG_MAKES} onSwitchMake={chooseMake} />
 
         <div className="form-block">
-          <button type="submit" className="btn btn-primary btn-lg btn-block blueprint" disabled={!canContinue}>
-            <Corners />
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={!canContinue}>
             متابعة
           </button>
           {askGeneration && generationPick === null && <p className="hint">اختر الجيل — أو «لا أعرف» — للمتابعة.</p>}
