@@ -1627,30 +1627,36 @@ select:focus-visible,
   height: auto;
   display: block;
 }
+/* سماكة الخطوط بالبكسل لا بوحدات الرسم (non-scaling-stroke): تبقى واضحة على الجوال حين يصغر المخطط */
+.ln,
+.glass,
+.tyre {
+  vector-effect: non-scaling-stroke;
+}
 .ln {
   fill: none;
-  stroke: var(--stroke);
-  stroke-width: 1.7;
+  stroke: var(--stroke-2);
+  stroke-width: 1.25px;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .ln-hi {
-  stroke: var(--stroke-2);
-  stroke-width: 2.1;
+  stroke: var(--glint);
+  stroke-width: 1.75px;
 }
 .ln-fine {
-  stroke: color-mix(in srgb, var(--stroke) 75%, var(--ink));
-  stroke-width: 1.2;
+  stroke: var(--stroke);
+  stroke-width: 1px;
 }
 .glass {
   fill: color-mix(in srgb, var(--ink) 72%, #000);
-  stroke: var(--stroke);
-  stroke-width: 1.4;
+  stroke: var(--stroke-2);
+  stroke-width: 1.25px;
 }
 .tyre {
   fill: color-mix(in srgb, var(--ink) 62%, #000);
-  stroke: var(--stroke-2);
-  stroke-width: 2.1;
+  stroke: var(--glint);
+  stroke-width: 1.75px;
 }
 .drawn {
   stroke-dasharray: 1;
@@ -1663,9 +1669,12 @@ select:focus-visible,
   }
 }
 
-/*── عُقد المناطق ──*/
+/*── نقاط المخطط (المرحلة 3): نقطتا الكهرباء والمكيف. الرسم زخرفي والضغط على النقطة اختصار بالمؤشر
+   لزرها تحت الرسم؛ منطقة الضغط (.hit) أوسع من النقطة لتبلغ 44px على الجوال. ──*/
 .node {
   cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: seat 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 @keyframes seat {
@@ -1678,62 +1687,140 @@ select:focus-visible,
     transform: none;
   }
 }
+.node .hit {
+  fill: transparent;
+}
 .node .aura {
-  opacity: 0.13;
-  transition: opacity 0.25s;
+  fill: var(--glint);
+  opacity: 0.12;
+  transition: opacity 0.2s var(--ease);
+}
+.node .ring,
+.node .core {
+  vector-effect: non-scaling-stroke;
 }
 .node .ring {
   fill: none;
-  stroke-width: 1.4;
-  opacity: 0.55;
+  stroke: var(--glint);
+  stroke-width: 1.25px;
+  opacity: 0.6;
+  transition: opacity 0.2s var(--ease);
 }
 .node .core {
-  stroke: var(--ink);
-  stroke-width: 2.4;
+  fill: var(--ink);
+  stroke: var(--glint);
+  stroke-width: 2px;
 }
 .node .idx {
-  font-family: var(--font-heading);
-  font-size: 15px;
-  font-weight: 600;
-  fill: var(--ink);
+  font-family: var(--font-num);
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--glint);
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
 }
-.node .cov {
-  font-family: var(--font-heading);
-  font-size: 11px;
-  fill: var(--glint);
-  text-anchor: middle;
-  letter-spacing: 0.06em;
-  pointer-events: none;
-  opacity: 0.9;
-}
-.node:hover .aura,
-.node:focus-visible .aura {
-  opacity: 0.3;
+.node:hover .aura {
+  opacity: 0.26;
 }
 .node:hover .ring {
   opacity: 1;
 }
-/* المنطقة المختارة تبقى مضاءة */
-.node[aria-pressed="true"] .ring {
+/* النقطة المختارة: بلون الحالة الحية فوق البلوك (أزرق في الفاتح، وكهرماني في الليلي) */
+.node.is-on .aura {
+  fill: var(--live);
+  opacity: 0.28;
+}
+.node.is-on .ring {
+  stroke: var(--live);
+  stroke-width: 2px;
   opacity: 1;
-  stroke-width: 2.4;
 }
-.node[aria-pressed="true"] .aura {
-  opacity: 0.3;
+.node.is-on .core {
+  fill: var(--live);
+  stroke: var(--live);
 }
-.node.off {
-  opacity: 0.14;
-  pointer-events: none;
+.node.is-on .idx {
+  fill: var(--ink);
 }
-.node:focus-visible {
-  outline: none;
+
+/* أزرار النقاط تحت الرسم: هي عناصر التحكم، وعليها اسم النقطة وعدد أنواعها */
+.parts-diagram {
+  margin-top: 26px;
 }
-.node:focus-visible .core {
-  stroke: var(--glint);
-  stroke-width: 3.2;
+.field.diagram {
+  margin-top: 12px;
+}
+.zone-tabs {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.zone-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
+  color: var(--fg);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+.zone-tab:hover {
+  border-color: var(--line-strong);
+}
+.zone-tab-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--glint);
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--glint);
+}
+.zone-tab-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zone-tab-name {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--head);
+}
+.zone-tab-count {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.zone-tab[aria-pressed="true"] {
+  border-color: var(--live);
+  box-shadow: inset 0 0 0 1px var(--live);
+}
+.zone-tab[aria-pressed="true"] .zone-tab-n {
+  border-color: var(--live);
+  background: var(--live);
+  color: var(--ink);
+}
+@media (min-width: 480px) {
+  .zone-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 16px 16px;
+  }
 }
 
 /*── المخطط المتفكك ──*/
@@ -5743,32 +5830,31 @@ a.order-row:active {
   مسار القطع حسب الماركة (المرحلة 6): مخطط هوندا · المخزون · نموذج الطلب
 ═══════════════════════════════════════════════════════════════*/
 
-/* المستوى الثاني من المخطط: أنواع القطع في المنطقة المختارة */
-.zone-parts .sec-hd {
-  margin-top: 22px;
+/* المستوى الثاني من المخطط: قطع النقطة المختارة مجموعةً بفئاتها (نفس صفوف الكتالوج) */
+.zone-parts-slot {
+  scroll-margin-top: 12px;
 }
-.zone-list {
-  margin-top: 10px;
-  border-top: 1px solid var(--divider);
+.zone-parts {
+  margin-top: 16px;
 }
-.zone-list li + li {
-  border-top: 1px solid var(--hair);
+.zone-parts-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
-/* لون التوفر وحده (قاعدة 1): أخضر مخزون المركز · كهرماني التوريد */
-.zone-dot {
-  width: 8px;
-  height: 8px;
+.zone-parts-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--head);
+  outline: none;
+}
+.zone-parts-count {
   flex: none;
-}
-.zone-dot.ok {
-  background: var(--ok);
-}
-.zone-dot.wait {
-  background: var(--wait);
-}
-.zone-say {
-  display: block;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--muted);
 }
 

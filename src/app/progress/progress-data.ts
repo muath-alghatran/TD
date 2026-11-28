@@ -23,7 +23,7 @@ export interface OwnerTodo {
 
 export const REPORT = {
   /** رقم التقرير داخل الجولة 2 (docs/report-v1.2.md) */
-  number: 4,
+  number: 5,
   updatedAt: "2026-11-28",
   branch: "feat/v1-launch",
 };
@@ -121,7 +121,17 @@ export const ROUND2: RoundStep[] = [
       { href: "/styleguide", label: "دليل التصميم بالوضعين" },
     ],
   },
-  { id: "م3", title: "مخطط السيارة التفاعلي", status: "todo", summary: "نقاط الكهرباء والمكيف فقط، والضغط على نقطة يفتح قطعها.", pages: [] },
+  {
+    id: "م3",
+    title: "مخطط السيارة التفاعلي",
+    status: "done",
+    summary:
+      "في صفحة القطع: منظر جانبي للسيارة عليه نقطتا الكهرباء والمكيف فقط. الضغط على نقطة (أو زرها تحت الرسم) يفتح قطعها مجموعةً بفئاتها، وكل قطعة تفتح بطاقتها، والرجوع يرجّع نفس النقطة. بلا أسعار ولا مخزون: «السعر عند التأكيد».",
+    pages: [
+      { href: "/parts", label: "قطع الكهرباء (مخطط السيارة)" },
+      { href: "/parts?zone=Z5", label: "نقطة المقصورة والتكييف مفتوحة" },
+    ],
+  },
 ];
 
 export const STEPS: ProgressStep[] = [
@@ -281,5 +291,10 @@ export const OWNER_TODOS: OwnerTodo[] = [
     item: "رخصة البلدية",
     where: "src/data/site.ts — municipal_license",
     meanwhile: "لا تُكتب «مرخصة» في أي مكان.",
+  },
+  {
+    item: "هل تبي نقاطاً أكثر على مخطط السيارة (نقطة لكل فئة)، وأين مكان كل نقطة؟",
+    where: "src/lib/diagram-zones.ts",
+    meanwhile: "نقطتان: الكهرباء والبطارية، والمقصورة والتكييف.",
   },
 ];

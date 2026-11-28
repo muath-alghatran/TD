@@ -6,6 +6,7 @@ const PAGES = [
   "/booking",
   "/parts",
   "/parts?part=alternator",
+  "/parts?zone=Z4",
   "/tow",
   "/garage",
   "/orders",

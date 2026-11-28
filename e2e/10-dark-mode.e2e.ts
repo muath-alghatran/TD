@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { typeCode } from "./helpers";
 
-const PAGES = ["/", "/keys", "/booking", "/parts", "/tow", "/garage", "/orders", "/about", "/support", "/login", "/packages/landcruiser-2008-2015", "/warranty", "/admin"];
+const PAGES = ["/", "/keys", "/booking", "/parts", "/parts?zone=Z5", "/tow", "/garage", "/orders", "/about", "/support", "/login", "/packages/landcruiser-2008-2015", "/warranty", "/admin"];
 
 /** عميل داخل وعنده طلب «تحت المراجعة» — حتى يظهر بلوك الطلب النشط والعدّاد */
 async function seedActiveRequest(context: BrowserContext): Promise<void> {

@@ -5,14 +5,14 @@ import { KsaPlate } from "@/components/garage/KsaPlate";
 import { RoadTrack } from "@/components/orders/RoadTrack";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { ActButton } from "@/components/ui/ActButton";
-import { Callout } from "@/components/ui/Callout";
-import { Field } from "@/components/ui/Field";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Ruler } from "@/components/ui/Ruler";
 import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
+import { getPartsCatalog } from "@/lib/data";
+import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
 import type { OrderStage } from "@/lib/order-progress";
+import { DiagramDemo } from "./DiagramDemo";
 
 const STATUSES: PromiseStatus[] = ["ok", "wait", "spec"];
 
@@ -103,7 +103,14 @@ export const metadata: Metadata = pageMetadata({
   noindex: true,
 });
 
-export default function StyleguidePage() {
+export default async function StyleguidePage() {
+  const catalog = await getPartsCatalog();
+  const zoneCounts = Object.fromEntries(
+    ELECTRICAL_ZONES.map((zone) => [
+      zone.id,
+      catalogGroupsInZone(zone.id, catalog.categories, catalog.types).reduce((n, group) => n + group.types.length, 0),
+    ]),
+  );
   return (
     <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
@@ -393,7 +400,13 @@ export default function StyleguidePage() {
         </ul>
       </Section>
 
-      <Section title="مكونات الشاشات السابقة" note="لطلبات القطع السابقة في اللوحة ولمخطط السيارة. تُراجع مع المرحلة 3.">
+      <Section title="مخطط السيارة" note="في صفحة القطع: نقطتا الكهرباء والمكيف فقط، والضغط على نقطة يفتح قطعها. الرسم زخرفي، والأزرار تحته هي عناصر التحكم.">
+        <div style={{ maxWidth: 520 }}>
+          <DiagramDemo counts={zoneCounts} />
+        </div>
+      </Section>
+
+      <Section title="مكونات لوحة التحكم السابقة" note="لطلبات القطع السابقة وصفحات اللوحة.">
         <div style={{ display: "grid", gap: 14 }}>
           <Sheet>
             <p style={{ fontSize: 14.5, color: "var(--text-2)" }}>بطاقة بحشوة أوسع لمسار القطع السابق وصفحات اللوحة.</p>
@@ -402,16 +415,6 @@ export default function StyleguidePage() {
             <ActButton variant="primary">إتمام الطلب والدفع</ActButton>
             <ActButton variant="secondary">تجربة من البداية</ActButton>
           </div>
-          <Field eyebrow="مخطط المركبة">
-            <svg viewBox="0 0 900 120" className="block w-full" aria-hidden="true">
-              <Ruler />
-            </svg>
-            <div className="flex items-center gap-3 p-4">
-              <Callout n={1} />
-              <Callout n={2} />
-              <Callout n={3} gap />
-            </div>
-          </Field>
         </div>
       </Section>
     </main>

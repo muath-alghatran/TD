@@ -9,6 +9,8 @@ import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, reso
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
+import { VehicleDiagramLevel1 } from "@/components/vehicle/VehicleDiagramLevel1";
+import { VehicleDiagramLevel2 } from "@/components/vehicle/VehicleDiagramLevel2";
 import { CENTER } from "@/lib/center-info";
 import { CITIES } from "@/lib/city-catalog";
 import type { GradeKey, GradeRow } from "@/lib/data/grades";
@@ -16,6 +18,7 @@ import { OUT_OF_SCOPE_MESSAGE, type PartCategoryRow, type PartTypeRow } from "@/
 import type { VehicleRow } from "@/lib/data/vehicles";
 import { WARRANTY_PENDING_LINE, warrantyMonthsFor, type WarrantyRuleRow } from "@/lib/data/warranty";
 import { logDemandGap } from "@/lib/demand-gap";
+import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
 import { dayRangeWord, monthsWord } from "@/lib/format";
@@ -36,8 +39,9 @@ const SENT_SAY = "خلال ١٢ ساعة كحد أقصى يوصلك على وا�
 
 /**
  * قطع الكهرباء والمكيف (/parts): السيارة من كراجي أو القائمة، والبحث بأسماء السوق (ورسالة
- * خارج النطاق)، والكتالوج الثابت من الخادم (children)، وبطاقة القطعة بالجودتين وضمانها ووعد
- * التوريد، ثم «أرسل الطلب» إلى المخزن بعد الدخول. البطاقة المفتوحة في الرابط (‎?part=‎).
+ * خارج النطاق)، ومخطط السيارة بنقطتي الكهرباء والمكيف، والكتالوج الثابت من الخادم (children)،
+ * وبطاقة القطعة بالجودتين وضمانها ووعد التوريد، ثم «أرسل الطلب» إلى المخزن بعد الدخول.
+ * البطاقة المفتوحة ونقطة المخطط المختارة في الرابط (‎?part=‎ و‎?zone=‎).
  */
 export function PartsExplorer({
   categories,
@@ -64,6 +68,8 @@ export function PartsExplorer({
 
   const partKey = params.get("part");
   const type = types.find((t) => t.key === partKey) ?? null;
+  // نقطة المخطط المختارة: في الرابط، فتبقى بعد الرجوع من بطاقة قطعة
+  const zone = ELECTRICAL_ZONES.find((z) => z.id === params.get("zone")) ?? null;
 
   // ‎?new=1‎ من كراجي: «أضف سيارة» — القائمة مفتوحة من أول
   const fresh = params.get("new") === "1";
@@ -141,7 +147,7 @@ export function PartsExplorer({
           rules={rules}
           vehicleBar={vehicleBar}
           ready={chosen !== null}
-          onBack={() => router.push("/parts", { scroll: false })}
+          onBack={() => router.push(zone ? `/parts?zone=${zone.id}` : "/parts", { scroll: false })}
           onSubmit={(input) =>
             requireLogin(async (user) => {
               if (!chosen) return;
@@ -173,8 +179,68 @@ export function PartsExplorer({
     <>
       {vehicleBar}
       <PartsSearch types={types} outOfScopeTerms={outOfScopeTerms} vehicleLabel={chosen?.vehicle_label ?? null} initialQuery={params.get("q") ?? ""} />
+      <PartsDiagram
+        categories={categories}
+        types={types}
+        zoneId={zone?.id ?? null}
+        onSelectZone={(id) => {
+          const next = new URLSearchParams(params.toString());
+          next.set("zone", id);
+          router.replace(`/parts?${next.toString()}`, { scroll: false });
+        }}
+      />
       {children}
     </>
+  );
+}
+
+/**
+ * مخطط السيارة (docs/brief-v1.2.md، المرحلة 3): نقطتا الكهرباء والمكيف، والضغط على نقطة يفتح
+ * قطعها تحت الرسم. بعد الاختيار — وبعد الرجوع من بطاقة قطعة — تُمرَّر القائمة لتظهر.
+ */
+function PartsDiagram({
+  categories,
+  types,
+  zoneId,
+  onSelectZone,
+}: {
+  categories: PartCategoryRow[];
+  types: PartTypeRow[];
+  zoneId: string | null;
+  onSelectZone: (zoneId: string) => void;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const points = useMemo(
+    () =>
+      ELECTRICAL_ZONES.map((zone) => ({
+        zone,
+        groups: catalogGroupsInZone(zone.id, categories, types),
+      })),
+    [categories, types],
+  );
+  const selected = points.find((p) => p.zone.id === zoneId) ?? null;
+
+  useEffect(() => {
+    if (zoneId) listRef.current?.scrollIntoView({ block: "nearest" });
+  }, [zoneId]);
+
+  return (
+    <section className="parts-diagram" aria-labelledby="diagram-title">
+      <h2 id="diagram-title" className="sec-title">
+        مخطط السيارة
+      </h2>
+      <p className="hint" style={{ marginTop: 6 }}>
+        اضغط على نقطة في السيارة وتطلع لك قطعها.
+      </p>
+      <VehicleDiagramLevel1
+        points={points.map((p) => ({ zone: p.zone, types: p.groups.reduce((n, g) => n + g.types.length, 0) }))}
+        selectedZone={zoneId}
+        onSelectZone={onSelectZone}
+      />
+      <div ref={listRef} className="zone-parts-slot">
+        {selected && <VehicleDiagramLevel2 key={selected.zone.id} zone={selected.zone} groups={selected.groups} />}
+      </div>
+    </section>
   );
 }
 

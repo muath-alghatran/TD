@@ -1,7 +1,10 @@
 /**
- * مناطق مخطط المركبة الثماني (المرحلة 6): هندسة النموذج المرجعي (docs/prototype-parts.html)
- * منفصلة عن بيانات كامري التجريبية، ومعها ربط كل نوع قطعة من القاموس بمنطقة. المخطط
- * يظهر لهوندا فقط، ومناطقه تعرض أنواع القطع بأسعار القائمة أو بمخزون المركز الحقيقي.
+ * مناطق مخطط المركبة الثماني: هندسة النموذج المرجعي (docs/prototype-parts.html) منفصلة عن بيانات
+ * كامري التجريبية، ومعها ربط كل نوع قطعة بمنطقة.
+ *
+ * المخطط في صفحة القطع (docs/brief-v1.2.md، المرحلة 3) يعرض نقاط طبقة «كهرباء» فقط — الكهرباء
+ * والبطارية، والمقصورة والتكييف — لأنها تخصص المركز الآن، وقطعها من كتالوج القطع الحالي
+ * (src/data/part-categories.ts) بلا أسعار ولا مخزون. باقي المناطق باقية هنا لما يتوسع التخصص.
  */
 import { PART_TYPES } from "./parts-dictionary";
 import type { PartCategory } from "./parts-schema";
@@ -72,4 +75,44 @@ export function zoneOfPart(key: string): string | undefined {
 /** أنواع القطع في منطقة — بترتيب القاموس */
 export function partsInZone(zoneId: string): string[] {
   return PART_TYPES.filter((t) => zoneOfPart(t.key) === zoneId).map((t) => t.key);
+}
+
+/** طبقة تخصص المركز الحالي: كهرباء السيارات والمكيف */
+export const ELECTRICAL_LAYER = "كهرباء";
+
+/** نقاط المخطط المعروضة: مناطق طبقة «كهرباء» فقط، بترتيبها */
+export const ELECTRICAL_ZONES: DiagramZone[] = DIAGRAM_ZONES.filter((zone) => zone.layer === ELECTRICAL_LAYER);
+
+const AC_ZONE = "Z5";
+const POWER_ZONE = "Z4";
+
+/**
+ * منطقة نوع من كتالوج القطع الحالي: المكيف في «المقصورة والتكييف»، ومعه ما مكانه داخل المقصورة
+ * (استثناءات KEY_ZONE مثل ماكينة القزاز وشريحة البوري)، وباقي الكهرباء في «الكهرباء والبطارية».
+ */
+export function zoneOfCatalogType(type: { key: string; category_key: string }): string {
+  const exception = KEY_ZONE[type.key];
+  if (exception && ELECTRICAL_ZONES.some((zone) => zone.id === exception)) return exception;
+  return type.category_key === "ac" ? AC_ZONE : POWER_ZONE;
+}
+
+export interface ZoneGroup<C, T> {
+  category: C;
+  types: T[];
+}
+
+/**
+ * قطع منطقة مجموعةً بفئاتها. فئة المنطقة نفسها أولاً (المكيف في منطقة التكييف)، ثم الباقي
+ * بترتيب الكتالوج. الفئات والأنواع تدخل مرتبة كما يعرضها الكتالوج.
+ */
+export function catalogGroupsInZone<C extends { key: string }, T extends { key: string; category_key: string }>(
+  zoneId: string,
+  categories: readonly C[],
+  types: readonly T[],
+): ZoneGroup<C, T>[] {
+  const groups = categories
+    .map((category) => ({ category, types: types.filter((t) => t.category_key === category.key && zoneOfCatalogType(t) === zoneId) }))
+    .filter((group) => group.types.length > 0);
+  const own = zoneId === AC_ZONE ? "ac" : null;
+  return [...groups.filter((g) => g.category.key === own), ...groups.filter((g) => g.category.key !== own)];
 }

@@ -7,6 +7,7 @@ const PAGES = [
   "/booking",
   "/parts",
   "/parts?part=alternator",
+  "/parts?zone=Z4",
   "/tow",
   "/garage",
   "/orders",
@@ -28,6 +29,8 @@ async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await page.waitForLoadState("load");
   await expect(page.locator("main#main")).toHaveCount(1);
+  // لوحة التحكم ترسم محتواها بعد قراءة التخزين المحلي
+  await expect(page.locator("h1").first()).toBeAttached();
 }
 
 test("بنية كل صفحة: main واحد وh1 واحد، وعناوين بلا قفز، وأسماء للأزرار والروابط، وتسميات للحقول", async ({ browser }) => {
