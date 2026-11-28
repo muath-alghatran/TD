@@ -33,11 +33,16 @@ export function readUser(): DemoUser | null {
   return user && typeof user.phone === "string" && typeof user.name === "string" ? user : null;
 }
 
+/** الكود صحيح؟ (أرقام عربية أو لاتينية) — يُفحص قبل حفظ الدخول لتظهر حالة النجاح أولاً */
+export function isValidCode(code: string): boolean {
+  return code.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).trim() === DEMO_CODE;
+}
+
 /** يتحقق من الكود ويحفظ الدخول. false = الكود غلط */
 export async function signIn(input: { name: string; phone: string; code: string }): Promise<DemoUser | null> {
   const phone = normalizePhone(input.phone);
   if (!isValidPhone(phone) || !isValidName(input.name)) return null;
-  if (input.code.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).trim() !== DEMO_CODE) return null;
+  if (!isValidCode(input.code)) return null;
   const user: DemoUser = { name: input.name.trim(), phone, signed_in_at: new Date().toISOString() };
   writeJson(DEMO_KEYS.user, user);
   return user;

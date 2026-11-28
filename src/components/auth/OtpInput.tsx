@@ -26,6 +26,7 @@ export function OtpInput({
   onChange,
   onComplete,
   invalid = false,
+  success = false,
   disabled = false,
   handle,
 }: {
@@ -34,6 +35,8 @@ export function OtpInput({
   onComplete: (code: string) => void;
   /** كود خطأ: اهتزاز خفيف (CSS) */
   invalid?: boolean;
+  /** كود صحيح: حالة نجاح قصيرة قبل الانتقال */
+  success?: boolean;
   disabled?: boolean;
   handle?: Ref<OtpHandle>;
 }) {
@@ -105,7 +108,7 @@ export function OtpInput({
 
   return (
     <div
-      className={`otp${invalid ? " is-wrong" : ""}`}
+      className={`otp${invalid ? " is-wrong" : ""}${success ? " is-ok" : ""}`}
       role="group"
       aria-label={`كود التحقق من ${toArabicDigits(length)} أرقام`}
       dir="ltr"
@@ -126,7 +129,7 @@ export function OtpInput({
           spellCheck={false}
           aria-label={`الرقم ${ORDINALS[i] ?? toArabicDigits(i + 1)}`}
           aria-invalid={invalid || undefined}
-          disabled={disabled}
+          readOnly={disabled}
           value={digit}
           onChange={(e) => write(i, e.target.value)}
           onKeyDown={(e) => onKeyDown(i, e)}

@@ -16,7 +16,7 @@ export function PromisesRail() {
       <h2 id="promises-title" className="sec-title">
         وعودنا على الطريق
       </h2>
-      <ul className="promise-grid">
+      <ul className="promise-grid" data-reveal="grid">
         {PROMISES.map((p) => (
           <li key={p.text} className="card promise-card">
             <span className="tile-ic">

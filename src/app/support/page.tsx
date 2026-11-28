@@ -9,6 +9,7 @@ import { CENTER } from "@/lib/center-info";
 import { getSite, listFaq } from "@/lib/data";
 import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
   title: "الدعم والتواصل",
@@ -28,7 +29,7 @@ export default async function SupportPage() {
   const [site, faq] = await Promise.all([getSite(), listFaq("support")]);
   const whatsapp = buildWhatsAppLink(HELLO_MESSAGE);
   return (
-    <>
+    <PageTransition>
       <AppBar title="الدعم والتواصل" />
       <main className="screen has-actionbar">
         <div className="page">
@@ -122,6 +123,6 @@ export default async function SupportPage() {
           <Icon name="phone" size={20} />
         </a>
       </ActionBar>
-    </>
+    </PageTransition>
   );
 }

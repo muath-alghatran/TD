@@ -337,6 +337,19 @@ a {
   color: inherit;
   text-decoration: none;
 }
+/* لا تأخير للضغطة المزدوجة على عناصر اللمس، ووميض الضغط الافتراضي مطفأ لأن لكل عنصر حالة ضغط */
+a,
+button,
+summary,
+label,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+}
 
 img {
   display: block;
@@ -4177,6 +4190,72 @@ a.contact-row:hover {
     animation-delay: calc(var(--c) * 0.4s);
   }
 
+  /* اللمس (§6): ضغط الزر scale(.98) خلال 120ms */
+  .btn,
+  .act,
+  .copy-btn,
+  .icon-btn,
+  .appbar-btn,
+  .lay,
+  .chg {
+    transition:
+      background-color 0.15s var(--ease),
+      border-color 0.15s var(--ease),
+      color 0.15s var(--ease),
+      transform 0.12s var(--ease);
+  }
+  .btn:active:not(:disabled, [aria-disabled="true"]),
+  .act:active:not(:disabled),
+  .copy-btn:active,
+  .icon-btn:active:not(:disabled),
+  .appbar-btn:active,
+  .lay:active,
+  .chg:active {
+    transform: scale(0.98);
+  }
+
+  /* ظهور الأقسام مع التمرير: صعود 12px وتلاشٍ 360ms مرة واحدة، وبطاقات الشبكة متتابعة 60ms.
+     RevealObserver يضع .will-reveal على ما تحت الشاشة فقط، ثم .is-in حين يدخلها. */
+  .will-reveal:not([data-reveal="grid"]),
+  .will-reveal[data-reveal="grid"] > * {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .will-reveal.is-in:not([data-reveal="grid"]),
+  .will-reveal.is-in[data-reveal="grid"] > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.36s var(--ease),
+      transform 0.36s var(--ease);
+  }
+  .will-reveal.is-in[data-reveal="grid"] > * {
+    transition-delay: calc(var(--ri, 0) * 60ms);
+  }
+  [data-reveal="grid"] > :nth-child(2) {
+    --ri: 1;
+  }
+  [data-reveal="grid"] > :nth-child(3) {
+    --ri: 2;
+  }
+  [data-reveal="grid"] > :nth-child(4) {
+    --ri: 3;
+  }
+  [data-reveal="grid"] > :nth-child(5) {
+    --ri: 4;
+  }
+  [data-reveal="grid"] > :nth-child(6) {
+    --ri: 5;
+  }
+  [data-reveal="grid"] > :nth-child(n + 7) {
+    --ri: 6;
+  }
+
+  /* نجاح الدخول: نبضة قصيرة للخانات قبل الانتقال */
+  .otp.is-ok .otp-cell {
+    animation: otp-ok 0.3s var(--ease) both;
+  }
+
   /* كود خطأ: اهتزاز خفيف للخانات مرة واحدة */
   .otp.is-wrong {
     animation: otp-shake 0.32s var(--ease) both;
@@ -4277,6 +4356,11 @@ a.contact-row:hover {
   }
   to {
     transform: none;
+  }
+}
+@keyframes otp-ok {
+  45% {
+    transform: scale(1.05);
   }
 }
 @keyframes otp-shake {
@@ -4438,6 +4522,92 @@ a.contact-row:hover {
   }
 }
 
+/* على الكمبيوتر فقط: البطاقة التي تُضغط ترتفع 2px عند المرور */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  a.card,
+  a.order-row {
+    transition:
+      transform 0.15s var(--ease),
+      border-color 0.15s var(--ease);
+  }
+  a.card:hover,
+  a.order-row:hover {
+    transform: translateY(-2px);
+  }
+}
+/* حالة الضغط على البطاقات والصفوف (بدل وميض اللمس الافتراضي) */
+a.card:active,
+a.order-row:active {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--fg) 3%, var(--card));
+}
+
+/*── انتقال الصفحات (§6): View Transitions ──
+   المحتوى القديم يتلاشى، والجديد يدخل بتلاشٍ وصعود 10px خلال 240ms بمنحنى --ease. الأصناف
+   يضعها PageTransition (enter="page-in" و exit="page-out"). شريط التبويبات والرأس العلوي
+   معزولان باسميهما فلا يتحركان، وما ليس له اسم (خلفية الصفحة والفوتر) يتبدل فوراً بلا تلاشٍ. */
+.tabbar {
+  view-transition-name: tabbar;
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(tabbar),
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(tabbar),
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(tabbar),
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+/* React يقلّص غطاء الانتقال إلى 0×0 ليبقى ما تحته يُضغط، وفي صفحة RTL تنزاح اللقطات معه خارج
+   الشاشة فتظهر الصفحة فاضية أثناء الانتقال. نثبّت مقاس الغطاء (‎!important يغلب حركة React)،
+   والضغط يمرّ لما تحته بـpointer-events. */
+::view-transition {
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+::view-transition-old(.page-out) {
+  animation: 120ms var(--ease) both vt-fade-out;
+}
+::view-transition-new(.page-in) {
+  animation: 240ms var(--ease) both vt-fade-in;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(.page-in) {
+    animation:
+      240ms var(--ease) both vt-fade-in,
+      240ms var(--ease) both vt-rise;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    transform: translateY(10px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -4448,6 +4618,17 @@ a.contact-row:hover {
   }
   .drawn {
     stroke-dashoffset: 0;
+  }
+  /* مع تقليل الحركة يبقى التلاشي فقط: الأقسام تظهر بلا صعود ولا تتابع */
+  .will-reveal:not([data-reveal="grid"]),
+  .will-reveal[data-reveal="grid"] > * {
+    opacity: 0;
+  }
+  .will-reveal.is-in:not([data-reveal="grid"]),
+  .will-reveal.is-in[data-reveal="grid"] > * {
+    opacity: 1;
+    transition: opacity 0.3s linear !important;
+    transition-duration: 0.3s !important;
   }
 }
 
@@ -6570,6 +6751,13 @@ body:has(.cert-print) .site-header {
 }
 .otp-cell[aria-invalid="true"] {
   border-color: var(--wait);
+}
+/* كود صحيح: حالة نجاح قصيرة بلون --ok قبل الانتقال */
+.otp.is-ok .otp-cell {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--card));
+  color: var(--ok);
+  box-shadow: none;
 }
 .login-resend {
   display: flex;

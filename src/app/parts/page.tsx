@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import { getPartsCatalog, listEnabledVehicles, listGrades, listWarrantyRules } from "@/lib/data";
 import { buildWhatsAppLink, buildVehicleNotListedMessage } from "@/lib/whatsapp-requests";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
   title: "قطع الكهرباء والمكيف",
@@ -26,7 +27,7 @@ export default async function PartsPage() {
   const staticCatalog = <PartsCatalog categories={catalog.categories} types={catalog.types} />;
 
   return (
-    <>
+    <PageTransition>
       <AppBar title="قطع الكهرباء" titleAs="div" />
       <main className="screen has-actionbar">
         <div className="page narrow">
@@ -54,6 +55,6 @@ export default async function PartsPage() {
           </Suspense>
         </div>
       </main>
-    </>
+    </PageTransition>
   );
 }

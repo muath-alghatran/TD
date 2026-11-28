@@ -22,7 +22,7 @@ export function ServicesBoard() {
         ماذا تحتاج اليوم؟
       </h2>
       <nav aria-labelledby="services-title">
-        <ul className="svc-board">
+        <ul className="svc-board" data-reveal="grid">
           {SERVICES.map((svc) => (
             <li key={svc.href}>
               <Link href={svc.href} className="card svc-cell">

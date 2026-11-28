@@ -6,6 +6,7 @@ import { ActionBar } from "@/components/shell/ActionBar";
 import { AppBar } from "@/components/shell/AppBar";
 import { Icon } from "@/components/ui/Icon";
 import { SAMPLE_CERTIFICATE, SAMPLE_PDF_PATH, SITE_URL } from "@/lib/certificate-sample";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 export async function generateMetadata({ searchParams }: PageProps<"/certificate/sample">): Promise<Metadata> {
   const { print } = await searchParams;
@@ -33,7 +34,7 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
   }
 
   return (
-    <>
+    <PageTransition>
       <AppBar title="الكشفية" backHref="/orders" titleAs="div" />
       <main className="screen has-actionbar">
         <div className="page cert-page">
@@ -51,6 +52,6 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
         </a>
         <ShareSampleButton pdfPath={SAMPLE_PDF_PATH} pageUrl={`${SITE_URL}/certificate/sample`} />
       </ActionBar>
-    </>
+    </PageTransition>
   );
 }

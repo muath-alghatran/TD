@@ -12,6 +12,7 @@ import { allTasfiyaSlugs, fillFaq, getTasfiyaContent, getTasfiyaOffer, listFaq, 
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { formatYearRange } from "@/lib/format";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 const OG_ALT = `${CENTER.nameAr}: ${CENTER.tagline}`;
 
@@ -76,7 +77,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
   };
 
   return (
-    <>
+    <PageTransition>
       <AppBar title="عروض تصفية الكهرباء" backHref="/#packages" titleAs="div" />
       <main className="screen has-actionbar">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -160,6 +161,6 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
           </Link>
         </div>
       </main>
-    </>
+    </PageTransition>
   );
 }

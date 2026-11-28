@@ -2,10 +2,13 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { DEMO_CODE, isValidName, isValidPhone, normalizePhone, signIn } from "@/lib/demo/auth";
+import { DEMO_CODE, isValidCode, isValidName, isValidPhone, normalizePhone, signIn } from "@/lib/demo/auth";
 import type { DemoUser } from "@/lib/demo/types";
 import { useNowSeconds } from "@/lib/use-now";
 import { OtpInput, type OtpHandle } from "./OtpInput";
+
+/** مدة حالة النجاح قبل الانتقال */
+const SUCCESS_MS = 360;
 
 /** مهلة «إعادة الإرسال» بالثواني */
 const RESEND_SECONDS = 45;
@@ -69,6 +72,7 @@ export function LoginPanel({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
+  const [ok, setOk] = useState(false);
   /** متى يُسمح بإعادة الإرسال (ثوانٍ منذ epoch) */
   const [resendAt, setResendAt] = useState(0);
   const now = useNowSeconds();
@@ -76,6 +80,14 @@ export function LoginPanel({
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const backToPhone = useRef(false);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (step === "code") otpRef.current?.focus();
@@ -111,18 +123,24 @@ export function LoginPanel({
       otpRef.current?.focus();
       return;
     }
-    setBusy(true);
-    const user = await signIn({ name, phone, code: value });
-    setBusy(false);
-    if (!user) {
+    if (!isValidCode(value)) {
       setError("الكود غير صحيح. اكتبه مرة ثانية.");
       setWrong(true);
       setCode("");
       otpRef.current?.reset();
       return;
     }
+    // حالة نجاح قصيرة (أقل من 400ms) قبل حفظ الدخول والانتقال
+    setBusy(true);
     setError(null);
-    onDone(user);
+    setOk(true);
+    await new Promise((resolve) => setTimeout(resolve, SUCCESS_MS));
+    // أُغلقت النافذة أثناء حالة النجاح: لا دخول ولا إرسال
+    if (!mounted.current) return;
+    const user = await signIn({ name, phone, code: value });
+    setBusy(false);
+    if (user) onDone(user);
+    else setOk(false);
   }
 
   function changeNumber() {
@@ -236,6 +254,8 @@ export function LoginPanel({
             handle={otpRef}
             length={codeLength}
             invalid={wrong}
+            success={ok}
+            disabled={ok}
             onChange={(value) => {
               setCode(value);
               if (value !== "") {

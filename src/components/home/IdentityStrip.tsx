@@ -7,7 +7,7 @@ import { CENTER } from "@/lib/center-info";
 export function IdentityStrip() {
   return (
     <section className="page home-sec">
-      <Link href="/about" className="card ident">
+      <Link href="/about" className="card ident" data-reveal>
         <Shield size={40} />
         <span className="ident-text">
           <span className="ident-say">{CENTER.belief}</span>{" "}

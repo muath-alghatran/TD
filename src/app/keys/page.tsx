@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { LivePrice } from "@/components/ui/LivePrice";
 import { CENTER } from "@/lib/center-info";
 import { getKeyPackage, keyPackagePriceKey, listEnabledVehicles, listFaq, listKeyFulfillment, listKeyTypes } from "@/lib/data";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 const TITLE = `مفاتيح سيارات جديدة مع البرمجة في ${CENTER.city}`;
 const DESCRIPTION = `مفتاحين جديدين مع برمجتهن لسيارتك بسعر موحد، والنوع حسب سيارتك: بصمة أو عادي. تركيب وبرمجة في ${CENTER.legalName}، أو توصيل فقط بدون برمجة.`;
@@ -27,7 +28,7 @@ export default async function KeysPage() {
   ]);
 
   return (
-    <>
+    <PageTransition>
       <AppBar title="متجر المفاتيح" titleAs="div" />
       <main className="screen has-actionbar">
         <div className="page narrow">
@@ -61,6 +62,6 @@ export default async function KeysPage() {
         </h2>
         <KeysOrderForm pkg={pkg} types={types} fulfillment={fulfillment} vehicles={vehicles} />
       </main>
-    </>
+    </PageTransition>
   );
 }

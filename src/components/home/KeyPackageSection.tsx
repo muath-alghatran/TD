@@ -41,7 +41,7 @@ function KeysArt() {
 export function KeyPackageSection({ pkg }: { pkg: KeyPackageRow }) {
   return (
     <section className="page home-sec" aria-labelledby="keypkg-title">
-      <div className="steel block keypkg">
+      <div className="steel block keypkg" data-reveal>
         <KeysArt />
         <p className="keypkg-kicker">متجر المفاتيح</p>
         <h2 id="keypkg-title" className="keypkg-title">

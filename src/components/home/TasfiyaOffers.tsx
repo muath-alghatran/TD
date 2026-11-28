@@ -18,7 +18,7 @@ export function TasfiyaOffers({
   // بلا عروض منشورة لا يُرسم عنوان فوق فراغ
   if (offers.length === 0) return null;
   return (
-    <section id="packages" className="page home-sec pkg-sec" aria-labelledby="packages-title">
+    <section id="packages" className="page home-sec pkg-sec" aria-labelledby="packages-title" data-reveal>
       <h2 id="packages-title" className="sec-title">
         عروض تصفية الكهرباء
       </h2>

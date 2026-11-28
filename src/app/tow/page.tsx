@@ -4,6 +4,7 @@ import { TowForm } from "@/components/requests/TowForm";
 import { AppBar } from "@/components/shell/AppBar";
 import { CENTER } from "@/lib/center-info";
 import { listVehicles } from "@/lib/data";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
   title: "طلب سطحة",
@@ -14,11 +15,11 @@ export const metadata: Metadata = pageMetadata({
 export default async function TowPage() {
   const vehicles = await listVehicles();
   return (
-    <>
+    <PageTransition>
       <AppBar title="طلب سطحة" />
       <main className="screen has-actionbar">
         <TowForm vehicles={vehicles} />
       </main>
-    </>
+    </PageTransition>
   );
 }

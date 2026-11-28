@@ -29,7 +29,7 @@ export function Specialties() {
       <h2 id="specialties-title" className="sec-title">
         تخصصاتنا
       </h2>
-      <ul className="spec-cards">
+      <ul className="spec-cards" data-reveal="grid">
         {SPECIALTIES.map((s) => (
           <li key={s.id} className="card spec-card">
             <span className="tile-ic">

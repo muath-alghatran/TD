@@ -10,10 +10,12 @@ import { ServicesBoard } from "@/components/home/ServicesBoard";
 import { Specialties } from "@/components/home/Specialties";
 import { TasfiyaOffers } from "@/components/home/TasfiyaOffers";
 import { VisitStrip } from "@/components/home/VisitStrip";
+import { RevealObserver } from "@/components/shell/RevealObserver";
 import { TabBar } from "@/components/shell/TabBar";
 import { CENTER } from "@/lib/center-info";
 import { getKeyPackage, getSite, getTasfiyaContent, listFaq, listTasfiyaOffers } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 /** ترقيم getDay: 0 = الأحد */
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -66,24 +68,27 @@ export default async function HomePage() {
 
   return (
     <>
-      <main className="screen has-tabbar">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <HomeHero />
-        <VisitStrip site={site} />
-        {/* الطلب النشط (أو طريق الزائر) وبطاقة «طلباتي»: تحت بعض، وجنب بعض على الكمبيوتر */}
-        <div className="page home-block home-pair">
-          <HomeJourneySlot />
-          <OrdersStrip />
-        </div>
-        <ServicesBoard />
-        <Specialties />
-        <KeyPackageSection pkg={keyPackage} />
-        <TasfiyaOffers offers={offers} photos={photos} includesLine={tasfiya.includesLine} />
-        <PromisesRail />
-        <FaqSection items={faq} className="page home-sec faq-sec" />
-        <IdentityStrip />
-      </main>
+      <PageTransition>
+        <main className="screen has-tabbar">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <HomeHero />
+          <VisitStrip site={site} />
+          {/* الطلب النشط (أو طريق الزائر) وبطاقة «طلباتي»: تحت بعض، وجنب بعض على الكمبيوتر */}
+          <div className="page home-block home-pair">
+            <HomeJourneySlot />
+            <OrdersStrip />
+          </div>
+          <ServicesBoard />
+          <Specialties />
+          <KeyPackageSection pkg={keyPackage} />
+          <TasfiyaOffers offers={offers} photos={photos} includesLine={tasfiya.includesLine} />
+          <PromisesRail />
+          <FaqSection items={faq} className="page home-sec faq-sec" />
+          <IdentityStrip />
+        </main>
+      </PageTransition>
       <TabBar />
+      <RevealObserver />
     </>
   );
 }

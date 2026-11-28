@@ -4,6 +4,7 @@ import { GarageScreen } from "@/components/garage/GarageScreen";
 import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
 import { listVehicles } from "@/lib/data";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
   title: "كراجي",
@@ -16,14 +17,16 @@ export default async function GaragePage() {
   const vehicles = await listVehicles();
   return (
     <>
-      <main className="screen has-tabbar">
-        <TabHead title="كراجي" narrow={false}>
-          سياراتك المحفوظة — تحددها مرة وحدة، ولا نسألك عنها مرة ثانية.
-        </TabHead>
-        <div className="page">
-          <GarageScreen vehicles={vehicles} />
-        </div>
-      </main>
+      <PageTransition>
+        <main className="screen has-tabbar">
+          <TabHead title="كراجي" narrow={false}>
+            سياراتك المحفوظة — تحددها مرة وحدة، ولا نسألك عنها مرة ثانية.
+          </TabHead>
+          <div className="page">
+            <GarageScreen vehicles={vehicles} />
+          </div>
+        </main>
+      </PageTransition>
       <TabBar />
     </>
   );

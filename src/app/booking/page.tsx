@@ -5,6 +5,7 @@ import { AppBar } from "@/components/shell/AppBar";
 import { CENTER } from "@/lib/center-info";
 import { getBookingRules, getTasfiyaOffer, listGrades, listServices, listVehicles } from "@/lib/data";
 import { formatYearRange } from "@/lib/format";
+import { PageTransition } from "@/components/shell/PageTransition";
 
 /** ‎?package=‎ من صفحة عرض تصفية (و‎?grade=‎ بالجودة المختارة): الحجز يصير طلب ذلك العرض */
 async function offerFrom(slug: unknown, grade: unknown): Promise<BookingOffer | null> {
@@ -35,7 +36,7 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
   const { vehicle, package: slug, grade, service } = await searchParams;
   const [offer, services, rules, vehicles] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), listVehicles()]);
   return (
-    <>
+    <PageTransition>
       <AppBar title={offer ? "طلب عرض" : "حجز موعد"} backHref={offer ? `/packages/${offer.slug}` : "/"} />
       <main className="screen has-actionbar">
         <BookingForm
@@ -47,6 +48,6 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
           offer={offer ?? undefined}
         />
       </main>
-    </>
+    </PageTransition>
   );
 }

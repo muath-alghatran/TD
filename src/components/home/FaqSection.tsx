@@ -8,7 +8,7 @@ import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
  */
 export function FaqList({ items }: { items: Pick<FaqRow, "id" | "q" | "a">[] }) {
   return (
-    <div className="faq">
+    <div className="faq" data-reveal>
       {items.map((item, i) => (
         <details key={item.id} className="faq-item" open={i === 0}>
           <summary>

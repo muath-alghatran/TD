@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppBar } from "@/components/shell/AppBar";
+import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 
 /**
@@ -8,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
  */
 export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
-    <>
+    <PageTransition>
       {/* عنوان الصفحة h1 داخل المقال، فعنوان الرأس نص عادي: h1 واحد فقط */}
       <AppBar title={title} titleAs="div" />
       <main className="screen">
@@ -22,7 +23,7 @@ export function PolicyPage({ title, intro, children }: { title: string; intro: s
           {children}
         </article>
       </main>
-    </>
+    </PageTransition>
   );
 }
 
