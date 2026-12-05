@@ -17,6 +17,7 @@ import { ADMIN_STAGE_LABEL, KIND_LABEL, STAGE_ORDER } from "@/lib/demo/stages";
 import type { DemoRole, RequestKind, RequestRow, RequestStage } from "@/lib/demo/types";
 import { useHydrated } from "@/lib/local-store";
 import { formatSar } from "@/lib/money";
+import { motionAllowed } from "@/lib/motion";
 import { slotLabel } from "@/lib/request-format";
 import { PricesPanel } from "./PricesPanel";
 import { RequestPanel } from "./RequestPanel";
@@ -72,9 +73,11 @@ export function AdminDashboard({
 
   function select(id: string) {
     setSelectedId(id);
-    // على الجوال والآيباد التفاصيل تحت القائمة — ننزل لها
+    // على الجوال والآيباد التفاصيل تحت القائمة — ننزل لها، وبلا تمرير ناعم إذا طلب الجهاز تقليل الحركة
+    // (behavior الممرَّر من هنا يتجاوز scroll-behavior في CSS، فالقرار هنا لا هناك)
     if (window.matchMedia("(max-width: 1023px)").matches) {
-      requestAnimationFrame(() => document.getElementById("adm-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      const behavior: ScrollBehavior = motionAllowed("motion") ? "smooth" : "auto";
+      requestAnimationFrame(() => document.getElementById("adm-panel")?.scrollIntoView({ behavior, block: "start" }));
     }
   }
 

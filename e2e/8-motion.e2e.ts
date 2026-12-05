@@ -64,6 +64,42 @@ test("مع تقليل الحركة يبقى التلاشي فقط", async ({ bro
   await context.close();
 });
 
+test("في اللوحة على الجوال: النزول لتفاصيل الطلب تمرير ناعم، وقفزة واحدة مع تقليل الحركة", async ({ browser }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
+    const page = await context.newPage();
+    await page.goto("/admin");
+    await page.getByRole("button", { name: "طلبات مثال" }).click();
+    const card = page.locator(".adm-card").first();
+    await card.scrollIntoViewIfNeeded();
+
+    // سجّل كل موضع تمرير تمر به الصفحة بعد اختيار الطلب
+    await page.evaluate(() => {
+      const seen: number[] = [Math.round(window.scrollY)];
+      (window as unknown as { __ys: number[] }).__ys = seen;
+      const tick = () => {
+        const y = Math.round(window.scrollY);
+        if (seen[seen.length - 1] !== y) seen.push(y);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await card.click();
+    await expect(page.locator(".adm-panel")).toBeVisible();
+    await page.waitForTimeout(1500);
+
+    const ys = await page.evaluate(() => (window as unknown as { __ys: number[] }).__ys);
+    const start = ys[0];
+    const end = ys[ys.length - 1];
+    // التفاصيل تحت القائمة على الجوال، فالصفحة تنزل لها
+    expect(end).toBeGreaterThan(start + 50);
+    const between = ys.filter((y) => y !== start && y !== end).length;
+    if (reducedMotion === "reduce") expect(between).toBe(0);
+    else expect(between).toBeGreaterThan(3);
+    await context.close();
+  }
+});
+
 test("ظهور الأقسام مع التمرير: ما في أول الشاشة ظاهر من البداية، والباقي يظهر مرة واحدة", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
   const page = await context.newPage();
