@@ -1,4 +1,65 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+/** العروض التي تكون فيها تفاصيل الطلب في اللوحة تحت القائمة: بطاقات الجوال وجدول الآيباد */
+const ADMIN_STACKED = [
+  { width: 390, height: 844 },
+  { width: 820, height: 1180 },
+];
+
+/**
+ * يفتح اللوحة بطلبات المثال ويختار أول طلب، ويرجّع مواضع scrollY التي مرّت بها الصفحة من لحظة
+ * الضغط، كل موضع مرة وبترتيبها: القفزة الواحدة موضعان (البداية والنهاية)، والتمرير الناعم
+ * مواضع كثيرة بينهما.
+ */
+async function scrollStepsToRequestPanel(
+  browser: Browser,
+  viewport: { width: number; height: number },
+  reducedMotion: "reduce" | "no-preference",
+): Promise<number[]> {
+  const context = await browser.newContext({ viewport, reducedMotion });
+  const page = await context.newPage();
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "طلبات مثال" }).click();
+  // الظاهر من الاثنين: صف الجدول أو بطاقة الجوال
+  const request = page.locator(".adm-list").getByRole("button").first();
+  await expect(request).toBeVisible();
+
+  await page.evaluate(() => {
+    const steps: number[] = [];
+    (window as unknown as { __steps: number[] }).__steps = steps;
+    const tick = () => {
+      if (steps[steps.length - 1] !== window.scrollY) steps.push(window.scrollY);
+      requestAnimationFrame(tick);
+    };
+    document.addEventListener("click", () => tick(), { capture: true, once: true });
+  });
+  await request.click();
+  await expect(page.locator("#adm-panel")).toBeInViewport();
+  // أطول من مدة التمرير الناعم، فأي حركة بعد القفزة تُسجَّل
+  await page.waitForTimeout(1000);
+
+  const steps = await page.evaluate(() => (window as unknown as { __steps: number[] }).__steps);
+  await context.close();
+  return steps;
+}
+
+/**
+ * هل يحرّك المتصفح التمرير الناعم أصلاً؟ بعض البيئات توقفه في المتصفح نفسه (مثل العلم
+ * ‎--disable-smooth-scrolling‎)، وعندها كل تمرير قفزة ولا يُقاس فرق بين الوضعين.
+ */
+async function animatesSmoothScroll(page: Page): Promise<boolean> {
+  await page.setContent('<div style="height: 4000px"></div>');
+  return page.evaluate(async () => {
+    const seen = new Set<number>();
+    window.scrollTo({ top: 2000, behavior: "smooth" });
+    const end = performance.now() + 400;
+    while (performance.now() < end) {
+      seen.add(window.scrollY);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return seen.size > 2;
+  });
+}
 
 test("انتقال الصفحات: المحتوى يتلاشى ويصعد، والغطاء بمقاس الشاشة، وشريط التبويبات خارج الانتقال", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
@@ -62,6 +123,24 @@ test("مع تقليل الحركة يبقى التلاشي فقط", async ({ bro
   expect(names).toContain("vt-fade-in");
   expect(names).not.toContain("vt-rise");
   await context.close();
+});
+
+test("مع تقليل الحركة: اختيار طلب في اللوحة ينزل لتفاصيله بقفزة واحدة", async ({ browser }) => {
+  for (const viewport of ADMIN_STACKED) {
+    const steps = await scrollStepsToRequestPanel(browser, viewport, "reduce");
+    // scrollY يصل قيمته النهائية مباشرة: موضع البداية ثم موضع النهاية، ولا شيء بينهما
+    expect(steps, `عرض ${viewport.width}`).toHaveLength(2);
+    expect(steps[1], `عرض ${viewport.width}`).toBeGreaterThan(steps[0]);
+  }
+});
+
+test("بدون تقليل الحركة: النزول لتفاصيل الطلب في اللوحة يبقى ناعماً", async ({ browser, page }) => {
+  test.skip(!(await animatesSmoothScroll(page)), "المتصفح في هذه البيئة لا يحرّك التمرير الناعم");
+  for (const viewport of ADMIN_STACKED) {
+    const steps = await scrollStepsToRequestPanel(browser, viewport, "no-preference");
+    expect(steps.length, `عرض ${viewport.width}`).toBeGreaterThan(2);
+    expect(steps.at(-1), `عرض ${viewport.width}`).toBeGreaterThan(steps[0]);
+  }
 });
 
 test("ظهور الأقسام مع التمرير: ما في أول الشاشة ظاهر من البداية، والباقي يظهر مرة واحدة", async ({ browser }) => {

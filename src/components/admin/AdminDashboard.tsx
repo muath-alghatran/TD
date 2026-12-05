@@ -74,7 +74,9 @@ export function AdminDashboard({
     setSelectedId(id);
     // على الجوال والآيباد التفاصيل تحت القائمة — ننزل لها
     if (window.matchMedia("(max-width: 1023px)").matches) {
-      requestAnimationFrame(() => document.getElementById("adm-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      // behavior الممرَّر من هنا يغلب scroll-behavior في CSS، فقاعدة تقليل الحركة في globals.css لا توقفه
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      requestAnimationFrame(() => document.getElementById("adm-panel")?.scrollIntoView({ behavior, block: "start" }));
     }
   }
 
