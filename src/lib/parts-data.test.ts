@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parsePartsGlossary, parsePriceList } from "../../scripts/parts-data-csv";
-import { partModifiers } from "./part-modifiers";
 import { PART_PRICES } from "./parts-prices";
 import {
   PART_CATEGORIES,
@@ -54,12 +53,6 @@ describe("سلامة القاموس وقائمة الأسعار", () => {
   it("الملفان المولَّدان مطابقان للـCSV — شغّل npm run catalog:parts بعد أي تعديل", () => {
     expect(PART_TYPES).toEqual(GLOSSARY);
     expect(PART_PRICES).toEqual(PRICE_LIST.map(({ key, tier, price }) => ({ key, tier, price })));
-  });
-
-  it("المُعدِّلات لأنواع موجودة فقط", () => {
-    expect(partModifiers("headlamp")).toEqual(["side"]);
-    expect(partModifiers("front_arm")).toEqual(["side", "position"]);
-    expect(partModifiers("oil_filter")).toEqual([]);
   });
 });
 

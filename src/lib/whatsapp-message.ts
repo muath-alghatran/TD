@@ -2,7 +2,7 @@
  * نصوص رسائل واتساب — نص جاهز للنسخ، لا إرسال فعلي.
  *
  * TODO(واتساب حقيقي): استبدل بـ WhatsApp Business API حين يتوفر حساب.
- * لا حساب متاح الآن، فهذا Mock موثّق بنفس نهج ocr.ts/payment.ts.
+ * لا حساب متاح الآن، فهذا Mock موثّق.
  */
 import type { LocalOrder } from "./orders";
 
