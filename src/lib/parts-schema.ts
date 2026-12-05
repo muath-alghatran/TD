@@ -23,12 +23,11 @@ export const PART_CATEGORIES = [
 export type PartCategory = (typeof PART_CATEGORIES)[number]["key"];
 
 /**
- * مستويات الجودة كما كتبها ملف المركز، بترتيب العرض. «غير محدد» آخرها ويُعرض
- * «الجودة تُحدَّد عند التأكيد». توحيدها في مستويات رسمية مؤجل مع الضمانات.
+ * مستويات الجودة كما كتبها ملف المركز، بترتيب العرض، و«غير محدد» آخرها.
+ * توحيدها في مستويات رسمية مؤجل مع الضمانات.
  */
 export const QUALITY_TIERS = ["وكالة", "أصلي", "ياباني", "كوري", "تايواني", "تايلندي", "ماليزي", "تجاري", "غير محدد"] as const;
 export type QualityTier = (typeof QUALITY_TIERS)[number];
-export const UNSPECIFIED_TIER: QualityTier = "غير محدد";
 
 /** high مؤكد · medium مرجّح · review يراجعه المركز · common شائع من خارج الملف (بلا سعر) */
 export const PART_CONFIDENCES = ["high", "medium", "review", "common"] as const;

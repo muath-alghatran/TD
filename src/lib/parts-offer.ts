@@ -5,7 +5,7 @@
  */
 import { PART_TYPES } from "./parts-dictionary";
 import { PART_PRICES } from "./parts-prices";
-import { PART_CATEGORIES, QUALITY_TIERS, type PartType, type QualityTier } from "./parts-schema";
+import { QUALITY_TIERS, type PartType, type QualityTier } from "./parts-schema";
 import { PRICING_SETTINGS } from "./pricing-settings";
 
 export * from "./parts-schema";
@@ -27,10 +27,6 @@ const byKey = new Map(PART_TYPES.map((t) => [t.key, t]));
 
 export function findPartType(key: string): PartType | undefined {
   return byKey.get(key);
-}
-
-export function categoryName(key: PartType["category"]): string {
-  return PART_CATEGORIES.find((c) => c.key === key)?.name ?? key;
 }
 
 /**
