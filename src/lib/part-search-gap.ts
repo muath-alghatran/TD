@@ -19,7 +19,7 @@ export interface SearchGapTrackerOptions {
   clearTimer?: (handle: unknown) => void;
 }
 
-export interface SearchGapTracker {
+interface SearchGapTracker {
   /** كل تغيّر في الحقل، ومعه هل فشل البحث بالنص الحالي */
   input(text: string, failed: boolean): void;
   /** اختار العميل نتيجة — البحث نجح */

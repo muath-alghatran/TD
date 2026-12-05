@@ -163,7 +163,7 @@ function scoreEntry(q: { words: string[]; joined: string; compact: string; core:
   return score;
 }
 
-export interface PartMatch {
+interface PartMatch {
   type: PartType;
   score: number;
   /** النص الذي طابق: الاسم نفسه أو مرادف («فحمات أمامية») أو الاسم الإنجليزي */
@@ -201,20 +201,4 @@ export function searchParts(query: string, nearLimit = 7, index: PartIndex = IND
   if (ranked.length === 0) return { best: null, near: [], failed: searchTokens(query).length > 0 };
   const best = ranked[0].score >= BEST_SCORE ? ranked[0] : null;
   return { best, near: ranked.slice(best ? 1 : 0, (best ? 1 : 0) + nearLimit), failed: false };
-}
-
-/**
- * مواضع إبراز الجزء المطابق في نص العرض — كلمات النص التي تطابق كلمة من البحث.
- * يرجع أزواج [بداية، نهاية) بمواضع النص الأصلي.
- */
-export function highlightRanges(display: string, query: string): [number, number][] {
-  const queryWords = searchTokens(query);
-  if (queryWords.length === 0) return [];
-  const ranges: [number, number][] = [];
-  const wordPattern = /[\p{L}\p{N}ً-ْٰـ]+/gu;
-  for (const m of display.matchAll(wordPattern)) {
-    const word = canonicalWord(clean(m[0]));
-    if (word && queryWords.some((q) => wordMatch(q, word) > 0)) ranges.push([m.index, m.index + m[0].length]);
-  }
-  return ranges;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editDistance, highlightRanges, rankParts, searchParts, searchTokens } from "./part-search";
+import { editDistance, rankParts, searchParts, searchTokens } from "./part-search";
 
 const top3 = (q: string) => rankParts(q).slice(0, 3).map((m) => m.type.key);
 
@@ -78,18 +78,5 @@ describe("اللهجة والأخطاء والإنجليزية", () => {
   it("مسافة التحرير تعدّ التبديل خطأً واحداً", () => {
     expect(editDistance("كمبرسر", "كمبروسر")).toBe(1);
     expect(editDistance("ab", "ba")).toBe(1);
-  });
-});
-
-describe("إبراز الجزء المطابق", () => {
-  it("يبرز الكلمة المطابقة في النص الأصلي بمواضعه", () => {
-    const display = "قماش أمامي";
-    const ranges = highlightRanges(display, "قماش قدام");
-    expect(ranges.map(([a, b]) => display.slice(a, b))).toEqual(["قماش", "أمامي"]);
-  });
-
-  it("يبرز المرادف حين يكون هو المطابق", () => {
-    const display = "فحمات أمامية";
-    expect(highlightRanges(display, "فحمات").map(([a, b]) => display.slice(a, b))).toEqual(["فحمات"]);
   });
 });

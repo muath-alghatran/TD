@@ -1,10 +1,9 @@
 /**
- * رقم الهيكل (VIN): تنظيف ما يكتبه العميل، وفك محلي لأول 3 خانات (WMI)
+ * رقم الهيكل (VIN): اكتماله وعرضه مجمّعاً، وفك محلي لأول 3 خانات (WMI)
  * والخانة العاشرة (السنة) — فحص فوري بلا شبكة.
  *
  * لا نتحقق من خانة التحقق (الخانة 9): كثير من سيارات الخليج لا تلتزم بها.
  */
-import { toLatinDigits } from "./format";
 
 /**
  * رموز المصنّع (WMI) للماركات الست — المصدر: NHTSA vPIC
@@ -144,7 +143,7 @@ const WMI_TABLE: Record<string, { make: string; country: string | null }> = {
 /** الماركات التي يعرفها جدول الرمز — أسماء كتالوج السيارات تطابقها (اختبار في vehicle-catalog.test.ts) */
 export const WMI_MAKES: ReadonlySet<string> = new Set(Object.values(WMI_TABLE).map((entry) => entry.make));
 
-export const VIN_LENGTH = 17;
+const VIN_LENGTH = 17;
 
 /** جدول ISO 3779 لرمز السنة في الخانة العاشرة — دورة 30 عاماً، بلا I/O/Q/U/Z */
 const YEAR_CODES = "ABCDEFGHJKLMNPRSTVWXY123456789".split("");
@@ -198,25 +197,6 @@ export function decodeVin(rawVin: string, now = new Date()): VinDecodeResult {
   };
 }
 
-export interface CleanedVin {
-  value: string;
-  /** حُذف حرف ليس إنجليزياً ولا رقماً (مثل حرف عربي من لوحة المفاتيح) */
-  droppedInvalid: boolean;
-  /** كان المكتوب أطول من 17 خانة فقُصّ */
-  overflow: boolean;
-}
-
-/** أحرف كبيرة، بلا مسافات أو شرطات أو نقاط، والأرقام العربية الهندية لاتينية. I/O/Q تبقى ليُقترح تصحيحها. */
-export function cleanVinInput(raw: string): CleanedVin {
-  const stripped = toLatinDigits(raw).toUpperCase().replace(/[\s\-.]/g, "");
-  const allowed = stripped.replace(/[^A-Z0-9]/g, "");
-  return {
-    value: allowed.slice(0, VIN_LENGTH),
-    droppedInvalid: allowed.length !== stripped.length,
-    overflow: allowed.length > VIN_LENGTH,
-  };
-}
-
 /** عرض مجمّع للمراجعة: «XXX XXXXXX XXXXXXXX» (3 · 6 · 8) */
 export function groupVin(vin: string): string {
   return [vin.slice(0, 3), vin.slice(3, 9), vin.slice(9, VIN_LENGTH)].filter(Boolean).join(" ");
@@ -224,28 +204,4 @@ export function groupVin(vin: string): string {
 
 export function isCompleteVin(vin: string): boolean {
   return /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
-}
-
-const LETTER_FIXES = { O: "0", Q: "0", I: "1" } as const;
-export type VinLetterFix = { from: keyof typeof LETTER_FIXES; to: (typeof LETTER_FIXES)[keyof typeof LETTER_FIXES] };
-
-/** الأحرف I وO وQ لا توجد في رقم الهيكل — نقترح بدلها رقماً بدل الرفض الصامت */
-export function vinLetterFixes(vin: string): VinLetterFix[] {
-  return (Object.keys(LETTER_FIXES) as VinLetterFix["from"][])
-    .filter((letter) => vin.includes(letter))
-    .map((letter) => ({ from: letter, to: LETTER_FIXES[letter] }));
-}
-
-export function applyVinLetterFixes(vin: string): string {
-  return vin.replace(/[IOQ]/g, (ch) => LETTER_FIXES[ch as VinLetterFix["from"]]);
-}
-
-/**
- * الماركة التي يشير إليها رقم هيكل مكتمل إن خالفت اختيار العميل، وإلا null.
- * الماركة فقط: ترميز السنة في الخانة 10 غير ملزم خارج أمريكا الشمالية.
- */
-export function vinMakeConflict(vin: string, selectedMake: string): string | null {
-  if (!isCompleteVin(vin)) return null;
-  const { make } = decodeVin(vin);
-  return make && make !== selectedMake ? make : null;
 }

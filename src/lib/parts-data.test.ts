@@ -10,7 +10,6 @@ import {
   findPartType,
   fromPrice,
   qualityOptions,
-  tierLabel,
 } from "./parts-offer";
 import { buildPartNotFoundMessage } from "./whatsapp-requests";
 
@@ -87,11 +86,6 @@ describe("عرض الأسعار الاسترشادية", () => {
     expect(fromPrice("ac_condenser", base)).toBe(Math.min(...prices));
     expect(fromPrice("battery", base)).toBeNull();
     expect(findPartType("battery")?.confidence).toBe("common");
-  });
-
-  it("«غير محدد» يقول ما سيحدث", () => {
-    expect(tierLabel("غير محدد")).toBe("الجودة تُحدَّد عند التأكيد");
-    expect(tierLabel("كوري")).toBe("كوري");
   });
 });
 

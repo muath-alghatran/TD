@@ -12,7 +12,7 @@
 export interface CatalogPart {
   oem: string;
   n: string;
-  /** نوع الشكل في src/lib/part-glyphs.ts */
+  /** مفتاح رسمة القطعة («rad»، «filter»). لا يقرؤه شيء بعد حذف مسار القطع القديم (القرار 118)، ويبقى مع البيانات المنقولة كما هي */
   g: string;
   tier?: string;
   price?: number;

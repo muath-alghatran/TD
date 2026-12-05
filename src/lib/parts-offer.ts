@@ -5,14 +5,11 @@
  */
 import { PART_TYPES } from "./parts-dictionary";
 import { PART_PRICES } from "./parts-prices";
-import { PART_CATEGORIES, QUALITY_TIERS, UNSPECIFIED_TIER, type PartType, type QualityTier } from "./parts-schema";
+import { PART_CATEGORIES, QUALITY_TIERS, type PartType, type QualityTier } from "./parts-schema";
 import { PRICING_SETTINGS } from "./pricing-settings";
 
 export * from "./parts-schema";
 export { PART_TYPES };
-
-/** كم خياراً يظهر جنباً إلى جنب قبل «المزيد» */
-export const VISIBLE_TIERS = 3;
 
 export interface QualityOption {
   tier: QualityTier;
@@ -60,10 +57,3 @@ export function fromPrice(key: string, settings: PriceSettings = PRICING_SETTING
     .filter((p): p is number => p !== null);
   return prices.length > 0 ? Math.min(...prices) : null;
 }
-
-/** اسم الجودة للعرض — «غير محدد» يقول ما سيحدث بدل ما لا نعرفه */
-export function tierLabel(tier: QualityTier): string {
-  return tier === UNSPECIFIED_TIER ? "الجودة تُحدَّد عند التأكيد" : tier;
-}
-
-

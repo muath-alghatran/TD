@@ -52,7 +52,7 @@ export function buildTowMessage(input: {
 
 /** سيارة ليست في قائمة الموقع — يكمل العميل طلبه على واتساب ويكتب القطعة بنفسه */
 /** السيارة كما تصل المركز في رسائل القطع */
-export interface PartRequestVehicle {
+interface PartRequestVehicle {
   label: string;
   generationCode?: string;
   /** فارغ حين لم يُدخله العميل */

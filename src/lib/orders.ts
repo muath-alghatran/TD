@@ -82,23 +82,6 @@ export function getLocalOrder(id: string): LocalOrder | null {
   return listLocalOrders().find((o) => o.id === id) ?? null;
 }
 
-export function createLocalOrder(
-  order: Omit<LocalOrder, "id" | "requestedAt" | "confirmedAt" | "paymentLinkExpiresAt" | "actualDays">,
-): LocalOrder {
-  const record: LocalOrder = {
-    ...order,
-    id: crypto.randomUUID(),
-    requestedAt: new Date().toISOString(),
-    confirmedAt: null,
-    paymentLinkExpiresAt: null,
-    actualDays: null,
-  };
-  const existing = listLocalOrders();
-  window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([...existing, record]));
-  notifyLocalChange();
-  return record;
-}
-
 export function updateLocalOrder(id: string, patch: Partial<LocalOrder>): LocalOrder | null {
   const existing = listLocalOrders();
   let updated: LocalOrder | null = null;

@@ -5,7 +5,7 @@
  */
 import { normalizeArabic } from "./arabic-text";
 
-export interface SearchOption {
+interface SearchOption {
   value: string;
   label: string;
   /** كتابات أخرى تطابق الخيار دون أن تُعرض — «Land Cruiser» · «بترول» */
