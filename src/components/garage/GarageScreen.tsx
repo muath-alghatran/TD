@@ -7,7 +7,6 @@ import { BodyArt } from "@/components/vehicle/BodyArt";
 import type { BodyType, VehicleRow } from "@/lib/data/vehicles";
 import { brandsOf } from "@/lib/data/vehicles";
 import { useMyRequests } from "@/lib/demo/hooks";
-import { toArabicDigits } from "@/lib/format";
 import { displayTrim, saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "@/lib/garage";
 import { useGaragedVehicles } from "@/lib/local-store";
 import { parseSaudiPlate } from "@/lib/saudi-plate";
@@ -21,8 +20,8 @@ function requestsWord(n: number): string {
   if (n === 0) return "لا طلبات بعد";
   if (n === 1) return "طلب واحد";
   if (n === 2) return "طلبان";
-  if (n <= 10) return `${toArabicDigits(n)} طلبات`;
-  return `${toArabicDigits(n)} طلباً`;
+  if (n <= 10) return `${n} طلبات`;
+  return `${n} طلباً`;
 }
 
 /** نوع هيكل سيارة كراجي: المحفوظ معها، أو من جدول السيارات بالماركة والموديل، أو سيدان متوسطة */
@@ -123,7 +122,7 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
             <option value="">اختر السنة</option>
             {MODEL_YEARS.map((y) => (
               <option key={y} value={y}>
-                {toArabicDigits(y)}
+                {y}
               </option>
             ))}
           </select>
@@ -149,11 +148,11 @@ function AddVehicleForm({ vehicles, onDone }: { vehicles: VehicleRow[]; onDone: 
         <label className="label" htmlFor="g-plate">
           اللوحة <span style={{ fontWeight: 400, color: "var(--muted)" }}>(اختياري)</span>
         </label>
-        <input id="g-plate" name="plate" autoComplete="off" className="input" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="مثل: ر ن ح ٤٧٢٩" />
+        <input id="g-plate" name="plate" autoComplete="off" className="input" value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="مثل: ر ن ح 4729" />
       </div>
       {tried && !valid && (
         <p className="form-error" role="alert">
-          {!plateOk ? "اكتب اللوحة بحروفها وأرقامها، مثل: ر ن ح ٤٧٢٩." : "اختر الماركة والموديل والسنة."}
+          {!plateOk ? "اكتب اللوحة بحروفها وأرقامها، مثل: ر ن ح 4729." : "اختر الماركة والموديل والسنة."}
         </p>
       )}
       <div className="flex flex-wrap gap-2.5" style={{ marginTop: 14 }}>

@@ -4,7 +4,6 @@ import { useId, useRef, useState, type FormEvent, type MouseEvent } from "react"
 import { Icon } from "@/components/ui/Icon";
 import { SearchSelect } from "@/components/ui/SearchSelect";
 import { logDemandGap } from "@/lib/demand-gap";
-import { toArabicDigits } from "@/lib/format";
 import { FEATURE_FORM_OCR, extractVehicleForm } from "@/lib/ocr";
 import {
   CATALOG_MAKES,
@@ -198,7 +197,7 @@ export function VehicleIdentifyForm({ onIdentified }: { onIdentified: (result: V
           <SearchSelect
             label="سنة الصنع"
             placeholder={model ? "اكتب أو اختر السنة" : "اختر الموديل أولاً"}
-            options={years.map((y) => ({ value: String(y), label: toArabicDigits(y) }))}
+            options={years.map((y) => ({ value: String(y), label: String(y) }))}
             value={year}
             onChange={chooseYear}
             disabled={!model}
@@ -210,7 +209,7 @@ export function VehicleIdentifyForm({ onIdentified }: { onIdentified: (result: V
           <fieldset className="form-block" aria-describedby={generationHintId}>
             <legend className="label">أي جيل؟</legend>
             <p id={generationHintId} className="hint gen-hint">
-              سنة {toArabicDigits(year)} فيها {pair ? "جيلان" : "أكثر من جيل"} من {model}، وبعض القطع تختلف {pair ? "بينهما" : "بينها"}.
+              سنة {year} فيها {pair ? "جيلان" : "أكثر من جيل"} من {model}، وبعض القطع تختلف {pair ? "بينهما" : "بينها"}.
             </p>
             {generations.map((g, i) => (
               <button
@@ -223,7 +222,7 @@ export function VehicleIdentifyForm({ onIdentified }: { onIdentified: (result: V
                 <span className="dot" />
                 <span className="gen-say">
                   <span className="gen-name">
-                    {pair ? (i === 0 ? "الجيل الأقدم" : "الجيل الأحدث") : `الجيل ${toArabicDigits(i + 1)}`}
+                    {pair ? (i === 0 ? "الجيل الأقدم" : "الجيل الأحدث") : `الجيل ${i + 1}`}
                     <span className="t-data gen-code">{g.generationCode}</span>
                   </span>
                   <span className="gen-sub">موديلات {generationRangeLabel(g)}</span>
@@ -252,7 +251,7 @@ export function VehicleIdentifyForm({ onIdentified }: { onIdentified: (result: V
             متابعة
           </button>
           {askGeneration && generationPick === null && <p className="hint">اختر الجيل — أو «لا أعرف» — للمتابعة.</p>}
-          {!vinOk && <p className="hint">أكمل رقم الهيكل (١٧ خانة) أو امسحه للمتابعة بدونه.</p>}
+          {!vinOk && <p className="hint">أكمل رقم الهيكل (17 خانة) أو امسحه للمتابعة بدونه.</p>}
         </div>
       </form>
 
@@ -275,7 +274,7 @@ export function VehicleIdentifyForm({ onIdentified }: { onIdentified: (result: V
                 setNotListedText(e.target.value);
                 setNotListedSent(false);
               }}
-              placeholder="الماركة والموديل والسنة — مثل: كيا سورينتو ٢٠١٩"
+              placeholder="الماركة والموديل والسنة — مثل: كيا سورينتو 2019"
               autoComplete="off"
             />
             <p className="hint">نسجّلها لنضيفها للقائمة، وتكمل طلبك معنا على واتساب.</p>

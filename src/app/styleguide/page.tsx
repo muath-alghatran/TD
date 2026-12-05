@@ -149,7 +149,7 @@ export default async function StyleguidePage() {
         <div className="card" style={{ padding: 18, display: "grid", gap: 14 }}>
           <div>
             <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", color: "var(--head)" }}>
-              كهرباء سيارات ومفاتيح في حائل
+              ميزان وكهرباء سيارات في حائل
             </div>
             <div className="hint">عنوان الصفحة</div>
           </div>
@@ -277,7 +277,7 @@ export default async function StyleguidePage() {
             </label>
             <select id="sg-year" name="sg-year" autoComplete="off" defaultValue="">
               <option value="">اختر السنة</option>
-              <option value="2018">٢٠١٨</option>
+              <option value="2018">2018</option>
             </select>
           </div>
           <fieldset className="choice-set choice-cards">
@@ -334,7 +334,7 @@ export default async function StyleguidePage() {
           <div className="cell cd">
             <div className="cd-row">
               <div className="cd-say">
-                <span className="cd-say-main">الرد على واتساب</span> <span className="cd-say-sub">خلال ١٢ ساعة كحد أقصى</span>
+                <span className="cd-say-main">الرد على واتساب</span> <span className="cd-say-sub">خلال 12 ساعة كحد أقصى</span>
               </div>
               <div className="cd-clock">
                 <span className="cd-digits" translate="no">
@@ -377,7 +377,7 @@ export default async function StyleguidePage() {
       </Section>
 
       <Section title="اللوحة السعودية">
-        <KsaPlate plate="ر ن ح ٤٧٢٩" />
+        <KsaPlate plate="ر ن ح 4729" />
       </Section>
 
       <Section title="الأيقونات" note="من Icon.tsx فقط، بخط 1.75 داخل مربع الأيقونة.">

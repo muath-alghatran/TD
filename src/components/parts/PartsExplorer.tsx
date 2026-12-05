@@ -35,7 +35,7 @@ function pickupHint(daysMin: number, daysMax: number): string {
   return `نفس اليوم إذا القطعة متوفرة، أو خلال ${dayRangeWord(daysMin, daysMax)}، ونأكدها لك في رسالة التأكيد`;
 }
 
-const SENT_SAY = "خلال ١٢ ساعة كحد أقصى يوصلك على واتساب التأكيد والسعر والمبلغ، كامل أو عربون، ورابط الدفع.";
+const SENT_SAY = "خلال 12 ساعة كحد أقصى يوصلك على واتساب التأكيد والسعر والمبلغ، كامل أو عربون، ورابط الدفع.";
 
 /**
  * قطع الكهرباء والمكيف (/parts): السيارة من كراجي أو القائمة، والبحث بأسماء السوق (ورسالة
@@ -106,7 +106,7 @@ export function PartsExplorer({
             <div className="hint" style={{ marginTop: 0 }}>
               {chosen.vehicle_slug && vehicles.some((v) => v.slug === chosen.vehicle_slug)
                 ? "التوافق مع سيارتك يتأكد في رسالة التأكيد"
-                : "سيارتك مو ضمن أشهر السيارات عندنا؟ اطلب ونأكد لك التوفر خلال ١٢ ساعة"}
+                : "سيارتك مو ضمن أشهر السيارات عندنا؟ اطلب ونأكد لك التوفر خلال 12 ساعة"}
             </div>
           </div>
           <button type="button" className="chg" onClick={() => setEditingVehicle(true)}>
@@ -122,7 +122,7 @@ export function PartsExplorer({
               draft={vehicleDraft}
               onChange={setDraft}
               legend="سيارتك"
-              notListedNote="اطلب ونأكد لك التوفر خلال ١٢ ساعة"
+              notListedNote="اطلب ونأكد لك التوفر خلال 12 ساعة"
             />
             {chosen && (
               <button type="button" className="btn btn-secondary" style={{ marginTop: 12 }} onClick={() => setEditingVehicle(false)}>
@@ -445,7 +445,7 @@ function PartRequest({
                 label: (
                   <span className="choice-price-row">
                     <span>{g.name}</span>{" "}
-                    <span className="choice-price">السعر عند التأكيد</span>
+                    <span className="choice-price">السعر بعد التأكيد</span>
                   </span>
                 ),
                 hint: months !== null ? `ضمان ${monthsWord(months)} يشمل القطعة والتركيب عندنا` : WARRANTY_PENDING_LINE,
@@ -507,7 +507,7 @@ function PartRequest({
         </div>
 
         <div className="memo">
-          <b>ما تدفع شي الحين.</b> نأكد التوفر والسعر بجودة {gradeName}، ويوصلك على واتساب خلال ١٢ ساعة كحد أقصى التأكيد والمبلغ ورابط الدفع.
+          <b>ما تدفع شي الحين.</b> نأكد التوفر والسعر بجودة {gradeName}، ويوصلك على واتساب خلال 12 ساعة كحد أقصى التأكيد والمبلغ ورابط الدفع.
           والوعد يبدأ من لحظة الدفع.
         </div>
         <p className="hint" style={{ marginTop: 10 }}>

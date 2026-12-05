@@ -4,7 +4,6 @@ import { useId } from "react";
 import { KsaPlate } from "@/components/garage/KsaPlate";
 import type { VehicleRow } from "@/lib/data/vehicles";
 import { brandsOf } from "@/lib/data/vehicles";
-import { toArabicDigits } from "@/lib/format";
 import { saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "@/lib/garage";
 
 /** ما يحتاجه الطلب عن السيارة */
@@ -27,7 +26,7 @@ export interface VehicleDraft {
 export const EMPTY_VEHICLE: VehicleDraft = { mode: { kind: "list" }, brand: "", slug: "", year: "", otherText: "" };
 
 const THIS_YEAR = new Date().getFullYear();
-/** سنوات الموديل: من السنة القادمة إلى ١٩٩٠ */
+/** سنوات الموديل: من السنة القادمة إلى 1990 */
 export const MODEL_YEARS = Array.from({ length: THIS_YEAR + 2 - 1990 }, (_, i) => THIS_YEAR + 1 - i);
 
 /** المسودة الأولى: آخر سيارة في كراجي إن وُجدت (أو المطلوبة بالرابط)، وإلا الاختيار من القائمة */
@@ -195,7 +194,7 @@ export function VehicleField({
               <option value="">اختر السنة</option>
               {MODEL_YEARS.map((y) => (
                 <option key={y} value={y}>
-                  {toArabicDigits(y)}
+                  {y}
                 </option>
               ))}
             </select>

@@ -99,7 +99,7 @@ export function VinField({
           </div>
         )}
         {note === "invalid" && <p className="hint">رقم الهيكل بحروف إنجليزية وأرقام فقط.</p>}
-        {note === "overflow" && <p className="hint">رقم الهيكل ١٧ خانة فقط — راجع ما لصقته.</p>}
+        {note === "overflow" && <p className="hint">رقم الهيكل 17 خانة فقط — راجع ما لصقته.</p>}
         {conflict && (
           <div className="vin-note">
             <span>

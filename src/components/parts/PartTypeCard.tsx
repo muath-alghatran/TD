@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { DEFAULT_PROMISE_SETTINGS } from "@/lib/default-promise-settings";
-import { dayRangeWord, dayWord, formatListPrice, monthsWord, toArabicDigits } from "@/lib/format";
+import { dayRangeWord, dayWord, formatListPrice, monthsWord } from "@/lib/format";
 import { POSITION_OPTIONS, SIDE_OPTIONS, partModifiers } from "@/lib/part-modifiers";
 import { partOptions, partStatus, stockFitDays, type PartOption } from "@/lib/part-promise";
 import { VISIBLE_TIERS, categoryName, tierLabel, type PartType } from "@/lib/parts-offer";
@@ -140,7 +140,7 @@ export function PartTypeCard({
                   {o.kind === "stock" && (
                     <span className="stat ok tier-stock">
                       <i />
-                      في المخزون: {toArabicDigits(o.stockQty)}
+                      في المخزون: {o.stockQty}
                     </span>
                   )}
                   {o.price !== null ? (
@@ -160,7 +160,7 @@ export function PartTypeCard({
             </div>
             {hidden > 0 && (
               <button type="button" className="btn btn-ghost tier-more" onClick={showMore}>
-                المزيد ({toArabicDigits(hidden)})
+                المزيد ({hidden})
               </button>
             )}
             <p className="hint">
@@ -197,7 +197,7 @@ export function PartTypeCard({
               <b>الدفع</b>{" "}
               {fromStock
                 ? "فوري مع تأكيد الطلب — والشحن لأبعد المدن بعد تأكيد المركز"
-                : "بعد أن يؤكد المركز التوفر والسعر، برابط صالح ١٢ ساعة"}
+                : "بعد أن يؤكد المركز التوفر والسعر، برابط صالح 12 ساعة"}
             </span>
           </li>
         </ul>

@@ -1,6 +1,6 @@
 import { Shield, Wordmark } from "@/components/brand/Brand";
 import type { CertificateData } from "@/lib/certificate-schema";
-import { formatFullDate, toArabicDigits } from "@/lib/format";
+import { formatFullDate } from "@/lib/format";
 import { vehicleLabel } from "@/lib/garage";
 import { QrCode } from "./QrCode";
 
@@ -97,7 +97,7 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
                 <tr key={part.name}>
                   <td>{part.name}</td>
                   <td>{part.grade ?? "—"}</td>
-                  <td>{toArabicDigits(part.qty)}</td>
+                  <td>{part.qty}</td>
                 </tr>
               ))}
             </tbody>

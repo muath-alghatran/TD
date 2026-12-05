@@ -103,7 +103,7 @@ describe("عرض الأسعار الاسترشادية", () => {
 });
 
 describe("«ما لقيت قطعتي» على واتساب", () => {
-  const vehicle = { label: "تويوتا كامري ٢٠١٧", generationCode: "XV50", vin: "" };
+  const vehicle = { label: "تويوتا كامري 2017", generationCode: "XV50", vin: "" };
 
   it("«ما لقيت قطعتي» ينقل النص كما كتبه العميل", () => {
     expect(buildPartNotFoundMessage({ vehicle, searchText: "لمبة خلفية" })).toContain("«لمبة خلفية»");

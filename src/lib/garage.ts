@@ -112,10 +112,9 @@ export function findOrderVehicle(
   return vehicles.find((v) => v.vin === order.vehicleVin);
 }
 
-/** اسم المركبة للعرض: «تويوتا كامري ٢٠٢٢» — السنة سرد بشري فتُكتب بالأرقام العربية. */
+/** اسم المركبة للعرض: «تويوتا كامري 2022» */
 export function vehicleLabel(vehicle: Pick<GaragedVehicle, "make" | "model" | "year">): string {
-  const year = String(vehicle.year).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
-  return `${vehicle.make} ${vehicle.model} ${year}`;
+  return `${vehicle.make} ${vehicle.model} ${vehicle.year}`;
 }
 
 /** الفئة للعرض: شرطة غير قابلة للكسر حتى لا ينقسم رمز المحرك «2AR‑FE» على سطرين */

@@ -30,7 +30,7 @@ export function VehicleDiagramLevel2({ zone, groups }: { zone: DiagramZone; grou
               {types.map((type) => (
                 <li key={type.key}>
                   <Link href={`/parts?part=${type.key}&zone=${zone.id}`} className="pcat-type" scroll>
-                    <span className="pcat-type-name">{type.name}</span> <span className="pcat-type-price">السعر عند التأكيد</span>
+                    <span className="pcat-type-name">{type.name}</span> <span className="pcat-type-price">السعر بعد التأكيد</span>
                     <Icon name="chevronLeft" size={16} className="pcat-go" />
                   </Link>
                 </li>

@@ -29,7 +29,7 @@ export function PartsCatalog({ categories, types }: { categories: PartCategoryRo
 
       <section aria-labelledby="all-title" style={{ marginTop: 30 }}>
         <h2 id="all-title" className="sec-title">
-          كل قطع الكهرباء والمكيف
+          كل القطع
         </h2>
         <p className="hint" style={{ marginTop: 6 }}>
           الجودتان: وكالة أو درجة أولى. السعر والتوافق مع سيارتك يتأكدان في رسالة التأكيد قبل أي دفع.
@@ -47,7 +47,7 @@ export function PartsCatalog({ categories, types }: { categories: PartCategoryRo
                     <li key={t.key}>
                       <Link href={`/parts?part=${t.key}`} className="pcat-type" scroll>
                         <span className="pcat-type-name">{t.name}</span>{" "}
-                        <span className="pcat-type-price">السعر عند التأكيد</span>
+                        <span className="pcat-type-price">السعر بعد التأكيد</span>
                         <Icon name="chevronLeft" size={16} className="pcat-go" />
                       </Link>
                     </li>

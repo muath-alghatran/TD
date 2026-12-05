@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PART_CATEGORIES, PART_TYPES } from "@/data/part-categories";
+import { PART_CATEGORIES } from "@/data/part-categories";
+import { PART_TYPES } from "@/data/part-types";
 import { ELECTRICAL_ZONES, catalogGroupsInZone, zoneOfCatalogType } from "./diagram-zones";
 
-const categories = [...PART_CATEGORIES].sort((a, b) => a.sort - b.sort);
-const types = [...PART_TYPES].sort((a, b) => a.sort - b.sort);
+// المخطط الحالي (نقطتان) يعرض قطع الكهرباء والتكييف فقط حتى يُستبدل بمخطط v2.0 في المرحلة 3
+const categories = PART_CATEGORIES.filter((c) => c.system === "electrical" || c.system === "ac").sort((a, b) => a.sort - b.sort);
+const types = PART_TYPES.filter((t) => t.system === "electrical" || t.system === "ac").sort((a, b) => a.sort - b.sort);
 
 describe("نقاط مخطط السيارة لقطع الكهرباء والمكيف", () => {
   it("المخطط يعرض نقطتي طبقة «كهرباء» فقط", () => {
@@ -33,13 +35,7 @@ describe("نقاط مخطط السيارة لقطع الكهرباء والمك�
   });
 
   it("نقطة التكييف تبدأ بفئة المكيف، والباقي بترتيب الكتالوج", () => {
-    expect(catalogGroupsInZone("Z5", categories, types).map((g) => g.category.key)).toEqual(["ac", "lights_fuses", "motors_fans"]);
-    expect(catalogGroupsInZone("Z4", categories, types).map((g) => g.category.key)).toEqual([
-      "battery_charging",
-      "ignition",
-      "sensors",
-      "lights_fuses",
-      "motors_fans",
-    ]);
+    expect(catalogGroupsInZone("Z5", categories, types).map((g) => g.category.key)).toEqual(["ac", "electrical"]);
+    expect(catalogGroupsInZone("Z4", categories, types).map((g) => g.category.key)).toEqual(["electrical", "lights"]);
   });
 });

@@ -2,7 +2,6 @@
 
 import { CENTER } from "@/lib/center-info";
 import { countdownState, formatClock } from "@/lib/countdown";
-import { toArabicDigits } from "@/lib/format";
 import { useNowSeconds } from "@/lib/use-now";
 
 /**
@@ -21,7 +20,7 @@ export function PromiseCountdown({ createdAt, className }: { createdAt: string; 
       <div className="cd-row">
         <div className="cd-say">
           <span className="cd-say-main">الرد على واتساب</span>{" "}
-          <span className="cd-say-sub">خلال {toArabicDigits(hours)} ساعة كحد أقصى</span>
+          <span className="cd-say-sub">خلال {hours} ساعة كحد أقصى</span>
         </div>
         <div className="cd-clock">
           {/* role="timer" لا يُقرأ مع كل ثانية (aria-live مطفأ ضمناً)، ويُقرأ عند الوصول إليه */}

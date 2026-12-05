@@ -9,8 +9,9 @@ import { WireNode } from "./WireNode";
 
 /**
  * الواجهة (docs/brief-v1.2.md §4.4): صورة المركز بألوانها الحقيقية، وتحتها «ورقة» بلون الصفحة
- * تطلع فوق الصورة وتحمل العنوان والتخصص. على الجوال والآيباد يحمل أعلى الصورة الشعار وزرّي
- * الوضع والحساب؛ على الكمبيوتر ينقلها الرأس العلوي، والصورة بعرض الحاوية.
+ * تطلع فوق الصورة وتحمل العنوان والتخصص وزرّي أول شاشة: «احجز موعد» و«اطلب قطعة»
+ * (docs/brief-v2.0.md §9). على الجوال والآيباد يحمل أعلى الصورة الشعار وزرّي الوضع والحساب؛
+ * على الكمبيوتر ينقلها الرأس العلوي، والصورة بعرض الحاوية.
  */
 export function HomeHero() {
   return (
@@ -50,6 +51,16 @@ export function HomeHero() {
           <WireNode kind="bolt" />
           <h1 className="hero-title">{CENTER.headline}</h1>
           <p className="hero-sub">{CENTER.specialty}</p>
+          <div className="hero-cta">
+            <Link href="/booking" className="btn btn-primary btn-lg">
+              <Icon name="calendarCheck" size={20} />
+              احجز موعد
+            </Link>
+            <Link href="/parts" className="btn btn-secondary btn-lg">
+              <Icon name="cog" size={20} />
+              اطلب قطعة
+            </Link>
+          </div>
           <Link href="/about" className="sec-link hero-about">
             هوية ترست درايف
             <Icon name="chevronLeft" size={18} strokeWidth={2} />

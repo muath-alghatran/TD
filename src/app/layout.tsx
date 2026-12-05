@@ -47,7 +47,7 @@ const changa = Changa({
   preload: false,
 });
 
-/** «كهرباء سيارات ومفاتيح في حائل — ترست درايف» — عنوان الرئيسية، وقالب بقية الصفحات */
+/** «ميزان وكهرباء سيارات في حائل — ترست درايف» — عنوان الرئيسية، وقالب بقية الصفحات */
 const HOME_TITLE = `${CENTER.tagline} — ${CENTER.nameAr}`;
 
 export const metadata: Metadata = {

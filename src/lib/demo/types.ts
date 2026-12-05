@@ -45,7 +45,7 @@ export interface RequestRow {
   vehicle_id: string | null;
   /** من src/data/vehicles.ts، أو null لسيارة «أخرى» */
   vehicle_slug: string | null;
-  /** «تويوتا كامري ٢٠٢٢» */
+  /** «تويوتا كامري 2022» */
   vehicle_label: string;
 
   /** slug الخدمة أو الباقة أو نوع القطعة أو العرض */

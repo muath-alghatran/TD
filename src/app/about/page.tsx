@@ -3,10 +3,11 @@ import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Shield } from "@/components/brand/Brand";
+import { IdentityPlate } from "@/components/shell/IdentityPlate";
 import { TabBar } from "@/components/shell/TabBar";
 import { Icon } from "@/components/ui/Icon";
 import { FaqSection } from "@/components/home/FaqSection";
-import { CENTER, COMMITMENTS, FACADE_FOCUS, FACADE_PHOTO, HOW_WE_WORK, TEAM, WORKSHOP_PHOTOS } from "@/lib/center-info";
+import { CENTER, COMMITMENTS, FACADE_FOCUS, FACADE_PHOTO, TEAM, WORKSHOP_PHOTOS } from "@/lib/center-info";
 import { getSite, listFaq } from "@/lib/data";
 import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
@@ -19,13 +20,12 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * هوية ترست درايف — تجمع الاتجاهات الثلاثة:
- * واجهة المركز الحقيقية بصبغة فولاذية (1b) · نص الهوية كما اعتمده المركز ·
- * التزاماتنا SPEC 01—06 (1a) · كيف نعمل على الطريق والسطحة تحويلة جانبية (1b) ·
- * ورقة تماس لصور الورشة وختم «بإدارة سعودية» (1c).
+ * هوية ترست درايف: واجهة المركز الحقيقية بصبغة فولاذية · نص «من نحن» كما اعتمده المركز وفقرة
+ * التخصصين · لوحة تعريف المركز · «التزاماتنا» (وحدها، بلا «كيف نعمل» المكررة لها) · ورقة تماس
+ * لصور الورشة وختم «بإدارة سعودية» · أهم ثلاثة أسئلة مع رابط للباقي (docs/brief-v2.0.md §3 و§9).
  */
 export default async function AboutPage() {
-  const [site, faq] = await Promise.all([getSite(), listFaq("support")]);
+  const [site, faq] = await Promise.all([getSite(), listFaq("home")]);
   const showSheet = WORKSHOP_PHOTOS.length >= 3;
 
   return (
@@ -67,39 +67,21 @@ export default async function AboutPage() {
               {CENTER.identity}
             </p>
             <p className="prose about-specialty">
-              <b>تخصصنا الحالي:</b> كهرباء السيارات والمفاتيح لكل السيارات، ومعها المكيف قطعه وكهربته. نفحص الكهرباء والكمبيوتر
-              بالأجهزة، ونبدّل البطارية والدينمو والسلف، ونشتغل على الحساسات والأنوار والفيوزات، ونوفر مفتاحين جديدين مع
-              برمجتهن. وتستلم مع سيارتك الكشفية: قراءات الكهرباء قبل الشغل وبعده.
+              <b>تخصصنا الحالي:</b> ميزان وكهرباء السيارات لكل السيارات. في الميزان نضبط زوايا الكفرات بجهاز الكمبيوتر،
+              ونفحص عضلات السيارة ونبدّلها. وفي الكهرباء نفحص بالأجهزة، ونبدّل البطارية والدينمو والسلف، ونشتغل على الحساسات
+              والأنوار والفيوزات والمكيف قطعه وكهربته، ونوفر طقم مفاتيح مع برمجته. وتستلم مع سيارتك الكشفية: قراءات الكهرباء
+              وزوايا الميزان قبل الشغل وبعده.
             </p>
 
-            <section className="card about-center" style={{ marginTop: 22 }} aria-labelledby="center-title">
-              <h2 id="center-title" className="t-disp" style={{ fontSize: 17 }}>
-                المركز
-              </h2>
-              <dl className="about-center-grid">
-                <div>
-                  <dt>الاسم الرسمي</dt>
-                  <dd>{site.legal_name}</dd>
-                </div>
-                <div>
-                  <dt>المدينة</dt>
-                  <dd>{site.city}</dd>
-                </div>
-                {site.address && (
-                  <div>
-                    <dt>العنوان</dt>
-                    <dd>{site.address}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>الدوام</dt>
-                  <dd>{hoursSentence(site)}</dd>
-                </div>
-              </dl>
-            </section>
+            {/* لوحة تعريف المركز (docs/brief-v2.0.md §9) — مكان بطاقة «المركز»، والدوام تحتها */}
+            <div className="about-plate">
+              <IdentityPlate site={site} id="about-identity" />
+              <p className="hint">الدوام: {hoursSentence(site)}</p>
+              {site.address && <p className="hint">العنوان: {site.address}</p>}
+            </div>
 
-            {/* التزاماتنا (1a) */}
-            <section className="card" style={{ marginTop: 28 }} aria-labelledby="commitments-title">
+            {/* التزاماتنا — ومرساها #commitments يُفتح من زر الرئيسية */}
+            <section id="commitments" className="card about-commitments" aria-labelledby="commitments-title">
               <div className="spec-list-hd">
                 <h2 id="commitments-title" className="t-disp" style={{ fontSize: 17 }}>
                   التزاماتنا
@@ -114,39 +96,6 @@ export default async function AboutPage() {
                 ))}
               </ul>
             </section>
-
-            {/* كيف نعمل (1b): محطات على الطريق، والسطحة تحويلة جانبية */}
-            <h2 id="how" className="sec-title" style={{ marginTop: 34, scrollMarginTop: 20 }}>
-              كيف نعمل
-            </h2>
-            <div className="route">
-              <i className="route-lane" aria-hidden="true" />
-              <i className="route-center" aria-hidden="true" />
-              <ol>
-                {HOW_WE_WORK.map((step, i) => (
-                  <li key={step.text} className="route-stop">
-                    <i aria-hidden="true" />
-                    <div className="route-stop-hd">
-                      <span className="route-n">{i + 1}</span>{" "}
-                      <Icon name={step.icon} size={18} />
-                    </div>
-                    <div className="route-stop-say">{step.text}</div>
-                  </li>
-                ))}
-              </ol>
-              <div className="detour">
-                <i aria-hidden="true" />
-                <Icon name="truck" size={22} />
-                <div>
-                  <div className="detour-label">تحويلة على الطريق</div>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.7, marginTop: 6 }}>{CENTER.towPromise} لتعطل التشغيل والأعطال الكهربائية.</p>
-                  <Link href="/tow" className="sec-link" style={{ marginTop: 6 }}>
-                    اطلب سطحة
-                    <Icon name="chevronLeft" size={15} />
-                  </Link>
-                </div>
-              </div>
-            </div>
 
             {/* ورقة تماس لصور الورشة (1c) — تظهر حين تتوفر صور حقيقية كافية */}
             {showSheet && (
@@ -241,7 +190,7 @@ export default async function AboutPage() {
               احجز موعد
             </Link>
 
-            <FaqSection items={faq} className="faq-sec" />
+            <FaqSection items={faq} className="faq-sec" moreHref="/support#faq" />
           </div>
         </main>
       </PageTransition>

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { toArabicDigits } from "@/lib/format";
 import type { OrderStage, StageState } from "@/lib/order-progress";
 
 /** محطة على المسار — OrderStage يطابقها، ومحطات الرحلة في الرئيسية كذلك */
@@ -72,7 +71,7 @@ export function RoadTrack({
       <div
         className="road-art"
         role="img"
-        aria-label={`المرحلة ${toArabicDigits(currentIndex + 1)} من ${toArabicDigits(count)}: ${current.label ?? current.short}`}
+        aria-label={`المرحلة ${currentIndex + 1} من ${count}: ${current.label ?? current.short}`}
       >
         <div className={`road${stateClass}`} data-motion={motion} style={motionVars}>
           <i className="road-line" />

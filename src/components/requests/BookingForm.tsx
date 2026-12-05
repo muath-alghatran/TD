@@ -8,7 +8,7 @@ import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import { periodOpen, periodSlots } from "@/lib/calendar";
 import type { BookingRulesRow } from "@/lib/data/booking";
-import type { ServiceRow } from "@/lib/data/services";
+import type { ServiceGroup } from "@/lib/data/services";
 import type { VehicleRow } from "@/lib/data/vehicles";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
@@ -20,35 +20,47 @@ import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, reso
 
 export interface BookingOffer {
   slug: string;
-  /** «تصفية كهرباء أكورد ٢٠١٣–٢٠١٧» */
+  /** «تصفية كهرباء أكورد 2013-2017» */
   label: string;
   /** اسم الجودة المختارة في صفحة العرض، أو null */
   gradeName: string | null;
 }
 
+const NOTES_MAX = 300;
+
 const SENT_SAY =
-  "الرد خلال ١٢ ساعة كحد أقصى على واتساب. طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
+  "الرد خلال 12 ساعة كحد أقصى على واتساب. طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
 
 /**
- * الحجز بالتقويم: الخدمة، ثم اليوم من التقويم، ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات،
- * وملخص قبل الإرسال. «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
- * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة.
+ * الحجز بالتقويم: الخدمة (مجموعتان بعنوانيهما: الميزان ثم الكهرباء، وتحت كل خدمة «السعر بعد
+ * التأكيد»)، ثم اليوم من التقويم، ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات، وملخص قبل
+ * الإرسال. «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
+ * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة، ومن صفحة الأعراض
+ * (‎?service=‎ و‎?note=‎) تُختار الخدمة ويُكتب العرَض في الملاحظات.
  */
 export function BookingForm({
-  services,
+  groups,
+  priceLine,
   rules,
   vehicles,
   initialService,
+  initialNotes = "",
   vehicleId,
   offer,
 }: {
-  services: ServiceRow[];
+  /** خدمات الحجز مجموعتين: الميزان ثم الكهرباء */
+  groups: ServiceGroup[];
+  /** «السعر بعد التأكيد» — النص الموحد من جدول الخدمات */
+  priceLine: string;
   rules: BookingRulesRow;
   vehicles: VehicleRow[];
   initialService?: string;
+  /** العرَض كما اختاره العميل في /symptoms */
+  initialNotes?: string;
   vehicleId?: string;
   offer?: BookingOffer;
 }) {
+  const services = groups.flatMap((g) => g.services);
   const hydrated = useHydrated();
   const nowMs = useNow();
   const garage = useGaragedVehicles();
@@ -61,7 +73,7 @@ export function BookingForm({
   const [periodKey, setPeriodKey] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
   const [draft, setDraft] = useState<VehicleDraft | null>(null);
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(initialNotes.slice(0, NOTES_MAX));
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState<RequestRow | null>(null);
 
@@ -134,6 +146,10 @@ export function BookingForm({
           <dt>الوقت</dt>
           <dd>{time ? clock12(time) : "—"}</dd>
         </div>
+        <div>
+          <dt>السعر</dt>
+          <dd>{priceLine}</dd>
+        </div>
       </dl>
       <p className="booking-summary-note">
         <Icon name="info" size={16} />
@@ -160,22 +176,36 @@ export function BookingForm({
         <div className="booking-grid">
           <div className="booking-main">
             {!offer && (
-              <div className="form-block">
-                <Choice<string>
-                  legend="الخدمة"
-            name="service"
-                  value={service}
-                  onChange={setService}
-                  variant="cards"
-                  className="services-choice"
-                  options={services.map((s) => ({ value: s.slug, label: s.name, hint: s.hint }))}
-                />
+              <fieldset className="form-block choice-set svc-groups">
+                <legend className="label">الخدمة</legend>
+                {/* المجموعتان بنفس اسم الراديو، فالأسهم تنتقل بين كل الخدمات كمجموعة واحدة */}
+                {groups.map((g) => (
+                  <Choice<string>
+                    key={g.key}
+                    legend={g.name}
+                    name="service"
+                    value={service}
+                    onChange={setService}
+                    variant="cards"
+                    className="services-choice svc-group"
+                    options={g.services.map((s) => ({
+                      value: s.slug,
+                      label: s.name,
+                      hint: (
+                        <>
+                          {s.hint}
+                          <span className="svc-price">{priceLine}</span>
+                        </>
+                      ),
+                    }))}
+                  />
+                ))}
                 {tried && !service && (
                   <p className="form-error" role="alert">
                     اختر الخدمة.
                   </p>
                 )}
-              </div>
+              </fieldset>
             )}
 
             <fieldset className="form-block choice-set">
@@ -270,10 +300,10 @@ export function BookingForm({
                 autoComplete="off"
                 className="textarea"
                 rows={3}
-                maxLength={300}
+                maxLength={NOTES_MAX}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="صف المشكلة — مثل: البطارية تفضى بسرعة، أو المكيف يبرد شوي"
+                placeholder="صف المشكلة، مثل: السيارة تسحب يمين، أو البطارية تفضى بسرعة"
               />
             </div>
           </div>

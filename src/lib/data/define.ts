@@ -13,7 +13,7 @@ export const READERS: { name: string; tags: readonly DataTag[] }[] = [];
  * يعرّف دالة قراءة موسومة. الآن البيانات ملفات ثابتة في src/data/ والصفحات تُبنى ثابتة،
  * فلا تخزين مؤقت هنا. عند ربط Supabase يتغير هذا الجسم وحده إلى:
  *   async (...args) => { 'use cache'; cacheTag(...tags); return fn(...args) }
- * (بعد تفعيل cacheComponents) — والصفحات كما هي (docs/decisions.md، القرار ٤).
+ * (بعد تفعيل cacheComponents) — والصفحات كما هي (docs/decisions.md، القرار 4).
  */
 export function defineReader<A extends unknown[], R>(
   name: string,

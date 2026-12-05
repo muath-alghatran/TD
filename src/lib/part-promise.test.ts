@@ -77,7 +77,7 @@ describe("الوعد لخيار ومدينة", () => {
   const listOption = { kind: "list" as const, stockQty: 0 };
   const stockOption = { kind: "stock" as const, stockQty: 3 };
 
-  it("القائمة: التركيب أو حائل ٣–٤، الرياض ٥–٦، أبها ٧–٨ — كهرماني", () => {
+  it("القائمة: التركيب أو حائل 3-4، الرياض 5-6، أبها 7-8 — كهرماني", () => {
     const fit = offerPromise(listOption, ABHA, "fit");
     expect([fit.daysMin, fit.days, fit.status]).toEqual([3, 4, "wait"]);
     const hail = offerPromise(listOption, HAIL, "ship");

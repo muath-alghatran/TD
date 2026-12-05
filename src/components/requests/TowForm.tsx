@@ -19,13 +19,14 @@ type GeoState = "idle" | "busy" | "ok" | "error";
 const REASONS = ["ما تشتغل", "بطارية", "كهرباء", "غيره"] as const;
 type Reason = (typeof REASONS)[number];
 
-const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة، والرد خلال ١٢ ساعة كحد أقصى. وتتابع طلبك من «طلباتي».";
+const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة، والرد خلال 12 ساعة كحد أقصى. وتتابع طلبك من «طلباتي».";
 
 /**
- * طلب سطحة — لتعطل التشغيل والأعطال الكهربائية، لا للحوادث. مجانية عند موافقتك على السعر.
+ * طلب سطحة — لتعطل التشغيل والأعطال الكهربائية، لا للحوادث. سياستها نص واحد من جدول site
+ * (towPolicy): نصف قيمتها على المركز بعد قبول عرض السعر، والنصف الثاني في الفاتورة.
  * الموقع (حالي أو مكتوب) والسبب بضغطة والسيارة، والطلب ينحفظ في المخزن «تحت المراجعة».
  */
-export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
+export function TowForm({ vehicles, towPolicy }: { vehicles: VehicleRow[]; towPolicy: string }) {
   const hydrated = useHydrated();
   const garage = useGaragedVehicles();
   const { requireLogin, dialog } = useLoginGate();
@@ -101,15 +102,15 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
         <div className="tow-head" style={{ marginTop: 20 }}>
           <Icon name="truck" size={24} />
           <div>
-            <p className="tow-say">{CENTER.towPromise}</p>
+            <p className="tow-say">{CENTER.towOffer}</p>
             <p className="tow-scope">لتعطل التشغيل والأعطال الكهربائية، لا للحوادث.</p>
           </div>
         </div>
 
         <ol className="steps" style={{ marginTop: 16 }}>
           <li>نرسل السطحة إلى موقعك وتنقل سيارتك إلى المركز.</li>
-          <li>نفحص السيارة ونرسل لك السعر مفصّلًا قبل أي عمل.</li>
-          <li>إذا وافقت على السعر، تكون السطحة مجانية.</li>
+          <li>نفحص السيارة ونرسل لك عرض السعر مفصّلًا قبل أي عمل.</li>
+          <li>{towPolicy}.</li>
         </ol>
 
         <div className="form-block">

@@ -3,6 +3,15 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 
 const SPECIALTIES: { id: string; title: string; say: string; points: string[]; href: string; cta: string; icon: IconName }[] = [
   {
+    id: "alignment",
+    title: "ميزان السيارات",
+    say: "نضبط زوايا الكفرات بجهاز الكمبيوتر، ونفحص عضلات السيارة ونبدّلها بجودتين: وكالة أو درجة أولى.",
+    points: ["ميزان أذرعة بالكمبيوتر", "فحص عضلات السيارة", "تبديل عضلات السيارة", "زوايا الميزان قبل وبعد في الكشفية"],
+    href: "/booking?service=alignment",
+    cta: "احجز ميزان",
+    icon: "crosshair",
+  },
+  {
     id: "electrical",
     title: "كهرباء السيارات",
     say: "فحص بالأجهزة وقراءة الأعطال، وقطع الكهرباء والمكيف بجودتين: وكالة أو درجة أولى.",
@@ -14,15 +23,15 @@ const SPECIALTIES: { id: string; title: string; say: string; points: string[]; h
   {
     id: "keys",
     title: "المفاتيح وبرمجتها",
-    say: "مفتاحين جديدين مع برمجتهن بسعر موحد، والنوع حسب سيارتك: بصمة أو عادي.",
-    points: ["تركيب وبرمجة في المركز", "أو توصيل فقط بدون برمجة"],
+    say: "طقم مفاتيح جديد لسيارتك، والنوع حسب سيارتك: بصمة أو عادي.",
+    points: ["الطقم مفتاحان دائماً", "البرمجة في المركز"],
     href: "/keys",
-    cta: "اطلب مفتاحك",
+    cta: "اطلب طقم مفاتيح",
     icon: "key",
   },
 ];
 
-/** «تخصصاتنا»: بطاقتان، ولكل واحدة زر يفتح خدمتها — عمود واحد على الجوال، وعمودان من الآيباد */
+/** «تخصصاتنا»: ثلاث بطاقات، ولكل واحدة زر يفتح خدمتها — عمود واحد على الجوال، وثلاثة من الآيباد */
 export function Specialties() {
   return (
     <section className="page home-sec" aria-labelledby="specialties-title">

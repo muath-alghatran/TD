@@ -59,7 +59,7 @@ const BOOKING: NewRequest = {
   customer_phone: "0551234567",
   vehicle_id: null,
   vehicle_slug: "toyota-camry",
-  vehicle_label: "تويوتا كامري ٢٠٢٠",
+  vehicle_label: "تويوتا كامري 2020",
   service_key: "battery",
   service_label: "بطارية",
   slot_date: "2026-12-01",

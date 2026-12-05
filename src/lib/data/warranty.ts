@@ -15,7 +15,7 @@ export function warrantyMonthsFor(rules: readonly WarrantyRuleRow[], category: P
   return rules.find((r) => r.category_key === category && r.grade_key === grade)?.months ?? null;
 }
 
-/** «ضمان ٣ أشهر»، أو سطر «مدة الضمان تتحدد مع تأكيد السعر» ما دامت المدة غير محددة */
+/** «ضمان 3 أشهر»، أو سطر «مدة الضمان تتحدد مع تأكيد السعر» ما دامت المدة غير محددة */
 export function warrantyLabel(months: number | null): string {
   return months === null ? WARRANTY_PENDING_LINE : `ضمان ${monthsWord(months)}`;
 }

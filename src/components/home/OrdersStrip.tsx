@@ -4,16 +4,15 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { useDemoUser, useMyRequests } from "@/lib/demo/hooks";
 import { isActive } from "@/lib/demo/stages";
-import { toArabicDigits } from "@/lib/format";
 import { WireNode } from "./WireNode";
 
-/** نص الشارة بجانب العنوان: «٣ طلبات نشطة» بصيغ العدد العربية */
+/** نص الشارة بجانب العنوان: «3 طلبات نشطة» بصيغ العدد العربية */
 function activeBadge(n: number): string | null {
   if (n === 0) return null;
   if (n === 1) return "طلب نشط واحد";
   if (n === 2) return "طلبان نشطان";
-  if (n <= 10) return `${toArabicDigits(n)} طلبات نشطة`;
-  return `${toArabicDigits(n)} طلباً نشطاً`;
+  if (n <= 10) return `${n} طلبات نشطة`;
+  return `${n} طلباً نشطاً`;
 }
 
 /**

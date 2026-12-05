@@ -8,7 +8,7 @@ import { UserMenu } from "./UserMenu";
 
 const LINKS: { href: string; label: string }[] = [
   { href: "/", label: "الرئيسية" },
-  { href: "/parts", label: "قطع الكهرباء" },
+  { href: "/parts", label: "قطع الغيار" },
   { href: "/booking", label: "حجز موعد" },
   { href: "/keys", label: "متجر المفاتيح" },
   { href: "/orders", label: "طلباتي" },

@@ -77,7 +77,7 @@ export function VinLocations() {
         ))}
       </ol>
       <p className="hint">
-        ١٧ خانة من حروف إنجليزية وأرقام، وليس فيه الأحرف «<span className="t-data">I</span>» و«
+        17 خانة من حروف إنجليزية وأرقام، وليس فيه الأحرف «<span className="t-data">I</span>» و«
         <span className="t-data">O</span>» و«<span className="t-data">Q</span>».
       </p>
     </>

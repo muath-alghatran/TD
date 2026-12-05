@@ -34,14 +34,14 @@ const rangeOrder: LocalOrder = {
 };
 
 describe("مدى الوعد في العرض", () => {
-  it("«٣–٤ أيام» للمدى، والقيمة الواحدة كما كانت", () => {
-    expect(dayRangeWord(3, 4)).toBe("٣–٤ أيام");
+  it("«3-4 أيام» للمدى، والقيمة الواحدة كما كانت", () => {
+    expect(dayRangeWord(3, 4)).toBe("3-4 أيام");
     expect(dayRangeWord(2, 2)).toBe("يومين");
     expect(dayRangeWord(1, 1)).toBe("يوم واحد");
   });
 
-  it("طلب بمدى ← «٥–٦ أيام»، والطلبات القديمة بلا حد أدنى كما هي", () => {
-    expect(orderDaysLabel(rangeOrder)).toBe("٥–٦ أيام");
+  it("طلب بمدى ← «5-6 أيام»، والطلبات القديمة بلا حد أدنى كما هي", () => {
+    expect(orderDaysLabel(rangeOrder)).toBe("5-6 أيام");
     expect(orderDaysLabel({ promisedDays: 2 })).toBe("يومين");
   });
 });
@@ -59,9 +59,9 @@ describe("تقدم طلبات المرحلة 6", () => {
     expect(orderProgress(paid).dueAt?.toISOString()).toBe("2026-10-09T08:00:00.000Z");
   });
 
-  it("التوريد: لا دفع قبل التأكيد ثم رابط ١٢ ساعة · المخزون: رابط الدفع مباشرة (قاعدة 11)", () => {
+  it("التوريد: لا دفع قبل التأكيد ثم رابط 12 ساعة · المخزون: رابط الدفع مباشرة (قاعدة 11)", () => {
     const confirmNote = (o: LocalOrder) => orderProgress(o).stages.find((s) => s.key === "confirmed")?.note;
-    expect(confirmNote(rangeOrder)).toContain("رابط دفع صالح ١٢ ساعة");
+    expect(confirmNote(rangeOrder)).toContain("رابط دفع صالح 12 ساعة");
     expect(confirmNote({ ...rangeOrder, promiseStatus: "ok" })).toContain("نرسل لك رابط الدفع مباشرة");
     expect(confirmNote(base)).toContain("نتأكد من المورد");
     // مخزون المركز المشحون لأبعد المدن: المصدر مخزون، والدفع بعد التأكيد

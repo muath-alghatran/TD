@@ -5,13 +5,13 @@ import { Icon } from "@/components/ui/Icon";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import type { BookingRulesRow } from "@/lib/data/booking";
 import { bookingWindow, dayHasSlots, dayState, monthGrid, sameDay, weekdayHeaders, windowMonths } from "@/lib/calendar";
-import { formatDayDate, formatDayNumber, toArabicDigits } from "@/lib/format";
+import { formatDayDate, formatDayNumber } from "@/lib/format";
 import { dayKey } from "@/lib/request-format";
 
 /** نص رسالة واتساب الجاهزة لمن يبي موعد اليوم نفسه */
 const TODAY_MESSAGE = "السلام عليكم، أبي موعد اليوم إذا فيه مجال — Trust Drive";
 
-const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { month: "long", year: "numeric" });
+const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "long", year: "numeric" });
 
 /**
  * تقويم شهري يفتح على الشهر الحالي واليوم مميز، والتنقل بين الشهر الحالي والثلاثة القادمة فقط.
@@ -160,7 +160,7 @@ export function BookingCalendar({
         </tbody>
       </table>
       <p className="hint cal-note">
-        الجمعة إجازة. الحجز متاح لين {formatDayDate(win.end)}، لمدة {toArabicDigits(rules.window_months)} أشهر من اليوم.
+        الجمعة إجازة. الحجز متاح لين {formatDayDate(win.end)}، لمدة {rules.window_months} أشهر من اليوم.
       </p>
       {/* الحجز يبدأ من الغد (min_lead_days في src/data/booking.ts): موعد اليوم بالتواصل */}
       {rules.min_lead_days > 0 && (

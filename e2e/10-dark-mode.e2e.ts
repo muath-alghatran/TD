@@ -16,7 +16,7 @@ async function seedActiveRequest(context: BrowserContext): Promise<void> {
       customer_phone: "0551234567",
       vehicle_id: null,
       vehicle_slug: null,
-      vehicle_label: "تويوتا كامري ٢٠١٨",
+      vehicle_label: "تويوتا كامري 2018",
       service_key: "keys",
       service_label: "مفتاحين مع البرمجة",
       slot_date: null,

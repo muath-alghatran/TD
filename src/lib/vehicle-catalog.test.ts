@@ -22,7 +22,7 @@ import { WMI_MAKES } from "./vin";
 const CSV_ROWS = parseVehicleCatalogCsv(readFileSync(new URL("../../docs/data/vehicle-catalog.csv", import.meta.url), "utf8"));
 
 describe("ملف الكتالوج (docs/data/vehicle-catalog.csv)", () => {
-  it("كل صف year_from ≤ year_to وضمن 2008–2027", () => {
+  it("كل صف year_from ≤ year_to وضمن 2008-2027", () => {
     for (const r of CSV_ROWS) {
       expect(r.yearFrom, `${r.modelAr} ${r.generationCode}`).toBeLessThanOrEqual(r.yearTo);
       expect(r.yearFrom).toBeGreaterThanOrEqual(CATALOG_YEAR_MIN);
@@ -100,9 +100,9 @@ describe("من السنة إلى الجيل (قاعدة 7)", () => {
   });
 
   it("حدود الكتالوج لا تُعرض كأنها بداية الجيل أو نهايته", () => {
-    expect(generationRangeLabel({ yearFrom: 2021, yearTo: 2027 })).toBe("من ٢٠٢١");
-    expect(generationRangeLabel({ yearFrom: 2008, yearTo: 2014 })).toBe("حتى ٢٠١٤");
-    expect(generationRangeLabel({ yearFrom: 2012, yearTo: 2017 })).toBe("٢٠١٢–٢٠١٧");
+    expect(generationRangeLabel({ yearFrom: 2021, yearTo: 2027 })).toBe("من 2021");
+    expect(generationRangeLabel({ yearFrom: 2008, yearTo: 2014 })).toBe("حتى 2014");
+    expect(generationRangeLabel({ yearFrom: 2012, yearTo: 2017 })).toBe("2012-2017");
   });
 
   it("السنوات الأحدث أولاً وبلا تكرار", () => {

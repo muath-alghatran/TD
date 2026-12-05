@@ -48,10 +48,10 @@ export const TASFIYA_INCLUDES_LINE = "فحص كهرباء كامل، وبواج�
 
 /** القطع الجديدة — كل قطعة بالجودتين */
 export const TASFIYA_PARTS: readonly TasfiyaPartRow[] = [
-  { key: "spark_plugs", name: "بواجي", note: "وعددها حسب سلندرات المكينة", category_key: "ignition" },
-  { key: "coil", name: "كويلات", note: "إذا احتاجت بعد الفحص", category_key: "ignition" },
-  { key: "battery", name: "بطارية", note: "إذا ضعفت بعد الفحص", category_key: "battery_charging" },
-  { key: "fuses_bulbs", name: "فيوزات وريليهات ولمبات", note: "حسب الحاجة", category_key: "lights_fuses" },
+  { key: "spark_plugs", name: "بواجي", note: "وعددها حسب سلندرات المكينة", category_key: "electrical" },
+  { key: "coil", name: "كويلات", note: "إذا احتاجت بعد الفحص", category_key: "electrical" },
+  { key: "battery", name: "بطارية", note: "إذا ضعفت بعد الفحص", category_key: "electrical" },
+  { key: "fuses_bulbs", name: "فيوزات وريليهات ولمبات", note: "حسب الحاجة", category_key: "electrical" },
 ];
 
 /** شغل اليد */

@@ -19,7 +19,7 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-/** «الثلاثاء ٢ ديسمبر، 10:00 ص» */
+/** «الثلاثاء 2 ديسمبر، 10:00 ص» */
 export function slotLabel(day: string | null, time: string | null): string | null {
   if (!day) return null;
   const date = formatDayDate(parseDay(day));
@@ -33,8 +33,8 @@ export function requestWhen(r: Pick<RequestRow, "stage" | "approved_date" | "app
   const requested = slotLabel(r.slot_date, r.slot_time);
   if (r.stage === "requested") {
     return requested
-      ? `طلبت موعد ${requested}، والرد على واتساب خلال ١٢ ساعة كحد أقصى`
-      : "الرد على واتساب خلال ١٢ ساعة كحد أقصى";
+      ? `طلبت موعد ${requested}، والرد على واتساب خلال 12 ساعة كحد أقصى`
+      : "الرد على واتساب خلال 12 ساعة كحد أقصى";
   }
   return requested ? `الموعد المطلوب: ${requested}` : "";
 }

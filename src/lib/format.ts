@@ -1,10 +1,8 @@
 /** أدوات تنسيق منقولة من docs/prototype-parts.html (num/ar/dayWord، الأسطر 686-688). */
 
-export function toArabicDigits(value: number | string): string {
-  return String(value).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
-}
+/* الأرقام في الموقع كله لاتينية (0-9): الأسعار والسنوات والتواريخ والعدّاد (برومت v2.0، القسم 2). */
 
-/** «٢٠٢٢» → «2022» — لما يكتبه العميل بلوحة مفاتيح عربية */
+/** «٢٠٢٢» → «2022» — لما يكتبه العميل بلوحة مفاتيح عربية (الإدخال فقط؛ العرض لاتيني دائماً) */
 export function toLatinDigits(value: string): string {
   return value.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 }
@@ -25,58 +23,57 @@ export function formatListPrice(value: number): string {
     : value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-/** مدى سنوات الموديل سرداً بشرياً: «٢٠٠٨–٢٠١٥» */
+/** مدى سنوات الموديل: «2008-2015» */
 export function formatYearRange(from: number, to: number): string {
-  return toArabicDigits(`${from}–${to}`);
+  return `${from}-${to}`;
 }
 
-/** عدد أنواع القطع سرداً: «نوع واحد» · «نوعان» · «٩ أنواع» · «٤٢ نوعاً» */
+/** عدد أنواع القطع سرداً: «نوع واحد»، «نوعان»، «9 أنواع»، «42 نوعاً» */
 export function typesWord(n: number): string {
   if (n === 1) return "نوع واحد";
   if (n === 2) return "نوعان";
-  if (n <= 10) return `${toArabicDigits(n)} أنواع`;
-  return `${toArabicDigits(n)} نوعاً`;
+  if (n <= 10) return `${n} أنواع`;
+  return `${n} نوعاً`;
 }
 
-/** مدى الوعد سرداً: «٣–٤ أيام»، أو «يومين» حين يتساوى الحدّان */
+/** مدى الوعد سرداً: «3-4 أيام»، أو «يومين» حين يتساوى الحدّان */
 export function dayRangeWord(min: number, max: number): string {
   if (min >= max) return dayWord(max);
-  return `${toArabicDigits(min)}–${toArabicDigits(max)} أيام`;
+  return `${min}-${max} أيام`;
 }
 
 export function dayWord(days: number): string {
   if (days === 1) return "يوم واحد";
   if (days === 2) return "يومين";
-  return `${toArabicDigits(days)} أيام`;
+  return `${days} أيام`;
 }
 
 /*── تواريخ وأوقات «تتبع الطلب» ──
-   التقويم ميلادي صراحةً (ar-SA يفترض الهجري)، والأرقام عربية لأن التاريخ سرد بشري.
-   الساعة بيانات نظام، فتُكتب بأرقام لاتينية مثل 09:05. */
+   التقويم ميلادي صراحةً (ar-SA يفترض الهجري)، والأرقام لاتينية (nu-latn) كباقي الموقع. */
 
-const DAY_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", {
+const DAY_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
   weekday: "long",
   day: "numeric",
   month: "long",
 });
-const SHORT_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { day: "numeric", month: "long" });
-const WEEKDAY = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { weekday: "long" });
-const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { month: "long" });
-const DAY_NUMBER = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { day: "numeric" });
+const SHORT_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long" });
+const WEEKDAY = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { weekday: "long" });
+const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "long" });
+const DAY_NUMBER = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric" });
 
-const FULL_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab", { day: "numeric", month: "long", year: "numeric" });
+const FULL_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" });
 
-/** «١ أكتوبر ٢٠٢٦» — تاريخ بالسنة (الشهادة) */
+/** «1 أكتوبر 2026» — تاريخ بالسنة (الوثيقة) */
 export function formatFullDate(date: Date): string {
   return FULL_DATE.format(date);
 }
 
-/** «الأحد ١٢ أكتوبر» */
+/** «الأحد 12 أكتوبر» */
 export function formatDayDate(date: Date): string {
   return DAY_DATE.format(date);
 }
 
-/** «١٢ أكتوبر» */
+/** «12 أكتوبر» */
 export function formatShortDate(date: Date): string {
   return SHORT_DATE.format(date);
 }
@@ -89,17 +86,17 @@ export function formatMonth(date: Date): string {
   return MONTH.format(date);
 }
 
-/** رقم اليوم من الشهر بالأرقام العربية: «١٢» */
+/** رقم اليوم من الشهر: «12» */
 export function formatDayNumber(date: Date): string {
   return DAY_NUMBER.format(date);
 }
 
-/** «١٢ شهراً» · «٦ أشهر» — لمدة الضمان */
+/** «12 شهراً»، «6 أشهر» — لمدة الضمان */
 export function monthsWord(months: number): string {
   if (months === 1) return "شهر واحد";
   if (months === 2) return "شهران";
-  if (months <= 10) return `${toArabicDigits(months)} أشهر`;
-  return `${toArabicDigits(months)} شهراً`;
+  if (months <= 10) return `${months} أشهر`;
+  return `${months} شهراً`;
 }
 
 /** «09:05» + «ص» — ساعة 12 بأرقام لاتينية */
@@ -110,9 +107,9 @@ export function formatClock(date: Date): { time: string; period: "ص" | "م" } {
   return { time, period: h24 < 12 ? "ص" : "م" };
 }
 
-const HOURS = new Intl.NumberFormat("ar-SA-u-nu-arab", { maximumFractionDigits: 2 });
+const HOURS = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
-/** ساعات العمل سرداً: «ساعة» · «ساعتان» · «١٫٥ ساعة» — الفاصلة العشرية عربية مع الأرقام العربية */
+/** ساعات العمل سرداً: «ساعة»، «ساعتان»، «1.5 ساعة» */
 export function formatHours(hours: number): string {
   if (Number.isInteger(hours)) return hourWord(hours);
   return `${HOURS.format(hours)} ساعة`;
@@ -121,11 +118,11 @@ export function formatHours(hours: number): string {
 function hourWord(hours: number): string {
   if (hours === 1) return "ساعة";
   if (hours === 2) return "ساعتان";
-  if (hours <= 10) return `${toArabicDigits(hours)} ساعات`;
-  return `${toArabicDigits(hours)} ساعة`;
+  if (hours <= 10) return `${hours} ساعات`;
+  return `${hours} ساعة`;
 }
 
-/** المتبقي حتى الموعد بصيغة سرد: «يومين و٤ ساعات» · «٥ ساعات» · «أقل من ساعة» */
+/** المتبقي حتى الموعد بصيغة سرد: «يومين و4 ساعات»، «5 ساعات»، «أقل من ساعة» */
 export function formatRemaining(ms: number): string {
   if (ms <= 0) return "حان الموعد";
   const days = Math.floor(ms / 86_400_000);

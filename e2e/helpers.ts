@@ -19,7 +19,8 @@ export async function loginDemo(page: Page, name = "سعد", phone = "0551234567
   await page.getByRole("button", { name: "أرسل كود التحقق" }).click();
   await expect(page.getByText("أرسلنا لك كود التحقق على واتساب")).toBeVisible();
   await typeCode(page, page);
-  await page.waitForURL("**/orders");
+  // بالمسار لا بالنمط: رابط الدخول نفسه ينتهي بـ next=/orders فيطابق "**/orders" قبل حفظ الدخول
+  await page.waitForURL((url) => url.pathname === "/orders");
 }
 
 /** يكمل الدخول من النافذة التي تفتح فوق النموذج عند «أرسل الطلب» */

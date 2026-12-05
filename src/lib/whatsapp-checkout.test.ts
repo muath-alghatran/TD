@@ -3,7 +3,7 @@ import { buildPartsOrderMessage, buildWhatsAppLink, buildWhatsAppShareLink, type
 
 const base: PartsOrderMessageInput = {
   orderCode: "TD-30742",
-  vehicleLabel: "تويوتا كامري ٢٠١٧",
+  vehicleLabel: "تويوتا كامري 2017",
   vin: "",
   partName: "قماش أمامي",
   details: "",
@@ -38,7 +38,7 @@ describe("رسالة طلب القطعة", () => {
 
   it("التوريد: المدى من الدفع، والسعر استرشادي، والدفع بعد التأكيد", () => {
     const msg = buildPartsOrderMessage(base);
-    expect(msg).toContain("الوعد: خلال ٥–٦ أيام من الدفع");
+    expect(msg).toContain("الوعد: خلال 5-6 أيام من الدفع");
     expect(msg).toContain("الإجمالي التقديري: 64.50 ريال — سعر استرشادي يُثبَّت عند التأكيد");
     expect(msg).toContain("أرجو تأكيد التوفر والسعر، ثم إرسال رابط الدفع.");
   });

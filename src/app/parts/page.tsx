@@ -11,13 +11,13 @@ import { buildWhatsAppLink, buildVehicleNotListedMessage } from "@/lib/whatsapp-
 import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
-  title: "قطع الكهرباء والمكيف",
-  description: `قطع الكهرباء والمكيف لأشهر السيارات في ${CENTER.city}: دينمو، سلف، بطارية، بواجي، كويلات، حساسات، وكمبروسر المكيف. بجودتين وكالة أو درجة أولى، والضمان مكتوب يشمل التركيب.`,
+  title: "قطع الغيار",
+  description: `قطع الغيار في ${CENTER.city}: الكهرباء والتكييف، والميزان وعضلات السيارة، والفرامل والتبريد والوقود والعادم. بجودتين وكالة أو درجة أولى، والضمان مكتوب يشمل التركيب.`,
   path: "/parts",
 });
 
 /**
- * قطع الكهرباء والمكيف فقط. المقدمة والقطع الشائعة والفئات تُعرض من الخادم، والسيارة والبحث
+ * قطع الغيار المنشورة في جدول part_types. المقدمة والقطع الشائعة والفئات تُعرض من الخادم، والسيارة والبحث
  * وطلب القطعة فوقها في المتصفح.
  */
 export default async function PartsPage() {
@@ -28,11 +28,11 @@ export default async function PartsPage() {
 
   return (
     <PageTransition>
-      <AppBar title="قطع الكهرباء" titleAs="div" />
+      <AppBar title="قطع الغيار" titleAs="div" />
       <main id="main" className="screen has-actionbar">
         <div className="page narrow">
           <header className="parts-intro">
-            <h1 className="parts-title">قطع الكهرباء والمكيف لأشهر السيارات</h1>
+            <h1 className="parts-title">قطع الغيار لسيارتك</h1>
             <p className="lead-note">
               اطلب القطعة بالجودة اللي تبيها: وكالة أو درجة أولى. نأكد التوفر والسعر معك قبل أي دفع، والضمان مكتوب يشمل التركيب عندنا.
             </p>

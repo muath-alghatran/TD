@@ -1,9 +1,11 @@
 /**
- * قطع التخصص في /parts: الكهرباء والمكيف فقط (src/data/part-categories.ts). يبني فهرس البحث
- * بمحرك البحث نفسه (الأخطاء الإملائية واللهجة والكلمات الملتصقة)، ويعرف الكلمات الخارجة عن
- * النطاق فيعطي رسالتها بدل نتيجة فاضية.
+ * قطع المتجر في /parts: كل الأنواع المنشورة في الأنظمة الأربعة (src/data/part-types.ts). يبني
+ * فهرس البحث بمحرك البحث نفسه (الأخطاء الإملائية واللهجة والكلمات الملتصقة)، ويعرف الكلمات
+ * الخارجة عن النطاق (داخل المكينة والقير، البدي، الترصيص، والقطع الحدّية) فيعطي رسالتها بدل
+ * نتيجة فاضية.
  */
-import type { PartCategoryRow, PartTypeRow } from "@/data/part-categories";
+import type { PartCategoryRow } from "@/data/part-categories";
+import type { PartTypeRow } from "@/data/part-types";
 import { buildPartIndex, searchParts, searchTokens, type PartIndex, type PartSearchResult } from "./part-search";
 import type { PartType } from "./parts-schema";
 
@@ -12,8 +14,7 @@ export function toSearchType(row: PartTypeRow): PartType {
   return {
     key: row.key,
     name: row.name,
-    // الفئة هنا لا تؤثر في البحث — قطع التخصص كلها كهرباء أو مكيف
-    category: row.category_key === "ac" ? "ac" : "electrical",
+    category: row.category_key,
     synonyms: row.synonyms,
     nameEn: "",
     confidence: "high",
@@ -26,7 +27,7 @@ export function buildScopeIndex(types: readonly PartTypeRow[]): PartIndex {
   return buildPartIndex(types.map(toSearchType));
 }
 
-/** هل في البحث كلمة خارج التخصص؟ مطابقة كلمات كاملة (أو عبارة متتالية) بعد توحيد الكتابة */
+/** هل في البحث كلمة خارج النطاق؟ مطابقة كلمات كاملة (أو عبارة متتالية) بعد توحيد الكتابة */
 export function isOutOfScope(query: string, terms: readonly string[]): boolean {
   const words = searchTokens(query);
   if (words.length === 0) return false;
@@ -41,7 +42,7 @@ export function isOutOfScope(query: string, terms: readonly string[]): boolean {
 }
 
 export type ScopeSearch = PartSearchResult & {
-  /** لا نتيجة داخل التخصص، والبحث فيه كلمة خارجه */
+  /** لا نتيجة بين القطع المنشورة، والبحث فيه كلمة خارج النطاق */
   outOfScope: boolean;
 };
 
@@ -49,8 +50,8 @@ export type ScopeSearch = PartSearchResult & {
 export const STRONG_MATCH = 85;
 
 /**
- * البحث في قطع التخصص. كلمة خارج التخصص تعطي رسالتها إلا إذا طابق البحث قطعة داخله تطابقاً
- * قوياً («حساس مكينة» حساس، لا مكينة) — والتشابه الإملائي وحده لا يكفي.
+ * البحث في القطع المنشورة. كلمة خارج النطاق تعطي رسالتها إلا إذا طابق البحث قطعة منشورة تطابقاً
+ * قوياً («غطاء المكينة» غطاء المكينة البلاستيك، لا الكبوت) — والتشابه الإملائي وحده لا يكفي.
  */
 export function searchInScope(query: string, index: PartIndex, outOfScopeTerms: readonly string[]): ScopeSearch {
   const result = searchParts(query, 7, index);

@@ -2,6 +2,7 @@
  * رسائل واتساب لطلبات الحجز والسطحة والمتابعة — نفس نهج whatsapp-checkout.ts:
  * رابط wa.me مُعبّأ مسبقاً يراجعه العميل ويرسله بنفسه، ثم يؤكَّد الطلب بشرياً.
  */
+import { SITE } from "@/data/site";
 import { orderCode, type LocalOrder } from "./orders";
 import { buildWhatsAppLink, generationLine } from "./whatsapp-checkout";
 
@@ -12,7 +13,7 @@ export function buildBookingMessage(input: {
   dayLabel: string;
   time: string;
   notes: string;
-  /** مثل «تصفية كهرباء أكورد ٢٠١٣–٢٠١٧» — حين يأتي الحجز من صفحة عرض */
+  /** مثل «تصفية كهرباء أكورد 2013-2017» — حين يأتي الحجز من صفحة عرض */
   service?: string;
 }): string {
   return [
@@ -44,7 +45,7 @@ export function buildTowMessage(input: {
     input.mapLink ? `الموقع على الخريطة: ${input.mapLink}` : null,
     input.notes ? `المشكلة: ${input.notes}` : null,
     "",
-    "أفهم أن السطحة مجانية عند موافقتي على السعر بعد الفحص.",
+    `سياسة السطحة كما في الموقع: ${SITE.tow_policy}.`,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");

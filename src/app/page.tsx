@@ -3,7 +3,6 @@ import { FaqSection } from "@/components/home/FaqSection";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeJourneySlot } from "@/components/home/HomeJourneySlot";
 import { IdentityStrip } from "@/components/home/IdentityStrip";
-import { KeyPackageSection } from "@/components/home/KeyPackageSection";
 import { OrdersStrip } from "@/components/home/OrdersStrip";
 import { PromisesRail } from "@/components/home/PromisesRail";
 import { ServicesBoard } from "@/components/home/ServicesBoard";
@@ -13,7 +12,7 @@ import { VisitStrip } from "@/components/home/VisitStrip";
 import { RevealObserver } from "@/components/shell/RevealObserver";
 import { TabBar } from "@/components/shell/TabBar";
 import { CENTER } from "@/lib/center-info";
-import { getKeyPackage, getSite, getTasfiyaContent, listFaq, listTasfiyaOffers } from "@/lib/data";
+import { getSite, getTasfiyaContent, listFaq, listTasfiyaOffers } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { PageTransition } from "@/components/shell/PageTransition";
 
@@ -31,14 +30,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * الرئيسية من فوق لتحت (docs/brief-v1.1.md، الخطوة 2): الواجهة · «زرنا في المركز» · الطلب النشط
- * (أو طريق الزائر) · «طلباتي» · «ماذا تحتاج اليوم؟» · «تخصصاتنا» · الباقة · عروض التصفية ·
- * الوعود والأسئلة · «نؤمن بأن الموثوقية…»، وتحتها بيانات المنشأة والفوتر (في layout.tsx).
+ * الرئيسية من فوق لتحت (docs/brief-v2.0.md §3 و§9): الواجهة وفيها زرّا «احجز موعد» و«اطلب قطعة» ·
+ * «زرنا في المركز» · الطلب النشط (أو طريق الزائر) · «طلباتي» · «ماذا تحتاج اليوم؟» ·
+ * «تخصصاتنا» الثلاثة (والمفاتيح تظهر فيها مرة واحدة) · عروض التصفية · الوعود · أهم ثلاثة أسئلة
+ * مع رابط للباقي · «نؤمن بأن الموثوقية…»، وتحتها لوحة تعريف المركز والفوتر (في layout.tsx).
  */
 export default async function HomePage() {
-  const [site, keyPackage, offers, tasfiya, faq] = await Promise.all([
+  const [site, offers, tasfiya, faq] = await Promise.all([
     getSite(),
-    getKeyPackage(),
     listTasfiyaOffers(),
     getTasfiyaContent(),
     listFaq("home"),
@@ -61,9 +60,6 @@ export default async function HomePage() {
       opens: p.from,
       closes: p.to,
     })),
-    makesOffer: [
-      { "@type": "Offer", name: keyPackage.name, price: keyPackage.price / 100, priceCurrency: "SAR" },
-    ],
   };
 
   return (
@@ -80,10 +76,9 @@ export default async function HomePage() {
           </div>
           <ServicesBoard />
           <Specialties />
-          <KeyPackageSection pkg={keyPackage} />
           <TasfiyaOffers offers={offers} photos={photos} includesLine={tasfiya.includesLine} />
           <PromisesRail />
-          <FaqSection items={faq} className="page home-sec faq-sec" />
+          <FaqSection items={faq} className="page home-sec faq-sec" moreHref="/support#faq" />
           <IdentityStrip />
         </main>
       </PageTransition>
