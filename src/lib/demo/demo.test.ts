@@ -143,14 +143,20 @@ describe("الطلبات", () => {
     expect(requestProgress(ready).stages[5].label).toBe("جاهز للاستلام");
   });
 
-  it("طلبات المثال متنوعة، والمبالغ فيها سعر الباقة المعلن فقط، والتصفير يمسح المخزن", async () => {
+  it("طلبات المثال متنوعة، والمبالغ فيها مبلغ المثال الواحد فقط، والتصفير يمسح المخزن", async () => {
     const samples = sampleRequests();
     expect(new Set(samples.map((r) => r.kind)).size).toBe(5);
     expect(new Set(samples.map((r) => r.stage)).size).toBeGreaterThanOrEqual(4);
     expect(samples.every((r) => r.amount === null || r.amount === 70000)).toBe(true);
+    // طلبات المفاتيح بكلمة «طقم مفاتيح»، والاستلام برمجة في المركز
+    const keys = samples.filter((r) => r.kind === "keys");
+    expect(keys).toHaveLength(3);
+    expect(keys.every((r) => r.service_label.startsWith("طقم مفاتيح"))).toBe(true);
+    expect(keys.every((r) => r.details.some((d) => d.label === "الاستلام" && d.value === "برمجة في المركز"))).toBe(true);
+    expect(JSON.stringify(samples)).not.toMatch(/مفتاحين|باقة/);
     await addRequests(samples);
     await signIn({ name: "سعد", phone: "0551234567", code: "0000" });
-    await setPrice("keys:two-keys-programming", 65000);
+    await setPrice("tasfiya:accord-2013-2017:agency", 65000);
     expect(await listRequests()).toHaveLength(samples.length);
     await resetDemo();
     expect(await listRequests()).toHaveLength(0);
@@ -161,7 +167,7 @@ describe("الطلبات", () => {
 
 describe("الأسعار", () => {
   it("السعر المعروض = الأساسي وفوقه تعديل اللوحة، وnull يرجعه للأساسي", async () => {
-    const key = "keys:two-keys-programming";
+    const key = "tasfiya:accord-2013-2017:agency";
     expect(resolvePrice(70000, readPriceOverrides(), key)).toBe(70000);
     await setPrice(key, 65000);
     expect(resolvePrice(70000, readPriceOverrides(), key)).toBe(65000);

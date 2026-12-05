@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { TowForm } from "@/components/requests/TowForm";
 import { AppBar } from "@/components/shell/AppBar";
 import { CENTER } from "@/lib/center-info";
-import { getSite, listVehicles } from "@/lib/data";
+import { getSite, getVehicleCatalog } from "@/lib/data";
 import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
@@ -13,12 +13,12 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function TowPage() {
-  const [site, vehicles] = await Promise.all([getSite(), listVehicles()]);
+  const [site, catalog] = await Promise.all([getSite(), getVehicleCatalog()]);
   return (
     <PageTransition>
       <AppBar title="طلب سطحة" />
       <main id="main" className="screen has-actionbar">
-        <TowForm vehicles={vehicles} towPolicy={site.tow_policy} />
+        <TowForm catalog={catalog} towPolicy={site.tow_policy} />
       </main>
     </PageTransition>
   );

@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { BookingForm, type BookingOffer } from "@/components/requests/BookingForm";
 import { AppBar } from "@/components/shell/AppBar";
 import { CENTER } from "@/lib/center-info";
-import { PRICE_AFTER_CONFIRM, getBookingRules, getTasfiyaOffer, groupServices, listGrades, listServices, listVehicles } from "@/lib/data";
+import { PRICE_AFTER_CONFIRM, getBookingRules, getTasfiyaOffer, groupServices, listGrades, getVehicleCatalog, listServices } from "@/lib/data";
 import { formatYearRange } from "@/lib/format";
 import { PageTransition } from "@/components/shell/PageTransition";
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/booking">):
 
 export default async function BookingPage({ searchParams }: PageProps<"/booking">) {
   const { vehicle, package: slug, grade, service, note } = await searchParams;
-  const [offer, services, rules, vehicles] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), listVehicles()]);
+  const [offer, services, rules, catalog] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), getVehicleCatalog()]);
   return (
     <PageTransition>
       <AppBar title={offer ? "طلب عرض" : "حجز موعد"} backHref={offer ? `/packages/${offer.slug}` : "/"} />
@@ -43,7 +43,7 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
           groups={groupServices(services)}
           priceLine={PRICE_AFTER_CONFIRM}
           rules={rules}
-          vehicles={vehicles}
+          catalog={catalog}
           initialService={typeof service === "string" ? service : undefined}
           initialNotes={typeof note === "string" ? note : undefined}
           vehicleId={typeof vehicle === "string" ? vehicle : undefined}

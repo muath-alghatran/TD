@@ -40,7 +40,7 @@ test("حجز ميزان: من بطاقة «ميزان السيارات» إلى 
   await page.locator('.cal-day:not([aria-disabled="true"])').first().click();
   await page.locator('fieldset:has(> legend:text-is("الفترة")) .choice-opt:not(.is-disabled)').first().click();
   await page.locator('fieldset:has(> legend:text-is("الوقت")) .choice-opt:not(.is-disabled)').first().click();
-  await pickListVehicle(page, "تويوتا", "toyota-camry", "2018");
+  await pickListVehicle(page, "تويوتا", "كامري", "2017-2024");
   await page.getByLabel(/ملاحظات/).fill("السيارة تسحب يمين");
 
   // الملخص: الخدمة والسعر بنصه الموحد

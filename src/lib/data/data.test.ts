@@ -3,7 +3,7 @@ import { BOOKING_RULES } from "@/data/booking";
 import { DASH_LIGHTS } from "@/data/dash-lights";
 import { FAQ } from "@/data/faq";
 import { GRADES } from "@/data/grades";
-import { KEY_SETS, KEY_SET_LINE } from "@/data/key-sets";
+import { KEY_SETS, KEY_SET_ALSO, KEY_SET_FULFILLMENT, KEY_SET_LINE, KEY_SET_NAMES, KEY_SET_UNKNOWN } from "@/data/key-sets";
 import { MAINTENANCE_DOCUMENTS } from "@/data/maintenance-documents";
 import { PART_CATEGORIES } from "@/data/part-categories";
 import { PART_OFFERS } from "@/data/part-offers";
@@ -202,6 +202,17 @@ describe("src/data — شكل الجداول", () => {
     expect(keySetsOf(KEY_SETS, null)).toEqual([]);
   });
 
+  it("متجر المفاتيح: الاستلام واحد، والجيل بلا أطقم بطاقة واحدة، ومعها «ما أعرف، حددوه لي»", () => {
+    expect(KEY_SET_FULFILLMENT).toBe("برمجة في المركز");
+    expect(KEY_SET_UNKNOWN.title).toBe("نحدد طقم سيارتك ونأكده لك");
+    expect(KEY_SET_UNKNOWN.option).toBe("ما أعرف، حددوه لي");
+    expect(KEY_SET_UNKNOWN.label).toBe("طقم مفاتيح");
+    expect(Object.values(KEY_SET_NAMES).every((n) => n.startsWith("طقم مفاتيح"))).toBe(true);
+    expect(KEY_SET_ALSO).toEqual({ smart: "مفتاح ذكي", remote: "مفتاح بريموت" });
+    // معرّف الطقم يبدأ بمعرّف جيله: منه يُعرف الجيل في الطلب
+    expect(KEY_SETS.every((k) => k.id === `${k.generation_id}-${k.key_type}`)).toBe(true);
+  });
+
   it("الأعراض: 12 عرَضاً (6 للميزان وعضلات السيارة و6 للكهرباء)، احتمال لا تشخيص، وخدمتها موجودة", () => {
     expect(SYMPTOMS).toHaveLength(12);
     const groups = groupSymptoms(SYMPTOMS);
@@ -266,7 +277,7 @@ describe("src/data — شكل الجداول", () => {
   });
 
   it("لا أثر للكلمات الممنوعة ولا لأرقام مشرقية في نصوص الجداول", () => {
-    const text = JSON.stringify([FAQ, SERVICES, SITE, SYMPTOMS, DASH_LIGHTS, PART_SYSTEMS, PART_CATEGORIES, PART_TYPES, KEY_SETS, VEHICLE_GENERATIONS, MAINTENANCE_DOCUMENTS]);
+    const text = JSON.stringify([FAQ, SERVICES, SITE, SYMPTOMS, DASH_LIGHTS, PART_SYSTEMS, PART_CATEGORIES, PART_TYPES, KEY_SETS, KEY_SET_NAMES, KEY_SET_ALSO, KEY_SET_UNKNOWN, KEY_SET_FULFILLMENT, VEHICLE_GENERATIONS, MAINTENANCE_DOCUMENTS]);
     for (const word of ["مؤسسة", "عفشة", "مجاني", "تجاري", "أصلي", "باقة", "مفتاحين"]) expect(text, word).not.toContain(word);
     expect(/[\u0660-\u0669]/.test(text)).toBe(false);
   });

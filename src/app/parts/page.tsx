@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { PartsCatalog } from "@/components/parts/PartsCatalog";
-import { PartsExplorer } from "@/components/parts/PartsExplorer";
+import { PartsStore } from "@/components/parts/PartsStore";
 import { AppBar } from "@/components/shell/AppBar";
+import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
-import { getPartsCatalog, listEnabledVehicles, listGrades, listWarrantyRules } from "@/lib/data";
-import { buildWhatsAppLink, buildVehicleNotListedMessage } from "@/lib/whatsapp-requests";
-import { PageTransition } from "@/components/shell/PageTransition";
+import { getPartsCatalog, getVehicleCatalog } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
+import { buildVehicleNotListedMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
 export const metadata: Metadata = pageMetadata({
   title: "قطع الغيار",
@@ -17,41 +17,31 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * قطع الغيار المنشورة في جدول part_types. المقدمة والقطع الشائعة والفئات تُعرض من الخادم، والسيارة والبحث
- * وطلب القطعة فوقها في المتصفح.
+ * متجر القطع بثلاث خطوات (برومت v2.0، القسم 5): سيارتك، ثم القطعة (بحث واحد والأنظمة الأربعة
+ * والقطع الشائعة والمخطط)، ثم صفحة القطعة. المقدمة والأنظمة بفئاتها وقطعها تُعرض من الخادم
+ * كاملة، والسيارة والبحث وفتح الأنظمة فوقها في المتصفح.
  */
 export default async function PartsPage() {
-  const [catalog, grades, rules, vehicles] = await Promise.all([getPartsCatalog(), listGrades(), listWarrantyRules(), listEnabledVehicles()]);
+  const [catalog, vehicleCatalog] = await Promise.all([getPartsCatalog(), getVehicleCatalog()]);
   const askLink = buildWhatsAppLink(buildVehicleNotListedMessage(""));
-
-  const staticCatalog = <PartsCatalog categories={catalog.categories} types={catalog.types} />;
 
   return (
     <PageTransition>
       <AppBar title="قطع الغيار" titleAs="div" />
-      <main id="main" className="screen has-actionbar">
-        <div className="page narrow">
+      <main id="main" className="screen">
+        <div className="page narrow parts-page">
           <header className="parts-intro">
             <h1 className="parts-title">قطع الغيار لسيارتك</h1>
             <p className="lead-note">
-              اطلب القطعة بالجودة اللي تبيها: وكالة أو درجة أولى. نأكد التوفر والسعر معك قبل أي دفع، والضمان مكتوب يشمل التركيب عندنا.
+              اختر سيارتك ثم القطعة، واطلبها بالجودة اللي تبيها: وكالة أو درجة أولى. نأكد التوفر والسعر معك قبل أي دفع، والضمان مكتوب يشمل التركيب عندنا.
             </p>
             <a href={askLink} target="_blank" rel="noopener noreferrer" className="sec-link" style={{ marginTop: 8 }}>
               سيارتك مو في القائمة؟ اسألنا
               <Icon name="chevronLeft" size={15} />
             </a>
           </header>
-          <Suspense fallback={staticCatalog}>
-            <PartsExplorer
-              categories={catalog.categories}
-              types={catalog.types}
-              grades={grades}
-              rules={rules}
-              vehicles={vehicles}
-              outOfScopeTerms={catalog.outOfScopeTerms}
-            >
-              {staticCatalog}
-            </PartsExplorer>
+          <Suspense fallback={<PartsCatalog systems={catalog.systems} categories={catalog.categories} types={catalog.types} />}>
+            <PartsStore catalog={catalog} vehicleCatalog={vehicleCatalog} />
           </Suspense>
         </div>
       </main>

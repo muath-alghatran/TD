@@ -45,11 +45,11 @@ test("مخطط السيارة: نقطتا الكهرباء والمكيف، وا
   expect(await rows.count()).toBeGreaterThan(0);
   expect(await rows.locator(".pcat-type-price").evaluateAll((els) => [...new Set(els.map((el) => el.textContent?.trim()))])).toEqual(["السعر بعد التأكيد"]);
 
-  // قطعة من القائمة تفتح بطاقتها، والرجوع يرجّع نفس النقطة
+  // قطعة من القائمة تفتح صفحتها، والرجوع يرجّع نفس النقطة
   await list.getByRole("link", { name: /كمبروسر مكيف/ }).click();
-  await expect(page).toHaveURL(/part=ac_compressor&zone=Z5/);
-  await expect(page.getByRole("heading", { level: 2, name: "كمبروسر مكيف" })).toBeVisible();
-  await page.getByRole("button", { name: "كل القطع" }).click();
+  await expect(page).toHaveURL(/\/parts\/ac_compressor$/);
+  await expect(page.getByRole("heading", { level: 1, name: "كمبروسر مكيف" })).toBeVisible();
+  await page.goBack();
   await expect(page).toHaveURL(/\/parts\?zone=Z5$/);
   await expect(cabin).toHaveAttribute("aria-pressed", "true");
   await expect(list.getByRole("link", { name: /كمبروسر مكيف/ })).toBeVisible();

@@ -37,9 +37,20 @@ export const KEY_SET_FULFILLMENT = "برمجة في المركز";
 export const KEY_SET_UNKNOWN = {
   /** service_key للطلب حين لا يُحدَّد طقم */
   key: "key-set-unknown",
+  /** اسم الطلب في «طلباتي» واللوحة */
+  label: "طقم مفاتيح",
   title: "نحدد طقم سيارتك ونأكده لك",
   option: "ما أعرف، حددوه لي",
+  hint: "نحدده من سيارتك ونأكده لك",
+  /** نوع الطقم في تفاصيل الطلب حين لا أطقم مسجلة لجيل السيارة */
+  pending: "نحدده ونأكده لك",
 } as const;
+
+/** المصطلح الآخر الذي يعرفه العميل لكل نوع */
+export const KEY_SET_ALSO: Readonly<Record<KeySetType, string>> = {
+  smart: "مفتاح ذكي",
+  remote: "مفتاح بريموت",
+};
 
 export const KEY_SETS: readonly KeySetRow[] = VEHICLE_GENERATIONS.flatMap((g) =>
   (["smart", "remote"] as const).map((type) => ({

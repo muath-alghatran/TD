@@ -43,6 +43,16 @@ export const getVehicleGeneration = defineReader("getVehicleGeneration", TAGS.ve
   VEHICLE_GENERATIONS.find((g) => g.id === id) ?? null,
 );
 
+/**
+ * ما يقرأ منه منتقي السيارة الموحد في كل الصفحات: قائمة ماركات وموديلات واحدة (السبعون كلها)
+ * وأجيال المفعّل منها. الموديل بلا أجيال مسجلة يطلب السنة.
+ */
+export const getVehicleCatalog = defineReader(
+  "getVehicleCatalog",
+  TAGS.vehicles,
+  (): { vehicles: VehicleRow[]; generations: VehicleGenerationRow[] } => ({ vehicles: [...VEHICLES], generations: [...VEHICLE_GENERATIONS] }),
+);
+
 /** صور الأجيال الحقيقية — فارغة حتى تُرفع من لوحة التحكم */
 export const listVehicleImages = defineReader("listVehicleImages", TAGS.vehicles, (): VehicleImageRow[] => [...VEHICLE_IMAGES]);
 

@@ -1,6 +1,6 @@
 /**
  * تعديلات الأسعار من اللوحة التجريبية («الأسعار» للمدير فقط). السعر المعروض = الأساسي من
- * src/data/ وفوقه التعديل إن وُجد. المفاتيح من src/lib/data/ (keyPackagePriceKey، tasfiyaPriceKey).
+ * src/data/ وفوقه التعديل إن وُجد. المفاتيح من src/lib/data/ (tasfiyaPriceKey).
  */
 import { DEMO_KEYS, readJson, writeJson } from "./storage";
 import type { PriceOverrides } from "./types";

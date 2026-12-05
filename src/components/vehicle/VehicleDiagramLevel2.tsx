@@ -6,8 +6,8 @@ import { typesWord } from "@/lib/format";
 
 /**
  * مخطط السيارة — المستوى الثاني (docs/brief-v1.2.md، المرحلة 3): قطع النقطة المختارة مجموعةً
- * بفئاتها من كتالوج القطع. كل قطعة رابط يفتح بطاقتها (‎?part=‎) ويحفظ النقطة في الرابط (‎&zone=‎)
- * حتى يرجع العميل إليها. بلا أسعار: السعر يتأكد في رسالة التأكيد كما في الكتالوج.
+ * بفئاتها من كتالوج القطع. كل قطعة رابط لصفحتها، والنقطة المختارة باقية في رابط صفحة القطع
+ * (‎?zone=‎) فيرجع العميل إليها بزر الرجوع. بلا أسعار: السعر يتأكد في رسالة التأكيد.
  */
 export function VehicleDiagramLevel2({ zone, groups }: { zone: DiagramZone; groups: ZoneGroup<PartCategoryRow, PartTypeRow>[] }) {
   const count = groups.reduce((n, group) => n + group.types.length, 0);
@@ -29,7 +29,7 @@ export function VehicleDiagramLevel2({ zone, groups }: { zone: DiagramZone; grou
             <ul>
               {types.map((type) => (
                 <li key={type.key}>
-                  <Link href={`/parts?part=${type.key}&zone=${zone.id}`} className="pcat-type" scroll>
+                  <Link href={`/parts/${type.key}`} className="pcat-type">
                     <span className="pcat-type-name">{type.name}</span> <span className="pcat-type-price">السعر بعد التأكيد</span>
                     <Icon name="chevronLeft" size={16} className="pcat-go" />
                   </Link>

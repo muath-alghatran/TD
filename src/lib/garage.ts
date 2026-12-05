@@ -14,12 +14,17 @@ export interface GaragedVehicle {
   id: string;
   make: string;
   model: string;
+  /** سنة الصنع — 0 حين اختار العميل الجيل من منتقي السيارة ولم تُسأل السنة */
   year: number;
   trim: string;
   /** رقم الهيكل — اختياري للعميل، فيُخزَّن غيابه قيمةً فارغة */
   vin: string;
   /** رمز الجيل من كتالوج السيارات (قاعدة 7). غائب في السجلات الأقدم، وفارغ حين لا يُعرف */
   generationCode?: string;
+  /** الجيل في src/data/vehicle-generations.ts كما اختير من منتقي السيارة — غائب للسجلات الأقدم */
+  generationId?: string;
+  /** ما كُتب على زر الجيل: «2017-2024» — فارغ للموديل بجيل واحد (كل السنوات) */
+  generationLabel?: string;
   /** الموديل في src/data/vehicles.ts — غائب للسجلات الأقدم ولسيارة «أخرى» */
   slug?: string;
   /** نوع الهيكل لرسمة كراجي */
@@ -112,9 +117,13 @@ export function findOrderVehicle(
   return vehicles.find((v) => v.vin === order.vehicleVin);
 }
 
-/** اسم المركبة للعرض: «تويوتا كامري 2022» */
-export function vehicleLabel(vehicle: Pick<GaragedVehicle, "make" | "model" | "year">): string {
-  return `${vehicle.make} ${vehicle.model} ${vehicle.year}`;
+/**
+ * اسم المركبة للعرض: «تويوتا كامري 2022» بالسنة إن عُرفت، وإلا بالجيل المختار من المنتقي
+ * «تويوتا كامري 2017-2024»، وإلا الماركة والموديل فقط.
+ */
+export function vehicleLabel(vehicle: Pick<GaragedVehicle, "make" | "model" | "year"> & { generationLabel?: string | null }): string {
+  const tail = vehicle.year > 0 ? String(vehicle.year) : (vehicle.generationLabel ?? "");
+  return [vehicle.make, vehicle.model, tail].filter(Boolean).join(" ");
 }
 
 /** الفئة للعرض: شرطة غير قابلة للكسر حتى لا ينقسم رمز المحرك «2AR‑FE» على سطرين */

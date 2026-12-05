@@ -4,6 +4,7 @@ import {
   PART_CATEGORIES,
   type PartCategoryRow,
 } from "@/data/part-categories";
+import { DIAGRAM_ZONE_ROWS, type DiagramZoneRow } from "@/data/diagram-zones";
 import { AVAILABILITY_LINES, PART_OFFERS, type PartOfferRow } from "@/data/part-offers";
 import { PART_SYSTEMS, type PartSystemKey, type PartSystemRow } from "@/data/part-systems";
 import { BORDERLINE_PART_KEYS, PART_TYPES, type PartTypeRow } from "@/data/part-types";
@@ -11,6 +12,7 @@ import type { GradeKey } from "@/data/grades";
 import { defineReader } from "./define";
 import { TAGS } from "./tags";
 
+export type { DiagramZoneRow } from "@/data/diagram-zones";
 export type { PartCategoryKey, PartCategoryRow } from "@/data/part-categories";
 export type { PartOfferRow } from "@/data/part-offers";
 export type { PartSystemIcon, PartSystemKey, PartSystemRow } from "@/data/part-systems";
@@ -49,6 +51,11 @@ export const getPartsCatalog = defineReader("getPartsCatalog", TAGS.content, bui
 /** نوع قطعة منشور بمفتاحه، أو null */
 export const getPartType = defineReader("getPartType", TAGS.content, (key: string): PartTypeRow | null =>
   PART_TYPES.find((t) => t.key === key && t.published) ?? null,
+);
+
+/** نقاط مخطط السيارة العشر بترتيبها */
+export const listDiagramZones = defineReader("listDiagramZones", TAGS.content, (): DiagramZoneRow[] =>
+  [...DIAGRAM_ZONE_ROWS].sort((a, b) => a.n - b.n),
 );
 
 /** كل الأنواع بما فيها غير المنشور — للتقرير ولوحة التحكم القادمة */

@@ -155,6 +155,9 @@
   --svc-cols: 2;
   --svc-cols-md: 3;
   --svc-cols-lg: 3;
+  /* بلاطات الأنظمة الأربعة في متجر القطع: 2×2 ثم صف واحد في الفاتح، وصفوف ثم عمودان في الليلي */
+  --sys-cols: 2;
+  --sys-cols-md: 4;
   /* سلك الصفحة (الليلي فقط): none أو block، وكم يبتعد المحتوى عن حافة العمود ليترك له مكاناً */
   --wire: none;
   --wire-inset: var(--gutter);
@@ -374,6 +377,8 @@
     --svc-cols: 1;
     --svc-cols-md: 2;
     --svc-cols-lg: 3;
+    --sys-cols: 1;
+    --sys-cols-md: 2;
     --svc-tpl: "ic tx go" auto / auto minmax(0, 1fr) auto;
     --svc-min-h: 68px;
     --svc-pad-b: 10px;
@@ -562,6 +567,8 @@
     --svc-cols: 1;
     --svc-cols-md: 2;
     --svc-cols-lg: 3;
+    --sys-cols: 1;
+    --sys-cols-md: 2;
     --svc-tpl: "ic tx go" auto / auto minmax(0, 1fr) auto;
     --svc-min-h: 68px;
     --svc-pad-b: 10px;
@@ -6886,13 +6893,6 @@ a.order-row:active {
   gap: 4px;
 }
 
-/* سعر الباقة داخل عنوان صفحة المفاتيح */
-.keypkg-price {
-  white-space: nowrap;
-}
-.keypkg-price b {
-  font-weight: 700;
-}
 .pkg-photo {
   position: relative;
   display: block;
@@ -7211,29 +7211,6 @@ a.copy-btn {
   line-height: 22px;
   color: var(--text-2);
 }
-.choice-price-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-.choice-price {
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--ink-accent);
-}
-.choice-face-row {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-}
-.choice-face-row .choice-label,
-.choice-face-row .choice-hint {
-  display: block;
-}
-
 /* اختيار السيارة: الماركة والموديل والسنة */
 .vehicle-selects {
   display: grid;
@@ -7793,26 +7770,7 @@ a.copy-btn {
   font-weight: 700;
   text-wrap: balance;
 }
-.parts-vehicle {
-  margin-top: 16px;
-  padding: 16px;
-}
-.parts-vehicle-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.parts-vehicle-row > svg {
-  flex: none;
-  color: var(--ink-accent);
-}
-.parts-vehicle-label {
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 24px;
-}
-/* «غيّر»: زر صغير بحد */
-.parts-vehicle .chg,
+/* «تغيير»: زر صغير بحد */
 .chg {
   flex: none;
   min-height: 44px;
@@ -7903,47 +7861,6 @@ a.copy-btn {
   flex: none;
   margin-top: 2px;
   color: var(--ink-accent);
-}
-.common-parts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-@media (min-width: 768px) {
-  .common-parts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.common-part {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 16px;
-  min-height: 76px;
-  color: inherit;
-  transition: border-color 0.15s var(--ease);
-}
-.common-part:hover {
-  border-color: var(--line-strong);
-}
-.common-part-name {
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--fg);
-}
-.common-part-also {
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--muted);
-  padding-inline-end: 20px;
-}
-.common-part-go {
-  position: absolute;
-  bottom: 14px;
-  inset-inline-end: 12px;
-  color: var(--arrow);
 }
 /* فئة في الكتالوج الثابت: بطاقة بعنوانها وصفوفها */
 .pcat-group {
@@ -8762,3 +8679,569 @@ a.copy-btn {
   scroll-margin-top: 80px;
 }
 /* v2-p1-pages:end */
+
+/* v2-p2-stores:start — منتقي السيارة الموحد، ومتجر القطع بخطواته، وصفحة القطعة، ومتجر أطقم المفاتيح */
+
+/*── السيارة في كل طلب: شريحة بالسيارة المختارة وزر «تغيير» ──*/
+.vchip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.vchip-text {
+  flex: 1;
+  min-width: 0;
+}
+.vchip-label {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--head);
+  overflow-wrap: anywhere;
+}
+.vchip-hint {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/*── لوح تغيير السيارة: من كراجي، ثم المنتقي، أو الكتابة الحرة ──*/
+.vpanel {
+  padding: 14px;
+}
+/* اللوح يأخذ التركيز حين يُفتح بزر «تغيير»: الحلقة داخل البطاقة فلا تُقصّ */
+.vpanel:focus-visible {
+  outline-offset: -2px;
+}
+.vpanel-sec + .vpanel-sec {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.vpanel-or {
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.vpanel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+.vpanel-cancel {
+  margin-top: 12px;
+}
+
+/*── منتقي السيارة: خطوة واحدة ظاهرة، وما اختير فوقها يرجع لخطوته ──*/
+.vpick-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vpick-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-badge);
+  background: var(--tile);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tile-fg);
+  cursor: pointer;
+}
+.vpick-crumb:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--tile));
+}
+.vpick-title {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--head);
+  outline: none;
+  scroll-margin-top: 80px;
+}
+/* أزرار كبيرة لا قوائم منسدلة: الماركات والموديلات والأجيال */
+.vbtn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+.vbtn-grid-years {
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+}
+.vbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--head);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+.vbtn:hover {
+  border-color: var(--line-strong);
+}
+/* المختار كبطاقة الاختيار: حد يثخن بظل داخلي فلا يتحرك المحتوى */
+.vbtn[aria-pressed="true"] {
+  border-color: var(--btn-bg);
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--btn-bg);
+}
+.vbtn-num {
+  font-variant-numeric: tabular-nums;
+}
+.vbtn-list {
+  display: grid;
+  gap: 8px;
+}
+.vbtn-row {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px;
+  text-align: start;
+}
+.vbtn-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* زر نصي داخل المنتقي: «سنوات أقدم»، «سيارتك مو في القائمة؟»، «اختر من القائمة» */
+.vpick-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-accent);
+  cursor: pointer;
+}
+.vpick-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vpanel-actions .vpick-more {
+  margin-top: 0;
+}
+
+/*── متجر القطع: السيارة، البحث، الأنظمة الأربعة، القطع الشائعة ──*/
+.parts-sec {
+  margin-top: 24px;
+}
+.parts-vehicle {
+  margin-top: 16px;
+}
+.sys-tiles {
+  grid-template-columns: repeat(var(--sys-cols), minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .sys-tiles {
+    grid-template-columns: repeat(var(--sys-cols-md), minmax(0, 1fr));
+  }
+}
+/* النظام المفتوح: حد الزر الأساسي، وسهمه ينقلب */
+.sys-tile[aria-current="true"] {
+  border-color: var(--btn-bg);
+  box-shadow: inset 0 0 0 1px var(--btn-bg);
+}
+.sys-tile-go {
+  transition: transform 0.2s var(--ease);
+}
+.sys-tile[aria-current="true"] .sys-tile-go {
+  transform: rotate(180deg);
+  color: var(--head);
+}
+.sys-panel {
+  margin-top: 16px;
+  scroll-margin-top: 80px;
+}
+.sys-panel-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--head);
+  outline: none;
+  scroll-margin-top: 80px;
+}
+.sys-panels .sys-panel + .sys-panel {
+  margin-top: 28px;
+}
+/* نظام بفئة واحدة: قطعه مباشرة في بطاقة */
+.pcat-flat {
+  margin-top: 12px;
+  overflow: hidden;
+}
+.pcat-flat ul {
+  padding-block: 6px;
+}
+/* شكل القطعة في صفها */
+.part-row-ic {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--r-cell);
+  background: var(--tile);
+  color: var(--tile-fg);
+}
+.pcat-type-also {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 42%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* أشكال القطع (src/lib/part-icons.ts): خط بلون النص الحالي، وتعبئة خفيفة، وتفصيل أرفع */
+.part-shape {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.part-shape * {
+  vector-effect: non-scaling-stroke;
+}
+.part-shape .o {
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+.part-shape .t {
+  fill: color-mix(in srgb, currentColor 14%, transparent);
+}
+.part-shape .d {
+  stroke: currentColor;
+  stroke-width: 1px;
+  opacity: 0.75;
+}
+/* «القطع الشائعة»: صف واحد يُسحب أفقياً، ويمتد لحافة الشاشة فيبان أنه يكمل */
+.common-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+.common-row::-webkit-scrollbar {
+  display: none;
+}
+.common-row > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.common-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 112px;
+  height: 100%;
+  min-height: 116px;
+  padding: 12px 8px;
+  color: inherit;
+  text-align: center;
+  transition: border-color 0.15s var(--ease);
+}
+.common-chip:hover {
+  border-color: var(--line-strong);
+}
+.common-chip .tile-ic {
+  width: 56px;
+  height: 56px;
+  color: var(--tile-fg);
+}
+.common-chip-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/*── صفحة القطعة: الاسم بشكله، ومكانها، والجودتان جنب بعض ──*/
+.part-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.part-head-shape {
+  width: 84px;
+  height: 84px;
+  color: var(--tile-fg);
+}
+.part-head-text {
+  min-width: 0;
+}
+.part-head-cat {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.part-head-also {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.part-where {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+}
+.part-where dt {
+  flex: none;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.part-where dd {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--head);
+  text-align: end;
+}
+/* «وكالة» و«درجة أولى» جنب بعض، وفي كل واحدة ثلاثة أسطر: السعر، الضمان، التوفر */
+.grade-pair-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.grade-face {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px;
+}
+.grade-face .choice-label {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.grade-line {
+  display: grid;
+}
+.grade-k {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.grade-v {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.grade-v.is-ok {
+  font-weight: 600;
+  color: var(--ok);
+}
+.grade-v.is-out {
+  color: var(--muted);
+}
+
+/*── متجر المفاتيح: بطاقة لكل طقم — صورته أو رسمه التوضيحي، واسمه، وسطراه ──*/
+.kset-set > legend {
+  margin-bottom: 0;
+}
+.kset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.kset-cell {
+  position: relative;
+  display: flex;
+}
+.kset-opt {
+  flex: 1;
+}
+.kset {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 10px 12px;
+}
+.kset-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  border-radius: var(--r-cell);
+  background: var(--tile);
+  color: var(--tile-fg);
+}
+/* المختار خلفيته --tile: خانة الصورة ترجع للبطاقة فتبقى ظاهرة */
+.choice-opt input:checked + .kset .kset-media {
+  background: var(--card);
+}
+.kset-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kset-art .o {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+.kset-art .t {
+  fill: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kset-art .d {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  opacity: 0.75;
+}
+.kset-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kset-cap {
+  position: absolute;
+  inset-block-end: 6px;
+  inset-inline-start: 6px;
+  padding: 1px 8px;
+  border-radius: var(--r-tag);
+  background: var(--card);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.choice-opt input:checked + .kset .kset-cap {
+  background: var(--tile);
+}
+.kset-text {
+  display: grid;
+  gap: 2px;
+  padding-inline: 4px;
+}
+.kset-name {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--head);
+}
+.kset-also,
+.kset-line {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.kset-line {
+  color: var(--fg);
+}
+.kset-price {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--head);
+}
+/* تكبير الصورة: زر فوق زاوية الصورة، خارج بطاقة الاختيار */
+.kset-zoom {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--head);
+  cursor: pointer;
+}
+.kset-unknown {
+  margin-top: 10px;
+}
+/* جيل بلا أطقم: بطاقة واحدة */
+.kset-pending {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 14px;
+}
+.kset-dialog {
+  width: min(560px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}
+.kset-dialog::backdrop {
+  background: color-mix(in srgb, var(--n-900) 55%, transparent);
+}
+.kset-dialog-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.kset-dialog-title {
+  font-size: 18px;
+  line-height: 28px;
+}
+.kset-dialog-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-cell);
+}
+/* v2-p2-stores:end */

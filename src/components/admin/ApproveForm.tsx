@@ -49,7 +49,7 @@ export function ApproveForm({
   role: DemoRole;
   templates: MessageTemplateRow[];
   rules: BookingRulesRow;
-  /** بالهللة — سعر الباقة لطلبات المفاتيح */
+  /** بالهللة — مبلغ مقترح يُعبَّأ في الحقل إن وُجد سعر محدد للطلب، وإلا null */
   suggestedAmount: number | null;
 }) {
   const allSlots = rules.periods.flatMap((p) => p.slots);
@@ -95,7 +95,7 @@ export function ApproveForm({
             inputMode="decimal"
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}
-            placeholder="مثل 700"
+            placeholder="مثل 450"
           />
         </div>
       </div>

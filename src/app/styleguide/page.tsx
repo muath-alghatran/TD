@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
+import { KeySetArt } from "@/components/keys/KeySetArt";
 import { RoadTrack } from "@/components/orders/RoadTrack";
+import { CommonRow, SystemTiles } from "@/components/parts/PartsCatalog";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { ActButton } from "@/components/ui/ActButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
-import { getPartsCatalog } from "@/lib/data";
+import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
+import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog } from "@/lib/data";
 import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
 import type { OrderStage } from "@/lib/order-progress";
 import { DiagramDemo } from "./DiagramDemo";
@@ -398,6 +401,73 @@ export default async function StyleguidePage() {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section
+        title="المتاجر: سيارتك ثم القطعة أو الطقم"
+        note="منتقي السيارة واحد في القطع والمفاتيح والحجز والسطحة وكراجي: أزرار كبيرة بلا قوائم منسدلة، وبعد الاختيار شريحة بزر «تغيير». الأنظمة بلاطات (شبكة في الفاتح وصفوف في الليلي بالرمز --sys-cols)، والجودتان وأطقم المفاتيح بطاقات اختيار."
+      >
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 18 }}>
+          <div style={{ display: "grid", gap: 12, maxWidth: 380 }}>
+            <div className="card vchip">
+              <span className="tile-ic">
+                <Icon name="car" size={22} strokeWidth={1.75} />
+              </span>
+              <div className="vchip-text">
+                <div className="vchip-label">تويوتا كامري 2017-2024</div>
+                <div className="vchip-hint">التوافق مع سيارتك يتأكد في رسالة التأكيد</div>
+              </div>
+              <button type="button" className="chg" aria-label="تغيير السيارة: تويوتا كامري 2017-2024">
+                تغيير
+              </button>
+            </div>
+            <div className="card vpanel">
+              <div className="vpick">
+                <p className="vpick-title">اختر الجيل</p>
+                <div className="vbtn-grid" role="group" aria-label="نموذج أزرار الجيل">
+                  {["حتى 2011", "2011-2017", "2017-2024", "من 2024"].map((label) => (
+                    <button key={label} type="button" className="vbtn vbtn-num" aria-pressed={label === "2017-2024"}>
+                      <GenerationLabel label={label} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <SystemTiles systems={catalog.systems} selected="chassis" />
+          {/* في صفحة القطع يمتد الصف لحافتَي الشاشة بهامش الصفحة؛ هنا يبقى داخل عمود الدليل */}
+          <div style={{ "--gutter": "0px" } as CSSProperties}>
+            <CommonRow types={catalog.types} />
+          </div>
+
+          <fieldset className="choice-set kset-set" style={{ maxWidth: 380 }}>
+            <legend className="label">طقم المفاتيح</legend>
+            <div className="kset-grid">
+              {(["smart", "remote"] as const).map((type) => (
+                <div key={type} className="kset-cell">
+                  <label className="choice-opt kset-opt">
+                    <input type="radio" className="sr-only" name="sg-kset" value={type} defaultChecked={type === "smart"} />
+                    <span className="choice-face kset">
+                      <span className="kset-media">
+                        <KeySetArt type={type} />
+                        <span className="kset-cap" aria-hidden="true">
+                          صورة توضيحية
+                        </span>
+                      </span>
+                      <span className="kset-text">
+                        <span className="kset-name">{KEY_SET_NAMES[type]}</span>
+                        <span className="kset-also">{KEY_SET_ALSO[type]}</span>
+                        <span className="kset-line">{KEY_SET_LINE}</span>
+                        <span className="kset-price">{PRICE_AFTER_CONFIRM}</span>
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
       </Section>
 
       <Section title="مخطط السيارة" note="في صفحة القطع: نقطتا الكهرباء والمكيف فقط، والضغط على نقطة يفتح قطعها. الرسم زخرفي، والأزرار تحته هي عناصر التحكم.">

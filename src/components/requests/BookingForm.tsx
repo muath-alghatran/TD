@@ -9,14 +9,14 @@ import { Icon } from "@/components/ui/Icon";
 import { periodOpen, periodSlots } from "@/lib/calendar";
 import type { BookingRulesRow } from "@/lib/data/booking";
 import type { ServiceGroup } from "@/lib/data/services";
-import type { VehicleRow } from "@/lib/data/vehicles";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
 import { clock12, clockParts, periodLabel } from "@/lib/hours";
-import { useGaragedVehicles, useHydrated, useNow } from "@/lib/local-store";
+import { useNow } from "@/lib/local-store";
 import { parseDay, slotLabel } from "@/lib/request-format";
+import { requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
 import { RequestSent } from "./RequestSent";
-import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, resolveVehicle, type VehicleDraft } from "./VehicleField";
+import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 export interface BookingOffer {
   slug: string;
@@ -42,7 +42,7 @@ export function BookingForm({
   groups,
   priceLine,
   rules,
-  vehicles,
+  catalog,
   initialService,
   initialNotes = "",
   vehicleId,
@@ -53,7 +53,8 @@ export function BookingForm({
   /** «السعر بعد التأكيد» — النص الموحد من جدول الخدمات */
   priceLine: string;
   rules: BookingRulesRow;
-  vehicles: VehicleRow[];
+  /** قائمة منتقي السيارة الموحد */
+  catalog: VehicleCatalog;
   initialService?: string;
   /** العرَض كما اختاره العميل في /symptoms */
   initialNotes?: string;
@@ -61,9 +62,9 @@ export function BookingForm({
   offer?: BookingOffer;
 }) {
   const services = groups.flatMap((g) => g.services);
-  const hydrated = useHydrated();
   const nowMs = useNow();
-  const garage = useGaragedVehicles();
+  const choice = useVehicleChoice(catalog, { preferredId: vehicleId });
+  const { hydrated, chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   const [service, setService] = useState<string | null>(
@@ -72,14 +73,11 @@ export function BookingForm({
   const [day, setDay] = useState<string | null>(null);
   const [periodKey, setPeriodKey] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
-  const [draft, setDraft] = useState<VehicleDraft | null>(null);
   const [notes, setNotes] = useState(initialNotes.slice(0, NOTES_MAX));
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState<RequestRow | null>(null);
 
   const now = nowMs > 0 ? new Date(nowMs) : null;
-  const vehicleDraft = draft ?? (hydrated ? initialVehicleDraft(garage, vehicleId) : EMPTY_VEHICLE);
-  const chosen = resolveVehicle(vehicleDraft, garage, vehicles);
   const serviceRow = services.find((s) => s.slug === service) ?? null;
   const serviceLabel = offer ? offer.label : serviceRow?.name ?? null;
   const dayDate = day ? parseDay(day) : null;
@@ -99,12 +97,11 @@ export function BookingForm({
     setTried(true);
     if (!valid || !chosen || !day || !time || !serviceLabel) return;
     requireLogin(async (user) => {
-      const vehicle = rememberVehicle(vehicleDraft, chosen, vehicles, garage);
       const row = await createRequest({
         kind: offer ? "tasfiya" : "booking",
         customer_name: user.name,
         customer_phone: user.phone,
-        ...vehicle,
+        ...requestVehicle(choice.remember() ?? chosen),
         service_key: offer ? offer.slug : (service as string),
         service_label: serviceLabel,
         slot_date: day,
@@ -274,15 +271,7 @@ export function BookingForm({
             )}
 
             <div className="form-block">
-              {hydrated && (
-                <VehicleField
-                  vehicles={vehicles}
-                  garage={garage}
-                  draft={vehicleDraft}
-                  onChange={setDraft}
-                  notListedNote="اكتب سيارتك وحنا نتواصل معك"
-                />
-              )}
+              {hydrated && <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نتواصل معك" />}
               {tried && !chosen && (
                 <p className="form-error" role="alert">
                   اختر سيارتك أو اكتبها.

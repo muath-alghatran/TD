@@ -47,8 +47,10 @@ export interface RequestRow {
   vehicle_slug: string | null;
   /** «تويوتا كامري 2022» */
   vehicle_label: string;
+  /** من src/data/vehicle-generations.ts إن عُرف الجيل — غائب في الطلبات الأقدم */
+  vehicle_generation_id?: string | null;
 
-  /** slug الخدمة أو الباقة أو نوع القطعة أو العرض */
+  /** slug الخدمة، أو نوع القطعة، أو عرض التصفية، أو معرّف طقم المفاتيح */
   service_key: string;
   /** الاسم كما يظهر للعميل والمشرف */
   service_label: string;
@@ -98,7 +100,7 @@ export type NewRequest = Pick<
   | "notes"
   | "details"
 > &
-  Partial<Pick<RequestRow, "promise_days_min" | "promise_days_max">>;
+  Partial<Pick<RequestRow, "promise_days_min" | "promise_days_max" | "vehicle_generation_id">>;
 
 /** جدول users (عميل الموقع) */
 export interface DemoUser {

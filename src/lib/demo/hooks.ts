@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from "react";
 import { LOCAL_CHANGE_EVENT } from "@/lib/local-events";
 import { readRole, readUser } from "./auth";
-import { readPriceOverrides, resolvePrice } from "./prices";
+import { readPriceOverrides } from "./prices";
 import { filterRequests } from "./requests";
 import { DEMO_KEYS, readRaw, type DemoKey } from "./storage";
 import type { DemoRole, DemoUser, PriceOverrides, RequestRow } from "./types";
@@ -72,15 +72,6 @@ export function useMyRequests(): RequestRow[] {
 
 export function usePriceOverrides(): PriceOverrides {
   return useSyncExternalStore(subscribe, readPricesSnapshot, () => NO_OVERRIDES);
-}
-
-/**
- * السعر المعروض بالهللة: الأساسي من src/data/ على الخادم وأثناء الترطيب، ثم فوقه تعديل
- * اللوحة إن وُجد — بلا عدم تطابق.
- */
-export function usePrice(key: string, base: number | null): number | null {
-  const overrides = usePriceOverrides();
-  return resolvePrice(base, overrides, key);
 }
 
 export function useDemoRole(): DemoRole {
