@@ -222,6 +222,7 @@ for (const key of Object.keys(I)) I[key] = I[key].replace(/(\d)\.(\d)00\b/g, "$1
 /** شكل كل قطعة لها موضع مرسوم في المخطط */
 export const PART_ICONS: Readonly<Record<string, string>> = I;
 
+/** مفتاح غير معروف (ومنه أسماء خصائص الكائن مثل constructor) يرجع null */
 export function partIcon(glyph: string | null | undefined): string | null {
-  return glyph ? (PART_ICONS[glyph] ?? null) : null;
+  return glyph && Object.hasOwn(PART_ICONS, glyph) ? PART_ICONS[glyph] : null;
 }

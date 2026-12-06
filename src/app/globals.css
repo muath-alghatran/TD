@@ -9245,3 +9245,12 @@ a.copy-btn {
   border-radius: var(--r-cell);
 }
 /* v2-p2-stores:end */
+
+/* v2-p3-diagram:start — مخطط السيارة التفاعلي (برومت v2.0، القسم 5؛ المرجع docs/design/v2/vehicle-diagram.html) */
+/* v2-p3-diagram:end */
+
+/* v2-p4-symptoms:start — «وش تحس في سيارتك؟»: الأعراض ولمبات الطبلون (برومت v2.0، القسم 7) */
+/* v2-p4-symptoms:end */
+
+/* v2-p4-document:start — وثيقة الصيانة: الكشفية بقسميها، الصور، الضمان لكل بند، الطباعة A4 (برومت v2.0، القسم 8) */
+/* v2-p4-document:end */
