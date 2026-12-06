@@ -11,7 +11,9 @@ import {
   DOUBLE_TAP_HOME_MS,
   DOUBLE_TAP_MS,
   HOME_VIEW,
+  RESET_MS,
   ZOOM_MS,
+  ZOOM_STEP,
   clampView,
   doubleTapGoesHome,
   dragView,
@@ -272,6 +274,21 @@ export function createStageController(els: StageElements, hooks: StageHooks): St
     width = stage.clientWidth;
     place();
   };
+  /*
+   * أزرار التكبير يسمعها المحرّك مباشرة لا React: تعطيلها يكتبه المحرّك في DOM مع الكاميرا، و React
+   * يحجب ضغطة الزر الذي خاصيته disabled عنده ولو فُعّل في DOM، فزر التصغير (معطّل والرسم كامل) ما كان ليعمل.
+   */
+  const zoomBy = (f: number): void => {
+    const c = viewCenter(view);
+    zoomAt(f, c[0], c[1], true);
+  };
+  const onZoomIn = (): void => zoomBy(ZOOM_STEP);
+  const onZoomOut = (): void => zoomBy(1 / ZOOM_STEP);
+  const onReset = (): void => animateTo(HOME_VIEW, RESET_MS);
+  zoomIn.addEventListener("click", onZoomIn);
+  zoomOut.addEventListener("click", onZoomOut);
+  reset.addEventListener("click", onReset);
+
   const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
   if (observer) observer.observe(stage);
   else window.addEventListener("resize", onResize);
@@ -281,10 +298,7 @@ export function createStageController(els: StageElements, hooks: StageHooks): St
     sync,
     animateTo,
     jumpTo,
-    zoomBy: (f) => {
-      const c = viewCenter(view);
-      zoomAt(f, c[0], c[1], true);
-    },
+    zoomBy,
     destroy: () => {
       cancelAnimationFrame(raf);
       stage.removeEventListener("pointerdown", onDown);
@@ -292,6 +306,9 @@ export function createStageController(els: StageElements, hooks: StageHooks): St
       stage.removeEventListener("pointerup", onEnd);
       stage.removeEventListener("pointercancel", onEnd);
       stage.removeEventListener("wheel", onWheel);
+      zoomIn.removeEventListener("click", onZoomIn);
+      zoomOut.removeEventListener("click", onZoomOut);
+      reset.removeEventListener("click", onReset);
       if (observer) observer.disconnect();
       else window.removeEventListener("resize", onResize);
       stage.removeAttribute("data-zoomed");

@@ -80,6 +80,8 @@ test("القطع: البحث يفتح صفحة القطعة، وتغيير ال�
   const panel = page.locator(".sys-panel");
   await expect(panel.locator("details")).toHaveCount(0);
   await expect(panel.getByRole("link", { name: /كمبروسر مكيف/ })).toBeVisible();
+  // حقل السيارة يظهر بعد اكتمال تشغيل الصفحة ويزيح ما تحته، فيُنتظر قبل الضغط
+  await expect(page.locator(".parts-vehicle .vpanel")).toBeVisible();
   // ضغطة ثانية على البلاطة المفتوحة تقفلها
   await page.locator(".sys-tile", { hasText: "التكييف" }).click();
   await expect(page).toHaveURL(/\/parts$/);
@@ -125,7 +127,8 @@ test("بدون JavaScript: الأنظمة الأربعة بفئاتها وقطع
   await expect(page.locator(".sys-panel")).toHaveCount(4);
   await expect(page.locator(".sys-panel details:not([open])")).toHaveCount(0);
   expect(await page.locator('.sys-panel a[href^="/parts/"]').count()).toBe(80);
-  await expect(page.locator(".common-row a")).toHaveCount(10);
+  // الظاهر فقط: خادم التطوير يرسل معها نسخة المتصفح مخفية بانتظار JavaScript
+  await expect(page.locator(".common-row a:visible")).toHaveCount(10);
   await expect(page.locator('.sys-tile[href="#sys-chassis"]')).toBeVisible();
 
   await page.goto("/parts/front_arm");

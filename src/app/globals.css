@@ -8989,6 +8989,7 @@ a.copy-btn {
   --dg-glass: color-mix(in srgb, var(--a-300) 10%, transparent);
   --dg-body: rgb(255 255 255 / 0.035);
   --dg-tire: rgb(8 14 20 / 0.5);
+  --dg-shadow: rgb(4 9 14 / 0.42);
   /* ما يُكتب فوق --live داخل البلوك: غامق في الوضعين، لأن --live هنا أزرق فاتح أو كهرماني */
   --dg-on-live: #0f1822;
   padding: 18px 0 6px;

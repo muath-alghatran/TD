@@ -31,6 +31,8 @@ export function createTrayFollower(): TrayFollower {
   let timer = 0;
   return {
     centre(tray, key) {
+      // اختيار صريح يلغي قراءة وسط الشريط المؤجلة من تمرير سبقه بلحظة، فلا تغلب البطاقةُ الوسطى ضغطةَ العميل
+      window.clearTimeout(timer);
       if (!scrolls(tray)) return;
       const card = cards(tray).find((li) => li.dataset.part === key);
       if (!card) return;

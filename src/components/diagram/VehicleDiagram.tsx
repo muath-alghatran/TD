@@ -7,7 +7,7 @@ import { PartShape } from "@/components/parts/PartShape";
 import type { DiagramZoneId } from "@/data/part-types";
 import type { BodyType } from "@/lib/data/vehicles";
 import { diagramBody } from "@/lib/diagram/bodies";
-import { HOME_VIEW, RESET_MS, ZOOM_STEP, nearestPin, viewBoxAttr, viewToReveal, type Point, type View } from "@/lib/diagram/camera";
+import { HOME_VIEW, nearestPin, viewBoxAttr, viewToReveal, type Point, type View } from "@/lib/diagram/camera";
 import { VB } from "@/lib/diagram/model";
 import { renderCar } from "@/lib/diagram/render";
 import { partCount, zoneAnchor, zoneFromHash, zonesWithParts, type ZoneWithParts } from "@/lib/diagram/zone-parts";
@@ -451,17 +451,17 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
             <p className="dg-hint" aria-live="polite">
               {open ? HINT.zone : HINT.idle}
             </p>
-            {/* تعطيل الزرّين وظهور «الرسم كامل» يكتبها محرّك الرسم مع الكاميرا. القيم هنا حال الرسم كاملاً، وثابتة فلا يعيد React كتابتها */}
+            {/* تعطيل الزرّين وظهور «الرسم كامل» يكتبها محرّك الرسم مع الكاميرا، وهو من يسمع ضغطاتها. القيم هنا حال الرسم كاملاً، وثابتة فلا يعيد React كتابتها */}
             <div className="zoom" role="group" aria-label="تكبير الرسم">
-              <button ref={resetRef} type="button" className="zreset" hidden onClick={() => ctrlRef.current?.animateTo(HOME_VIEW, RESET_MS)}>
+              <button ref={resetRef} type="button" className="zreset" hidden>
                 الرسم كامل
               </button>
-              <button ref={zoomOutRef} type="button" className="zbtn" aria-label="صغّر الرسم" disabled onClick={() => ctrlRef.current?.zoomBy(1 / ZOOM_STEP)}>
+              <button ref={zoomOutRef} type="button" className="zbtn" aria-label="صغّر الرسم" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M6 12h12" />
                 </svg>
               </button>
-              <button ref={zoomInRef} type="button" className="zbtn" aria-label="كبّر الرسم" onClick={() => ctrlRef.current?.zoomBy(ZOOM_STEP)}>
+              <button ref={zoomInRef} type="button" className="zbtn" aria-label="كبّر الرسم">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M6 12h12M12 6v12" />
                 </svg>
