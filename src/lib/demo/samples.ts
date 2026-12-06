@@ -8,8 +8,8 @@ import { KEY_SET_FULFILLMENT, KEY_SET_NAMES, KEY_SET_UNKNOWN } from "@/data/key-
 import { applyPatch, buildRequest } from "./requests";
 import type { NewRequest, RequestRow, RequestStage } from "./types";
 
-/** مبلغ طلبات المثال المعتمدة بالهللة — للعرض التجريبي في اللوحة فقط */
-const SAMPLE_AMOUNT = 70000;
+/** مبلغ طلبات المثال المعتمدة بالهللة — للعرض التجريبي في اللوحة فقط، رقم مثال مدوّر لا يطابق أي سعر سابق */
+const SAMPLE_AMOUNT = 10000;
 
 const KEY_DETAILS = [{ label: "الاستلام", value: KEY_SET_FULFILLMENT }];
 

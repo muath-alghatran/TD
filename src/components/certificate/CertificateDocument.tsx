@@ -82,13 +82,15 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
   const { vehicle, warranty } = data;
   const hasReadings = data.readings.length > 0;
   const hasAlignment = data.alignment.length > 0;
+  // ما في الوثيقة من قيم الكشفية، لجملة «نموذج»: القراءات، أو الزوايا، أو الاثنتان، أو لا شيء
+  const sampleValues = hasReadings && hasAlignment ? "القراءات والزوايا" : hasReadings ? "القراءات" : hasAlignment ? "الزوايا" : null;
   return (
     <article className={`cert${data.sample ? " is-sample" : ""}`} aria-label={`وثيقة صيانة السيارة رقم ${data.number}`}>
       {data.sample && <div className="cert-watermark" aria-hidden="true" />}
 
       {data.sample && (
         <p className="cert-banner" role="note">
-          <b>نموذج.</b> القراءات والزوايا في هذه الوثيقة قيم مثال، والوثيقة الفعلية تصدر لسيارتك مع التسليم في المركز.
+          <b>نموذج.</b> {sampleValues ? `${sampleValues} في هذه الوثيقة قيم مثال، والوثيقة الفعلية` : "الوثيقة الفعلية"} تصدر لسيارتك مع التسليم في المركز.
         </p>
       )}
 
@@ -168,62 +170,62 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
         </section>
       )}
 
-      {(hasReadings || hasAlignment) && (
-        <section className="cert-sec" aria-labelledby="cert-kashfiya">
-          <h2 id="cert-kashfiya" className="cert-h">
-            الكشفية
-          </h2>
+      <section className="cert-sec" aria-labelledby="cert-kashfiya">
+        <h2 id="cert-kashfiya" className="cert-h">
+          الكشفية
+        </h2>
+        {/* الكشفية لشغل الكهرباء والميزان. طلب خارجهما (قطعة ميكانيكا عامة) قسمه يبقى ويقول ذلك */}
+        {!hasReadings && !hasAlignment && <p className="cert-note">ما في هذا الطلب قراءات: الكشفية تُكتب لشغل الكهرباء والميزان.</p>}
 
-          {hasReadings && (
-            <div className="cert-sub">
-              <h3 id="cert-electrical" className="cert-h3">
-                الكهرباء{data.sample && <Example>قيم مثال</Example>}
-              </h3>
-              <p className="cert-note">قراءات فحص الكهرباء بالأجهزة قبل الشغل وبعده.</p>
-              <div className="cert-table-wrap">
-                <table className="cert-table cert-readings" aria-labelledby="cert-electrical">
-                  <thead>
-                    <tr>
-                      <th scope="col">الفحص</th>
-                      <th scope="col">قبل</th>
-                      <th scope="col">بعد</th>
+        {hasReadings && (
+          <div className="cert-sub">
+            <h3 id="cert-electrical" className="cert-h3">
+              الكهرباء{data.sample && <Example>قيم مثال</Example>}
+            </h3>
+            <p className="cert-note">قراءات فحص الكهرباء بالأجهزة قبل الشغل وبعده.</p>
+            <div className="cert-table-wrap">
+              <table className="cert-table cert-readings" aria-labelledby="cert-electrical">
+                <thead>
+                  <tr>
+                    <th scope="col">الفحص</th>
+                    <th scope="col">قبل</th>
+                    <th scope="col">بعد</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.readings.map((r) => (
+                    <tr key={r.label}>
+                      <th scope="row">{r.label}</th>
+                      <td>
+                        <span className="cert-val">{r.before}</span>
+                      </td>
+                      <td>
+                        <span className="cert-val">{r.after}</span>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {data.readings.map((r) => (
-                      <tr key={r.label}>
-                        <th scope="row">{r.label}</th>
-                        <td>
-                          <span className="cert-val">{r.before}</span>
-                        </td>
-                        <td>
-                          <span className="cert-val">{r.after}</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
+          </div>
+        )}
 
-          {hasAlignment && (
-            <div className="cert-sub">
-              <h3 id="cert-alignment" className="cert-h3">
-                الميزان{data.sample && <Example>قيم مثال</Example>}
-              </h3>
-              <p className="cert-note">
-                زوايا كل عجلة بالدرجات قبل الضبط وبعده، مع المدى المسموح. القراءة خارج مداها مكتوب جنبها «خارج المدى».
-              </p>
-              <div className="cert-wheels" role="group" aria-labelledby="cert-alignment">
-                {data.alignment.map((wheel) => (
-                  <WheelTable key={wheel.wheel} wheel={wheel} />
-                ))}
-              </div>
+        {hasAlignment && (
+          <div className="cert-sub">
+            <h3 id="cert-alignment" className="cert-h3">
+              الميزان{data.sample && <Example>قيم مثال</Example>}
+            </h3>
+            <p className="cert-note">
+              زوايا كل عجلة بالدرجات قبل الضبط وبعده، مع المدى المسموح. القراءة خارج مداها مكتوب جنبها «خارج المدى».
+            </p>
+            <div className="cert-wheels" role="group" aria-labelledby="cert-alignment">
+              {data.alignment.map((wheel) => (
+                <WheelTable key={wheel.wheel} wheel={wheel} />
+              ))}
             </div>
-          )}
-        </section>
-      )}
+          </div>
+        )}
+      </section>
 
       <section className="cert-sec cert-keep" aria-labelledby="cert-photos">
         <h2 id="cert-photos" className="cert-h">

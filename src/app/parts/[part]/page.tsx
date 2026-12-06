@@ -46,9 +46,10 @@ export async function generateMetadata({ params }: PageProps<"/parts/[part]">): 
 
 /**
  * صفحة القطعة — الخطوة الثالثة في متجر القطع (برومت v2.0، القسم 5): عنوانها اسم القطعة ومعه
- * شكلها ومكانها في السيارة (رسم صغير بهيكل سيارة العميل والقطعة مضاءة فيه)، ثم «وكالة» و«درجة أولى»
- * جنب بعض وفي كل واحدة السعر والضمان والتوفر، ثم طريقة الاستلام وزر الإرسال. السعر والضمان فارغان
- * في الجداول الآن فيظهر نصاهما البديلان.
+ * شكلها ومكانها في السيارة (رسم صغير بهيكل سيارة العميل: القطعة المرسومة في المخطط مضاءة فيه
+ * بدبوسها، وما له «أقرب نقطة» فقط تضاء منطقته، وما لا منطقة له بلا بطاقة مكان)، ثم «وكالة» و«درجة
+ * أولى» جنب بعض وفي كل واحدة السعر والضمان والتوفر، ثم طريقة الاستلام وزر الإرسال. السعر والضمان
+ * فارغان في الجداول الآن فيظهر نصاهما البديلان.
  *
  * الروابط الأقدم بأرقام القطع (/parts/<رقم>) ليست قطعة منشورة، فتتحول إلى صفحة القطع.
  */
@@ -67,7 +68,10 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
   ]);
   const category = catalog.categories.find((c) => c.key === type.category_key);
   const system = catalog.systems.find((s) => s.key === type.system);
+  // موضعها المرسوم في المخطط، أو منطقة أقرب نقطة لما ليس له موضع مرسوم. وما لا منطقة له بلا بطاقة مكان
   const zone = zones.find((z) => z.id === type.zone_id);
+  const place = zone ?? zones.find((z) => z.id === type.near_zone_id);
+  const placeKey = zone ? type.key : null;
 
   const options: GradeOption[] = grades.map((g) => {
     const offer = offerFor(offers, type.key, g.key);
@@ -101,17 +105,17 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
               {type.synonyms.length > 0 && <p className="part-head-also">يعرفها السوق أيضاً: {type.synonyms.slice(0, 3).join("، ")}</p>}
             </div>
           </header>
-          <div className="card part-where">
-            {zone && (
-              <PartPlace zoneId={zone.id} partKey={type.key} catalog={vehicleCatalog}>
-                <PartLocation body={DEFAULT_BODY} zoneId={zone.id} partKey={type.key} />
+          {place && (
+            <div className="card part-where">
+              <PartPlace zoneId={place.id} partKey={placeKey} catalog={vehicleCatalog}>
+                <PartLocation body={DEFAULT_BODY} zoneId={place.id} partKey={placeKey} />
               </PartPlace>
-            )}
-            <dl className="part-where-text">
-              <dt>مكانها في السيارة</dt>
-              <dd>{zone ? zone.name : (system?.name ?? "يتحدد حسب سيارتك")}</dd>
-            </dl>
-          </div>
+              <dl className="part-where-text">
+                <dt>مكانها في السيارة</dt>
+                <dd>{place.name}</dd>
+              </dl>
+            </div>
+          )}
           <PartOrder part={{ key: type.key, name: type.name }} options={options} catalog={vehicleCatalog} />
         </div>
       </main>

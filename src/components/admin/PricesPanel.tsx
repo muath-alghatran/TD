@@ -21,7 +21,7 @@ function PriceRow({ id, label, priceKey, base }: { id: string; label: string; pr
       <div className="price-row-name">
         <label htmlFor={id}>{label}</label>
         <span className="hint" style={{ marginTop: 0 }}>
-          الأساسي: {base !== null ? <span className="t-data">{formatSar(base)} ر.س</span> : "بعد الفحص"}
+          الأساسي: {base !== null ? <span className="t-data">{formatSar(base)} ر.س</span> : "بعد التأكيد"}
           {current !== undefined && (
             <>
               {"، "}المعروض الحين: <b className="t-data">{formatSar(current)} ر.س</b>

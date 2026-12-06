@@ -3515,7 +3515,7 @@ html[data-motion="ok"] .journey-replay {
   line-height: 20px;
   color: var(--muted);
 }
-/* السعر: شارة «السعر بعد الفحص»، أو الرقم ومعه «سعر شامل ثابت» حين يتحدد */
+/* السعر: شارة «السعر بعد التأكيد»، أو الرقم ومعه «سعر شامل ثابت» حين يتحدد */
 .pkg-price {
   display: flex;
   flex-wrap: wrap;
@@ -9177,7 +9177,9 @@ a.copy-btn {
   stroke-width: 1px;
 }
 .dg .shadow {
-  fill: rgb(4 9 14 / 0.42);
+  fill: var(--dg-shadow);
+  /* اسم الصنف من مولّد الرسم، ويطابق أداة Tailwind «shadow»: ظلها لا معنى له على شكل SVG */
+  box-shadow: none;
 }
 .dg .g-body,
 .dg .g-out,

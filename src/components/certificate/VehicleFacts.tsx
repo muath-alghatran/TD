@@ -15,8 +15,9 @@ export function Num({ children }: { children: string }) {
 }
 
 /**
- * بيانات السيارة في الوثيقة وصفحة التحقق: الماركة والموديل والجيل والسنة بما هو موجود منها،
- * ورقم الهيكل إن سُجّل وإلا «غير مسجّل». السيارة المكتوبة كتابة حرة تُعرض كما كتبها العميل.
+ * بيانات السيارة في الوثيقة وصفحة التحقق: الماركة والموديل والجيل بما هو موجود منها، والسنة ورقم
+ * الهيكل إن سُجّلا وإلا «غير مسجّلة» و«غير مسجّل» (منتقي السيارة يكتفي بالجيل ولا يسأل السنة).
+ * السيارة المكتوبة كتابة حرة تُعرض كما كتبها العميل، وسنتها تظهر حين تُعرف فقط.
  */
 export function VehicleFacts({ vehicle }: { vehicle: CertificateData["vehicle"] }) {
   const hasGeneration = Boolean(vehicle.generationLabel || vehicle.generationCode);
@@ -49,12 +50,10 @@ export function VehicleFacts({ vehicle }: { vehicle: CertificateData["vehicle"] 
           </dd>
         </div>
       )}
-      {vehicle.year !== null && (
+      {(vehicle.year !== null || Boolean(vehicle.make)) && (
         <div>
           <dt>السنة</dt>
-          <dd>
-            <Num>{String(vehicle.year)}</Num>
-          </dd>
+          <dd>{vehicle.year !== null ? <Num>{String(vehicle.year)}</Num> : <span className="cert-absent">غير مسجّلة</span>}</dd>
         </div>
       )}
       <div className="cert-grid-vin">

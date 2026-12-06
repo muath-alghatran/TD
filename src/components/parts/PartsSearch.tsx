@@ -1,25 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { OUT_OF_SCOPE_MESSAGE, type PartTypeRow } from "@/lib/data/parts";
+import { OUT_OF_SCOPE_MESSAGE, type PartCategoryRow, type PartSystemRow, type PartTypeRow } from "@/lib/data/parts";
 import { logDemandGap } from "@/lib/demand-gap";
 import { createSearchGapTracker } from "@/lib/part-search-gap";
-import { buildScopeIndex, searchInScope } from "@/lib/parts-scope";
+import { buildScopeIndex, matchSections, searchInScope, sectionHref } from "@/lib/parts-scope";
 import { buildPartNotFoundMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { partHref } from "./PartsCatalog";
 
 /**
  * البحث الواحد في صفحة القطع، بأسماء السوق: أفضل تطابق والقريب منه، ورسالة خارج النطاق،
- * و«ما لقيتها؟ اسألنا» — والبحث الفاشل يُسجَّل. اختيار نتيجة يفتح صفحة القطعة.
+ * و«ما لقيتها؟ اسألنا» — والبحث الفاشل يُسجَّل. اختيار نتيجة يفتح صفحة القطعة، واسم نظام أو فئة
+ * («عضلات»، «فرامل») يعطي قسمه أول النتائج ويفتحه في الصفحة.
  */
 export function PartsSearch({
+  systems,
+  categories,
   types,
   outOfScopeTerms,
   vehicleLabel,
   initialQuery,
 }: {
+  systems: PartSystemRow[];
+  categories: PartCategoryRow[];
   types: PartTypeRow[];
   outOfScopeTerms: string[];
   vehicleLabel: string | null;
@@ -30,6 +36,7 @@ export function PartsSearch({
   const index = useMemo(() => buildScopeIndex(types), [types]);
   const [query, setQuery] = useState(initialQuery.slice(0, 80));
   const result = query.trim() ? searchInScope(query, index, outOfScopeTerms) : null;
+  const sections = result && !result.outOfScope ? matchSections(query, systems, categories) : [];
   const tracker = useRef<ReturnType<typeof createSearchGapTracker> | null>(null);
 
   useEffect(() => {
@@ -40,7 +47,8 @@ export function PartsSearch({
     return () => tracker.current?.leave();
   }, []);
 
-  const matches = result ? [...(result.best ? [result.best] : []), ...result.near] : [];
+  // مع اسم قسم لا تُعرض القطع القريبة بالتشابه وحده: القسم هو الجواب
+  const matches = result && (result.best || sections.length === 0) ? [...(result.best ? [result.best] : []), ...result.near] : [];
 
   function pick(key: string) {
     tracker.current?.pick();
@@ -67,7 +75,8 @@ export function PartsSearch({
             const next = e.target.value;
             setQuery(next);
             const r = next.trim() ? searchInScope(next, index, outOfScopeTerms) : null;
-            tracker.current?.input(next, Boolean(r?.failed));
+            const named = r && !r.outOfScope ? matchSections(next, systems, categories).length > 0 : false;
+            tracker.current?.input(next, Boolean(r?.failed) && !named);
           }}
           onBlur={() => tracker.current?.leave()}
         />
@@ -80,8 +89,29 @@ export function PartsSearch({
             <span>{OUT_OF_SCOPE_MESSAGE}</span>
           </div>
         )}
-        {result && !result.outOfScope && matches.length > 0 && (
+        {result && !result.outOfScope && matches.length + sections.length > 0 && (
           <ul className="search-results" aria-label="نتائج البحث">
+            {sections.map((hit) => (
+              <li key={`${hit.system}-${hit.category ?? ""}`}>
+                <Link
+                  className="search-hit"
+                  href={sectionHref(hit)}
+                  scroll={false}
+                  onClick={() => {
+                    tracker.current?.pick();
+                    // القسم المفتوح أصلاً لا يتغير رابطه، فيدخل الشاشة من هنا
+                    document.getElementById(`sys-${hit.system}-title`)?.scrollIntoView({ block: "nearest" });
+                  }}
+                >
+                  <span>
+                    <span className="search-hit-name">{hit.name}</span>
+                    {hit.within && <span className="search-hit-also"> في {hit.within}</span>}
+                  </span>
+                  <span className="tag">قسم</span>
+                  <Icon name="chevronDown" size={16} />
+                </Link>
+              </li>
+            ))}
             {matches.map((m, i) => (
               <li key={m.type.key}>
                 <button type="button" className="search-hit" onClick={() => pick(m.type.key)}>
@@ -96,7 +126,7 @@ export function PartsSearch({
             ))}
           </ul>
         )}
-        {result && !result.outOfScope && matches.length === 0 && (
+        {result && !result.outOfScope && matches.length + sections.length === 0 && (
           <div className="scope-note" role="status">
             <Icon name="search" size={18} />
             <span>

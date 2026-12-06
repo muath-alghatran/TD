@@ -241,7 +241,7 @@ export default async function StyleguidePage() {
             <span className="live-dot" aria-hidden="true" />
             تم التسليم
           </span>
-          <span className="tag tag-accent">السعر بعد الفحص</span>
+          <span className="tag tag-accent">{PRICE_AFTER_CONFIRM}</span>
           <span className="tag tag-outline">
             <Icon name="badgeCheck" size={13} />
             بإدارة سعودية

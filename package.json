@@ -12,6 +12,7 @@
     "catalog:parts": "tsx scripts/build-parts-data.ts",
     "catalog:honda": "tsx scripts/build-honda-inventory.ts",
     "certificate:sample": "node scripts/build-certificate-pdf.mjs",
+    "share:image": "node scripts/build-share-image.mjs",
     "postinstall": "prisma generate",
     "test:e2e": "playwright test"
   },

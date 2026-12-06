@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getPartsCatalog } from "@/lib/data";
-import { buildScopeIndex, isOutOfScope, searchInScope } from "./parts-scope";
+import { buildScopeIndex, isOutOfScope, matchSections, searchInScope, sectionHref } from "./parts-scope";
 
 const catalog = await getPartsCatalog();
 const index = buildScopeIndex(catalog.types);
 const TERMS = catalog.outOfScopeTerms;
 const best = (q: string) => searchInScope(q, index, TERMS).best?.type.key;
+const sections = (q: string) => matchSections(q, catalog.systems, catalog.categories).map(sectionHref);
 
 describe("قطع المتجر — البحث ورسالة خارج النطاق", () => {
   it("يجد قطع الكهرباء والمكيف بأسمائها ومرادفاتها وأخطائها الإملائية", () => {
@@ -52,5 +53,44 @@ describe("قطع المتجر — البحث ورسالة خارج النطاق"
     const r = searchInScope("زرزر", index, TERMS);
     expect(r.failed).toBe(true);
     expect(r.outOfScope).toBe(false);
+  });
+});
+
+describe("قطع المتجر — البحث باسم القسم", () => {
+  it("اسم النظام يفتح النظام: «عضلات» و«ميزان» و«الكهرباء» و«تكييف» و«ميكانيكا»", () => {
+    expect(sections("عضلات")).toEqual(["/parts?system=chassis"]);
+    expect(sections("ميزان")).toEqual(["/parts?system=chassis"]);
+    expect(sections("الميزان وعضلات السيارة")).toEqual(["/parts?system=chassis"]);
+    expect(sections("عضلات السيارة")).toEqual(["/parts?system=chassis"]);
+    expect(sections("الكهرباء")).toEqual(["/parts?system=electrical"]);
+    expect(sections("تكييف")).toEqual(["/parts?system=ac"]);
+    expect(sections("ميكانيكا")).toEqual(["/parts?system=mechanics"]);
+  });
+
+  it("اسم الفئة يفتح نظامها وهي مفتوحة: «فرامل» و«دركسون» و«أنوار» و«مكيف» و«عادم»", () => {
+    expect(sections("فرامل")).toEqual(["/parts?system=mechanics&cat=brakes"]);
+    expect(sections("الدركسون")).toEqual(["/parts?system=chassis&cat=steering"]);
+    expect(sections("أنوار")).toEqual(["/parts?system=electrical&cat=lights"]);
+    expect(sections("مكيف")).toEqual(["/parts?system=ac&cat=ac"]);
+    expect(sections("عادم")).toEqual(["/parts?system=mechanics&cat=fuel"]);
+    expect(sections("تبريد")).toEqual(["/parts?system=mechanics&cat=cooling"]);
+  });
+
+  it("أثناء الكتابة تكفي بداية الكلمة من 3 حروف، ودونها لا", () => {
+    expect(sections("عضل")).toEqual(["/parts?system=chassis"]);
+    expect(sections("فرا")).toEqual(["/parts?system=mechanics&cat=brakes"]);
+    expect(sections("عض")).toEqual([]);
+  });
+
+  it("اسم قطعة أو كلمة عامة ليست اسم قسم: «قماش فرامل» و«فلتر مكيف» و«السيارة» و«بطارية»", () => {
+    for (const q of ["قماش فرامل", "فلتر مكيف", "كرسي مكينة", "السيارة", "سيا", "العامة", "بطارية", "دينمو", ""]) {
+      expect(sections(q), q).toEqual([]);
+    }
+  });
+
+  it("الفئات غير المنشورة ليست أقساماً: «كفرات» و«البدي» و«كلتش»", () => {
+    for (const q of ["كفرات", "جنوط", "البدي", "صدامات", "كلتش", "مرايات", "زجاج"]) {
+      expect(sections(q), q).toEqual([]);
+    }
   });
 });

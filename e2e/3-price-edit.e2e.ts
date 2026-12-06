@@ -5,7 +5,7 @@ test("تعديل سعر عرض تصفية من اللوحة يظهر في صفح
   const shop = await context.newPage();
   await shop.goto("/packages/accord-2013-2017");
   const price = shop.locator(".grade-price");
-  await expect(price).toContainText("السعر بعد الفحص");
+  await expect(price).toContainText("السعر بعد التأكيد");
 
   const admin = await context.newPage();
   await admin.goto("/admin");
@@ -23,7 +23,7 @@ test("تعديل سعر عرض تصفية من اللوحة يظهر في صفح
   await expect(shop.locator(".grade-price")).toContainText("650 ر.س");
 
   await row.getByRole("button", { name: "رجوع للأساسي" }).click();
-  await expect(shop.locator(".grade-price")).toContainText("السعر بعد الفحص");
+  await expect(shop.locator(".grade-price")).toContainText("السعر بعد التأكيد");
 
   // متجر المفاتيح: «السعر بعد التأكيد» في كل بطاقة، ولا مبلغ
   await shop.goto("/keys");

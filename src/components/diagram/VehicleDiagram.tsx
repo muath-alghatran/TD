@@ -363,6 +363,10 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     if (!want) return;
     if (want === "heading") {
       headingRef.current?.focus({ preventScroll: true });
+      // على الجوال قائمة النقاط أطول من الشاشة، فمن ضغط نقطة في آخرها يكون الرسم فوق الشاشة ولا يرى
+      // التكبير. الرسم يدخل الشاشة بأقرب تمرير، وإذا كان ظاهراً كله لا يتحرك شيء.
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      stageRef.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: calm ? "auto" : "smooth" });
       return;
     }
     const tabs = Array.from(rootRef.current?.querySelectorAll<HTMLElement>("button.zone-tab") ?? []).filter((el) => !el.hidden);

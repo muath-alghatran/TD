@@ -162,7 +162,8 @@ export function BookingForm({
           <div className="card pkg-booking">
             <span className="pkg-booking-name">{offer.label}</span>
             <span className="pkg-booking-sub">
-              {offer.gradeName ? `الجودة: ${offer.gradeName}. ` : ""}السعر بعد الفحص، ونأكده معك قبل أي شغل.
+              {offer.gradeName ? `الجودة: ${offer.gradeName}. ` : ""}
+              {priceLine}: نفحص السيارة أول، ونأكده معك قبل أي شغل.
             </span>
           </div>
         )}

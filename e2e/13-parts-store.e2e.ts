@@ -117,6 +117,27 @@ test("القطع: البحث يفتح صفحة القطعة، وتغيير ال�
   // رابط بقطعة غير منشورة يرجع لصفحة القطع
   await page.goto("/parts/no-such-part");
   await expect(page).toHaveURL(/\/parts$/);
+
+  // اسم القسم في البحث يفتح قسمه: النظام باسمه، والفئة مفتوحة داخل نظامها والتركيز عليها
+  const search = page.getByRole("searchbox");
+  await search.fill("عضلات");
+  const hits = page.locator(".search-results .search-hit");
+  await expect(hits).toHaveCount(1);
+  await expect(hits.first()).toContainText("الميزان وعضلات السيارة");
+  await expect(page.locator(".parts-search .scope-note")).toHaveCount(0);
+  await hits.first().click();
+  await expect(page).toHaveURL(/\/parts\?system=chassis$/);
+  await expect(page.locator("#sys-chassis-title")).toBeFocused();
+
+  await search.fill("فرامل");
+  await expect(hits.first()).toContainText("الفرامل");
+  await expect(hits.first()).toContainText("في الميكانيكا العامة");
+  await expect(hits.nth(1)).toContainText("قماش أمامي");
+  await hits.first().click();
+  await expect(page).toHaveURL(/\/parts\?system=mechanics&cat=brakes$/);
+  await expect(page.locator(".sys-panel details[open]")).toHaveCount(1);
+  await expect(page.locator("#pcat-brakes > summary")).toBeFocused();
+  await expect(page.locator("#pcat-brakes").getByRole("link", { name: /قماش أمامي/ })).toBeInViewport();
   await context.close();
 });
 

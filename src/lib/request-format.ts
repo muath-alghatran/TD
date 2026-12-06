@@ -39,7 +39,7 @@ export function requestWhen(r: Pick<RequestRow, "stage" | "approved_date" | "app
   return requested ? `الموعد المطلوب: ${requested}` : "";
 }
 
-/** «700 ر.س، عربون» أو null قبل الاعتماد */
+/** «100 ر.س، عربون» أو null قبل الاعتماد */
 export function amountLabel(r: Pick<RequestRow, "amount" | "payment_type">): string | null {
   if (r.amount === null) return null;
   const type = r.payment_type ? `، ${PAYMENT_TYPE_NAME[r.payment_type]}` : "";

@@ -19,7 +19,8 @@ export function PartPlace({
   children,
 }: {
   zoneId: DiagramZoneId;
-  partKey: string;
+  /** null لقطعة بلا موضع مرسوم: الرسم يضيء منطقة النقطة كلها */
+  partKey: string | null;
   catalog: VehicleCatalog;
   /** الرسم بالهيكل الافتراضي كما خرج من الخادم */
   children: ReactNode;

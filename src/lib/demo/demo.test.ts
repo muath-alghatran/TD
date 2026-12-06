@@ -147,7 +147,7 @@ describe("الطلبات", () => {
     const samples = sampleRequests();
     expect(new Set(samples.map((r) => r.kind)).size).toBe(5);
     expect(new Set(samples.map((r) => r.stage)).size).toBeGreaterThanOrEqual(4);
-    expect(samples.every((r) => r.amount === null || r.amount === 70000)).toBe(true);
+    expect(samples.every((r) => r.amount === null || r.amount === 10000)).toBe(true);
     // طلبات المفاتيح بكلمة «طقم مفاتيح»، والاستلام برمجة في المركز
     const keys = samples.filter((r) => r.kind === "keys");
     expect(keys).toHaveLength(3);

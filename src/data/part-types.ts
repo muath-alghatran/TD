@@ -32,6 +32,8 @@ export interface PartTypeRow {
   common: boolean;
   /** نقطته في مخطط السيارة، أو null لما ليس له موضع مرسوم */
   zone_id: DiagramZoneId | null;
+  /** أقرب نقطة لما ليس له موضع مرسوم: صفحته تعرض منطقة النقطة كلها في «مكانها في السيارة». null لما له zone_id ولما لا منطقة واضحة له */
+  near_zone_id: DiagramZoneId | null;
   /** شكله: مفتاح في src/lib/part-icons.ts، أو null فيظهر شكل نظامه */
   glyph: string | null;
   /** صورته الحقيقية — تُرفع من لوحة التحكم */
@@ -114,6 +116,20 @@ const ZONE_OF: Readonly<Record<string, DiagramZoneId>> = {
   fuel_pump: "z10", fuel_filter: "z10", catalytic: "z10", exhaust: "z10",
 };
 
+/**
+ * قطع منشورة بلا موضع مرسوم في المخطط لكن منطقتها واضحة: صفحة القطعة تضيء منطقة النقطة كلها بدل
+ * موضع بعينه. لا تدخل قائمة قطع النقطة في المخطط (diagram-zones.ts)، فالمخطط يعرض ما له شكل وموضع.
+ * الباقي بلا منطقة بين العشر (زيوت وفلاتر المكينة، حساسات متفرقة، ما داخل المقصورة والأبواب، الهوب)
+ * يبقى null حتى يقرره المالك.
+ */
+const NEAR_ZONE: Readonly<Record<string, DiagramZoneId>> = {
+  plug_wires: "z1", fan_switch: "z1",
+  headlamp_bracket: "z2", fog_cover: "z2",
+  ac_hose: "z4", ac_fan: "z4", ac_misc: "z4", freon: "z4",
+  radiator_hose: "z5", thermostat: "z5", thermo_housing: "z5", idler_pulley: "z5", crank_pulley: "z5",
+  arm_bushing: "z7", stab_bushing: "z7", tie_rod_end: "z7",
+};
+
 function scopeNote(key: string, category: PartCategoryKey): PartScopeNote | null {
   if (BORDERLINE_PART_KEYS.includes(key)) return "borderline";
   if (INSIDE_ENGINE.includes(key)) return "inside_engine";
@@ -142,6 +158,7 @@ function buildPartTypes(): PartTypeRow[] {
         synonyms: site?.synonyms ?? s.synonyms,
         common: !note && commonAt >= 0,
         zone_id: note ? null : (ZONE_OF[s.key] ?? null),
+        near_zone_id: note || s.key in ZONE_OF ? null : (NEAR_ZONE[s.key] ?? null),
         glyph: !note && s.key in ZONE_OF ? s.key : null,
         image_url: null,
         published: note === null,

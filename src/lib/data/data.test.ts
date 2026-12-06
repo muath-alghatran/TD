@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOOKING_RULES } from "@/data/booking";
 import { DASH_LIGHTS } from "@/data/dash-lights";
+import { DIAGRAM_ZONE_ROWS } from "@/data/diagram-zones";
 import { FAQ } from "@/data/faq";
 import { GRADES } from "@/data/grades";
 import { KEY_SETS, KEY_SET_ALSO, KEY_SET_FULFILLMENT, KEY_SET_LINE, KEY_SET_NAMES, KEY_SET_UNKNOWN } from "@/data/key-sets";
@@ -171,6 +172,17 @@ describe("src/data — شكل الجداول", () => {
     expect(placed.every((t) => t.glyph === t.key && t.published)).toBe(true);
     expect(PART_TYPES.filter((t) => t.zone_id === null).every((t) => t.glyph === null)).toBe(true);
     expect(new Set(placed.map((t) => t.zone_id)).size).toBe(10);
+  });
+
+  it("أقرب نقطة: لقطع منشورة بلا موضع مرسوم فقط، ولا تجتمع مع نقطة القطعة", () => {
+    const near = PART_TYPES.filter((t) => t.near_zone_id !== null);
+    expect(near).toHaveLength(16);
+    expect(near.every((t) => t.published && t.zone_id === null && t.glyph === null)).toBe(true);
+    const zones = new Set(DIAGRAM_ZONE_ROWS.map((z) => z.id));
+    expect(near.every((t) => t.near_zone_id !== null && zones.has(t.near_zone_id))).toBe(true);
+    // المنطقة من نظام القطعة نفسه: لا قطعة كهرباء تضيء منطقة ميكانيكا
+    const layerOf = new Map(DIAGRAM_ZONE_ROWS.map((z) => [z.id, z.layer]));
+    for (const t of near) expect(layerOf.get(t.near_zone_id!), t.key).toBe(t.system);
   });
 
   it("عروض القطع: كل قطعة منشورة بالجودتين، والسعر والضمان فارغان", () => {

@@ -90,18 +90,20 @@ function PartRows({ types }: { types: PartTypeRow[] }) {
 
 /**
  * نظام مفتوح: فئاته ثم قطعها. النظام بفئة واحدة يعرض قطعها مباشرة، وغيره فئاته قابلة للطي
- * والأولى مفتوحة (allOpen للعرض الثابت: كلها مفتوحة).
+ * والأولى مفتوحة، أو الفئة التي يسميها الرابط (openCategory). allOpen للعرض الثابت: كلها مفتوحة.
  */
 export function SystemPanel({
   system,
   categories,
   types,
   allOpen = false,
+  openCategory = null,
 }: {
   system: PartSystemRow;
   categories: PartCategoryRow[];
   types: PartTypeRow[];
   allOpen?: boolean;
+  openCategory?: string | null;
 }) {
   const own = categoriesOfSystem(categories, system.key);
   return (
@@ -118,7 +120,7 @@ export function SystemPanel({
           {own.map((c, i) => {
             const list = typesOfCategory(types, c.key);
             return (
-              <details key={c.key} className="pcat" open={allOpen || i === 0}>
+              <details key={c.key} id={`pcat-${c.key}`} className="pcat" open={allOpen || (openCategory ? c.key === openCategory : i === 0)}>
                 <summary>
                   <span className="pcat-name">{c.name}</span>
                   <span className="pcat-count">{typesWord(list.length)}</span>

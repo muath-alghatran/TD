@@ -14,8 +14,8 @@ import { PartsSearch } from "./PartsSearch";
  * متجر القطع (/parts) بخطواته (برومت v2.0، القسم 5): سيارتك شريحة أعلى الصفحة من كراجي وتغييرها
  * يفتح منتقي السيارة الموحد، ثم القطعة: بحث واحد، وتحته الأنظمة الأربعة (كل نظام يفتح فئاته ثم
  * قطعه)، وصف «القطع الشائعة»، ومخطط السيارة بهيكل سيارة العميل طريقاً ثانياً لنفس القطع. كل قطعة
- * تفتح صفحتها (/parts/[part]) وفيها الخطوة الثالثة. النظام المفتوح في الرابط (‎?system=‎)، ونقطة
- * المخطط المفتوحة في جزئه بعد # (يكتبه المخطط نفسه).
+ * تفتح صفحتها (/parts/[part]) وفيها الخطوة الثالثة. النظام المفتوح في الرابط (‎?system=‎، ومعه
+ * ‎&cat=‎ لفئة يفتحها البحث باسم القسم)، ونقطة المخطط المفتوحة في جزئه بعد # (يكتبه المخطط نفسه).
  */
 export function PartsStore({
   catalog,
@@ -39,20 +39,29 @@ export function PartsStore({
   }, [legacyPart, legacyKnown, router]);
 
   const system = catalog.systems.find((s) => s.key === params.get("system")) ?? null;
+  const category = system ? (catalog.categories.find((c) => c.system === system.key && c.key === params.get("cat")) ?? null) : null;
 
-  // بعد فتح نظام يظهر قسمه وينتقل التركيز لعنوانه (لا عند أول تحميل)
+  // بعد فتح نظام يظهر قسمه وينتقل التركيز لعنوانه، أو لفئته إن سمّاها الرابط (لا عند أول تحميل)
   const mounted = useRef(false);
   const systemKey = system?.key ?? null;
+  const categoryKey = category?.key ?? null;
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
     if (!systemKey) return;
+    const summary = categoryKey ? document.querySelector<HTMLElement>(`#pcat-${categoryKey} > summary`) : null;
+    if (summary) {
+      // الفئة المسماة تصعد لأعلى الشاشة لتظهر قطعها تحت اسمها
+      summary.focus({ preventScroll: true });
+      summary.parentElement?.scrollIntoView({ block: "start" });
+      return;
+    }
     const title = document.getElementById(`sys-${systemKey}-title`);
     title?.focus({ preventScroll: true });
     title?.scrollIntoView({ block: "nearest" });
-  }, [systemKey]);
+  }, [systemKey, categoryKey]);
 
   const listed = chosen?.vehicle_slug ? vehicleCatalog.vehicles.some((v) => v.slug === chosen.vehicle_slug && v.enabled) : false;
 
@@ -71,14 +80,23 @@ export function PartsStore({
         )}
       </section>
 
-      <PartsSearch types={catalog.types} outOfScopeTerms={catalog.outOfScopeTerms} vehicleLabel={chosen?.vehicle_label ?? null} initialQuery={params.get("q") ?? ""} />
+      <PartsSearch
+        systems={catalog.systems}
+        categories={catalog.categories}
+        types={catalog.types}
+        outOfScopeTerms={catalog.outOfScopeTerms}
+        vehicleLabel={chosen?.vehicle_label ?? null}
+        initialQuery={params.get("q") ?? ""}
+      />
 
       <section className="parts-sec" aria-labelledby="systems-title">
         <h2 id="systems-title" className="sec-title">
           اختر النظام
         </h2>
         <SystemTiles systems={catalog.systems} selected={system?.key ?? null} />
-        {system && <SystemPanel key={system.key} system={system} categories={catalog.categories} types={catalog.types} />}
+        {system && (
+          <SystemPanel key={system.key} system={system} categories={catalog.categories} types={catalog.types} openCategory={categoryKey} />
+        )}
       </section>
 
       <CommonRow types={catalog.types} />

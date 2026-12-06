@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { allTasfiyaSlugs } from "@/lib/data";
+import { allTasfiyaSlugs, getPartsCatalog } from "@/lib/data";
+import { SITE_URL } from "@/lib/data/documents";
 
-// TODO(نطاق حقيقي): اضبط NEXT_PUBLIC_SITE_URL في بيئة الإنتاج قبل النشر.
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** نفس نطاق روابط التحقق والمشاركة: NEXT_PUBLIC_SITE_URL حين يُربط نطاق حقيقي، وإلا رابط الإنتاج الحالي */
+const BASE_URL = SITE_URL;
 
 /** الصفحات العامة فقط — «طلباتي» و«كراجي» خاصة بمتصفح كل عميل فلا تُفهرس */
 const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
@@ -16,7 +17,7 @@ const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/support", priority: 0.6, changeFrequency: "monthly" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = PUBLIC_PAGES.map((page) => ({
     url: `${BASE_URL}${page.path}`,
     changeFrequency: page.changeFrequency,
@@ -29,6 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // صفحات قطع كامري التجريبية سُحبت في المرحلة 5 — /parts/<رقم> تتحول إلى /parts
-  return [...pages, ...packageUrls];
+  // صفحة لكل قطعة منشورة في المتجر (/parts/<المفتاح>)؛ غير المنشورة تتحول إلى /parts فلا تُدرج
+  const { types } = await getPartsCatalog();
+  const partUrls: MetadataRoute.Sitemap = types.map((type) => ({
+    url: `${BASE_URL}/parts/${type.key}`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...pages, ...packageUrls, ...partUrls];
 }
