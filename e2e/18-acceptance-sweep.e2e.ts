@@ -1,0 +1,106 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * شرط القبول في برومت v2.0 (القسم 10): واجهة الزائر خالية من نوع المنشأة، ومن المصطلح القديم
+ * لعضلات السيارة، ومن «مجانية» للسطحة، ومن أي سعر ظاهر. الاختبار يمر على كل الصفحات العامة
+ * مرتين — بعد الترطيب، وبدون JavaScript (ما يرسله الخادم) — ويقرأ كل نص في الصفحة: الظاهر
+ * والمطوي وأسماء الأزرار والصور والعنوان والوصف.
+ *
+ * خارج المرور: لوحة التحكم التجريبية (/admin) لأن فيها حقل المبلغ الذي يكتبه المشرف، وصفحات
+ * طلب العميل بعد اعتماده لأن فيها مبلغ طلبه هو. الدليل الحي (/styleguide) داخلي وغير مفهرس.
+ */
+const PUBLIC_PAGES = [
+  "/",
+  "/parts",
+  "/parts?system=electrical",
+  "/parts?system=ac",
+  "/parts?system=chassis",
+  "/parts?system=mechanics",
+  "/parts?zone=z1",
+  "/parts?zone=z7",
+  "/parts/alternator",
+  "/parts/front_arm",
+  "/parts/ac_compressor",
+  "/parts/brake_disc",
+  "/keys",
+  "/booking",
+  "/booking?service=alignment",
+  "/symptoms",
+  "/tow",
+  "/garage",
+  "/orders",
+  "/login",
+  "/about",
+  "/support",
+  "/packages/landcruiser-2008-2015",
+  "/packages/accord-2013-2017",
+  "/packages/lexus-lx-2016-2019",
+  "/packages/patrol-2010-2024",
+  "/certificate/sample",
+  "/verify/sample",
+  "/privacy",
+  "/returns",
+  "/warranty",
+];
+
+const BANNED: { pattern: RegExp; why: string }[] = [
+  { pattern: /مؤسسة/, why: "نوع المنشأة لا يُكتب" },
+  { pattern: /عفش/, why: "المصطلح القديم لعضلات السيارة" },
+  { pattern: /مجان/, why: "لا «مجاني» ولا «مجانية» (السطحة نصف قيمتها على المركز)" },
+  { pattern: /مفتاحين|باقة/, why: "المنتج «طقم مفاتيح»" },
+  // العملة: «ر.س» أو كلمة «ريال» مستقلتين (لا جزءاً من كلمة أخرى ولا نهاية جملة وبداية التي بعدها)، أو رمزها
+  {
+    pattern: /(?<![ء-ي])ر\.[  ]?س(?![ء-ي])|(?<![ء-ي])(?:ال|ب|و|ل)?ريال(?:ات|اً|ين)?(?![ء-ي])|﷼|\bSAR\b/i,
+    why: "لا يظهر أي سعر في الموقع",
+  },
+];
+
+/**
+ * كل نص في الصفحة: نصوص الجسم (حتى المطوي) بلا السكربتات والأنماط، وأسماء العناصر، والعنوان
+ * والوصف. كل نص في سطر، حتى لا تلتصق نهاية عنصر ببداية الذي بعده فتتكوّن كلمة ليست في الصفحة.
+ */
+async function pageText(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const texts: string[] = [];
+    // بلا دالة تصفية في الـTreeWalker: المتصفح لا يشغّلها حين يكون JavaScript معطلاً في الصفحة
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement?.closest("script, style, template")) continue;
+      const text = node.textContent?.trim();
+      if (text) texts.push(text);
+    }
+    const named = [...document.body.querySelectorAll("[aria-label], [title], [alt], [placeholder]")].flatMap((el) =>
+      ["aria-label", "title", "alt", "placeholder"].map((name) => el.getAttribute(name) ?? ""),
+    );
+    const description = document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
+    return [...texts, ...named, document.title, description].join("\n");
+  });
+}
+
+function offences(text: string): string[] {
+  return BANNED.flatMap(({ pattern, why }) => {
+    const hit = pattern.exec(text);
+    if (!hit) return [];
+    const around = text.slice(Math.max(0, hit.index - 40), hit.index + 40).replace(/\s+/g, " ");
+    return [`${why}: «…${around}…»`];
+  });
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`الصفحات العامة بلا كلمات مسحوبة ولا سعر ظاهر (${javaScriptEnabled ? "بعد الترطيب" : "بدون JavaScript"})`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled });
+    const page = await context.newPage();
+    const found: string[] = [];
+    for (const path of PUBLIC_PAGES) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBeLessThan(400);
+      await page.waitForLoadState("load");
+      // «السعر بعد التأكيد» هو النص الموحد حيث يُتوقع سعر
+      if (javaScriptEnabled) await expect(page.locator("main#main")).toBeVisible();
+      for (const offence of offences(await pageText(page))) found.push(`${path} — ${offence}`);
+    }
+    expect(found).toEqual([]);
+    await context.close();
+  });
+}

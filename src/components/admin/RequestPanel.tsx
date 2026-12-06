@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
+import type { DocumentContext } from "@/lib/data/documents";
 import { fillTemplate, findTemplate, type MessageTemplateRow } from "@/lib/data/messages";
 import { logDemandGap } from "@/lib/demand-gap";
+import { documentPath, ensureDocument, hasDocument } from "@/lib/demo/documents";
 import { cancelRequest, confirmPayment, setStage } from "@/lib/demo/requests";
 import { ADMIN_STAGE_LABEL, KIND_LABEL, PAYMENT_TYPE_NAME, WORK_STAGES, stageIndex } from "@/lib/demo/stages";
 import type { DemoRole, RequestRow, RequestStage } from "@/lib/demo/types";
@@ -29,7 +31,7 @@ function at(iso: string): string {
 
 /**
  * تفاصيل الطلب المختار وإجراءاته حسب مرحلته: الاعتماد ورسالة واتساب، ثم تأكيد الدفع (محاكاة
- * ميسّر) أو تأكيد استلام الكاش (للمشرف فقط)، ثم أزرار المراحل بالترتيب، ومع التسليم رابط الكشفية.
+ * ميسّر) أو تأكيد استلام الكاش (للمشرف فقط)، ثم أزرار المراحل بالترتيب. عند «تم التسليم» تتولد وثيقة صيانة الطلب ويظهر رابطها.
  */
 export function RequestPanel({
   request,
@@ -37,6 +39,7 @@ export function RequestPanel({
   templates,
   rules,
   suggestedAmount,
+  documentContext,
   onClose,
 }: {
   request: RequestRow;
@@ -44,6 +47,8 @@ export function RequestPanel({
   templates: MessageTemplateRow[];
   rules: BookingRulesRow;
   suggestedAmount: number | null;
+  /** ما يحتاجه توليد وثيقة الصيانة من الجداول — يقرؤه الخادم */
+  documentContext: DocumentContext;
   onClose?: () => void;
 }) {
   const [cancelling, setCancelling] = useState(false);
@@ -162,7 +167,13 @@ export function RequestPanel({
                     className={`btn ${next ? "btn-primary" : "btn-secondary"} adm-stage`}
                     aria-disabled={!next}
                     aria-pressed={done}
-                    onClick={() => next && void setStage(request.id, stage as RequestStage, role)}
+                    onClick={() => {
+                      if (!next) return;
+                      // الوثيقة تتولد لحظة التسليم (والسطحة بلا وثيقة)
+                      void setStage(request.id, stage as RequestStage, role).then((row) => {
+                        if (row) ensureDocument(row, documentContext);
+                      });
+                    }}
                   >
                     {done && <Icon name="check" size={16} />}
                     {WORK_LABEL[stage]}
@@ -178,10 +189,10 @@ export function RequestPanel({
               بلّغ العميل إنه جاهز على واتساب
             </a>
           )}
-          {request.stage === "delivered" && (
-            <Link href="/certificate/sample" className="sec-link" target="_blank">
+          {hasDocument(request) && (
+            <Link href={`${documentPath(request.id)}?from=admin`} className="sec-link" target="_blank">
               <Icon name="scrollText" size={15} />
-              رابط الكشفية
+              وثيقة الصيانة
             </Link>
           )}
         </div>

@@ -6089,31 +6089,30 @@ a.order-row:active {
 }
 
 /*═══════════════════════════════════════════════════════════════
-  شهادة الإصلاح الرقمية — نموذج توضيحي (بوابة المراجعة) · قالب الشاشة والـPDF
+  وثيقة صيانة السيارة — قالب واحد للشاشة والطباعة والـPDF (برومت v2.0، القسم 8)
+  الجديد من أقسامها (الميزان، الصور، الضمان لكل بند، الطباعة) في قسم v2-p4-document آخر الملف
 ═══════════════════════════════════════════════════════════════*/
 .cert {
   position: relative;
   max-width: 794px;
   margin-inline: auto;
-  padding: 18px 16px 20px;
-  background: var(--bg);
-  border: 1px solid var(--divider);
+  padding: 20px 16px 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
   color: var(--fg);
+  /* علامة «خارج المدى» وخلفيات الجداول تُطبع كما هي */
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 @media (min-width: 700px) {
   /* بنسبة A4 على الشاشات العريضة، ويطول إن طال المحتوى */
   .cert {
-    padding: 34px 38px 28px;
-    aspect-ratio: 210 / 297;
-  }
-  .cert-sec {
-    margin-top: 14px;
-  }
-  .cert-foot {
-    margin-top: 14px;
+    padding: 40px 44px 32px;
+    min-height: calc(794px * 297 / 210);
   }
 }
-/* العلامة تُقصّ داخل حدود الشهادة، والشهادة نفسها تطول مع محتواها */
+/* العلامة تُقصّ داخل حدود الوثيقة، والوثيقة نفسها تطول مع محتواها */
 .cert-watermark {
   position: absolute;
   inset: 0;
@@ -6123,17 +6122,18 @@ a.order-row:active {
   flex-direction: column;
   justify-content: space-around;
   align-items: center;
+  border-radius: inherit;
   pointer-events: none;
 }
-/* علامة مائية واحدة مرسومة بـ CSS — لا تدخل نص الصفحة، فـ«نموذج توضيحي» يُقرأ مرة واحدة من اللافتة */
+/* علامة مائية واحدة مرسومة بـ CSS — لا تدخل نص الصفحة، فـ«نموذج» يُقرأ مرة واحدة من اللافتة */
 .cert-watermark::before {
-  content: "نموذج توضيحي";
+  content: "نموذج";
   transform: rotate(-24deg);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(40px, 11vw, 84px);
+  font-size: clamp(72px, 22vw, 168px);
   white-space: nowrap;
-  color: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: color-mix(in srgb, var(--head) 6%, transparent);
 }
 .cert > :not(.cert-watermark) {
   position: relative;
@@ -6141,20 +6141,25 @@ a.order-row:active {
 }
 .cert-banner {
   padding: 10px 12px;
-  border: 1px dashed var(--accent);
-  background: var(--tint);
+  border: 1px dashed var(--dash);
+  border-radius: var(--r-cell);
+  background: var(--inset);
   font-size: 13px;
   line-height: 1.65;
+  color: var(--fg);
 }
 .cert-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 14px 18px;
   margin-top: 18px;
   padding-bottom: 14px;
-  border-bottom: 2px solid var(--fg);
+  border-bottom: 2px solid var(--head);
+}
+.cert > .cert-head:first-child {
+  margin-top: 0;
 }
 .cert-brand {
   display: flex;
@@ -6188,34 +6193,37 @@ a.order-row:active {
 .cert-title {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(22px, 5.6vw, 28px);
-  line-height: 1.2;
+  font-size: clamp(22px, 5.6vw, 30px);
+  line-height: 1.25;
+  color: var(--head);
 }
 .cert-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 6px 24px;
   margin-top: 8px;
 }
 .cert-meta dt,
 .cert-grid dt {
-  font-size: 11.5px;
+  font-size: 12px;
+  line-height: 18px;
   color: var(--muted);
 }
 .cert-meta dd {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 .cert-sec {
-  margin-top: 20px;
+  margin-top: 22px;
 }
 .cert-h {
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--line);
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 14px;
-  color: var(--ink-accent);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--head);
 }
 .cert-grid {
   display: grid;
@@ -6226,37 +6234,26 @@ a.order-row:active {
 .cert-grid dd {
   margin-top: 2px;
   font-size: 14px;
+  line-height: 22px;
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cert-grid-wide,
+.cert-grid-vin {
+  grid-column: 1 / -1;
 }
 .cert-example {
   display: inline-block;
   margin-inline-start: 6px;
   padding: 0 6px;
   border: 1px dashed var(--dash);
-  font-size: 10.5px;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 18px;
   font-weight: 500;
   color: var(--muted);
   vertical-align: 1px;
-}
-.cert-work {
-  margin-top: 14px;
-}
-.cert-work-hd,
-.verify-work-hd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-.cert-work-hd b,
-.verify-work-hd b {
-  font-family: var(--font-heading);
-  font-size: 15px;
-}
-.cert-date {
-  margin-inline-start: auto;
-  font-size: 12.5px;
-  color: var(--muted);
 }
 .cert-table-wrap {
   margin-top: 10px;
@@ -6266,133 +6263,77 @@ a.order-row:active {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  line-height: 20px;
 }
-.cert-table th {
+.cert-table thead th {
   padding: 6px 8px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--line);
   text-align: start;
-  font-size: 11.5px;
+  vertical-align: bottom;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  white-space: nowrap;
 }
 .cert-table td,
 .cert-table tbody th {
   padding: 7px 8px;
   border-bottom: 1px solid var(--hair);
+  text-align: start;
+  vertical-align: top;
 }
-/* عنوان صف الكشفية: اسم الفحص بخط النص لا بشكل رأس العمود */
+/* عنوان الصف: اسم الفحص أو القطعة بخط النص لا بشكل رأس العمود */
 .cert-table tbody th {
-  font-size: 13px;
   font-weight: 600;
   color: var(--fg);
-  white-space: normal;
-}
-.cert-readings thead .cert-example {
-  margin-inline-start: 6px;
 }
 .cert-val {
   font-family: var(--font-data);
   unicode-bidi: plaintext;
 }
-/* رقم القطعة لا ينكسر على سطرين */
-.cert-table td.t-data {
-  white-space: nowrap;
-}
 @media (max-width: 480px) {
-  .cert-table th,
-  .cert-table td {
+  .cert-table thead th,
+  .cert-table td,
+  .cert-table tbody th {
     padding-inline: 5px;
-  }
-  .cert-table td.t-data {
-    font-size: 12px;
   }
 }
 .cert-note {
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: 12.5px;
+  line-height: 20px;
   color: var(--muted);
-}
-.cert-stages {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-.cert-stage-img {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--divider);
-  background: var(--tint);
-  color: var(--ink-accent);
-}
-/* «قبل» و«بعد» بارزتان */
-.cert-stage.is-key .cert-stage-img {
-  border: 2px solid var(--accent);
-}
-.cert-stage-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.cert-art {
-  width: 86%;
-  height: auto;
-}
-.cert-illus {
-  position: absolute;
-  bottom: 4px;
-  inset-inline-start: 6px;
-  font-size: 11px;
-  color: var(--text-2);
-}
-.cert-ba {
-  position: absolute;
-  top: 6px;
-  inset-inline-start: 6px;
-  padding: 1px 8px;
-  background: var(--ink-accent);
-  color: var(--on-accent);
-  font-family: var(--font-heading);
-  font-size: 12px;
-  font-weight: 600;
-}
-.cert-stage figcaption {
-  margin-top: 6px;
-  font-size: 12px;
-  line-height: 1.5;
 }
 .cert-foot {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 24px;
-  padding-top: 14px;
-  border-top: 1px solid var(--divider);
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
   font-size: 12.5px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 .cert-foot .qr {
   flex: none;
+  border-radius: 6px;
 }
 .cert-link {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 @media (min-width: 700px) {
   .cert-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .cert-stages {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .cert-grid-vin {
+    grid-column: auto;
   }
 }
 
 /* الطباعة إلى PDF: A4 فاتح، والعلامة المائية على كل صفحة، ولا تنقسم الكتل بين صفحتين.
-   صفحة مسمّاة: مقاس A4 وهوامشه للشهادة وحدها لا لطباعة بقية الموقع */
+   صفحة مسمّاة: مقاس A4 وهوامشه للوثيقة وحدها لا لطباعة بقية الموقع */
 .cert-print,
 .cert-page {
   page: cert;
@@ -6402,7 +6343,7 @@ a.order-row:active {
   margin: 12mm;
 }
 @media print {
-  /* طباعة صفحة النموذج نفسها (Ctrl+P): الشهادة وحدها، بلا الأشرطة ولا المقدمة */
+  /* طباعة صفحة الوثيقة نفسها (Ctrl+P أو «حمّل PDF»): الوثيقة وحدها، بلا الأشرطة ولا المقدمة */
   .appbar,
   .actionbar,
   .skip-link,
@@ -6422,34 +6363,37 @@ a.order-row:active {
   }
   .cert {
     max-width: none;
+    min-height: 0;
     padding: 0;
     border: 0;
-    aspect-ratio: auto;
+    border-radius: 0;
     overflow: visible;
     background: transparent;
   }
   .cert-watermark {
     position: fixed;
   }
-  .cert-grid,
-  .cert-stages {
+  .cert-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .cert-work,
-  .cert-stage,
+  .cert-grid-vin {
+    grid-column: auto;
+  }
   .cert-foot,
   .cert-table tr {
     break-inside: avoid;
   }
 }
 
-/* صفحة التحقق التوضيحية */
+/* صفحة التحقق: ما يفتحه رمز QR */
 .verify-page {
   padding-top: 20px;
   padding-bottom: 40px;
+  max-width: 640px;
 }
-.verify-banner {
-  margin-bottom: 16px;
+.verify-banner,
+.verify-demo {
+  margin-bottom: 14px;
 }
 .verify-status {
   display: flex;
@@ -6457,52 +6401,96 @@ a.order-row:active {
   gap: 14px;
   padding: 18px 16px;
 }
-.verify-ic {
-  flex: none;
-  color: var(--ink-accent);
-}
 .verify-title {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: var(--h1-size);
   line-height: var(--h1-lh);
+  color: var(--head);
 }
 .verify-sub {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 22px;
   color: var(--muted);
 }
-.verify-sec {
-  margin-top: 26px;
-}
-.verify-car {
-  margin-top: 8px;
-  font-size: 15px;
-}
-.verify-works li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--hair);
-}
-.verify-parts {
-  margin-top: 6px;
-  font-size: 13.5px;
-  color: var(--text-2);
-}
-.verify-ba {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.verify-home {
   margin-top: 10px;
 }
-.verify-ba figure {
-  padding: 8px;
-  border: 1px solid var(--divider);
-  color: var(--ink-accent);
+.verify-sec {
+  margin-top: 12px;
+  padding: 16px;
 }
-.verify-ba figcaption {
-  margin-top: 4px;
-  font-size: 12px;
+.verify-h {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--head);
+}
+.verify-warranty-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.verify-works {
+  margin-top: 6px;
+}
+.verify-works li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 24px;
+}
+.verify-works li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.verify-works b {
+  font-weight: 600;
+}
+.verify-parts {
+  flex: 1 1 12ch;
+  font-size: 14px;
   color: var(--muted);
+}
+/* بنود الضمان: البند ومدته عمود، وحالته في طرف الصف */
+.verify-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+}
+.verify-items b,
+.verify-items .verify-parts {
+  grid-column: 1;
+}
+.verify-item-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--head);
+}
+.verify-none,
+.verify-phone {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--muted);
+}
+.verify-phone {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.verify-cta {
+  margin-top: 20px;
 }
 
 /* «قريباً» في طلباتي */
@@ -7763,6 +7751,14 @@ a.copy-btn {
 /*── قطع الكهرباء والمكيف ──*/
 .parts-intro {
   padding-top: 8px;
+}
+/* رابطا المساعدة تحت المقدمة: جنب بعض إن وسعهما السطر، وإلا تحت بعض */
+.parts-intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  column-gap: 20px;
+  margin-top: 8px;
 }
 .parts-title {
   font-size: var(--h1-size);
@@ -9462,4 +9458,275 @@ a.copy-btn {
 /* v2-p4-symptoms:end */
 
 /* v2-p4-document:start — وثيقة الصيانة: الكشفية بقسميها، الصور، الضمان لكل بند، الطباعة A4 (برومت v2.0، القسم 8) */
+/* رقم لاتيني معزول الاتجاه (bdi dir=ltr): السالب وعلامة الدرجة والمدى في مكانها داخل السطر العربي */
+.cert-num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cert-link .cert-num {
+  white-space: normal;
+}
+.cert-code {
+  font-family: var(--font-data);
+  font-weight: 500;
+  color: var(--muted);
+}
+.cert-absent {
+  font-weight: 400;
+  color: var(--muted);
+}
+.cert-head-main {
+  min-width: 0;
+}
+.cert-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+.cert-services li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.cert-parts th:last-child,
+.cert-parts td:last-child {
+  width: 4.5em;
+  text-align: center;
+}
+.cert-sub {
+  margin-top: 14px;
+}
+.cert-h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--fg);
+}
+.cert-readings th:first-child {
+  width: 40%;
+}
+/* الميزان: جدول لكل عجلة — على الشاشة العريضة والورق عجلتا اليسار يسار الصفحة كما في السيارة */
+.cert-wheels {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+.cert-wheel {
+  padding: 10px 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell);
+  break-inside: avoid;
+}
+.cert-angles caption {
+  padding: 0 4px 4px;
+  text-align: start;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--head);
+}
+.cert-angles tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.cert-table.cert-angles thead th,
+.cert-table.cert-angles td,
+.cert-table.cert-angles tbody th {
+  padding-inline: 4px;
+}
+.cert-range {
+  color: var(--muted);
+}
+/* خارج المدى: بالنص («خارج المدى») وباللون معاً — لون التنبيه نفسه في أخطاء النماذج */
+.cert-out {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: var(--demo-fg);
+  font-weight: 700;
+}
+.cert-flag {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: var(--demo-bg);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* صور قبل وبعد: خانتان باسميهما — الفارغة إطار متقطع يقول من أين تُرفع الصورة */
+.cert-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.cert-photo figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--head);
+}
+.cert-photo img,
+.cert-photo-empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-cell);
+}
+.cert-photo img {
+  height: auto;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+.cert-photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed var(--dash);
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.cert-warranty-facts {
+  margin-top: 12px;
+}
+.cert-warranty-facts .tag {
+  vertical-align: middle;
+}
+.cert-keep {
+  break-inside: avoid;
+}
+.doc-hint {
+  margin: 20px auto 16px;
+  max-width: 794px;
+}
+.doc-notice {
+  margin-top: 20px;
+}
+.doc-notice-title {
+  font-size: 19px;
+}
+@media (min-width: 700px) {
+  .cert-wheels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    direction: ltr;
+  }
+  .cert-wheel {
+    direction: rtl;
+  }
+  .cert-photos {
+    max-width: 520px;
+  }
+  .cert-out {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+}
+@media print {
+  /* صفحة الوثيقة تُطبع وحدها: بلا رأس الموقع ولا شريط التبويبات ولا شريط «عرض تجريبي» ولا الفوتر */
+  body:has(.cert-page) .site-header,
+  body:has(.cert-page) .site-footer,
+  body:has(.cert-page) .tabbar,
+  body:has(.cert-page) .demo-wrap,
+  body:has(.cert-page) .demo-bar {
+    display: none !important;
+  }
+  .cert-wheels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    direction: ltr;
+  }
+  .cert-wheel {
+    direction: rtl;
+  }
+  /* الوثيقة الكاملة (كهرباء وميزان وقطع) في ورقتين: مسافات أضيق قليلاً وصور أصغر */
+  .cert-sec {
+    margin-top: 16px;
+  }
+  .cert-foot {
+    margin-top: 18px;
+    padding-top: 12px;
+  }
+  .cert-photos {
+    max-width: 110mm;
+  }
+  .cert-out {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  /* العنوان لا ينفصل عن أول ما تحته */
+  .cert-h,
+  .cert-h3,
+  .cert-sub > .cert-note {
+    break-after: avoid;
+  }
+}
+
+/* كراجي: وثائق صيانة السيارة تحتها، الأحدث أولاً */
+.garage-docs {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.garage-docs-h {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.garage-docs ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.garage-doc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: var(--r-cell);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--cell-line);
+  color: var(--fg);
+}
+.garage-doc > svg {
+  flex: none;
+  color: var(--muted);
+}
+.garage-doc-main {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.garage-doc-what {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--head);
+}
+.garage-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
 /* v2-p4-document:end */

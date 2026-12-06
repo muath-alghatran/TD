@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
+import type { DocumentContext } from "@/lib/data/documents";
 import type { GradeRow } from "@/lib/data/grades";
 import type { MessageTemplateRow } from "@/lib/data/messages";
 import type { TasfiyaOffer } from "@/lib/data/tasfiya";
@@ -39,11 +40,13 @@ export function AdminDashboard({
   grades,
   templates,
   rules,
+  documentContext,
 }: {
   offers: TasfiyaOffer[];
   grades: GradeRow[];
   templates: MessageTemplateRow[];
   rules: BookingRulesRow;
+  documentContext: DocumentContext;
 }) {
   const hydrated = useHydrated();
   const requests = useDemoRequests();
@@ -84,6 +87,7 @@ export function AdminDashboard({
         rules={rules}
         // لا سعر معلن لأي طلب: المشرف يكتب المبلغ بعد التأكيد
         suggestedAmount={null}
+        documentContext={documentContext}
         onClose={() => setSelectedId(null)}
       />
     </div>

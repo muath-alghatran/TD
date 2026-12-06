@@ -75,7 +75,7 @@ export function VerifyView({ data, status, today }: { data: CertificateData; sta
           {overall && <span className="tag tag-outline">{overall}</span>}
         </div>
         {data.warrantyItems.length > 0 ? (
-          <ul className="verify-works">
+          <ul className="verify-works verify-items">
             {data.warrantyItems.map((w) => (
               <li key={w.item}>
                 <b>{w.item}</b>

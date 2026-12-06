@@ -82,13 +82,6 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
   const { vehicle, warranty } = data;
   const hasReadings = data.readings.length > 0;
   const hasAlignment = data.alignment.length > 0;
-  const exampleValues = data.sample ? (
-    <>
-      {" "}
-      <Example>قيم مثال</Example>
-    </>
-  ) : null;
-
   return (
     <article className={`cert${data.sample ? " is-sample" : ""}`} aria-label={`وثيقة صيانة السيارة رقم ${data.number}`}>
       {data.sample && <div className="cert-watermark" aria-hidden="true" />}
@@ -184,7 +177,7 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
           {hasReadings && (
             <div className="cert-sub">
               <h3 id="cert-electrical" className="cert-h3">
-                الكهرباء
+                الكهرباء{data.sample && <Example>قيم مثال</Example>}
               </h3>
               <p className="cert-note">قراءات فحص الكهرباء بالأجهزة قبل الشغل وبعده.</p>
               <div className="cert-table-wrap">
@@ -192,8 +185,8 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
                   <thead>
                     <tr>
                       <th scope="col">الفحص</th>
-                      <th scope="col">قبل{exampleValues}</th>
-                      <th scope="col">بعد{exampleValues}</th>
+                      <th scope="col">قبل</th>
+                      <th scope="col">بعد</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -216,13 +209,13 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
 
           {hasAlignment && (
             <div className="cert-sub">
-              <h3 className="cert-h3">
+              <h3 id="cert-alignment" className="cert-h3">
                 الميزان{data.sample && <Example>قيم مثال</Example>}
               </h3>
               <p className="cert-note">
                 زوايا كل عجلة بالدرجات قبل الضبط وبعده، مع المدى المسموح. القراءة خارج مداها مكتوب جنبها «خارج المدى».
               </p>
-              <div className="cert-wheels">
+              <div className="cert-wheels" role="group" aria-labelledby="cert-alignment">
                 {data.alignment.map((wheel) => (
                   <WheelTable key={wheel.wheel} wheel={wheel} />
                 ))}

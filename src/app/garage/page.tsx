@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { GarageScreen } from "@/components/garage/GarageScreen";
 import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
-import { getVehicleCatalog } from "@/lib/data";
+import { getDocumentContext, getVehicleCatalog } from "@/lib/data";
 import { PageTransition } from "@/components/shell/PageTransition";
 
 export const metadata: Metadata = pageMetadata({
@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function GaragePage() {
-  const catalog = await getVehicleCatalog();
+  const [catalog, documentContext] = await Promise.all([getVehicleCatalog(), getDocumentContext()]);
   return (
     <>
       <PageTransition>
@@ -23,7 +23,7 @@ export default async function GaragePage() {
             سياراتك المحفوظة — تحددها مرة وحدة، ولا نسألك عنها مرة ثانية.
           </TabHead>
           <div className="page">
-            <GarageScreen catalog={catalog} />
+            <GarageScreen catalog={catalog} documentContext={documentContext} />
           </div>
         </main>
       </PageTransition>

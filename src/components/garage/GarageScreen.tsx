@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import { VehiclePicker, type PickerValue } from "@/components/vehicle/VehiclePicker";
+import type { DocumentContext, MaintenanceDocumentRow } from "@/lib/data/documents";
 import type { BodyType, VehicleRow } from "@/lib/data/vehicles";
-import { useMyRequests } from "@/lib/demo/hooks";
-import { toLatinDigits } from "@/lib/format";
+import { documentPath, ensureDocument, hasDocument } from "@/lib/demo/documents";
+import { useDemoDocuments, useMyRequests } from "@/lib/demo/hooks";
+import { formatFullDate, toLatinDigits } from "@/lib/format";
 import { displayTrim, saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "@/lib/garage";
 import { useGaragedVehicles } from "@/lib/local-store";
 import { parseSaudiPlate } from "@/lib/saudi-plate";
@@ -129,15 +131,51 @@ function AddVehicleForm({ catalog, onDone }: { catalog: VehicleCatalog; onDone: 
   );
 }
 
+/** وثائق صيانة السيارة بالتاريخ، الأحدث أولاً — لا تُرسم إن لم تكن للسيارة وثيقة */
+function VehicleDocuments({ documents, labelledBy }: { documents: MaintenanceDocumentRow[]; labelledBy: string }) {
+  if (documents.length === 0) return null;
+  return (
+    <div className="garage-docs">
+      <h3 id={labelledBy} className="garage-docs-h">
+        وثائق الصيانة
+      </h3>
+      <ul aria-labelledby={labelledBy}>
+        {documents.map((d) => (
+          <li key={d.id}>
+            <Link href={documentPath(d.request_id ?? "")} className="garage-doc">
+              <span className="garage-doc-main">
+                <span className="garage-doc-what">{d.services.join("، ")}</span>
+                <span className="garage-doc-meta">
+                  <span>{formatFullDate(new Date(d.issued_at))}</span>
+                  <bdi dir="ltr" className="t-data">
+                    {d.number}
+                  </bdi>
+                </span>
+              </span>
+              <Icon name="chevronLeft" size={18} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * كراجي — سياراتك المحفوظة برسمة نوع هيكلها ولوحتها، ومنها تبدأ أي طلب أو حجز. الحالة الفاضية
  * تُعرض من الخادم: «ما أضفت سيارة بعد» وزر «أضف سيارتك».
  */
-export function GarageScreen({ catalog }: { catalog: VehicleCatalog }) {
+export function GarageScreen({ catalog, documentContext }: { catalog: VehicleCatalog; documentContext: DocumentContext }) {
   const vehicles = catalog.vehicles;
   const garage = useGaragedVehicles();
   const requests = useMyRequests();
+  const documents = useDemoDocuments();
   const [adding, setAdding] = useState(false);
+
+  // احتياطاً: وثيقة كل طلب مسلَّم تتولد إن لم تكن مخزّنة (طلبات سُلّمت قبل هذه النسخة)
+  useEffect(() => {
+    for (const r of requests) if (hasDocument(r)) ensureDocument(r, documentContext);
+  }, [requests, documentContext]);
 
   if (garage.length === 0 && !adding) {
     return (
@@ -169,7 +207,10 @@ export function GarageScreen({ catalog }: { catalog: VehicleCatalog }) {
       {garage.length > 0 && (
         <ul className="garage-grid">
           {newestFirst.map((v) => {
-            const count = requests.filter((r) => r.vehicle_id === v.id).length;
+            const mine = requests.filter((r) => r.vehicle_id === v.id);
+            const count = mine.length;
+            // documents مرتبة الأحدث أولاً من الخطاف
+            const carDocuments = documents.filter((d) => mine.some((r) => r.id === d.request_id));
             const hasVin = isCompleteVin(v.vin);
             return (
               <li key={v.id} className="card garage-item">
@@ -195,6 +236,7 @@ export function GarageScreen({ catalog }: { catalog: VehicleCatalog }) {
                     احجز موعد
                   </Link>
                 </div>
+                <VehicleDocuments documents={carDocuments} labelledBy={`docs-${v.id}`} />
               </li>
             );
           })}

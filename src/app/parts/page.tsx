@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PartsCatalog } from "@/components/parts/PartsCatalog";
 import { PartsStore } from "@/components/parts/PartsStore";
@@ -35,10 +36,16 @@ export default async function PartsPage() {
             <p className="lead-note">
               اختر سيارتك ثم القطعة، واطلبها بالجودة اللي تبيها: وكالة أو درجة أولى. نأكد التوفر والسعر معك قبل أي دفع، والضمان مكتوب يشمل التركيب عندنا.
             </p>
-            <a href={askLink} target="_blank" rel="noopener noreferrer" className="sec-link" style={{ marginTop: 8 }}>
-              سيارتك مو في القائمة؟ اسألنا
-              <Icon name="chevronLeft" size={15} />
-            </a>
+            <div className="parts-intro-links">
+              <Link href="/symptoms" className="sec-link">
+                ما تعرف وش القطعة؟ اختر اللي تحسه
+                <Icon name="chevronLeft" size={15} />
+              </Link>
+              <a href={askLink} target="_blank" rel="noopener noreferrer" className="sec-link">
+                سيارتك مو في القائمة؟ اسألنا
+                <Icon name="chevronLeft" size={15} />
+              </a>
+            </div>
           </header>
           <Suspense fallback={<PartsCatalog systems={catalog.systems} categories={catalog.categories} types={catalog.types} />}>
             <PartsStore catalog={catalog} vehicleCatalog={vehicleCatalog} />
