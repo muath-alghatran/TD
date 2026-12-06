@@ -106,3 +106,20 @@ for (const javaScriptEnabled of [true, false]) {
     await context.close();
   });
 }
+
+test("صورة المشاركة: رابطها في وسوم الصفحة فيه بصمة محتواها ويفتح الصورة", async ({ page, request }) => {
+  // منصات المشاركة تحفظ الصورة برابطها: الرابط الثابت يُبقي الصورة السابقة في معاينة الروابط
+  for (const path of ["/", "/keys", "/packages/patrol-2010-2024"]) {
+    await page.goto(path);
+    for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      const content = await page.locator(tag).getAttribute("content");
+      expect(content, `${path} ${tag}`).toBeTruthy();
+      const url = new URL(content!);
+      expect(url.pathname + url.search, `${path} ${tag}`).toMatch(/(opengraph|twitter)-image\.[a-z0-9_~-]{6,}\.jpg$/);
+      // النطاق في الوسم نطاق الموقع المنشور؛ الملف نفسه يُطلب من النسخة المختبَرة
+      const res = await request.get(url.pathname + url.search);
+      expect(res.status(), `${path} ${tag}`).toBe(200);
+      expect(res.headers()["content-type"], `${path} ${tag}`).toContain("image/jpeg");
+    }
+  }
+});

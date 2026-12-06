@@ -9,8 +9,15 @@ import { CENTER } from "./center-info";
 /**
  * رابط صورة المشاركة وفيه بصمة محتواها: منصات المشاركة تحفظ الصورة برابطها، فالصورة الجديدة
  * (npm run share:image) يتغير رابطها تلقائياً ولا تبقى القديمة في معاينة الروابط.
+ *
+ * الرابط النسبي يكتمل بنطاق الموقع (metadataBase). في معاينات Vercel يُكتب بنطاق المعاينة
+ * نفسها — كما يفعل Next مع ملف twitter-image — لأن الملف ببصمته موجود في المعاينة قبل أن
+ * يصل الإنتاج.
  */
-export const OG_IMAGE_URL = shareImage.src;
+const PREVIEW_HOST =
+  process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL : undefined;
+
+export const OG_IMAGE_URL = PREVIEW_HOST ? `https://${PREVIEW_HOST}${shareImage.src}` : shareImage.src;
 
 const OG_IMAGE = { url: OG_IMAGE_URL, width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` };
 
