@@ -11,6 +11,7 @@ import { CENTER } from "@/lib/center-info";
 import { allTasfiyaSlugs, fillFaq, getTasfiyaContent, getTasfiyaOffer, listFaq, listGrades, listWarrantyRules } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { formatYearRange } from "@/lib/format";
+import { OG_IMAGE_URL } from "@/lib/seo";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { PageTransition } from "@/components/shell/PageTransition";
 
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
       title: `${title} — ${CENTER.nameAr}`,
       description,
       // تعريف openGraph هنا يُسقط صورة الجذر الموروثة — نعيدها صراحةً لمعاينة رابط واتساب
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: OG_ALT }],
+      images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: OG_ALT }],
     },
   };
 }

@@ -3,9 +3,16 @@
  * صفحة — تعريف openGraph في صفحة يُسقط الموروث من الجذر، فنعيد الصورة معه دائماً.
  */
 import type { Metadata } from "next";
+import shareImage from "@/app/opengraph-image.jpg";
 import { CENTER } from "./center-info";
 
-const OG_IMAGE = { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` };
+/**
+ * رابط صورة المشاركة وفيه بصمة محتواها: منصات المشاركة تحفظ الصورة برابطها، فالصورة الجديدة
+ * (npm run share:image) يتغير رابطها تلقائياً ولا تبقى القديمة في معاينة الروابط.
+ */
+export const OG_IMAGE_URL = shareImage.src;
+
+const OG_IMAGE = { url: OG_IMAGE_URL, width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` };
 
 export function pageMetadata({
   title,

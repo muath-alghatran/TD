@@ -14,6 +14,7 @@ import { TabBar } from "@/components/shell/TabBar";
 import { CENTER } from "@/lib/center-info";
 import { getSite, getTasfiyaContent, listFaq, listTasfiyaOffers } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
+import { OG_IMAGE_URL } from "@/lib/seo";
 import { PageTransition } from "@/components/shell/PageTransition";
 
 /** ترقيم getDay: 0 = الأحد */
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${CENTER.tagline} — ${CENTER.nameAr}`,
     description: CENTER.summary,
-    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` }],
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` }],
   },
 };
 
