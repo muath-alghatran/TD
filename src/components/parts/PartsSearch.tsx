@@ -9,7 +9,7 @@ import { logDemandGap } from "@/lib/demand-gap";
 import { createSearchGapTracker } from "@/lib/part-search-gap";
 import { buildScopeIndex, matchSections, searchInScope, sectionHref } from "@/lib/parts-scope";
 import { buildPartNotFoundMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
-import { partHref } from "./PartsCatalog";
+import { partHref, revealSection } from "./PartsCatalog";
 
 /**
  * البحث الواحد في صفحة القطع، بأسماء السوق: أفضل تطابق والقريب منه، ورسالة خارج النطاق،
@@ -23,6 +23,8 @@ export function PartsSearch({
   outOfScopeTerms,
   vehicleLabel,
   initialQuery,
+  openSystem,
+  openCategory,
 }: {
   systems: PartSystemRow[];
   categories: PartCategoryRow[];
@@ -30,6 +32,9 @@ export function PartsSearch({
   outOfScopeTerms: string[];
   vehicleLabel: string | null;
   initialQuery: string;
+  /** النظام والفئة المفتوحان الآن من الرابط */
+  openSystem: string | null;
+  openCategory: string | null;
 }) {
   const id = useId();
   const router = useRouter();
@@ -99,8 +104,8 @@ export function PartsSearch({
                   scroll={false}
                   onClick={() => {
                     tracker.current?.pick();
-                    // القسم المفتوح أصلاً لا يتغير رابطه، فيدخل الشاشة من هنا
-                    document.getElementById(`sys-${hit.system}-title`)?.scrollIntoView({ block: "nearest" });
+                    // القسم المفتوح أصلاً لا يتغير رابطه فلا يُنادى أثر الصفحة: يُظهَر من هنا
+                    if (hit.system === openSystem && hit.category === openCategory) revealSection(hit.system, hit.category);
                   }}
                 >
                   <span>

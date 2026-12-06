@@ -138,6 +138,34 @@ test("القطع: البحث يفتح صفحة القطعة، وتغيير ال�
   await expect(page.locator(".sys-panel details[open]")).toHaveCount(1);
   await expect(page.locator("#pcat-brakes > summary")).toBeFocused();
   await expect(page.locator("#pcat-brakes").getByRole("link", { name: /قماش أمامي/ })).toBeInViewport();
+
+  // العميل يطوي الفئة ويرجع لنفس النتيجة: الرابط لا يتغير، والفئة تُفتح وتظهر والتركيز عليها
+  await page.locator("#pcat-brakes > summary").click();
+  await expect(page.locator("#pcat-brakes")).not.toHaveAttribute("open", "");
+  await search.scrollIntoViewIfNeeded();
+  await hits.first().click();
+  await expect(page).toHaveURL(/\/parts\?system=mechanics&cat=brakes$/);
+  await expect(page.locator("#pcat-brakes")).toHaveAttribute("open", "");
+  await expect(page.locator("#pcat-brakes > summary")).toBeFocused();
+  await expect(page.locator("#pcat-brakes").getByRole("link", { name: /قماش أمامي/ })).toBeInViewport();
+
+  // الفئة الأولى مفتوحة أصلاً: لو طواها العميل ثم سمّاها في البحث تُفتح من جديد
+  await page.goto("/parts?system=mechanics");
+  // قبل اكتمال التحميل تظهر الأنظمة الأربعة كلها مفتوحة: ننتظر المتجر نفسه بنظامه الواحد، وشريحة
+  // السيارة التي لا تظهر إلا بعد أن يعمل المتجر في المتصفح
+  await expect(page.locator(".sys-panel")).toHaveCount(1);
+  await expect(page.locator(".vchip-label")).toHaveText("بيجو 3008 2021");
+  await expect(page.locator(".sys-panel details[open]")).toHaveCount(1);
+  const first = page.locator(".sys-panel details").first();
+  await expect(first).toHaveAttribute("open", "");
+  await first.locator("summary").click();
+  await expect(first).not.toHaveAttribute("open", "");
+  await search.fill("رديتر");
+  await expect(hits.first()).toContainText("في الميكانيكا العامة");
+  await hits.first().click();
+  await expect(page).toHaveURL(/\/parts\?system=mechanics&cat=\w+$/);
+  await expect(first).toHaveAttribute("open", "");
+  await expect(first.locator("summary")).toBeFocused();
   await context.close();
 });
 

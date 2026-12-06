@@ -7519,6 +7519,18 @@ a.copy-btn {
 .search-hit:hover {
   background: var(--tint);
 }
+/* الصف يملأ القائمة المقصوصة الأطراف: حلقة التركيز داخله فلا تُقصّ، وتتبع زوايا القائمة */
+.search-hit:focus-visible {
+  outline-offset: -2px;
+}
+.search-results li:first-child .search-hit {
+  border-start-start-radius: calc(var(--r-inner) - 1px);
+  border-start-end-radius: calc(var(--r-inner) - 1px);
+}
+.search-results li:last-child .search-hit {
+  border-end-start-radius: calc(var(--r-inner) - 1px);
+  border-end-end-radius: calc(var(--r-inner) - 1px);
+}
 .search-hit > span:first-child {
   flex: 1;
   min-width: 0;
@@ -8661,9 +8673,10 @@ a.copy-btn {
 .common-row {
   display: flex;
   gap: 10px;
-  margin-top: 12px;
+  /* هامش رأسي داخل الصف يكفي حلقة التركيز (4px)، والبطاقات في مكانها */
+  margin-top: 10px;
   margin-inline: calc(-1 * var(--gutter));
-  padding: 2px var(--gutter) 6px;
+  padding: 4px var(--gutter) 6px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--gutter);
@@ -9038,6 +9051,8 @@ a.copy-btn {
   gap: 8px;
   overflow-x: auto;
   padding: 12px 16px 14px;
+  /* الشريحة التي تدخل الشاشة بالتركيز تقف عند هامش الصف، فتظهر حلقتها كاملة */
+  scroll-padding-inline: 16px;
   scrollbar-width: none;
 }
 .dg-layers::-webkit-scrollbar,
@@ -9594,11 +9609,12 @@ a.copy-btn {
 }
 .dg .tray {
   list-style: none;
-  margin: 0;
+  /* هامش علوي داخل الدرج يكفي حلقة التركيز (4px)، والبطاقات في مكانها */
+  margin: -2px 0 0;
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  padding: 2px 12px 12px;
+  padding: 4px 12px 12px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }

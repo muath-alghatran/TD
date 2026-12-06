@@ -162,6 +162,75 @@ test("رابط «انتقل إلى المحتوى» أول محطة للوحة �
   await context.close();
 });
 
+test("حلقة التركيز لا يقصّها إطار، والعنصر داخل شريط أفقي يدخل شريطه كاملاً", async ({ browser }) => {
+  test.setTimeout(120_000);
+  // على الجوال الأشرطة الأفقية تتمرر: عروض التصفية، القطع الشائعة، طبقات المخطط، درج بطاقات القطع
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const cut: string[] = [];
+  for (const [path, query] of [
+    ["/", ""],
+    ["/parts", "فرامل"],
+    ["/parts#dg-z7", ""],
+  ] as const) {
+    await page.goto("about:blank");
+    await open(page, path);
+    // المتجر يركَّب في المتصفح بعد التحميل: التركيز على عنصر من نسخة الخادم يضيع حين تُستبدل
+    if (path.startsWith("/parts")) await expect(page.getByRole("searchbox")).toBeVisible();
+    if (path.endsWith("#dg-z7")) await expect(page.locator(".dg")).toHaveAttribute("data-zone", "z7");
+    if (query) {
+      await page.getByRole("searchbox").fill(query);
+      await expect(page.locator(".search-results .search-hit").first()).toBeVisible();
+    }
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    const seen = new Set<string>();
+    for (let i = 0; i < 90; i++) {
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(120);
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        // زر أدوات Next يظهر في خادم التطوير فقط
+        if (el.tagName === "NEXTJS-PORTAL") return { key: "", cuts: [] as string[] };
+        const cs = getComputedStyle(el);
+        const key = `${el.tagName.toLowerCase()}.${el.className} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 24)}`;
+        const width = cs.outlineStyle === "none" ? 0 : parseFloat(cs.outlineWidth);
+        if (!width) return { key, cuts: [] as string[] };
+        // الحلقة خارج العنصر بمقدار الفراغ والخط (وداخله حين يكون الفراغ سالباً)
+        const grow = (parseFloat(cs.outlineOffset) || 0) + width;
+        const box = el.getBoundingClientRect();
+        const ring = { left: box.left - grow, top: box.top - grow, right: box.right + grow, bottom: box.bottom + grow };
+        const cuts: string[] = [];
+        let fixed = cs.position === "fixed";
+        for (let p = el.parentElement; p && !fixed; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          if (ps.position === "fixed") fixed = true;
+          if (ps.overflowX === "visible" && ps.overflowY === "visible") continue;
+          const pb = p.getBoundingClientRect();
+          const sides: string[] = [];
+          if (ps.overflowX !== "visible") {
+            if (pb.left + parseFloat(ps.borderLeftWidth) - ring.left > 0.6) sides.push("يسار");
+            if (ring.right - (pb.right - parseFloat(ps.borderRightWidth)) > 0.6) sides.push("يمين");
+          }
+          if (ps.overflowY !== "visible") {
+            if (pb.top + parseFloat(ps.borderTopWidth) - ring.top > 0.6) sides.push("فوق");
+            if (ring.bottom - (pb.bottom - parseFloat(ps.borderBottomWidth)) > 0.6) sides.push("تحت");
+          }
+          if (sides.length) cuts.push(`${p.tagName.toLowerCase()}.${p.className}: ${sides.join(" ")}`);
+        }
+        return { key, cuts };
+      });
+      if (!stop) break;
+      if (!stop.key || seen.has(stop.key)) continue;
+      seen.add(stop.key);
+      for (const where of stop.cuts) cut.push(`${path} — ${stop.key} — مقصوصة عند ${where}`);
+    }
+    expect(seen.size, path).toBeGreaterThan(20);
+  }
+  expect(cut).toEqual([]);
+  await context.close();
+});
+
 test("حقل الملاحظات يظهر كاملاً فوق شريط الإرسال حين يأخذ التركيز", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1180, height: 820 } });
   const page = await context.newPage();

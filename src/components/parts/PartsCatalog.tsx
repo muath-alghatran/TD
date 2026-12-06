@@ -18,6 +18,24 @@ export function partHref(key: string): string {
 }
 
 /**
+ * يُظهر قسماً من الأنظمة وينقل التركيز له: الفئة المسماة تُفتح (حتى لو طواها العميل بيده، فخاصية
+ * open لا تتغير قيمتها عند React ولا يعيد كتابتها) وتصعد لأعلى الشاشة لتظهر قطعها تحت اسمها،
+ * وإلا عنوان النظام. يُنادى بعد تغيّر الرابط، ومن نتيجة البحث التي رابطها هو الرابط الحالي.
+ */
+export function revealSection(systemKey: string, categoryKey: string | null) {
+  const details = categoryKey ? document.getElementById(`pcat-${categoryKey}`) : null;
+  if (details instanceof HTMLDetailsElement) {
+    details.open = true;
+    details.querySelector<HTMLElement>(":scope > summary")?.focus({ preventScroll: true });
+    details.scrollIntoView({ block: "start" });
+    return;
+  }
+  const title = document.getElementById(`sys-${systemKey}-title`);
+  title?.focus({ preventScroll: true });
+  title?.scrollIntoView({ block: "nearest" });
+}
+
+/**
  * الأنظمة الأربعة كبلاطات بأيقونات — نفس بلاطات «ماذا تحتاج اليوم؟» في الرئيسية (بطاقات في الفاتح
  * وصفوف في الليلي بالرموز). في المتصفح كل بلاطة رابط ‎?system=‎ يفتح فئات النظام تحت البلاطات
  * (والمفتوح يُقفل بضغطة ثانية)، وبدون JavaScript رابط لقسم النظام في نفس الصفحة.

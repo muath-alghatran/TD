@@ -6,7 +6,7 @@ import { VehicleField, useVehicleChoice } from "@/components/requests/VehicleFie
 import type { PartsCatalog as PartsCatalogData } from "@/lib/data/parts";
 import type { VehicleImageRow } from "@/lib/data/vehicles";
 import type { VehicleCatalog } from "@/lib/vehicle-choice";
-import { CommonRow, SystemPanel, SystemTiles, partHref } from "./PartsCatalog";
+import { CommonRow, SystemPanel, SystemTiles, partHref, revealSection } from "./PartsCatalog";
 import { PartsDiagram } from "./PartsDiagram";
 import { PartsSearch } from "./PartsSearch";
 
@@ -50,17 +50,7 @@ export function PartsStore({
       mounted.current = true;
       return;
     }
-    if (!systemKey) return;
-    const summary = categoryKey ? document.querySelector<HTMLElement>(`#pcat-${categoryKey} > summary`) : null;
-    if (summary) {
-      // الفئة المسماة تصعد لأعلى الشاشة لتظهر قطعها تحت اسمها
-      summary.focus({ preventScroll: true });
-      summary.parentElement?.scrollIntoView({ block: "start" });
-      return;
-    }
-    const title = document.getElementById(`sys-${systemKey}-title`);
-    title?.focus({ preventScroll: true });
-    title?.scrollIntoView({ block: "nearest" });
+    if (systemKey) revealSection(systemKey, categoryKey);
   }, [systemKey, categoryKey]);
 
   const listed = chosen?.vehicle_slug ? vehicleCatalog.vehicles.some((v) => v.slug === chosen.vehicle_slug && v.enabled) : false;
@@ -87,6 +77,8 @@ export function PartsStore({
         outOfScopeTerms={catalog.outOfScopeTerms}
         vehicleLabel={chosen?.vehicle_label ?? null}
         initialQuery={params.get("q") ?? ""}
+        openSystem={systemKey}
+        openCategory={categoryKey}
       />
 
       <section className="parts-sec" aria-labelledby="systems-title">
