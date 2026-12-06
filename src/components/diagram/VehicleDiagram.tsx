@@ -86,6 +86,18 @@ function writeHashZone(zone: DiagramZoneId | null): void {
   hashListeners.forEach((notify) => notify());
 }
 
+/*
+ * آخر رجوع أو تقدّم في سجل المتصفح. المخطط الذي يُركَّب بعده مباشرة رجع له العميل (من صفحة قطعة مثلاً)،
+ * فيبقى موضع التمرير الذي يستعيده المتصفح ولا يُسحب الرسم إلى الشاشة.
+ */
+const RETURN_WINDOW_MS = 2000;
+let traversedAt = Number.NEGATIVE_INFINITY;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => {
+    traversedAt = performance.now();
+  });
+}
+
 /** موضع عنصر فوق الرسم كنسبة من اللوحة: قبل تشغيل JavaScript، والرسم كامل */
 function homeSpot(at: readonly [number, number]): { left: string; top: string } {
   return { left: ((at[0] / VB.w) * 100).toFixed(3) + "%", top: ((at[1] / VB.h) * 100).toFixed(3) + "%" };
@@ -332,9 +344,11 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     const now = latest.current;
     if (!now) return;
     ctrlRef.current?.jumpTo(now.zone ? now.scene.frames[now.zone] : HOME_VIEW);
-    // رابط فتح نقطة والصفحة محمّلة (رابط مباشر بعد اكتمال التحميل، أو تعديل يدوي): الرسم يدخل الشاشة.
-    // عند دخول الصفحة بالتنقل أو الرجوع يبقى موضع التمرير للمتصفح.
-    if (now.zone && mounted.current) stageRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // رابط فتح نقطة (رابط مباشر عند تحميل الصفحة أو بعده، أو تعديل يدوي): الرسم يدخل الشاشة، فالمخطط
+    // آخر الصفحة ومرساة المتصفح تقع على قائمة نسخة الخادم التي تُستبدل. الاستثناء الرجوع لصفحة سبق
+    // فتحها: المخطط يُركَّب من جديد والمتصفح يستعيد موضع التمرير، فلا يُمس.
+    const returned = !mounted.current && performance.now() - traversedAt < RETURN_WINDOW_MS;
+    if (now.zone && !returned) stageRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [linkJump]);
   useLayoutEffect(() => {
     mounted.current = true;

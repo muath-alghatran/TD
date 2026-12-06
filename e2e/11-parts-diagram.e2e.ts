@@ -206,6 +206,21 @@ test("رابط مباشر لنقطة يفتحها والرسم ظاهر، وال
   await context.close();
 });
 
+test("رابط مباشر لنقطة على الجوال: الرسم المكبَّر داخل الشاشة تحت الهيدر بعد اكتمال التحميل", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "ar-SA" });
+  const page = await context.newPage();
+  const issues = watchConsole(page);
+
+  await page.goto("/parts#dg-z7");
+  const dg = await hydratedDiagram(page);
+  await expect(dg).toHaveAttribute("data-zone", "z7");
+  await expect.poll(() => viewBox(dg)).not.toBe(HOME);
+  await expect(dg.locator(".dg-stage")).toBeInViewport({ ratio: 0.95 });
+  await expect(dg.locator(".tray .pcard").first()).toBeInViewport({ ratio: 0.5 });
+  expect(issues).toEqual([]);
+  await context.close();
+});
+
 test("العميل يغيّر سيارته والنقطة مفتوحة: الرسم يتبدل ويرجع كاملاً، والنقطة تُغلق وتخرج من الرابط", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "ar-SA" });
   const page = await context.newPage();
