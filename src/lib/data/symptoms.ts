@@ -34,3 +34,17 @@ export function groupSymptoms(symptoms: readonly SymptomRow[]): SymptomGroup[] {
 export function symptomBookingHref(symptom: Pick<SymptomRow, "service_slug" | "text">): string {
   return `/booking?service=${encodeURIComponent(symptom.service_slug)}&note=${encodeURIComponent(symptom.text)}`;
 }
+
+/** ملاحظة الحجز من لمبة طبلون: «لمبة <الاسم> ولّعت» */
+export function dashLightNote(light: Pick<DashLightRow, "name">): string {
+  return `لمبة ${light.name} ولّعت`;
+}
+
+/**
+ * رابط إجراء اللمبة: الحمراء (بلا خدمة) تروح لطلب السطحة، والصفراء لحجز خدمتها واللمبة مكتوبة
+ * في الملاحظات — بنفس شكل رابط العرَض.
+ */
+export function dashLightHref(light: Pick<DashLightRow, "name" | "color" | "service_slug">): string {
+  if (light.color === "red" || light.service_slug === null) return "/tow";
+  return symptomBookingHref({ service_slug: light.service_slug, text: dashLightNote(light) });
+}

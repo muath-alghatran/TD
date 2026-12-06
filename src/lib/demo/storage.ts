@@ -10,6 +10,7 @@ export const DEMO_KEYS = {
   requests: "td-demo-requests",
   prices: "td-demo-prices",
   role: "td-demo-role",
+  documents: "td-demo-documents",
 } as const;
 
 export type DemoKey = (typeof DEMO_KEYS)[keyof typeof DEMO_KEYS];

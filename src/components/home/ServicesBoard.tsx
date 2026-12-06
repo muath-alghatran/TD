@@ -6,6 +6,7 @@ import { CENTER } from "@/lib/center-info";
 const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] = [
   { href: "/parts", name: "قطع الغيار", hint: "كل القطع عدا داخل المكينة والقير والبدي", icon: "cog" },
   { href: "/booking", name: "حجز موعد", hint: "ميزان أو كهرباء، واختر اليوم والوقت", icon: "calendarCheck" },
+  { href: "/symptoms", name: "وش تحس في سيارتك؟", hint: "اختر العرَض ونقول لك الأقرب", icon: "activity" },
   { href: "/tow", name: "طلب سطحة", hint: CENTER.towPolicy, icon: "truck" },
   { href: "/garage", name: "كراجي", hint: "سياراتك المحفوظة", icon: "warehouse" },
   { href: "/support", name: "الدعم", hint: "واتساب واتصال مباشر", icon: "headset" },

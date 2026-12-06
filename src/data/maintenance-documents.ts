@@ -42,13 +42,18 @@ export interface MaintenanceDocumentRow {
   /** 05xxxxxxxx — كاملاً في حساب العميل ولوحة التحكم فقط */
   customer_phone: string;
   vehicle: {
+    /** فارغة لسيارة كتبها العميل كتابة حرة — فيُعرض label */
     make: string;
     model: string;
-    year: number;
+    /** null حين اختار العميل الجيل بمداه ولم تُسأل السنة */
+    year: number | null;
     generation_code: string;
     generation_label: string | null;
+    /** فارغ = لا رقم هيكل مسجّل */
     vin: string;
     vin_is_example: boolean;
+    /** السيارة كما كتبها العميل، أو null لسيارة من القائمة أو كراجي */
+    label: string | null;
   };
   services: string[];
   parts: InstalledPart[];
@@ -120,6 +125,7 @@ export const MAINTENANCE_DOCUMENTS: readonly MaintenanceDocumentRow[] = [
       generation_label: "2012-2017",
       vin: "1HGCR2F3•••••••••",
       vin_is_example: true,
+      label: null,
     },
     services: ["فحص كهرباء وكمبيوتر", "ميزان أذرعة بالكمبيوتر", "تبديل عضلات السيارة"],
     parts: [

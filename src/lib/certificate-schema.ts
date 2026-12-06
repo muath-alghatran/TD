@@ -8,6 +8,8 @@
  * الوثيقة للعرض العام: رقم الجوال فيها مموّه دائماً، والرقم الكامل يبقى في صف الجدول.
  */
 
+import type { MaintenanceDocumentRow } from "@/data/maintenance-documents";
+
 export interface InstalledPart {
   name: string;
   /** «وكالة» أو «درجة أولى»، أو null لما لا جودة له (طقم المفاتيح) */
@@ -79,15 +81,19 @@ export interface CertificateData {
   /** نموذج توضيحي: لافتة وعلامة مائية، وكل القيم «قيم مثال» */
   sample: boolean;
   vehicle: {
+    /** فارغة حين كتب العميل سيارته كتابة حرة — فيُعرض label مكان الماركة والموديل */
     make: string;
     model: string;
-    year: number;
+    /** null حين اختار العميل الجيل بمداه ولم تُسأل السنة */
+    year: number | null;
     generationCode: string;
     /** مدى الجيل كما في منتقي السيارة — «2012-2017» */
     generationLabel: string | null;
-    /** كاملاً في الوثيقة الحقيقية — ومموّهاً في النموذج. فارغ = لا رقم هيكل */
+    /** كاملاً في الوثيقة الحقيقية — ومموّهاً في النموذج. فارغ = لا رقم هيكل مسجّل */
     vin: string;
     vinIsExample: boolean;
+    /** السيارة كما كتبها العميل («سيارتك مو في القائمة؟») — null لسيارة من القائمة أو كراجي */
+    label: string | null;
   };
   /** الخدمات المنفذة */
   services: string[];
@@ -107,6 +113,8 @@ export interface CertificateData {
   } | null;
   /** الضمان لكل بند */
   warrantyItems: WarrantyItem[];
+  /** السطر البديل لمدة بند لم تُحدَّد في جدول الضمان — من src/data/warranty-rules عبر طبقة القراءة */
+  warrantyPendingLine: string;
   /** رقم الجوال المسجّل عليه الضمان، مموّهاً: آخر 3 أرقام فقط */
   phoneMasked: string | null;
   /** رابط صفحة التحقق في رمز QR */
@@ -128,4 +136,84 @@ export function maskPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   if (digits.length < 4) return "•".repeat(digits.length);
   return `${"•".repeat(digits.length - 3)}${digits.slice(-3)}`;
+}
+
+/** مسار صفحة التحقق العامة لرمز وثيقة */
+export function verifyPath(token: string): string {
+  return `/verify/${encodeURIComponent(token)}`;
+}
+
+/** «2026-12-06» بتوقيت الرياض — لحساب حالة الضمان اليوم */
+export function todayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** نهاية ضمان بند: بدايته + مدته بالأشهر، أو null ما دامت المدة غير محددة (لا تُخترع مدة) */
+export function warrantyEnd(startsAt: string, months: number | null): string | null {
+  if (months === null) return null;
+  const [y, m, d] = startsAt.slice(0, 10).split("-").map(Number);
+  const end = new Date(Date.UTC(y, m - 1 + months, d));
+  // 31 يناير + شهر = آخر فبراير، لا 3 مارس
+  if (end.getUTCDate() !== d) end.setUTCDate(0);
+  return end.toISOString().slice(0, 10);
+}
+
+/** حالة ضمان الوثيقة اليوم: ساري ما لم تنتهِ كل بنوده المحددة المدة، أو تُلغَ الوثيقة */
+export function warrantyStatus(row: Pick<MaintenanceDocumentRow, "status" | "warranty_items">, today: string): string | null {
+  if (row.warranty_items.length === 0) return null;
+  if (row.status !== "valid") return "موقوف";
+  const dated = row.warranty_items.filter((w) => w.ends_at !== null);
+  if (dated.length === row.warranty_items.length && dated.every((w) => (w.ends_at as string) < today)) return "منتهي";
+  return "ساري";
+}
+
+/** حالة بند واحد اليوم: «ساري» أو «منتهي»، و«موقوف» إن أُلغيت الوثيقة أو استُبدلت */
+export function warrantyItemStatus(item: Pick<WarrantyItem, "endsAt">, today: string, overall: string | null): string {
+  if (overall === "موقوف") return "موقوف";
+  return item.endsAt !== null && item.endsAt < today ? "منتهي" : "ساري";
+}
+
+export interface DocumentViewOptions {
+  /** النطاق العام للموقع بلا شرطة أخيرة — لرابط التحقق في رمز QR */
+  siteUrl: string;
+  /** WARRANTY_PENDING_LINE من جدول الضمان */
+  pendingLine: string;
+}
+
+/**
+ * صف الجدول بشكل قالب الوثيقة العام: رقم الجوال مموّه (آخر 3 أرقام)، والضمان الإجمالي من بنوده.
+ * today بصيغة ISO «2026-12-05» لحساب حالة الضمان. دالة صرفة: يستعملها الخادم لصفوف الجدول،
+ * والمتصفح لوثائق العرض التجريبي.
+ */
+export function toDocumentView(row: MaintenanceDocumentRow, today: string, options: DocumentViewOptions): CertificateData {
+  const status = warrantyStatus(row, today);
+  const allSet = row.warranty_items.length > 0 && row.warranty_items.every((w) => w.months !== null);
+  return {
+    number: row.number,
+    issuedAt: row.issued_at,
+    sample: row.sample,
+    vehicle: {
+      make: row.vehicle.make,
+      model: row.vehicle.model,
+      year: row.vehicle.year,
+      generationCode: row.vehicle.generation_code,
+      generationLabel: row.vehicle.generation_label,
+      vin: row.vehicle.vin,
+      vinIsExample: row.vehicle.vin_is_example,
+      label: row.vehicle.label ?? null,
+    },
+    services: [...row.services],
+    parts: row.parts.map((p) => ({ ...p })),
+    readings: row.electrical_readings.map((r) => ({ ...r })),
+    alignment: row.alignment_readings.map((w) => ({ ...w })),
+    photos: row.photos.map((p) => ({ key: p.key, label: p.label, imageUrl: p.image_url })),
+    warranty:
+      status === null
+        ? null
+        : { covers: "القطع والتركيب", term: allSet ? "لكل بند مدته في الجدول" : "حسب القطعة وجودتها", status },
+    warrantyItems: row.warranty_items.map((w) => ({ item: w.item, months: w.months, startsAt: w.starts_at, endsAt: w.ends_at })),
+    warrantyPendingLine: options.pendingLine,
+    phoneMasked: row.customer_phone ? maskPhone(row.customer_phone) : null,
+    verifyUrl: `${options.siteUrl}${verifyPath(row.token)}`,
+  };
 }

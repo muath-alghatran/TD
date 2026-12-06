@@ -11,6 +11,7 @@ const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
   { path: "/keys", priority: 0.9, changeFrequency: "weekly" },
   { path: "/booking", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/symptoms", priority: 0.8, changeFrequency: "monthly" },
   { path: "/tow", priority: 0.7, changeFrequency: "monthly" },
   { path: "/support", priority: 0.6, changeFrequency: "monthly" },
 ];
