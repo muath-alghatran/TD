@@ -70,7 +70,7 @@ test("طلب طقم مفاتيح لجيل السيارة، ثم اعتماد ب�
     await admin.locator(".adm-stages").getByRole("button", { name: stage, exact: true }).click();
     await expect(status).toHaveText(label);
   }
-  await expect(admin.getByRole("link", { name: "رابط الكشفية" })).toBeVisible();
-  await expect(customer.getByRole("link", { name: "افتح الكشفية" })).toBeVisible();
+  await expect(admin.getByRole("link", { name: "وثيقة الصيانة" })).toBeVisible();
+  await expect(customer.getByRole("link", { name: "وثيقة الصيانة" })).toBeVisible();
   await context.close();
 });

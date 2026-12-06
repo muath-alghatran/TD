@@ -15,6 +15,7 @@ import { DIAGRAM_LAYERS, zoneById, type DiagramLayerId, type DiagramZone } from 
 import { useHydrated } from "@/lib/local-store";
 import { DiagramStateStyle } from "./DiagramStateStyle";
 import { createStageController, type StageController } from "./stage-controller";
+import { createTrayFollower, type TrayFollower } from "./tray-follower";
 
 /** قطعة منشورة لها نقطة في المخطط. اسمها من بيانات الموقع */
 export interface DiagramPart {
@@ -58,7 +59,7 @@ interface Latest {
   photo: boolean;
   scene: ReturnType<typeof renderCar>["scene"];
   tapPin: (px: Point, view: View, k: number) => boolean;
-  followTray: () => void;
+  followTray: (key: string) => void;
 }
 
 function subscribeHash(onChange: () => void): () => void {
@@ -183,9 +184,8 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
   const trayRef = useRef<HTMLUListElement>(null);
   const ctrlRef = useRef<StageController | null>(null);
   const latest = useRef<Latest | null>(null);
+  const followerRef = useRef<TrayFollower | null>(null);
   const focusAfter = useRef<FocusTarget | null>(null);
-  const trayLock = useRef(0);
-  const trayTimer = useRef(0);
 
   /* ————— الحالة ————— */
   function selectLayer(id: DiagramLayerId): void {
@@ -214,19 +214,6 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     ctrlRef.current?.animateTo(scene.frames[id]);
   }
 
-  /** البطاقة التي اختيرت من الرسم تتوسط الشريط على الجوال */
-  function centreCard(key: string): void {
-    const tray = trayRef.current;
-    if (!tray || tray.scrollWidth <= tray.clientWidth + 4) return;
-    const card = Array.from(tray.children).find((li) => li instanceof HTMLElement && li.dataset.part === key);
-    if (!card) return;
-    const a = card.getBoundingClientRect();
-    const b = tray.getBoundingClientRect();
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    trayLock.current = Date.now() + 700;
-    tray.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), behavior: calm ? "auto" : "smooth" });
-  }
-
   function selectPart(key: string, fromTray = false): void {
     if (!sel.zone) return;
     const next = key === sel.part && !fromTray ? null : key;
@@ -237,32 +224,17 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     const pin = scene.pins[sel.zone + ":" + next];
     const target = pin ? viewToReveal(ctrl.view(), pin) : null;
     if (target) ctrl.animateTo(target);
-    if (!fromTray) centreCard(next);
+    // البطاقة التي اختيرت من الرسم تتوسط الشريط على الجوال
+    if (!fromTray && trayRef.current) followerRef.current?.centre(trayRef.current, next);
   }
 
   /** على الجوال: البطاقة الأقرب لوسط الشريط تضيء موضعها في الرسم */
-  function followTray(): void {
-    const tray = trayRef.current;
-    if (!tray || !sel.zone || tray.scrollWidth <= tray.clientWidth + 4) return;
-    const box = tray.getBoundingClientRect();
-    const centre = box.left + box.width / 2;
-    let best: string | null = null;
-    let bd = Infinity;
-    for (const li of Array.from(tray.children)) {
-      const q = li.getBoundingClientRect();
-      const d = Math.abs(q.left + q.width / 2 - centre);
-      if (d < bd && li instanceof HTMLElement) {
-        bd = d;
-        best = li.dataset.part ?? null;
-      }
-    }
-    if (best && best !== sel.part) selectPart(best, true);
+  function followTray(key: string): void {
+    if (sel.zone && key !== sel.part) selectPart(key, true);
   }
 
   function onTrayScroll(): void {
-    if (Date.now() < trayLock.current) return;
-    window.clearTimeout(trayTimer.current);
-    trayTimer.current = window.setTimeout(() => latest.current?.followTray(), 120);
+    if (trayRef.current) followerRef.current?.scrolled(trayRef.current, (key) => latest.current?.followTray(key));
   }
 
   /** ضغطة على الرسم والنقطة مفتوحة: أقرب دبوس قطعة */
@@ -312,11 +284,14 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
         enabled: () => !latest.current?.photo,
       },
     );
+    const follower = createTrayFollower();
     ctrlRef.current = ctrl;
+    followerRef.current = follower;
     return () => {
       ctrl.destroy();
+      follower.cancel();
       ctrlRef.current = null;
-      window.clearTimeout(trayTimer.current);
+      followerRef.current = null;
     };
   }, []);
 

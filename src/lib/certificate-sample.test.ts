@@ -4,7 +4,7 @@ import { angleInRange, formatAngle, maskPhone } from "./certificate-schema";
 
 /* وثيقة المثال توضيحية لا تُقرأ على أنها وثيقة حقيقية لعميل */
 describe("نموذج وثيقة الصيانة", () => {
-  it("موسوم بأنه نموذج، ورقمه ليس رقم كشفية حقيقية", () => {
+  it("موسوم بأنه نموذج، ورقمه ليس رقم وثيقة حقيقية", () => {
     expect(SAMPLE_CERTIFICATE.sample).toBe(true);
     expect(SAMPLE_CERTIFICATE.number).toBe("TD-K-SAMPLE");
   });
@@ -70,6 +70,15 @@ describe("نموذج وثيقة الصيانة", () => {
     expect(SAMPLE_CERTIFICATE.warranty?.term).toBe("حسب القطعة وجودتها");
     expect(SAMPLE_CERTIFICATE.warrantyItems).toHaveLength(3);
     expect(SAMPLE_CERTIFICATE.warrantyItems.every((w) => w.months === null && w.endsAt === null && w.startsAt === SAMPLE_CERTIFICATE.issuedAt)).toBe(true);
+  });
+
+  it("بيانات السيارة: الماركة والموديل والجيل والسنة، بلا كتابة حرة", () => {
+    expect(SAMPLE_CERTIFICATE.vehicle).toMatchObject({ make: "هوندا", model: "أكورد", year: 2015, generationCode: "CR", generationLabel: "2012-2017", label: null });
+  });
+
+  it("مدة الضمان غير المحددة تُعرض بسطر جدول الضمان البديل", () => {
+    expect(SAMPLE_CERTIFICATE.warrantyPendingLine).toBe("مدة الضمان تتحدد مع تأكيد السعر");
+    expect(SAMPLE_CERTIFICATE.warranty?.status).toBe("ساري");
   });
 
   it("الرمز يفتح صفحة التحقق التوضيحية، والـPDF في public/samples", () => {

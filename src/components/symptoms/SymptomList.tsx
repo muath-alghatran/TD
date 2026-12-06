@@ -57,12 +57,16 @@ export function SymptomList({ groups, services }: { groups: SymptomGroup[]; serv
           <h2 id={`sym-group-${group.key}`} className="sec-title">
             {group.name}
           </h2>
-          <div className="card sym-list">
+          <ul className="card sym-list">
             {group.symptoms.map((symptom) => {
               const service = services[symptom.service_slug];
-              return service ? <SymptomItem key={symptom.id} symptom={symptom} service={service} /> : null;
+              return service ? (
+                <li key={symptom.id}>
+                  <SymptomItem symptom={symptom} service={service} />
+                </li>
+              ) : null;
             })}
-          </div>
+          </ul>
         </section>
       ))}
     </div>

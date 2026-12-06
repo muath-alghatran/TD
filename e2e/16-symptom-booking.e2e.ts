@@ -38,6 +38,7 @@ test("عرَض ينتهي بحجز: من بلاطة الرئيسية إلى طل
   // مجموعتان بالترتيب، وفي كل واحدة 6 أعراض، ولا سعر في الصفحة
   await expect(page.locator(".sym-groups h2")).toHaveText(["الميزان وعضلات السيارة", "الكهرباء"]);
   await expect(page.locator(".sym-item")).toHaveCount(12);
+  await expect(page.locator(".sym-list > li > .sym-item")).toHaveCount(12);
   await expect(page.getByText(/ر\.س|ريال/)).toHaveCount(0);
 
   // اختيار العرَض يعرض ثلاثة أشياء: الأقرب، والخدمة المقترحة، وزر الحجز
@@ -145,6 +146,22 @@ test("العرَض العاجل يعرض رابط السطحة، وعرَض ال
     const box = await summary.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
+
+  // العرَض المفتوح يُكتب في الرابط، فالرجوع من صفحة الحجز يرجّعه مفتوحاً، وقفله ينظّف الرابط
+  await expect(page).toHaveURL(/\/symptoms#pulls-side$/);
+  await page.locator("#pulls-side .sym-book").click();
+  await expect(page).toHaveURL(/\/booking\?service=alignment&note=/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/symptoms#pulls-side$/);
+  await expect(page.locator("#pulls-side .sym-near")).toBeVisible();
+  await first.click();
+  await expect(page.locator("#pulls-side .sym-near")).toBeHidden();
+  await expect(page).toHaveURL(/\/symptoms$/);
+
+  // رابط تالف الترميز لا يُسقط الصفحة
+  await page.goto("/symptoms#%zz");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("وش تحس في سيارتك؟");
+  await expect(page.locator(".sym-item")).toHaveCount(12);
 });
 
 test("بدون JavaScript: الأعراض الـ12 وأسماء اللمبات الـ8 وروابط الحجز كلها في الصفحة", async ({ browser }) => {

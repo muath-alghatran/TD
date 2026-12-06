@@ -1,10 +1,11 @@
 /**
- * npm run certificate:sample — يولّد public/samples/td-certificate-sample.pdf من قالب الشهادة نفسه
+ * npm run certificate:sample — يولّد public/samples/td-certificate-sample.pdf من قالب وثيقة الصيانة نفسه
  * (‎/certificate/sample?print=1‎) بمتصفح Chromium محلي بلا واجهة (Chrome أو Edge) عبر بروتوكول
- * DevTools — بلا خادم ولا خدمة خارجية. الخطوط الثلاثة (قاعدة 2) تُضمَّن في الملف كما يرسمها المتصفح،
- * فالعربية متصلة وصحيحة الاتجاه.
+ * DevTools — بلا خدمة خارجية. الخطوط تُضمَّن في الملف كما يرسمها المتصفح، فالعربية متصلة وصحيحة
+ * الاتجاه. المقاس A4 من @page في globals.css، ويتحقق السكربت منه ومن عدد الصفحات.
  *
- * يحتاج خادم الموقع يعمل (npm run dev أو npm start). BASE_URL يغيّر عنوانه، وCHROME_PATH مسار المتصفح.
+ * يحتاج خادم الموقع يعمل (npm run dev أو npm start). BASE_URL يغيّر عنوانه (الافتراضي
+ * http://localhost:3000)، وCHROME_PATH مسار المتصفح.
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -42,6 +43,8 @@ const browser = spawn(browserPath, [
   `--user-data-dir=${profile}`,
   "--no-first-run",
   "--hide-scrollbars",
+  // Chromium لا يشتغل بصندوقه الرملي تحت المستخدم root (الحاويات وخوادم البناء)
+  ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
   "about:blank",
 ]);
 
@@ -83,7 +86,7 @@ try {
     });
 
   await send("Page.enable");
-  // الشهادة تُطبع فاتحة دائماً — مهما كان وضع الجهاز
+  // الوثيقة تُطبع فاتحة دائماً — مهما كان وضع الجهاز
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
   const loaded = new Promise((resolve) => {
     const onLoad = (msg) => {
@@ -110,8 +113,20 @@ try {
   const pages = (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
   console.log(`certificate: ${path.relative(root, OUT)} · ${(bytes.length / 1024).toFixed(0)}KB · ${pages} صفحة`);
   console.log(`fonts: ${fonts.join(", ")}`);
+  // A4 بالنقاط: 595 × 842 (±1)
+  const boxes = [...text.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  const a4 = boxes.length > 0 && boxes.every(([w, h]) => Math.abs(w - 595) <= 1 && Math.abs(h - 842) <= 1);
+  console.log(`page size: ${boxes.length > 0 ? boxes.map(([w, h]) => `${w}×${h}`).join(", ") : "?"}${a4 ? " (A4)" : ""}`);
   if (bytes.length > MAX_BYTES) {
     console.error("الملف أكبر من 1MB");
+    process.exitCode = 1;
+  }
+  if (!a4) {
+    console.error("مقاس الصفحة ليس A4");
+    process.exitCode = 1;
+  }
+  if (pages > 2) {
+    console.error("الوثيقة تجاوزت ورقتين");
     process.exitCode = 1;
   }
 } finally {
