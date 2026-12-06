@@ -5,7 +5,8 @@
  *
  * layer هو النظام (مفتاح في part_systems) الذي تضيء معه النقطة، وparts قطعها بترتيب عرضها —
  * مفاتيح من part_types. القطعة تظهر في نقطتها الأساسية (العمود zone_id) وقد تتكرر في غيرها:
- * اللمبات في الأنوار الأمامية والخلفية. مواقع النقاط على كل هيكل في src/lib/diagram-zones.ts.
+ * اللمبات في الأنوار الأمامية والخلفية. هندسة الرسم (صف البالون والقطع البعيدة) تُضاف في
+ * src/lib/diagram/zones.ts، ومواقع النقاط والقطع على كل هيكل في src/lib/diagram/bodies/.
  */
 import type { PartSystemKey } from "./part-systems";
 import type { DiagramZoneId } from "./part-types";
