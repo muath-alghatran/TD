@@ -1,10 +1,8 @@
 /**
- * رقم الهيكل (VIN): تنظيف ما يكتبه العميل، وفك محلي لأول 3 خانات (WMI)
- * والخانة العاشرة (السنة) — فحص فوري بلا شبكة.
+ * رقم الهيكل (VIN): فك محلي لأول 3 خانات (WMI) والخانة العاشرة (السنة) — فحص فوري بلا شبكة.
  *
  * لا نتحقق من خانة التحقق (الخانة 9): كثير من سيارات الخليج لا تلتزم بها.
  */
-import { toLatinDigits } from "./format";
 
 /**
  * رموز المصنّع (WMI) للماركات الست — المصدر: NHTSA vPIC
@@ -198,25 +196,6 @@ export function decodeVin(rawVin: string, now = new Date()): VinDecodeResult {
   };
 }
 
-export interface CleanedVin {
-  value: string;
-  /** حُذف حرف ليس إنجليزياً ولا رقماً (مثل حرف عربي من لوحة المفاتيح) */
-  droppedInvalid: boolean;
-  /** كان المكتوب أطول من 17 خانة فقُصّ */
-  overflow: boolean;
-}
-
-/** أحرف كبيرة، بلا مسافات أو شرطات أو نقاط، والأرقام العربية الهندية لاتينية. I/O/Q تبقى ليُقترح تصحيحها. */
-export function cleanVinInput(raw: string): CleanedVin {
-  const stripped = toLatinDigits(raw).toUpperCase().replace(/[\s\-.]/g, "");
-  const allowed = stripped.replace(/[^A-Z0-9]/g, "");
-  return {
-    value: allowed.slice(0, VIN_LENGTH),
-    droppedInvalid: allowed.length !== stripped.length,
-    overflow: allowed.length > VIN_LENGTH,
-  };
-}
-
 /** عرض مجمّع للمراجعة: «XXX XXXXXX XXXXXXXX» (3 · 6 · 8) */
 export function groupVin(vin: string): string {
   return [vin.slice(0, 3), vin.slice(3, 9), vin.slice(9, VIN_LENGTH)].filter(Boolean).join(" ");
@@ -224,20 +203,6 @@ export function groupVin(vin: string): string {
 
 export function isCompleteVin(vin: string): boolean {
   return /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
-}
-
-const LETTER_FIXES = { O: "0", Q: "0", I: "1" } as const;
-export type VinLetterFix = { from: keyof typeof LETTER_FIXES; to: (typeof LETTER_FIXES)[keyof typeof LETTER_FIXES] };
-
-/** الأحرف I وO وQ لا توجد في رقم الهيكل — نقترح بدلها رقماً بدل الرفض الصامت */
-export function vinLetterFixes(vin: string): VinLetterFix[] {
-  return (Object.keys(LETTER_FIXES) as VinLetterFix["from"][])
-    .filter((letter) => vin.includes(letter))
-    .map((letter) => ({ from: letter, to: LETTER_FIXES[letter] }));
-}
-
-export function applyVinLetterFixes(vin: string): string {
-  return vin.replace(/[IOQ]/g, (ch) => LETTER_FIXES[ch as VinLetterFix["from"]]);
 }
 
 /**

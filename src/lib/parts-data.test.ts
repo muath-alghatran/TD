@@ -8,9 +8,7 @@ import {
   QUALITY_TIERS,
   displayPrice,
   findPartType,
-  fromPrice,
   qualityOptions,
-  tierLabel,
 } from "./parts-offer";
 import { buildPartNotFoundMessage } from "./whatsapp-requests";
 
@@ -71,7 +69,6 @@ describe("عرض الأسعار الاسترشادية", () => {
   it("المفتاح مطفأ: لا سعر في أي مكان", () => {
     const off = { ...base, showListPrices: false };
     expect(displayPrice(199, off)).toBeNull();
-    expect(fromPrice("ac_condenser", off)).toBeNull();
     expect(qualityOptions("ac_condenser", off).every((o) => o.price === null)).toBe(true);
   });
 
@@ -82,16 +79,9 @@ describe("عرض الأسعار الاسترشادية", () => {
     }
   });
 
-  it("«من» أقل سعر معروض، والنوع بلا سعر لا «من» له", () => {
-    const prices = qualityOptions("ac_condenser", base).map((o) => o.price as number);
-    expect(fromPrice("ac_condenser", base)).toBe(Math.min(...prices));
-    expect(fromPrice("battery", base)).toBeNull();
+  it("النوع الشائع من خارج القائمة بلا سعر، فلا خيارات جودة له", () => {
+    expect(qualityOptions("battery", base)).toEqual([]);
     expect(findPartType("battery")?.confidence).toBe("common");
-  });
-
-  it("«غير محدد» يقول ما سيحدث", () => {
-    expect(tierLabel("غير محدد")).toBe("الجودة تُحدَّد عند التأكيد");
-    expect(tierLabel("كوري")).toBe("كوري");
   });
 });
 

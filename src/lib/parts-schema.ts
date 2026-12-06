@@ -28,7 +28,6 @@ export type PartCategory = (typeof PART_CATEGORIES)[number]["key"];
  */
 export const QUALITY_TIERS = ["وكالة", "أصلي", "ياباني", "كوري", "تايواني", "تايلندي", "ماليزي", "تجاري", "غير محدد"] as const;
 export type QualityTier = (typeof QUALITY_TIERS)[number];
-export const UNSPECIFIED_TIER: QualityTier = "غير محدد";
 
 /** high مؤكد · medium مرجّح · review يراجعه المركز · common شائع من خارج الملف (بلا سعر) */
 export const PART_CONFIDENCES = ["high", "medium", "review", "common"] as const;
