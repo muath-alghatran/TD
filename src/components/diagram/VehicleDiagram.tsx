@@ -55,19 +55,36 @@ type FocusTarget = "heading" | { tab: DiagramZoneId; reveal: boolean };
 
 /** آخر ما يحتاجه محرّك الرسم ومؤقت الشريط من حالة المكوّن */
 interface Latest {
-  zoneOpen: boolean;
+  zone: DiagramZoneId | null;
   photo: boolean;
   scene: ReturnType<typeof renderCar>["scene"];
   tapPin: (px: Point, view: View, k: number) => boolean;
   followTray: (key: string) => void;
 }
 
+/*
+ * النقطة المفتوحة في الرابط (#dg-z7): تُكتب بـreplaceState فلا تدخل سجل التصفح ولا تحرّك الصفحة، ومن فتح
+ * صفحة قطعة ثم رجع يجد نقطته مفتوحة. replaceState لا يطلق hashchange، فالكتابة تبلّغ المشتركين بنفسها.
+ */
+const hashListeners = new Set<() => void>();
 function subscribeHash(onChange: () => void): () => void {
+  hashListeners.add(onChange);
   window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
+  return () => {
+    hashListeners.delete(onChange);
+    window.removeEventListener("hashchange", onChange);
+  };
 }
 const readHashZone = (): DiagramZoneId | null => zoneFromHash(window.location.hash);
 const noHashZone = (): null => null;
+
+/** يكتب النقطة المفتوحة في الرابط أو يزيلها، ويبقي المسار والاستعلام. أي جزء آخر بعد # (مثل ‎#sys-electrical) لا يُمس عند الإزالة */
+function writeHashZone(zone: DiagramZoneId | null): void {
+  if (zoneFromHash(window.location.hash) === zone) return;
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, "", pathname + search + (zone ? "#" + zoneAnchor(zone) : ""));
+  hashListeners.forEach((notify) => notify());
+}
 
 /** موضع عنصر فوق الرسم كنسبة من اللوحة: قبل تشغيل JavaScript، والرسم كامل */
 function homeSpot(at: readonly [number, number]): { left: string; top: string } {
@@ -158,14 +175,23 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     setSel((s) => ({ layer: s.layer, zone: null, part: null }));
   }
 
-  // رابط مباشر لنقطة (#dg-z7): هو نفسه رابط زرها بدون JavaScript، فمن ضغطه قبل اكتمال التحميل يكمل من مكانه
+  // رابط النقطة (#dg-z7): هو نفسه رابط زرها بدون JavaScript، فمن ضغطه قبل اكتمال التحميل يكمل من مكانه.
+  // الرابط إذا تغيّر من خارج المكوّن (رابط مباشر، رجوع، تعديل يدوي) يفتح نقطته أو يغلق المفتوحة. وما
+  // كتبه المكوّن نفسه يطابق النقطة المفتوحة فلا يُعاد تطبيقه، فتبقى القطعة المختارة والكاميرا مكانهما.
   const hashZone = useSyncExternalStore(subscribeHash, readHashZone, noHashZone);
   const [seenHash, setSeenHash] = useState<DiagramZoneId | null>(null);
+  const [linkJump, setLinkJump] = useState(0);
   if (hashZone !== seenHash) {
     setSeenHash(hashZone);
-    if (hashZone && zones.some((z) => z.zone.id === hashZone && z.parts.length > 0)) {
-      setSel((s) => ({ layer: s.layer !== "all" && zoneById(hashZone).layer !== s.layer ? zoneById(hashZone).layer : s.layer, zone: hashZone, part: null }));
-      setPhotoChosen(false);
+    if (hashZone !== sel.zone) {
+      if (!hashZone) {
+        setSel((s) => ({ layer: s.layer, zone: null, part: null }));
+        setLinkJump((n) => n + 1);
+      } else if (zones.some((z) => z.zone.id === hashZone && z.parts.length > 0)) {
+        setSel((s) => ({ layer: s.layer !== "all" && zoneById(hashZone).layer !== s.layer ? zoneById(hashZone).layer : s.layer, zone: hashZone, part: null }));
+        setPhotoChosen(false);
+        setLinkJump((n) => n + 1);
+      }
     }
   }
 
@@ -186,6 +212,7 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
   const latest = useRef<Latest | null>(null);
   const followerRef = useRef<TrayFollower | null>(null);
   const focusAfter = useRef<FocusTarget | null>(null);
+  const mounted = useRef(false);
 
   /* ————— الحالة ————— */
   function selectLayer(id: DiagramLayerId): void {
@@ -265,7 +292,7 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
 
   /* ————— محرّك الرسم ————— */
   useLayoutEffect(() => {
-    latest.current = { zoneOpen: !!sel.zone, photo, scene, tapPin, followTray };
+    latest.current = { zone: sel.zone, photo, scene, tapPin, followTray };
   });
 
   useLayoutEffect(() => {
@@ -280,7 +307,7 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
       { root, stage, over, svg: () => svgRef.current, zoomIn, zoomOut, reset },
       {
         tapPin: (px, view, k) => latest.current?.tapPin(px, view, k) ?? false,
-        zoneOpen: () => !!latest.current?.zoneOpen,
+        zoneOpen: () => !!latest.current?.zone,
         enabled: () => !latest.current?.photo,
       },
     );
@@ -300,11 +327,29 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     ctrlRef.current?.jumpTo(HOME_VIEW);
   }, [body]);
 
-  // النقطة التي فتحها الرابط المباشر: الكاميرا عند إطارها بلا حركة
+  // النقطة التي فتحها الرابط أو أغلقها: الكاميرا عند إطارها (أو الرسم كاملاً) بلا حركة
   useLayoutEffect(() => {
-    const frame = hashZone ? latest.current?.scene.frames[hashZone] : undefined;
-    if (frame && latest.current?.zoneOpen) ctrlRef.current?.jumpTo(frame);
-  }, [hashZone]);
+    const now = latest.current;
+    if (!now) return;
+    ctrlRef.current?.jumpTo(now.zone ? now.scene.frames[now.zone] : HOME_VIEW);
+    // رابط فتح نقطة والصفحة محمّلة (رابط مباشر بعد اكتمال التحميل، أو تعديل يدوي): الرسم يدخل الشاشة.
+    // عند دخول الصفحة بالتنقل أو الرجوع يبقى موضع التمرير للمتصفح.
+    if (now.zone && mounted.current) stageRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [linkJump]);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  // النقطة المفتوحة تُكتب في الرابط مع كل تغيّر لها، أياً كان سببه (زر، بالون، Escape، طبقة أخرى، هيكل جديد)
+  const urlZone = useRef(sel.zone);
+  useEffect(() => {
+    if (urlZone.current === sel.zone) return;
+    urlZone.current = sel.zone;
+    writeHashZone(sel.zone);
+  }, [sel.zone]);
 
   // بعد كل تغيير في ما فوق الرسم: مواضع البالونات والدبابيس والتسمية من المشهد
   useLayoutEffect(() => {

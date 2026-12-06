@@ -16,8 +16,8 @@ const PUBLIC_PAGES = [
   "/parts?system=ac",
   "/parts?system=chassis",
   "/parts?system=mechanics",
-  "/parts?zone=z1",
-  "/parts?zone=z7",
+  "/parts#dg-z1",
+  "/parts#dg-z7",
   "/parts/alternator",
   "/parts/front_arm",
   "/parts/ac_compressor",
@@ -94,7 +94,9 @@ for (const javaScriptEnabled of [true, false]) {
     const found: string[] = [];
     for (const path of PUBLIC_PAGES) {
       const res = await page.goto(path);
-      expect(res?.status(), path).toBeLessThan(400);
+      // الانتقال بين جزأين بعد # في نفس الصفحة لا يطلب الصفحة من جديد، فلا رد له
+      if (res) expect(res.status(), path).toBeLessThan(400);
+      else expect(path, "بلا رد: يُقبل فقط لرابط جزء في نفس الصفحة").toContain("#");
       await page.waitForLoadState("load");
       // «السعر بعد التأكيد» هو النص الموحد حيث يُتوقع سعر
       if (javaScriptEnabled) await expect(page.locator("main#main")).toBeVisible();
