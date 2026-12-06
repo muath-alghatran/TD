@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { permanentRedirect } from "next/navigation";
+import { PartLocation } from "@/components/diagram/PartLocation";
 import { PartOrder, type GradeOption } from "@/components/parts/PartOrder";
+import { PartPlace } from "@/components/parts/PartPlace";
 import { PartShape } from "@/components/parts/PartShape";
 import { AppBar } from "@/components/shell/AppBar";
 import { PageTransition } from "@/components/shell/PageTransition";
@@ -24,6 +26,7 @@ import {
 import { monthsWord } from "@/lib/format";
 import { formatSar } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
+import { DEFAULT_BODY } from "@/lib/vehicle-choice";
 
 export async function generateStaticParams() {
   const { types } = await getPartsCatalog();
@@ -43,8 +46,9 @@ export async function generateMetadata({ params }: PageProps<"/parts/[part]">): 
 
 /**
  * صفحة القطعة — الخطوة الثالثة في متجر القطع (برومت v2.0، القسم 5): عنوانها اسم القطعة ومعه
- * شكلها ومكانها في السيارة، ثم «وكالة» و«درجة أولى» جنب بعض وفي كل واحدة السعر والضمان والتوفر،
- * ثم طريقة الاستلام وزر الإرسال. السعر والضمان فارغان في الجداول الآن فيظهر نصاهما البديلان.
+ * شكلها ومكانها في السيارة (رسم صغير بهيكل سيارة العميل والقطعة مضاءة فيه)، ثم «وكالة» و«درجة أولى»
+ * جنب بعض وفي كل واحدة السعر والضمان والتوفر، ثم طريقة الاستلام وزر الإرسال. السعر والضمان فارغان
+ * في الجداول الآن فيظهر نصاهما البديلان.
  *
  * الروابط الأقدم بأرقام القطع (/parts/<رقم>) ليست قطعة منشورة، فتتحول إلى صفحة القطع.
  */
@@ -97,10 +101,17 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
               {type.synonyms.length > 0 && <p className="part-head-also">يعرفها السوق أيضاً: {type.synonyms.slice(0, 3).join("، ")}</p>}
             </div>
           </header>
-          <dl className="card part-where">
-            <dt>مكانها في السيارة</dt>
-            <dd>{zone ? zone.name : (system?.name ?? "يتحدد حسب سيارتك")}</dd>
-          </dl>
+          <div className="card part-where">
+            {zone && (
+              <PartPlace zoneId={zone.id} partKey={type.key} catalog={vehicleCatalog}>
+                <PartLocation body={DEFAULT_BODY} zoneId={zone.id} partKey={type.key} />
+              </PartPlace>
+            )}
+            <dl className="part-where-text">
+              <dt>مكانها في السيارة</dt>
+              <dd>{zone ? zone.name : (system?.name ?? "يتحدد حسب سيارتك")}</dd>
+            </dl>
+          </div>
           <PartOrder part={{ key: type.key, name: type.name }} options={options} catalog={vehicleCatalog} />
         </div>
       </main>

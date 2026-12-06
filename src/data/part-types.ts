@@ -13,7 +13,7 @@ import type { PartCategoryKey } from "./part-categories";
 import { PART_CATEGORIES } from "./part-categories";
 import type { PartSystemKey } from "./part-systems";
 
-/** نقاط مخطط السيارة العشر — تعريفها في src/lib/diagram-zones.ts */
+/** نقاط مخطط السيارة العشر — جدولها في src/data/diagram-zones.ts */
 export type DiagramZoneId = "z1" | "z2" | "z3" | "z4" | "z5" | "z6" | "z7" | "z8" | "z9" | "z10";
 
 /** لماذا النوع غير منشور */
@@ -99,7 +99,7 @@ const COMMON: readonly string[] = [
 
 /**
  * نقطة كل قطعة لها موضع مرسوم في المخطط (docs/design/v2/vehicle-diagram.html). اللمبات نقطتها
- * الأساسية الأنوار الأمامية وتظهر كذلك في الخلفية — القائمة الكاملة لكل نقطة في diagram-zones.ts.
+ * الأساسية الأنوار الأمامية وتظهر كذلك في الخلفية — القائمة الكاملة لكل نقطة في src/data/diagram-zones.ts.
  */
 const ZONE_OF: Readonly<Record<string, DiagramZoneId>> = {
   battery: "z1", alternator: "z1", starter: "z1", coil: "z1", spark_plugs: "z1", fuses_relays: "z1",

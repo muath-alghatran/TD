@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseHondaInventory } from "../../scripts/honda-inventory-csv";
 import { CITIES } from "./city-catalog";
-import { DIAGRAM_ZONES, partsInZone, zoneOfPart } from "./diagram-zones";
 import { HONDA_INVENTORY } from "./honda-inventory";
 import type { StockItem } from "./inventory-schema";
 import { offerPricing, offerPromise, partOptions, partStatus, stockFitDays, stockFor } from "./part-promise";
@@ -132,20 +131,6 @@ describe("تفصيل السعر", () => {
   it("الشحن من تكلفة المدينة، وبلا سعر للقطعة لا إجمالي", () => {
     expect(offerPricing({ kind: "list", price: 100, laborHours: null }, RIYADH, "ship").total).toBe(100 + RIYADH.c);
     expect(offerPricing(null, RIYADH, "ship").total).toBeNull();
-  });
-});
-
-describe("مناطق المخطط", () => {
-  it("كل نوع في القاموس له منطقة من الثماني، وكل منطقة فيها أنواع", () => {
-    const ids = new Set(DIAGRAM_ZONES.map((z) => z.id));
-    for (const t of PART_TYPES) expect(ids.has(zoneOfPart(t.key) ?? ""), t.key).toBe(true);
-    for (const z of DIAGRAM_ZONES) expect(partsInZone(z.id).length, z.name).toBeGreaterThan(0);
-  });
-
-  it("الخلفي في المناطق الخلفية", () => {
-    expect(zoneOfPart("front_pads")).toBe("Z3");
-    expect(zoneOfPart("rear_pads")).toBe("Z7");
-    expect(zoneOfPart("tail_lamp")).toBe("Z8");
   });
 });
 

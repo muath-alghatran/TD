@@ -1,24 +1,31 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { VehicleField, useVehicleChoice } from "@/components/requests/VehicleField";
-import { VehicleDiagramLevel1 } from "@/components/vehicle/VehicleDiagramLevel1";
-import { VehicleDiagramLevel2 } from "@/components/vehicle/VehicleDiagramLevel2";
-import type { PartCategoryRow, PartsCatalog as PartsCatalogData, PartTypeRow } from "@/lib/data/parts";
-import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
-import { typesWord } from "@/lib/format";
+import type { PartsCatalog as PartsCatalogData } from "@/lib/data/parts";
+import type { VehicleImageRow } from "@/lib/data/vehicles";
 import type { VehicleCatalog } from "@/lib/vehicle-choice";
 import { CommonRow, SystemPanel, SystemTiles, partHref } from "./PartsCatalog";
+import { PartsDiagram } from "./PartsDiagram";
 import { PartsSearch } from "./PartsSearch";
 
 /**
  * متجر القطع (/parts) بخطواته (برومت v2.0، القسم 5): سيارتك شريحة أعلى الصفحة من كراجي وتغييرها
  * يفتح منتقي السيارة الموحد، ثم القطعة: بحث واحد، وتحته الأنظمة الأربعة (كل نظام يفتح فئاته ثم
- * قطعه)، وصف «القطع الشائعة»، ومخطط السيارة طريقاً ثانياً لنفس القطع. كل قطعة تفتح صفحتها
- * (/parts/[part]) وفيها الخطوة الثالثة. النظام المفتوح ونقطة المخطط في الرابط (‎?system=‎ و‎?zone=‎).
+ * قطعه)، وصف «القطع الشائعة»، ومخطط السيارة بهيكل سيارة العميل طريقاً ثانياً لنفس القطع. كل قطعة
+ * تفتح صفحتها (/parts/[part]) وفيها الخطوة الثالثة. النظام المفتوح في الرابط (‎?system=‎)، ونقطة
+ * المخطط المفتوحة في جزئه بعد # (يكتبه المخطط نفسه).
  */
-export function PartsStore({ catalog, vehicleCatalog }: { catalog: PartsCatalogData; vehicleCatalog: VehicleCatalog }) {
+export function PartsStore({
+  catalog,
+  vehicleCatalog,
+  vehicleImages,
+}: {
+  catalog: PartsCatalogData;
+  vehicleCatalog: VehicleCatalog;
+  vehicleImages: readonly VehicleImageRow[];
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const choice = useVehicleChoice(vehicleCatalog, { preferredId: params.get("vehicle") ?? undefined, fresh: params.get("new") === "1" });
@@ -32,7 +39,6 @@ export function PartsStore({ catalog, vehicleCatalog }: { catalog: PartsCatalogD
   }, [legacyPart, legacyKnown, router]);
 
   const system = catalog.systems.find((s) => s.key === params.get("system")) ?? null;
-  const zone = ELECTRICAL_ZONES.find((z) => z.id === params.get("zone")) ?? null;
 
   // بعد فتح نظام يظهر قسمه وينتقل التركيز لعنوانه (لا عند أول تحميل)
   const mounted = useRef(false);
@@ -77,70 +83,7 @@ export function PartsStore({ catalog, vehicleCatalog }: { catalog: PartsCatalogD
 
       <CommonRow types={catalog.types} />
 
-      <PartsDiagram
-        categories={catalog.categories}
-        types={catalog.types}
-        zoneId={zone?.id ?? null}
-        onSelectZone={(id) => {
-          const next = new URLSearchParams(params.toString());
-          next.set("zone", id);
-          router.replace(`/parts?${next.toString()}`, { scroll: false });
-        }}
-      />
+      <PartsDiagram types={catalog.types} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} chosen={chosen} />
     </>
-  );
-}
-
-/**
- * مخطط السيارة: الضغط على نقطة يفتح قطعها تحت الرسم. بعد الاختيار — وبعد الرجوع من صفحة
- * قطعة — تُمرَّر القائمة لتظهر.
- */
-function PartsDiagram({
-  categories,
-  types,
-  zoneId,
-  onSelectZone,
-}: {
-  categories: PartCategoryRow[];
-  types: PartTypeRow[];
-  zoneId: string | null;
-  onSelectZone: (zoneId: string) => void;
-}) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const points = useMemo(
-    () =>
-      ELECTRICAL_ZONES.map((zone) => ({
-        zone,
-        groups: catalogGroupsInZone(zone.id, categories, types),
-      })),
-    [categories, types],
-  );
-  const selected = points.find((p) => p.zone.id === zoneId) ?? null;
-
-  useEffect(() => {
-    if (zoneId) listRef.current?.scrollIntoView({ block: "nearest" });
-  }, [zoneId]);
-
-  return (
-    <section className="parts-diagram" aria-labelledby="diagram-title">
-      <h2 id="diagram-title" className="sec-title">
-        مخطط السيارة
-      </h2>
-      <p className="hint" style={{ marginTop: 6 }}>
-        اضغط على نقطة في السيارة وتطلع لك قطعها.
-      </p>
-      <VehicleDiagramLevel1
-        points={points.map((p) => ({ zone: p.zone, types: p.groups.reduce((n, g) => n + g.types.length, 0) }))}
-        selectedZone={zoneId}
-        onSelectZone={onSelectZone}
-      />
-      {/* قارئ الشاشة: يُعلَن اسم النقطة وعدد أنواعها حين تُختار (القائمة نفسها تحته) */}
-      <p className="sr-only" role="status">
-        {selected ? `${selected.zone.name}: ${typesWord(selected.groups.reduce((n, g) => n + g.types.length, 0))}` : ""}
-      </p>
-      <div ref={listRef} className="zone-parts-slot">
-        {selected && <VehicleDiagramLevel2 key={selected.zone.id} zone={selected.zone} groups={selected.groups} />}
-      </div>
-    </section>
   );
 }

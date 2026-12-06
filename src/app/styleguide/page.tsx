@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
@@ -13,9 +14,7 @@ import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
 import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
 import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog } from "@/lib/data";
-import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
 import type { OrderStage } from "@/lib/order-progress";
-import { DiagramDemo } from "./DiagramDemo";
 
 const STATUSES: PromiseStatus[] = ["ok", "wait", "spec"];
 
@@ -108,12 +107,6 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function StyleguidePage() {
   const catalog = await getPartsCatalog();
-  const zoneCounts = Object.fromEntries(
-    ELECTRICAL_ZONES.map((zone) => [
-      zone.id,
-      catalogGroupsInZone(zone.id, catalog.categories, catalog.types).reduce((n, group) => n + group.types.length, 0),
-    ]),
-  );
   return (
     <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
@@ -470,10 +463,11 @@ export default async function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="مخطط السيارة" note="في صفحة القطع: نقطتا الكهرباء والمكيف فقط، والضغط على نقطة يفتح قطعها. الرسم زخرفي، والأزرار تحته هي عناصر التحكم.">
-        <div style={{ maxWidth: 520 }}>
-          <DiagramDemo counts={zoneCounts} />
-        </div>
+      <Section title="مخطط السيارة" note="رسم لكل نوع هيكل بمقياس واحد، خمس طبقات وعشر نقاط، في صفحة القطع بهيكل سيارة العميل. الرسم زخرفي، والأزرار تحته هي عناصر التحكم.">
+        <Link href="/styleguide/diagram" className="sec-link">
+          افتح دليل المخطط الحي بهياكله العشرة
+          <Icon name="chevronLeft" size={15} />
+        </Link>
       </Section>
 
       <Section title="مكونات لوحة التحكم السابقة" note="لطلبات القطع السابقة وصفحات اللوحة.">

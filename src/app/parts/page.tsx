@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PartsCatalog } from "@/components/parts/PartsCatalog";
+import { PartsDiagram } from "@/components/parts/PartsDiagram";
 import { PartsStore } from "@/components/parts/PartsStore";
 import { AppBar } from "@/components/shell/AppBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
-import { getPartsCatalog, getVehicleCatalog } from "@/lib/data";
+import { getPartsCatalog, getVehicleCatalog, listVehicleImages } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { buildVehicleNotListedMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 
@@ -19,18 +20,19 @@ export const metadata: Metadata = pageMetadata({
 
 /**
  * متجر القطع بثلاث خطوات (برومت v2.0، القسم 5): سيارتك، ثم القطعة (بحث واحد والأنظمة الأربعة
- * والقطع الشائعة والمخطط)، ثم صفحة القطعة. المقدمة والأنظمة بفئاتها وقطعها تُعرض من الخادم
- * كاملة، والسيارة والبحث وفتح الأنظمة فوقها في المتصفح.
+ * والقطع الشائعة والمخطط)، ثم صفحة القطعة. المقدمة والأنظمة بفئاتها وقطعها ومخطط السيارة بهيكله
+ * الافتراضي تُعرض من الخادم كاملة، والسيارة والبحث وفتح الأنظمة وهيكل سيارة العميل فوقها في المتصفح.
+ * أقسام الصفحة بعمود القراءة، والمخطط وحده بعرض الصفحة من 1024px (.parts-store في globals.css).
  */
 export default async function PartsPage() {
-  const [catalog, vehicleCatalog] = await Promise.all([getPartsCatalog(), getVehicleCatalog()]);
+  const [catalog, vehicleCatalog, vehicleImages] = await Promise.all([getPartsCatalog(), getVehicleCatalog(), listVehicleImages()]);
   const askLink = buildWhatsAppLink(buildVehicleNotListedMessage(""));
 
   return (
     <PageTransition>
       <AppBar title="قطع الغيار" titleAs="div" />
       <main id="main" className="screen">
-        <div className="page narrow parts-page">
+        <div className="page parts-page parts-store">
           <header className="parts-intro">
             <h1 className="parts-title">قطع الغيار لسيارتك</h1>
             <p className="lead-note">
@@ -47,8 +49,15 @@ export default async function PartsPage() {
               </a>
             </div>
           </header>
-          <Suspense fallback={<PartsCatalog systems={catalog.systems} categories={catalog.categories} types={catalog.types} />}>
-            <PartsStore catalog={catalog} vehicleCatalog={vehicleCatalog} />
+          <Suspense
+            fallback={
+              <>
+                <PartsCatalog systems={catalog.systems} categories={catalog.categories} types={catalog.types} />
+                <PartsDiagram types={catalog.types} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} />
+              </>
+            }
+          >
+            <PartsStore catalog={catalog} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} />
           </Suspense>
         </div>
       </main>

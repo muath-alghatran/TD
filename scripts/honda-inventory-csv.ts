@@ -1,16 +1,17 @@
 /**
  * قراءة docs/data/honda-inventory.csv والتحقق منه (المرحلة 6) — يستعمله سكربت التوليد
  * والاختبارات. يرفض أي عمود زائد (لا تكلفة ولا سعر مورد في مستودع عام)، وكل جيل وموديل
- * ونوع ومنطقة يجب أن يوجد في الكتالوج والقاموس والمخطط.
+ * ونوع يجب أن يوجد في الكتالوج والقاموس، والمنطقة من رموز الملف الثمانية.
  */
 import { parse } from "csv-parse/sync";
-import { DIAGRAM_ZONES } from "../src/lib/diagram-zones";
 import { HONDA_INVENTORY_COLUMNS, type StockItem } from "../src/lib/inventory-schema";
 import { PART_TYPES } from "../src/lib/parts-dictionary";
 import { QUALITY_TIERS, type QualityTier } from "../src/lib/parts-schema";
 import { VEHICLE_ROWS } from "../src/lib/vehicle-catalog.data";
 
 const HONDA = "هوندا";
+/** رموز المناطق في عمود zone من هذا الملف (مخطط المرحلة 6 الأقدم)، لا نقاط مخطط السيارة الحالي */
+const CSV_ZONES: readonly string[] = ["Z1", "Z2", "Z3", "Z4", "Z5", "Z6", "Z7", "Z8"];
 
 export function parseHondaInventory(text: string): StockItem[] {
   if (!text.trim()) return [];
@@ -22,7 +23,7 @@ export function parseHondaInventory(text: string): StockItem[] {
 
   const generations = new Set(VEHICLE_ROWS.filter((r) => r.makeAr === HONDA && r.generationCode).map((r) => `${r.modelAr}|${r.generationCode}`));
   const keys = new Set(PART_TYPES.map((t) => t.key));
-  const zones = new Set(DIAGRAM_ZONES.map((z) => z.id));
+  const zones = new Set(CSV_ZONES);
   const errors: string[] = [];
   const seen = new Set<string>();
 

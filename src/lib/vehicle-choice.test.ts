@@ -4,7 +4,9 @@ import { VEHICLES } from "@/data/vehicles";
 import { parseVehicleDraft } from "./current-vehicle";
 import { vehicleLabel, type GaragedVehicle } from "./garage";
 import {
+  DEFAULT_BODY,
   EMPTY_VEHICLE,
+  bodyOfChosen,
   garageDraft,
   garageRecordOf,
   garagedGeneration,
@@ -134,6 +136,29 @@ describe("السيارة كما تُرسل مع الطلب", () => {
       vehicle_label: "تويوتا كامري 2020",
       vehicle_generation_id: "toyota-camry-xv70",
     });
+  });
+});
+
+describe("هيكل السيارة المختارة لمخطط السيارة", () => {
+  it("من جيلها إن عُرف، ثم من موديلها", () => {
+    expect(bodyOfChosen({ vehicle_slug: "toyota-land-cruiser", generation_id: "toyota-land-cruiser-j200" }, catalog)).toBe("suv-large");
+    expect(bodyOfChosen({ vehicle_slug: "toyota-land-cruiser-70", generation_id: null }, catalog)).toBe("pickup");
+    // جيل غير معروف في الجدول: يُرجع لهيكل الموديل
+    expect(bodyOfChosen({ vehicle_slug: "toyota-hilux", generation_id: "غير-موجود" }, catalog)).toBe("pickup");
+  });
+
+  it("بلا سيارة، أو بسيارة مكتوبة كتابة حرة: الهيكل الافتراضي", () => {
+    expect(bodyOfChosen(null, catalog)).toBe(DEFAULT_BODY);
+    expect(bodyOfChosen({ vehicle_slug: null, generation_id: null }, catalog)).toBe(DEFAULT_BODY);
+    expect(DEFAULT_BODY).toBe("sedan-mid");
+  });
+
+  it("الجيل يغلب الموديل حين يختلف هيكله", () => {
+    const custom: VehicleCatalog = {
+      vehicles: catalog.vehicles,
+      generations: [{ ...VEHICLE_GENERATIONS.find((g) => g.id === "toyota-camry-xv70")!, body: "hatchback" }],
+    };
+    expect(bodyOfChosen({ vehicle_slug: "toyota-camry", generation_id: "toyota-camry-xv70" }, custom)).toBe("hatchback");
   });
 });
 

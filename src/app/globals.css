@@ -1620,284 +1620,6 @@ select:focus-visible,
   border-color: var(--stroke-2);
 }
 
-/*── مخطط المركبة — المستوى الأول ──*/
-.plate {
-  padding: 2px 4px 10px;
-  position: relative;
-  z-index: 2;
-}
-.plate svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-/* سماكة الخطوط بالبكسل لا بوحدات الرسم (non-scaling-stroke): تبقى واضحة على الجوال حين يصغر المخطط */
-.ln,
-.glass,
-.tyre {
-  vector-effect: non-scaling-stroke;
-}
-.ln {
-  fill: none;
-  stroke: var(--stroke-2);
-  stroke-width: 1.25px;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.ln-hi {
-  stroke: var(--glint);
-  stroke-width: 1.75px;
-}
-.ln-fine {
-  stroke: var(--stroke);
-  stroke-width: 1px;
-}
-.glass {
-  fill: color-mix(in srgb, var(--ink) 72%, #000);
-  stroke: var(--stroke-2);
-  stroke-width: 1.25px;
-}
-.tyre {
-  fill: color-mix(in srgb, var(--ink) 62%, #000);
-  stroke: var(--glint);
-  stroke-width: 1.75px;
-}
-.drawn {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: plot 1.4s var(--ease) forwards;
-}
-@keyframes plot {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/*── نقاط المخطط (المرحلة 3): نقطتا الكهرباء والمكيف. الرسم زخرفي والضغط على النقطة اختصار بالمؤشر
-   لزرها تحت الرسم؛ منطقة الضغط (.hit) أوسع من النقطة لتبلغ 44px على الجوال. ──*/
-.node {
-  cursor: pointer;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: seat 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-}
-@keyframes seat {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.node .hit {
-  fill: transparent;
-}
-.node .aura {
-  fill: var(--glint);
-  opacity: 0.12;
-  transition: opacity 0.2s var(--ease);
-}
-.node .ring,
-.node .core {
-  vector-effect: non-scaling-stroke;
-}
-.node .ring {
-  fill: none;
-  stroke: var(--glint);
-  stroke-width: 1.25px;
-  opacity: 0.6;
-  transition: opacity 0.2s var(--ease);
-}
-.node .core {
-  fill: var(--ink);
-  stroke: var(--glint);
-  stroke-width: 2px;
-}
-.node .idx {
-  font-family: var(--font-num);
-  font-size: 30px;
-  font-weight: 700;
-  fill: var(--glint);
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
-}
-.node:hover .aura {
-  opacity: 0.26;
-}
-.node:hover .ring {
-  opacity: 1;
-}
-/* النقطة المختارة: بلون الحالة الحية فوق البلوك (أزرق في الفاتح، وكهرماني في الليلي) */
-.node.is-on .aura {
-  fill: var(--live);
-  opacity: 0.28;
-}
-.node.is-on .ring {
-  stroke: var(--live);
-  stroke-width: 2px;
-  opacity: 1;
-}
-.node.is-on .core {
-  fill: var(--live);
-  stroke: var(--live);
-}
-.node.is-on .idx {
-  fill: var(--ink);
-}
-
-/* أزرار النقاط تحت الرسم: هي عناصر التحكم، وعليها اسم النقطة وعدد أنواعها */
-.parts-diagram {
-  margin-top: 26px;
-}
-.field.diagram {
-  margin-top: 12px;
-}
-.zone-tabs {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 8px;
-  padding: 0 12px 12px;
-}
-.zone-tab {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-inner);
-  background: var(--card);
-  color: var(--fg);
-  text-align: start;
-  cursor: pointer;
-  transition:
-    border-color 0.15s var(--ease),
-    background-color 0.15s var(--ease);
-}
-.zone-tab:hover {
-  border-color: var(--line-strong);
-}
-.zone-tab-n {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--glint);
-  border-radius: 50%;
-  font-family: var(--font-num);
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--glint);
-}
-.zone-tab-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.zone-tab-name {
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--head);
-}
-.zone-tab-count {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--muted);
-}
-.zone-tab[aria-pressed="true"] {
-  border-color: var(--live);
-  box-shadow: inset 0 0 0 1px var(--live);
-}
-.zone-tab[aria-pressed="true"] .zone-tab-n {
-  border-color: var(--live);
-  background: var(--live);
-  color: var(--ink);
-}
-@media (min-width: 480px) {
-  .zone-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 0 16px 16px;
-  }
-}
-
-/*── المخطط المتفكك ──*/
-.axis {
-  stroke: var(--stroke);
-  stroke-width: 1.1;
-  stroke-dasharray: 7 6;
-  opacity: 0.6;
-}
-.pc {
-  cursor: pointer;
-  animation: seat 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
-}
-.pc .gl {
-  fill: none;
-  stroke: var(--glint);
-  stroke-width: 1.9;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  transition: stroke 0.2s;
-}
-.pc .gl-f {
-  fill: color-mix(in srgb, var(--ink) 72%, #000);
-  stroke: var(--glint);
-  stroke-width: 1.9;
-}
-.pc .lead {
-  stroke: var(--stroke);
-  stroke-width: 1;
-  stroke-dasharray: 3 4;
-}
-.pc .cno {
-  stroke-width: 1.3;
-  fill: var(--ink);
-}
-.pc .cnt {
-  font-family: var(--font-heading);
-  font-size: 12px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
-}
-.pc.gap .gl,
-.pc.gap .gl-f {
-  stroke: var(--stroke);
-  stroke-dasharray: 5 4;
-}
-.pc.gap .gl-f {
-  fill: none;
-}
-.pc.gap .cno {
-  stroke: var(--stroke);
-}
-.pc.gap .cnt {
-  fill: var(--stroke);
-}
-.pc:hover .gl,
-.pc:hover .gl-f {
-  stroke: #fff;
-}
-.pc.sel .gl,
-.pc.sel .gl-f {
-  stroke: #fff;
-  stroke-width: 2.4;
-}
-.pc:focus-visible {
-  outline: none;
-}
-.pc:focus-visible .cno {
-  stroke-width: 2.6;
-}
-
 /*── شريط القراءة وأزرار الطبقات ──*/
 .readout {
   display: flex;
@@ -5811,33 +5533,6 @@ a.order-row:active {
   مسار القطع حسب الماركة (المرحلة 6): مخطط هوندا · المخزون · نموذج الطلب
 ═══════════════════════════════════════════════════════════════*/
 
-/* المستوى الثاني من المخطط: قطع النقطة المختارة مجموعةً بفئاتها (نفس صفوف الكتالوج) */
-.zone-parts-slot {
-  scroll-margin-top: 12px;
-}
-.zone-parts {
-  margin-top: 16px;
-}
-.zone-parts-hd {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.zone-parts-title {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 18px;
-  line-height: 28px;
-  color: var(--head);
-}
-.zone-parts-count {
-  flex: none;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--muted);
-}
-
 /* خيار من مخزون المركز في بطاقة القطعة — التوفر في شارته الخضراء، والإطار للاختيار وحده */
 .tier-stock {
   align-self: flex-start;
@@ -8857,6 +8552,23 @@ a.copy-btn {
 .parts-vehicle {
   margin-top: 16px;
 }
+/* صفحة المتجر: أقسامها بعمود القراءة في وسط الحاوية، ومخطط السيارة وحده بعرض الصفحة من 1024px
+   (عرض النموذج المرجعي: الرسم وبجانبه نقاطه) */
+.parts-store > * {
+  max-width: var(--read-max);
+  margin-inline: auto;
+}
+.parts-store {
+  padding-bottom: 32px;
+}
+.parts-dg {
+  margin-top: 32px;
+}
+@media (min-width: 1024px) {
+  .parts-store > .parts-dg {
+    max-width: none;
+  }
+}
 .sys-tiles {
   grid-template-columns: repeat(var(--sys-cols), minmax(0, 1fr));
 }
@@ -9018,13 +8730,34 @@ a.copy-btn {
   line-height: 20px;
   color: var(--muted);
 }
+/* «مكانها في السيارة»: رسم صغير بهيكل السيارة والقطعة مضاءة، وتحته اسم النقطة؛ من 560px الاسم بجانب الرسم */
 .part-where {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+}
+.part-where-text {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 14px;
-  padding: 12px 14px;
+}
+@media (min-width: 560px) {
+  .part-where:has(.dg-loc) {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+  .part-where:has(.dg-loc) .part-where-text {
+    display: block;
+  }
+  .part-where:has(.dg-loc) .part-where-text dd {
+    margin-top: 2px;
+    font-size: 17px;
+    line-height: 26px;
+    text-align: start;
+  }
 }
 .part-where dt {
   flex: none;
@@ -10532,21 +10265,28 @@ a.copy-btn {
   }
   .cert-wheels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     direction: ltr;
   }
   .cert-wheel {
+    padding: 8px 10px 2px;
     direction: rtl;
   }
-  /* الوثيقة الكاملة (كهرباء وميزان وقطع) في ورقتين: مسافات أضيق قليلاً وصور أصغر */
+  /* الوثيقة الكاملة (كهرباء وميزان وقطع) في ورقتين، ورمز التحقق لا ينفرد بورقة ثالثة:
+     مسافات أضيق قليلاً وصور أصغر، ورمز QR بعرض 24mm (يُقرأ بالجوال) */
   .cert-sec {
-    margin-top: 16px;
+    margin-top: 14px;
   }
   .cert-foot {
-    margin-top: 18px;
-    padding-top: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .cert-foot .qr {
+    width: 92px;
+    height: 92px;
   }
   .cert-photos {
-    max-width: 110mm;
+    max-width: 84mm;
   }
   /* العنوان لا ينفصل عن أول ما تحته */
   .cert-h,

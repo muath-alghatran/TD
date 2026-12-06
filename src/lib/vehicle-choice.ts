@@ -3,7 +3,7 @@
  * موديل ثم جيل، والموديل بلا أجيال مسجلة يطلب السنة — وكيف تتحول إلى سيارة الطلب. منطق صرف
  * بلا واجهة: الواجهة في src/components/vehicle/VehiclePicker.tsx وsrc/components/requests/VehicleField.tsx.
  */
-import { generationsForYear, generationsOf, type VehicleGenerationRow, type VehicleRow } from "@/lib/data/vehicles";
+import { generationsForYear, generationsOf, type BodyType, type VehicleGenerationRow, type VehicleRow } from "@/lib/data/vehicles";
 import { saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "./garage";
 
 export type VehicleMode = { kind: "garage"; id: string } | { kind: "list" } | { kind: "other" };
@@ -145,6 +145,17 @@ export function resolveVehicle(draft: VehicleDraft, garage: readonly GaragedVehi
     ? vehicleLabel({ make: row.brand_ar, model: row.model_ar, year: 0, generationLabel: generationTail(generation) })
     : vehicleLabel({ make: row.brand_ar, model: row.model_ar, year: Number(draft.year) });
   return { vehicle_id: null, vehicle_slug: row.slug, vehicle_label: label, generation_id: generation?.id ?? null };
+}
+
+/** هيكل رسم السيارة حين لا سيارة مختارة، أو حين السيارة مكتوبة كتابة حرة وليست من القائمة */
+export const DEFAULT_BODY: BodyType = "sedan-mid";
+
+/** هيكل السيارة المختارة لمخطط السيارة: من جيلها إن عُرف، ثم من موديلها، وإلا الهيكل الافتراضي */
+export function bodyOfChosen(chosen: Pick<ChosenVehicle, "vehicle_slug" | "generation_id"> | null, catalog: VehicleCatalog): BodyType {
+  if (!chosen) return DEFAULT_BODY;
+  const generation = chosen.generation_id ? catalog.generations.find((g) => g.id === chosen.generation_id) : undefined;
+  if (generation) return generation.body;
+  return catalog.vehicles.find((v) => v.slug === chosen.vehicle_slug)?.body ?? DEFAULT_BODY;
 }
 
 /** سجل كراجي لسيارة اختيرت من القائمة، أو null إن كان الاختيار ناقصاً أو ليس من القائمة */

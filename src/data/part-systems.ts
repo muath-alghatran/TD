@@ -1,6 +1,6 @@
 /**
  * جدول part_systems — الأنظمة الأربعة في متجر القطع ومخطط السيارة (برومت v2.0، القسم 4).
- * مفاتيحها هي نفسها مفاتيح طبقات المخطط في src/lib/diagram-zones.ts.
+ * مفاتيحها هي نفسها مفاتيح طبقات المخطط في src/lib/diagram/zones.ts.
  */
 
 export type PartSystemKey = "electrical" | "ac" | "chassis" | "mechanics";
