@@ -63,6 +63,7 @@ export const V2: RoundStep[] = [
     pages: [
       { href: "/parts", label: "قطع الغيار بخطواتها" },
       { href: "/parts?system=chassis", label: "نظام الميزان وعضلات السيارة" },
+      { href: "/parts?q=عضلات", label: "البحث باسم القسم" },
       { href: "/parts/front_arm", label: "صفحة قطعة" },
       { href: "/keys", label: "متجر المفاتيح" },
       { href: "/garage", label: "كراجي بالمنتقي الموحد" },
@@ -78,6 +79,7 @@ export const V2: RoundStep[] = [
       { href: "/parts", label: "المخطط في صفحة القطع" },
       { href: "/parts#dg-z7", label: "نقطة عضلات السيارة الأمامية مفتوحة" },
       { href: "/parts/front_arm", label: "صفحة قطعة وفيها مكانها في السيارة" },
+      { href: "/parts/thermostat", label: "قطعة غير مرسومة: منطقتها مضاءة" },
       { href: "/styleguide/diagram", label: "الهياكل العشرة في الدليل الحي" },
     ],
   },
@@ -329,6 +331,11 @@ export const OWNER_TODOS: OwnerTodo[] = [
     item: "القطع الحدّية: الكلتش، جنزير وسير التيمن، المرايات والزجاج، الكفرات والجنوط",
     where: "src/data/part-types.ts — BORDERLINE_PART_KEYS",
     meanwhile: "غير منشورة، وبحثها يعطي «القطعة هذي خارج اللي نوفره حالياً».",
+  },
+  {
+    item: "مكان القطع غير المرسومة في المخطط: 16 قطعة بأقرب نقطة، و22 قطعة بلا مكان",
+    where: "src/data/part-types.ts — near_zone_id (القائمتان في تقرير المرحلة 3)",
+    meanwhile: "الـ16 تضيء منطقتها في صفحتها، والـ22 بلا بطاقة «مكانها في السيارة».",
   },
   {
     item: "مراجعة نصوص الأعراض ولمبات الطبلون",
