@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { typeCode } from "./helpers";
 
-const PAGES = ["/", "/keys", "/booking", "/parts", "/parts?zone=Z5", "/tow", "/garage", "/orders", "/about", "/support", "/login", "/packages/landcruiser-2008-2015", "/warranty", "/admin"];
+const PAGES = ["/", "/keys", "/booking", "/parts", "/parts?system=electrical", "/parts/front_arm", "/parts#dg-z4", "/symptoms", "/tow", "/garage", "/orders", "/about", "/support", "/login", "/packages/landcruiser-2008-2015", "/warranty", "/admin"];
 
 /** عميل داخل وعنده طلب «تحت المراجعة» — حتى يظهر بلوك الطلب النشط والعدّاد */
 async function seedActiveRequest(context: BrowserContext): Promise<void> {
@@ -16,9 +16,9 @@ async function seedActiveRequest(context: BrowserContext): Promise<void> {
       customer_phone: "0551234567",
       vehicle_id: null,
       vehicle_slug: null,
-      vehicle_label: "تويوتا كامري ٢٠١٨",
+      vehicle_label: "تويوتا كامري 2018",
       service_key: "keys",
-      service_label: "مفتاحين مع البرمجة",
+      service_label: "طقم مفاتيح بصمة",
       slot_date: null,
       slot_time: null,
       notes: "",

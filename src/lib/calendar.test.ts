@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BOOKING_RULES } from "@/data/booking";
 import { addDays, addMonths, bookingWindow, dayHasSlots, dayState, monthGrid, periodSlots, weekdayHeaders, windowMonths } from "./calendar";
 
-// الجمعة ٢٧ نوفمبر ٢٠٢٦، الساعة 10:15 صباحاً
+// الجمعة 27 نوفمبر 2026، الساعة 10:15 صباحاً
 const NOW = new Date(2026, 10, 27, 10, 15);
 
 describe("تقويم الحجز", () => {
@@ -11,7 +11,7 @@ describe("تقويم الحجز", () => {
   });
 
   it("كل أسبوع صف من سبعة، وأول يوم في عموده الصحيح", () => {
-    const weeks = monthGrid(2026, 11, 6); // ديسمبر ٢٠٢٦ يبدأ الثلاثاء
+    const weeks = monthGrid(2026, 11, 6); // ديسمبر 2026 يبدأ الثلاثاء
     expect(weeks.every((w) => w.length === 7)).toBe(true);
     expect(weeks[0].findIndex((d) => d !== null)).toBe(3); // سبت أحد اثنين ثلاثاء
     expect(weeks.flat().filter(Boolean)).toHaveLength(31);

@@ -157,9 +157,10 @@ export async function addRequests(rows: RequestRow[]): Promise<void> {
   writeAll([...readAll(), ...rows]);
 }
 
-/** «تصفير»: يمسح المخزن كله — الطلبات وتعديلات الأسعار ودخول العميل. يبقى دور اللوحة فقط */
+/** «تصفير»: يمسح المخزن كله — الطلبات ووثائقها وتعديلات الأسعار ودخول العميل. يبقى دور اللوحة فقط */
 export async function resetDemo(): Promise<void> {
   writeJson(DEMO_KEYS.requests, null);
+  writeJson(DEMO_KEYS.documents, null);
   writeJson(DEMO_KEYS.prices, null);
   writeJson(DEMO_KEYS.user, null);
 }

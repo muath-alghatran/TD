@@ -6,12 +6,11 @@ import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
-import type { VehicleRow } from "@/lib/data/vehicles";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
-import { useGaragedVehicles, useHydrated } from "@/lib/local-store";
+import { requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
 import { RequestSent } from "./RequestSent";
-import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, resolveVehicle, type VehicleDraft } from "./VehicleField";
+import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 type GeoState = "idle" | "busy" | "ok" | "error";
 
@@ -19,18 +18,18 @@ type GeoState = "idle" | "busy" | "ok" | "error";
 const REASONS = ["ما تشتغل", "بطارية", "كهرباء", "غيره"] as const;
 type Reason = (typeof REASONS)[number];
 
-const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة، والرد خلال ١٢ ساعة كحد أقصى. وتتابع طلبك من «طلباتي».";
+const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة، والرد خلال 12 ساعة كحد أقصى. وتتابع طلبك من «طلباتي».";
 
 /**
- * طلب سطحة — لتعطل التشغيل والأعطال الكهربائية، لا للحوادث. مجانية عند موافقتك على السعر.
+ * طلب سطحة — لتعطل التشغيل والأعطال الكهربائية، لا للحوادث. سياستها نص واحد من جدول site
+ * (towPolicy): نصف قيمتها على المركز بعد قبول عرض السعر، والنصف الثاني في الفاتورة.
  * الموقع (حالي أو مكتوب) والسبب بضغطة والسيارة، والطلب ينحفظ في المخزن «تحت المراجعة».
  */
-export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
-  const hydrated = useHydrated();
-  const garage = useGaragedVehicles();
+export function TowForm({ catalog, towPolicy }: { catalog: VehicleCatalog; towPolicy: string }) {
+  const choice = useVehicleChoice(catalog);
+  const { hydrated, chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
-  const [draft, setDraft] = useState<VehicleDraft | null>(null);
   const [reason, setReason] = useState<Reason | null>(null);
   const [locationText, setLocationText] = useState("");
   const [mapLink, setMapLink] = useState<string | null>(null);
@@ -39,8 +38,6 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState<RequestRow | null>(null);
 
-  const vehicleDraft = draft ?? (hydrated ? initialVehicleDraft(garage) : EMPTY_VEHICLE);
-  const chosen = resolveVehicle(vehicleDraft, garage, vehicles);
   const hasLocation = Boolean(mapLink || locationText.trim());
   const valid = Boolean(chosen && hasLocation && reason);
 
@@ -66,12 +63,11 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
     setTried(true);
     if (!valid || !chosen || !reason) return;
     requireLogin(async (user) => {
-      const vehicle = rememberVehicle(vehicleDraft, chosen, vehicles, garage);
       const row = await createRequest({
         kind: "tow",
         customer_name: user.name,
         customer_phone: user.phone,
-        ...vehicle,
+        ...requestVehicle(choice.remember() ?? chosen),
         service_key: "tow",
         service_label: "طلب سطحة",
         slot_date: null,
@@ -101,15 +97,15 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
         <div className="tow-head" style={{ marginTop: 20 }}>
           <Icon name="truck" size={24} />
           <div>
-            <p className="tow-say">{CENTER.towPromise}</p>
+            <p className="tow-say">{CENTER.towOffer}</p>
             <p className="tow-scope">لتعطل التشغيل والأعطال الكهربائية، لا للحوادث.</p>
           </div>
         </div>
 
         <ol className="steps" style={{ marginTop: 16 }}>
           <li>نرسل السطحة إلى موقعك وتنقل سيارتك إلى المركز.</li>
-          <li>نفحص السيارة ونرسل لك السعر مفصّلًا قبل أي عمل.</li>
-          <li>إذا وافقت على السعر، تكون السطحة مجانية.</li>
+          <li>نفحص السيارة ونرسل لك عرض السعر مفصّلًا قبل أي عمل.</li>
+          <li>{towPolicy}.</li>
         </ol>
 
         <div className="form-block">
@@ -155,9 +151,7 @@ export function TowForm({ vehicles }: { vehicles: VehicleRow[] }) {
         </div>
 
         <div className="form-block">
-          {hydrated && (
-            <VehicleField vehicles={vehicles} garage={garage} draft={vehicleDraft} onChange={setDraft} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />
-          )}
+          {hydrated && <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />}
           {tried && !chosen && (
             <p className="form-error" role="alert">
               اختر سيارتك أو اكتبها.

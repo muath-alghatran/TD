@@ -1,5 +1,5 @@
 /**
- * كتالوج السيارات — 6 ماركات، موديلات 2008–2027 (برومت أكتوبر ٢٠٢٦، المرحلة 4).
+ * كتالوج السيارات — 6 ماركات، موديلات 2008-2027 (برومت أكتوبر 2026، المرحلة 4).
  * مصدر الحقيقة docs/data/vehicle-catalog.csv، ومنه يُولَّد vehicle-catalog.data.ts
  * بالأمر npm run catalog:vehicles. إضافة ماركة (لكزس، كيا…) = صفوف في الملف فقط.
  *
@@ -7,7 +7,7 @@
  * وسنة التحول (آخر سنة لجيل = أول سنة للتالي) ترجع جيلين فيُسأل العميل.
  */
 import { normalizeArabic } from "./arabic-text";
-import { formatYearRange, toArabicDigits } from "./format";
+import { formatYearRange } from "./format";
 import { VEHICLE_ROWS } from "./vehicle-catalog.data";
 import { CATALOG_YEAR_MAX, CATALOG_YEAR_MIN, type VehicleCatalogEntry } from "./vehicle-catalog-schema";
 
@@ -75,14 +75,14 @@ export function needsGenerationChoice(generations: readonly Pick<VehicleCatalogE
 
 /**
  * مدى الجيل للعرض. 2008 و2027 حدود الكتالوج لا سنوات الجيل الحقيقية، فلا تُعرض
- * كأنها بدايته أو نهايته: «من ٢٠٢١» · «حتى ٢٠١٤» · «٢٠١٢–٢٠١٧».
+ * كأنها بدايته أو نهايته: «من 2021» · «حتى 2014» · «2012-2017».
  */
 export function generationRangeLabel(g: Pick<VehicleCatalogEntry, "yearFrom" | "yearTo">): string {
   const openStart = g.yearFrom <= CATALOG_YEAR_MIN;
   const openEnd = g.yearTo >= CATALOG_YEAR_MAX;
   if (openStart && openEnd) return "كل السنوات";
-  if (openEnd) return `من ${toArabicDigits(g.yearFrom)}`;
-  if (openStart) return `حتى ${toArabicDigits(g.yearTo)}`;
+  if (openEnd) return `من ${g.yearFrom}`;
+  if (openStart) return `حتى ${g.yearTo}`;
   return formatYearRange(g.yearFrom, g.yearTo);
 }
 

@@ -3,8 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
-import { toArabicDigits } from "@/lib/format";
-import { OWNER_TODOS, REPORT, ROUND2, STEPS, type StepStatus } from "./progress-data";
+import { OWNER_TODOS, REPORT, ROUND2, STEPS, V2, type StepStatus } from "./progress-data";
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: "لوحة المنجز", description: "حالة خطوات نسخة الإطلاق، في المعاينة فقط.", noindex: true }),
@@ -26,7 +25,7 @@ function StepCard({
   summary,
   pages,
 }: {
-  /** ما يظهر في المربع: «٣» أو «م1-2» */
+  /** ما يظهر في المربع: «3» أو «م1-2» */
   mark: string;
   /** ما يُقرأ قبل العنوان */
   spoken: string;
@@ -65,12 +64,12 @@ function StepCard({
 }
 
 /**
- * لوحة المنجز: خطوات الجولة 2 (docs/brief-v1.2.md) ثم خطوات v1.1، بحالتها وروابط صفحاتها،
- * وقائمة TODO_OWNER. ممنوعة في الإنتاج: نشرة Vercel للإنتاج تبنيها 404.
+ * لوحة المنجز: مراحل النسخة v2.0 (docs/brief-v2.0.md) ثم خطوات الجولة 2 وv1.1، بحالتها وروابط
+ * صفحاتها، وقائمة TODO_OWNER. ممنوعة في الإنتاج: نشرة Vercel للإنتاج تبنيها 404.
  */
 export default function ProgressPage() {
   if (process.env.VERCEL_ENV === "production") notFound();
-  const done = ROUND2.filter((s) => s.status === "done").length;
+  const done = V2.filter((s) => s.status === "done").length;
 
   return (
     <main id="main" className="screen">
@@ -78,15 +77,25 @@ export default function ProgressPage() {
         <header className="prog-head">
           <h1 className="tab-title">لوحة المنجز</h1>
           <p className="lead-note">
-            الجولة 2 (تطوير التصميم): التقرير {toArabicDigits(REPORT.number)} على الفرع{" "}
-            <span className="t-data">{REPORT.branch}</span>. المنجز {toArabicDigits(done)} من{" "}
-            {toArabicDigits(ROUND2.length)} خطوات. هذه الصفحة في المعاينة فقط ولا تُفهرس.
+            النسخة v2.0 (ميزان وكهرباء) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من {V2.length} مراحل،
+            وآخر تحديث <span className="t-data">{REPORT.updatedAt}</span>. هذه الصفحة في المعاينة فقط ولا تُفهرس.
           </p>
         </header>
 
+        <section aria-labelledby="v2-title" className="prog-round">
+          <h2 id="v2-title" className="sec-title">
+            النسخة v2.0 — ميزان وكهرباء
+          </h2>
+          <ol className="prog-steps">
+            {V2.map((step) => (
+              <StepCard key={step.id} mark={step.id} spoken={step.id} title={step.title} status={step.status} summary={step.summary} pages={step.pages} />
+            ))}
+          </ol>
+        </section>
+
         <section aria-labelledby="round2-title" className="prog-round">
           <h2 id="round2-title" className="sec-title">
-            الجولة 2 — تطوير التصميم
+            الجولة 2 (تطوير التصميم): منجزة
           </h2>
           <ol className="prog-steps">
             {ROUND2.map((step) => (
@@ -103,8 +112,8 @@ export default function ProgressPage() {
             {STEPS.map((step) => (
               <StepCard
                 key={step.n}
-                mark={toArabicDigits(step.n)}
-                spoken={`الخطوة ${toArabicDigits(step.n)}`}
+                mark={String(step.n)}
+                spoken={`الخطوة ${step.n}`}
                 title={step.title}
                 status={step.status}
                 summary={step.summary}

@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { CENTER } from "@/lib/center-info";
 
 /** لا تكرر محطات «من طلبك إلى التسليم» ولا الأسئلة: وعود العمل نفسه */
 const PROMISES: { icon: IconName; text: string }[] = [
@@ -6,7 +7,7 @@ const PROMISES: { icon: IconName; text: string }[] = [
   { icon: "badgeCheck", text: "جودتان واضحتان: وكالة أو درجة أولى" },
   { icon: "scrollText", text: "ضمان مكتوب يشمل القطعة والتركيب معاً" },
   { icon: "camera", text: "صور الشغل توصلك من الورشة على واتساب" },
-  { icon: "truck", text: "سطحة مجانية عند موافقتك على السعر" },
+  { icon: "truck", text: CENTER.towPolicy },
 ];
 
 /** وعودنا على الطريق: بطاقات في شبكة تلتف — عمودان على الجوال، وثلاثة على الآيباد، وخمسة على الكمبيوتر */

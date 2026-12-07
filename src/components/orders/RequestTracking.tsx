@@ -7,6 +7,7 @@ import { AppBar } from "@/components/shell/AppBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
+import { documentPath, hasDocument } from "@/lib/demo/documents";
 import { KIND_LABEL, PAYMENT_TYPE_NAME, isActive, requestProgress } from "@/lib/demo/stages";
 import type { RequestRow, RequestStage } from "@/lib/demo/types";
 import { formatClock, formatShortDate } from "@/lib/format";
@@ -18,14 +19,17 @@ import { RoadTrack } from "./RoadTrack";
 import { StatusBadge } from "./StatusBadge";
 
 const STAGE_NOTE: Partial<Record<RequestStage, string>> = {
-  requested: "طلبك عندنا تحت المراجعة. خلال ١٢ ساعة كحد أقصى يوصلك على واتساب التأكيد والمبلغ، كامل أو عربون، ورابط الدفع.",
+  requested: "طلبك عندنا تحت المراجعة. خلال 12 ساعة كحد أقصى يوصلك على واتساب التأكيد والمبلغ، كامل أو عربون، ورابط الدفع.",
   confirmed: "اعتمدنا طلبك. رابط الدفع يوصلك على واتساب، أو تدفع كاش في المركز.",
   paid: "وصلنا الدفع، ونجهّز طلبك.",
   prep: "نجهّز القطع والموعد.",
   install: "سيارتك عند الفني الحين.",
   ready: "طلبك جاهز للاستلام من المركز.",
-  delivered: "تم التسليم. الكشفية فيها القراءات قبل الشغل وبعده.",
+  delivered: "تم التسليم. وثيقة الصيانة فيها الخدمات المنفذة والقطع المركبة والكشفية والضمان.",
 };
+
+/** السطحة نقل لا صيانة: تسليمها بلا وثيقة */
+const TOW_DELIVERED_NOTE = "تم التسليم. وصلت سيارتك.";
 
 function eventTime(at: string): string {
   const d = new Date(at);
@@ -64,7 +68,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
           </div>
 
           <section className="steel block track-road" aria-label="مرحلة الطلب">
-            <p className="track-now">{request.stage === "cancelled" ? (request.cancel_reason ?? "أُلغي الطلب") : STAGE_NOTE[request.stage]}</p>
+            <p className="track-now">{request.stage === "cancelled" ? (request.cancel_reason ?? "أُلغي الطلب") : request.stage === "delivered" && request.kind === "tow" ? TOW_DELIVERED_NOTE : STAGE_NOTE[request.stage]}</p>
             {request.stage === "requested" && <PromiseCountdown createdAt={request.created_at} />}
             <RoadTrack stages={progress.stages} currentIndex={progress.currentIndex} delivered={progress.delivered} live={isActive(request)} />
           </section>
@@ -172,10 +176,10 @@ export function RequestTracking({ request }: { request: RequestRow }) {
             </dl>
           </section>
 
-          {request.stage === "delivered" && (
-            <Link href="/certificate/sample" className="btn btn-secondary btn-block" style={{ marginTop: 16 }}>
+          {hasDocument(request) && (
+            <Link href={documentPath(request.id)} className="btn btn-secondary btn-block" style={{ marginTop: 16 }}>
               <Icon name="scrollText" size={18} />
-              افتح الكشفية
+              وثيقة الصيانة
             </Link>
           )}
         </div>

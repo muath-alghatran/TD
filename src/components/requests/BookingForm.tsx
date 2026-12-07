@@ -8,50 +8,63 @@ import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import { periodOpen, periodSlots } from "@/lib/calendar";
 import type { BookingRulesRow } from "@/lib/data/booking";
-import type { ServiceRow } from "@/lib/data/services";
-import type { VehicleRow } from "@/lib/data/vehicles";
+import type { ServiceGroup } from "@/lib/data/services";
 import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
 import { clock12, clockParts, periodLabel } from "@/lib/hours";
-import { useGaragedVehicles, useHydrated, useNow } from "@/lib/local-store";
+import { useNow } from "@/lib/local-store";
 import { parseDay, slotLabel } from "@/lib/request-format";
+import { requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
 import { RequestSent } from "./RequestSent";
-import { EMPTY_VEHICLE, VehicleField, initialVehicleDraft, rememberVehicle, resolveVehicle, type VehicleDraft } from "./VehicleField";
+import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 export interface BookingOffer {
   slug: string;
-  /** «تصفية كهرباء أكورد ٢٠١٣–٢٠١٧» */
+  /** «تصفية كهرباء أكورد 2013-2017» */
   label: string;
   /** اسم الجودة المختارة في صفحة العرض، أو null */
   gradeName: string | null;
 }
 
+const NOTES_MAX = 300;
+
 const SENT_SAY =
-  "الرد خلال ١٢ ساعة كحد أقصى على واتساب. طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
+  "الرد خلال 12 ساعة كحد أقصى على واتساب. طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
 
 /**
- * الحجز بالتقويم: الخدمة، ثم اليوم من التقويم، ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات،
- * وملخص قبل الإرسال. «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
- * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة.
+ * الحجز بالتقويم: الخدمة (مجموعتان بعنوانيهما: الميزان ثم الكهرباء، وتحت كل خدمة «السعر بعد
+ * التأكيد»)، ثم اليوم من التقويم، ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات، وملخص قبل
+ * الإرسال. «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
+ * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة، ومن صفحة الأعراض
+ * (‎?service=‎ و‎?note=‎) تُختار الخدمة ويُكتب العرَض في الملاحظات.
  */
 export function BookingForm({
-  services,
+  groups,
+  priceLine,
   rules,
-  vehicles,
+  catalog,
   initialService,
+  initialNotes = "",
   vehicleId,
   offer,
 }: {
-  services: ServiceRow[];
+  /** خدمات الحجز مجموعتين: الميزان ثم الكهرباء */
+  groups: ServiceGroup[];
+  /** «السعر بعد التأكيد» — النص الموحد من جدول الخدمات */
+  priceLine: string;
   rules: BookingRulesRow;
-  vehicles: VehicleRow[];
+  /** قائمة منتقي السيارة الموحد */
+  catalog: VehicleCatalog;
   initialService?: string;
+  /** العرَض كما اختاره العميل في /symptoms */
+  initialNotes?: string;
   vehicleId?: string;
   offer?: BookingOffer;
 }) {
-  const hydrated = useHydrated();
+  const services = groups.flatMap((g) => g.services);
   const nowMs = useNow();
-  const garage = useGaragedVehicles();
+  const choice = useVehicleChoice(catalog, { preferredId: vehicleId });
+  const { hydrated, chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   const [service, setService] = useState<string | null>(
@@ -60,14 +73,11 @@ export function BookingForm({
   const [day, setDay] = useState<string | null>(null);
   const [periodKey, setPeriodKey] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
-  const [draft, setDraft] = useState<VehicleDraft | null>(null);
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(initialNotes.slice(0, NOTES_MAX));
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState<RequestRow | null>(null);
 
   const now = nowMs > 0 ? new Date(nowMs) : null;
-  const vehicleDraft = draft ?? (hydrated ? initialVehicleDraft(garage, vehicleId) : EMPTY_VEHICLE);
-  const chosen = resolveVehicle(vehicleDraft, garage, vehicles);
   const serviceRow = services.find((s) => s.slug === service) ?? null;
   const serviceLabel = offer ? offer.label : serviceRow?.name ?? null;
   const dayDate = day ? parseDay(day) : null;
@@ -87,12 +97,11 @@ export function BookingForm({
     setTried(true);
     if (!valid || !chosen || !day || !time || !serviceLabel) return;
     requireLogin(async (user) => {
-      const vehicle = rememberVehicle(vehicleDraft, chosen, vehicles, garage);
       const row = await createRequest({
         kind: offer ? "tasfiya" : "booking",
         customer_name: user.name,
         customer_phone: user.phone,
-        ...vehicle,
+        ...requestVehicle(choice.remember() ?? chosen),
         service_key: offer ? offer.slug : (service as string),
         service_label: serviceLabel,
         slot_date: day,
@@ -134,6 +143,10 @@ export function BookingForm({
           <dt>الوقت</dt>
           <dd>{time ? clock12(time) : "—"}</dd>
         </div>
+        <div>
+          <dt>السعر</dt>
+          <dd>{priceLine}</dd>
+        </div>
       </dl>
       <p className="booking-summary-note">
         <Icon name="info" size={16} />
@@ -149,7 +162,8 @@ export function BookingForm({
           <div className="card pkg-booking">
             <span className="pkg-booking-name">{offer.label}</span>
             <span className="pkg-booking-sub">
-              {offer.gradeName ? `الجودة: ${offer.gradeName}. ` : ""}السعر بعد الفحص، ونأكده معك قبل أي شغل.
+              {offer.gradeName ? `الجودة: ${offer.gradeName}. ` : ""}
+              {priceLine}: نفحص السيارة أول، ونأكده معك قبل أي شغل.
             </span>
           </div>
         )}
@@ -160,22 +174,36 @@ export function BookingForm({
         <div className="booking-grid">
           <div className="booking-main">
             {!offer && (
-              <div className="form-block">
-                <Choice<string>
-                  legend="الخدمة"
-            name="service"
-                  value={service}
-                  onChange={setService}
-                  variant="cards"
-                  className="services-choice"
-                  options={services.map((s) => ({ value: s.slug, label: s.name, hint: s.hint }))}
-                />
+              <fieldset className="form-block choice-set svc-groups">
+                <legend className="label">الخدمة</legend>
+                {/* المجموعتان بنفس اسم الراديو، فالأسهم تنتقل بين كل الخدمات كمجموعة واحدة */}
+                {groups.map((g) => (
+                  <Choice<string>
+                    key={g.key}
+                    legend={g.name}
+                    name="service"
+                    value={service}
+                    onChange={setService}
+                    variant="cards"
+                    className="services-choice svc-group"
+                    options={g.services.map((s) => ({
+                      value: s.slug,
+                      label: s.name,
+                      hint: (
+                        <>
+                          {s.hint}
+                          <span className="svc-price">{priceLine}</span>
+                        </>
+                      ),
+                    }))}
+                  />
+                ))}
                 {tried && !service && (
                   <p className="form-error" role="alert">
                     اختر الخدمة.
                   </p>
                 )}
-              </div>
+              </fieldset>
             )}
 
             <fieldset className="form-block choice-set">
@@ -244,15 +272,7 @@ export function BookingForm({
             )}
 
             <div className="form-block">
-              {hydrated && (
-                <VehicleField
-                  vehicles={vehicles}
-                  garage={garage}
-                  draft={vehicleDraft}
-                  onChange={setDraft}
-                  notListedNote="اكتب سيارتك وحنا نتواصل معك"
-                />
-              )}
+              {hydrated && <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نتواصل معك" />}
               {tried && !chosen && (
                 <p className="form-error" role="alert">
                   اختر سيارتك أو اكتبها.
@@ -270,10 +290,10 @@ export function BookingForm({
                 autoComplete="off"
                 className="textarea"
                 rows={3}
-                maxLength={300}
+                maxLength={NOTES_MAX}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="صف المشكلة — مثل: البطارية تفضى بسرعة، أو المكيف يبرد شوي"
+                placeholder="صف المشكلة، مثل: السيارة تسحب يمين، أو البطارية تفضى بسرعة"
               />
             </div>
           </div>

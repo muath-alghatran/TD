@@ -2,7 +2,6 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { toArabicDigits } from "@/lib/format";
 
 const ORDINALS = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن"];
 
@@ -124,7 +123,7 @@ export function OtpInput({
       <div
         className={`otp${invalid ? " is-wrong" : ""}${success ? " is-ok" : ""}`}
         role="group"
-        aria-label={`كود التحقق من ${toArabicDigits(length)} أرقام`}
+        aria-label={`كود التحقق من ${length} أرقام`}
         dir="ltr"
         style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
       >
@@ -141,7 +140,7 @@ export function OtpInput({
             name={`code-${i + 1}`}
             autoComplete={i === 0 ? "one-time-code" : "off"}
             spellCheck={false}
-            aria-label={`الرقم ${ORDINALS[i] ?? toArabicDigits(i + 1)}`}
+            aria-label={`الرقم ${ORDINALS[i] ?? String(i + 1)}`}
             aria-invalid={invalid || undefined}
             readOnly={disabled}
             value={digit}

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { toArabicDigits } from "@/lib/format";
 import type { PromiseStatus } from "@/lib/promise-engine";
 
-/** طول قوس العدّاد (٢٧٠° من دائرة نصف قطرها ٤٦) — كما في PromiseVerdict قبل المرحلة 5 */
+/** طول قوس العدّاد (270° من دائرة نصف قطرها 46) — كما في PromiseVerdict قبل المرحلة 5 */
 const ARC = 216.8;
 const FULL = 289;
 
@@ -64,7 +63,7 @@ export function ConfidenceGauge({ confidence, status }: { confidence: number; st
 
   return (
     <div className="gauge">
-      <span className="sr-only">نسبة الثقة في الوعد {toArabicDigits(target)}٪</span>
+      <span className="sr-only">نسبة الثقة في الوعد {target}%</span>
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g>
           {TICKS.map((t, i) => (

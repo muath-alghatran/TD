@@ -4,6 +4,7 @@
  * createRequest · listRequests · updateRequest · setPrice.
  */
 export * from "./auth";
+export * from "./documents";
 export * from "./prices";
 export * from "./requests";
 export * from "./samples";

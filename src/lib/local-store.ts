@@ -79,7 +79,7 @@ export function useTheme(): Theme | null {
   return useSyncExternalStore(subscribeTheme, currentTheme, () => null);
 }
 
-/* — ساعة مشتركة تتحدث كل ٣٠ ثانية، لحساب «المتبقي» دون استدعاء Date.now() أثناء العرض — */
+/* — ساعة مشتركة تتحدث كل 30 ثانية، لحساب «المتبقي» دون استدعاء Date.now() أثناء العرض — */
 let nowValue = 0;
 
 function subscribeClock(onChange: () => void): () => void {

@@ -1,0 +1,150 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { CertificateDocument } from "@/components/certificate/CertificateDocument";
+import { ActionBar } from "@/components/shell/ActionBar";
+import { AppBar } from "@/components/shell/AppBar";
+import { DemoBanner } from "@/components/shell/DemoBanner";
+import { Icon } from "@/components/ui/Icon";
+import { toDocumentView, todayIso, verifyPath } from "@/lib/certificate-schema";
+import type { DocumentContext } from "@/lib/data/documents";
+import { ensureDocument, findDocumentByRequest, hasDocument } from "@/lib/demo/documents";
+import { useDemoDocuments, useDemoRequests, useDemoUser } from "@/lib/demo/hooks";
+import { useHydrated } from "@/lib/local-store";
+
+/** حالة بلا وثيقة: رسالة واضحة وطريق رجوع */
+function DocumentNotice({ title, backHref, action, children }: { title: string; backHref: string; action: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      <AppBar title="وثيقة الصيانة" backHref={backHref} titleAs="div" />
+      <main id="main" className="screen">
+        <div className="page narrow">
+          <div className="card empty doc-notice">
+            <span className="box-ic">
+              <Icon name="scrollText" size={24} />
+            </span>
+            <h1 className="t-disp doc-notice-title">{title}</h1>
+            <p>{children}</p>
+            {action}
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
+
+function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="btn btn-secondary">
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * /orders/[id]/document: وثيقة صيانة الطلب المسلَّم بمقاس A4 وتنسيق طباعة. يراها صاحب الطلب الداخل
+ * فقط (ومن لوحة التحكم التجريبية بعرض المشرف)، وكل حالة أخرى رسالة واضحة وطريق رجوع. الوثيقة من
+ * المخزن التجريبي: تتولد عند «تم التسليم»، وتُستكمل هنا احتياطاً لما سُلّم قبل هذه النسخة.
+ */
+export function DocumentRoute({ id, context, adminView = false }: { id: string; context: DocumentContext; adminView?: boolean }) {
+  const hydrated = useHydrated();
+  const user = useDemoUser();
+  const requests = useDemoRequests();
+  const documents = useDemoDocuments();
+
+  const request = requests.find((r) => r.id === id) ?? null;
+  const allowed = request !== null && (adminView || (user !== null && request.customer_phone === user.phone));
+  const eligible = allowed && hasDocument(request);
+  const row = eligible ? findDocumentByRequest(documents, id) : null;
+
+  useEffect(() => {
+    if (eligible && request && !row) ensureDocument(request, context);
+  }, [eligible, request, row, context]);
+
+  const data = useMemo(
+    () => (row ? toDocumentView(row, todayIso(), { siteUrl: window.location.origin, pendingLine: context.pendingLine }) : null),
+    [row, context.pendingLine],
+  );
+
+  const requestHref = adminView ? "/admin" : `/orders/${encodeURIComponent(id)}`;
+
+  if (!hydrated) {
+    return (
+      <DocumentNotice title="نحمّل وثيقتك" backHref="/orders" action={<BackLink href="/orders">طلباتي</BackLink>}>
+        الوثيقة محفوظة مع طلبك على هذا الجهاز، وتظهر هنا بعد تحميل الصفحة.
+      </DocumentNotice>
+    );
+  }
+  if (!adminView && !user) {
+    return (
+      <DocumentNotice
+        title="سجّل دخولك أول"
+        backHref="/orders"
+        action={
+          <Link href={`/login?next=${encodeURIComponent(`/orders/${id}/document`)}`} className="btn btn-primary">
+            <Icon name="user" size={18} />
+            سجّل دخولك
+          </Link>
+        }
+      >
+        وثيقة الصيانة يشوفها صاحب الطلب بعد الدخول برقم جواله.
+      </DocumentNotice>
+    );
+  }
+  if (!request || !allowed) {
+    return (
+      <DocumentNotice title="ما وجدنا هذه الوثيقة" backHref="/orders" action={<BackLink href="/orders">ارجع لطلباتي</BackLink>}>
+        ما في طلب بهذا الرقم على حسابك. افتح الوثيقة من صفحة الطلب المسلَّم في «طلباتي».
+      </DocumentNotice>
+    );
+  }
+  if (request.kind === "tow") {
+    return (
+      <DocumentNotice title="طلب السطحة ما له وثيقة" backHref={requestHref} action={<BackLink href={requestHref}>ارجع للطلب</BackLink>}>
+        وثيقة الصيانة تصدر لشغل الصيانة في المركز، والسطحة نقل للسيارة فقط.
+      </DocumentNotice>
+    );
+  }
+  if (request.stage !== "delivered") {
+    return (
+      <DocumentNotice title="الوثيقة تصدر مع التسليم" backHref={requestHref} action={<BackLink href={requestHref}>تابع طلبك</BackLink>}>
+        {request.stage === "cancelled"
+          ? "هذا الطلب ملغي، فما صدرت له وثيقة صيانة."
+          : "أول ما نسلّمك سيارتك تلقى وثيقة الصيانة هنا: الخدمات المنفذة، والقطع المركبة، والكشفية، والضمان."}
+      </DocumentNotice>
+    );
+  }
+  if (!row || !data) {
+    return (
+      <DocumentNotice title="نجهّز وثيقتك" backHref={requestHref} action={<BackLink href={requestHref}>ارجع للطلب</BackLink>}>
+        لحظة ونعرضها لك.
+      </DocumentNotice>
+    );
+  }
+
+  return (
+    <>
+      <AppBar title="وثيقة الصيانة" backHref={requestHref} titleAs="div" trailing={<span className="appbar-meta">{row.number}</span>} />
+      <DemoBanner>{adminView ? "عرض المشرف من لوحة التحكم. الوثيقة ببيانات مثال" : "الوثيقة ببيانات مثال حتى تُربط لوحة التحكم"}</DemoBanner>
+      <main id="main" className="screen has-actionbar">
+        <div className="page cert-page">
+          <p className="lead-note doc-hint">
+            «حمّل PDF» يفتح نافذة الطباعة بمقاس A4، ومنها تختار «حفظ بتنسيق PDF». إرسال الوثيقة لك على واتساب مع التسليم يجي مع لوحة التحكم.
+          </p>
+          <CertificateDocument data={data} />
+        </div>
+      </main>
+      <ActionBar>
+        <button type="button" className="btn btn-primary btn-lg" onClick={() => window.print()}>
+          <Icon name="download" size={20} />
+          حمّل PDF
+        </button>
+        <Link href={verifyPath(row.token)} className="btn btn-secondary btn-lg">
+          <Icon name="qrCode" size={20} />
+          صفحة التحقق
+        </Link>
+      </ActionBar>
+    </>
+  );
+}

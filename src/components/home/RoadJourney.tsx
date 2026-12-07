@@ -83,12 +83,10 @@ export function RoadJourney({ hidden = false }: { hidden?: boolean }) {
           ))}
         </ol>
 
+        {/* «احجز موعد» صار في أول شاشة (HomeHero)، فلا يتكرر هنا */}
         <div className="journey-cta">
-          <Link href="/booking" className="btn btn-primary">
-            احجز موعد
-          </Link>
-          <Link href="/about#how" className="btn btn-secondary">
-            كيف نعمل
+          <Link href="/about#commitments" className="btn btn-secondary">
+            التزاماتنا
           </Link>
         </div>
       </div>

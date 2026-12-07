@@ -11,8 +11,9 @@ import { PageTransition } from "@/components/shell/PageTransition";
 export async function generateMetadata({ searchParams }: PageProps<"/certificate/sample">): Promise<Metadata> {
   const { print } = await searchParams;
   return pageMetadata({
-    title: "نموذج الكشفية",
-    description: "نموذج الكشفية من ترست درايف: تقرير فحص الكهرباء بقراءات قبل الشغل وبعده، والقطع المركبة بجودتها، والضمان، ويتحقق منها المشتري برمز QR.",
+    title: "نموذج وثيقة الصيانة",
+    description:
+      "نموذج وثيقة صيانة السيارة من ترست درايف: الخدمات المنفذة، والقطع المركبة بجودتها، والكشفية بقراءات الكهرباء وزوايا الميزان قبل وبعد، والضمان لكل بند، ويتحقق منها المشتري برمز QR.",
     path: "/certificate/sample",
     // نسخة الطباعة لتوليد الـPDF فقط
     noindex: print === "1",
@@ -20,8 +21,9 @@ export async function generateMetadata({ searchParams }: PageProps<"/certificate
 }
 
 /**
- * نموذج الكشفية (تقرير فحص الكهرباء قبل وبعد) — بيانات ثابتة موسومة بأنها نموذج.
- * ‎?print=1‎ يعرض القالب وحده للطباعة: منه يولّد npm run certificate:sample ملف الـPDF.
+ * نموذج وثيقة صيانة السيارة — بيانات ثابتة موسومة بأنها نموذج. وثيقة كل طلب مسلَّم في
+ * ‎/orders/[id]/document‎. ‎?print=1‎ يعرض القالب وحده للطباعة: منه يولّد npm run certificate:sample
+ * ملف الـPDF.
  */
 export default async function CertificateSamplePage({ searchParams }: PageProps<"/certificate/sample">) {
   const { print } = await searchParams;
@@ -35,12 +37,12 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
 
   return (
     <PageTransition>
-      <AppBar title="الكشفية" backHref="/orders" titleAs="div" />
+      <AppBar title="وثيقة الصيانة" backHref="/orders" titleAs="div" />
       <main id="main" className="screen has-actionbar">
         <div className="page cert-page">
-          <p className="lead-note" style={{ marginTop: 20, marginBottom: 16 }}>
-            هكذا تبدو الكشفية اللي تستلمها مع سيارتك: القطع المركبة بجودتها، وقراءات فحص الكهرباء قبل الشغل وبعده،
-            والضمان. ويتحقق منها من يشتري سيارتك برمز QR.
+          <p className="lead-note doc-hint">
+            هكذا تبدو وثيقة الصيانة اللي تستلمها مع سيارتك: الخدمات المنفذة، والقطع المركبة بجودتها، والكشفية بقراءات قبل الشغل وبعده،
+            والضمان لكل بند. ويتحقق منها من يشتري سيارتك برمز QR.
           </p>
           <CertificateDocument data={SAMPLE_CERTIFICATE} />
         </div>

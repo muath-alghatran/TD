@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { GradeRow } from "@/lib/data/grades";
-import { keyPackagePriceKey, type KeyPackageRow } from "@/lib/data/keys";
 import { tasfiyaPriceKey, type TasfiyaOffer } from "@/lib/data/tasfiya";
 import { usePriceOverrides } from "@/lib/demo/hooks";
 import { setPrice } from "@/lib/demo/prices";
@@ -22,7 +21,7 @@ function PriceRow({ id, label, priceKey, base }: { id: string; label: string; pr
       <div className="price-row-name">
         <label htmlFor={id}>{label}</label>
         <span className="hint" style={{ marginTop: 0 }}>
-          الأساسي: {base !== null ? <span className="t-data">{formatSar(base)} ر.س</span> : "بعد الفحص"}
+          الأساسي: {base !== null ? <span className="t-data">{formatSar(base)} ر.س</span> : "بعد التأكيد"}
           {current !== undefined && (
             <>
               {"، "}المعروض الحين: <b className="t-data">{formatSar(current)} ر.س</b>
@@ -62,18 +61,13 @@ function PriceRow({ id, label, priceKey, base }: { id: string; label: string; pr
 }
 
 /**
- * «الأسعار» للمدير فقط: سعر باقة المفاتيح وأسعار التصفية بالجودتين. الحفظ يكتب في المخزن،
- * والموقع في النافذة الثانية يتحدث فوراً (حدث storage).
+ * «الأسعار» للمدير فقط: أسعار عروض التصفية بالجودتين. الحفظ يكتب في المخزن، والموقع في النافذة
+ * الثانية يتحدث فوراً (حدث storage). أطقم المفاتيح والقطع وشغل اليد «السعر بعد التأكيد»، وأسعارها
+ * تُعبّأ من لوحة التحكم الحقيقية لاحقاً.
  */
-export function PricesPanel({ keyPackage, offers, grades }: { keyPackage: KeyPackageRow; offers: TasfiyaOffer[]; grades: GradeRow[] }) {
+export function PricesPanel({ offers, grades }: { offers: TasfiyaOffer[]; grades: GradeRow[] }) {
   return (
     <div className="prices">
-      <section className="card prices-sec" aria-labelledby="prices-keys">
-        <h2 id="prices-keys" className="adm-h">
-          باقة المفاتيح
-        </h2>
-        <PriceRow id="price-keys" label={keyPackage.name} priceKey={keyPackagePriceKey(keyPackage.slug)} base={keyPackage.price} />
-      </section>
       <section className="card prices-sec" aria-labelledby="prices-tasfiya">
         <h2 id="prices-tasfiya" className="adm-h">
           عروض تصفية الكهرباء

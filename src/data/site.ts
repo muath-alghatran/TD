@@ -1,5 +1,7 @@
 /**
- * جدول site — بيانات المنشأة الرسمية والتواصل والدوام (صف واحد).
+ * جدول site — بيانات المركز الرسمية والتواصل والدوام وسياسة السطحة (صف واحد).
+ * يظهر للعميل من بيانات المنشأة ثلاثة فقط: الاسم التجاري، والرقم الوطني الموحد، والموقع.
+ * نوع المنشأة لا يُحفظ ولا يظهر في أي مكان (برومت v2.0، القرار 9).
  * القيمة الناقصة null ومعها TODO_OWNER: الشاشات تُخفي ما يعتمد عليها بدل عرض قيمة مخترعة،
  * وتُجمع كلها في /progress والتقرير النهائي.
  */
@@ -19,8 +21,6 @@ export interface SiteRow {
   code: string;
   /** الاسم التجاري الرسمي كما في السجل */
   legal_name: string;
-  /** نوع الكيان */
-  entity_type: string;
   /** الرقم الوطني الموحد للمنشأة */
   unified_number: string;
   city: string;
@@ -43,6 +43,8 @@ export interface SiteRow {
   opening_periods: OpeningPeriod[];
   /** وعد الرد على الطلب على واتساب بالساعات كحد أقصى — منه عدّاد «باقي على الرد» */
   reply_within_hours: number;
+  /** سياسة السطحة بنصها الموحد — المصدر الوحيد لكل صفحة تذكرها (القرار 8) */
+  tow_policy: string;
 }
 
 export const SITE: SiteRow = {
@@ -50,7 +52,6 @@ export const SITE: SiteRow = {
   name_en: "Trust Drive",
   code: "TD",
   legal_name: "مركز ترست درايف لصيانة السيارات",
-  entity_type: "مؤسسة",
   unified_number: "7050743280",
   city: "حائل",
   whatsapp: "966590478098",
@@ -67,4 +68,5 @@ export const SITE: SiteRow = {
     { key: "evening", name: "الفترة المسائية", from: "16:00", to: "19:30" },
   ],
   reply_within_hours: 12,
+  tow_policy: "نصف قيمة السطحة علينا بعد قبولك عرض السعر، والنصف الثاني يُضاف لفاتورتك",
 };

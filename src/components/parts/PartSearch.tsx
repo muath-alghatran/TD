@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { logDemandGap } from "@/lib/demand-gap";
-import { formatListPrice, toArabicDigits } from "@/lib/format";
+import { formatListPrice } from "@/lib/format";
 import { highlightRanges, searchParts, type PartMatch } from "@/lib/part-search";
 import { createSearchGapTracker, type SearchGapTracker } from "@/lib/part-search-gap";
 import { categoryName, fromPrice } from "@/lib/parts-offer";
@@ -147,7 +147,7 @@ export function PartSearch({
     ? ""
     : result.failed
       ? `ما وجدنا «${query.trim()}» في قاموس القطع`
-      : `${toArabicDigits(options.length)} ${options.length === 1 ? "نتيجة" : "نتائج"}`;
+      : `${options.length} ${options.length === 1 ? "نتيجة" : "نتائج"}`;
   const notFoundLink = buildWhatsAppLink(buildPartNotFoundMessage({ vehicle, searchText: text.trim() }));
 
   function renderOption(match: PartMatch, i: number) {

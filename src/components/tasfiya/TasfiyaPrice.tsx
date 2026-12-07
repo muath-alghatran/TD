@@ -3,6 +3,7 @@
 import { usePriceOverrides } from "@/lib/demo/hooks";
 import { resolvePrice } from "@/lib/demo/prices";
 import type { GradeKey } from "@/lib/data/grades";
+import { PRICE_AFTER_CONFIRM } from "@/lib/data/services";
 import { tasfiyaPriceKey } from "@/lib/data/tasfiya";
 import { formatSar } from "@/lib/money";
 
@@ -18,7 +19,7 @@ export function useTasfiyaPrices(slug: string, base: Prices): Prices {
 }
 
 /**
- * سعر البطاقة: «من 450 ر.س» لأقل الجودتين، أو «السعر بعد الفحص» إن لم يُحدَّد. شارة
+ * سعر البطاقة: «من 450 ر.س» لأقل الجودتين، أو النص الموحد «السعر بعد التأكيد» إن لم يُحدَّد. شارة
  * «سعر شامل ثابت» تظهر فقط حين يكون السعر محدداً.
  */
 export function TasfiyaCardPrice({ slug, base }: { slug: string; base: Prices }) {
@@ -27,7 +28,7 @@ export function TasfiyaCardPrice({ slug, base }: { slug: string; base: Prices })
   if (set.length === 0) {
     return (
       <span className="pkg-price">
-        <span className="tag tag-accent pkg-amount-pending">السعر بعد الفحص</span>
+        <span className="tag tag-accent pkg-amount-pending">{PRICE_AFTER_CONFIRM}</span>
       </span>
     );
   }

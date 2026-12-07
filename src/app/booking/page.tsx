@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { BookingForm, type BookingOffer } from "@/components/requests/BookingForm";
 import { AppBar } from "@/components/shell/AppBar";
 import { CENTER } from "@/lib/center-info";
-import { getBookingRules, getTasfiyaOffer, listGrades, listServices, listVehicles } from "@/lib/data";
+import { PRICE_AFTER_CONFIRM, getBookingRules, getTasfiyaOffer, groupServices, listGrades, getVehicleCatalog, listServices } from "@/lib/data";
 import { formatYearRange } from "@/lib/format";
 import { PageTransition } from "@/components/shell/PageTransition";
 
@@ -27,23 +27,25 @@ export async function generateMetadata({ searchParams }: PageProps<"/booking">):
     title: offer ? `طلب عرض: ${offer.label}` : "حجز موعد",
     description: offer
       ? `اطلب ${offer.label} في ${CENTER.legalName}: اختر اليوم والوقت من التقويم، ونأكد اللي يحتاج تبديل والسعر معك بعد الفحص.`
-      : `احجز موعدك في ${CENTER.legalName} من التقويم: فحص الكهرباء والكمبيوتر، والبطارية، والدينمو والسلف، والمفاتيح، وكهرباء المكيف. كل الأيام عدا الجمعة.`,
+      : `احجز موعدك في ${CENTER.legalName} من التقويم: ميزان أذرعة بالكمبيوتر، وفحص وتبديل عضلات السيارة، وفحص الكهرباء والكمبيوتر، والبطارية، والدينمو والسلف، والمفاتيح، وكهرباء المكيف. كل الأيام عدا الجمعة.`,
     path: "/booking",
   });
 }
 
 export default async function BookingPage({ searchParams }: PageProps<"/booking">) {
-  const { vehicle, package: slug, grade, service } = await searchParams;
-  const [offer, services, rules, vehicles] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), listVehicles()]);
+  const { vehicle, package: slug, grade, service, note } = await searchParams;
+  const [offer, services, rules, catalog] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), getVehicleCatalog()]);
   return (
     <PageTransition>
       <AppBar title={offer ? "طلب عرض" : "حجز موعد"} backHref={offer ? `/packages/${offer.slug}` : "/"} />
       <main id="main" className="screen has-actionbar">
         <BookingForm
-          services={services}
+          groups={groupServices(services)}
+          priceLine={PRICE_AFTER_CONFIRM}
           rules={rules}
-          vehicles={vehicles}
+          catalog={catalog}
           initialService={typeof service === "string" ? service : undefined}
+          initialNotes={typeof note === "string" ? note : undefined}
           vehicleId={typeof vehicle === "string" ? vehicle : undefined}
           offer={offer ?? undefined}
         />

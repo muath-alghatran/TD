@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tag } from "@/components/ui/Tag";
 import { normalizeArabic } from "@/lib/arabic-text";
-import { toArabicDigits } from "@/lib/format";
 import { listDemandGaps, type DemandGapEntry } from "@/lib/demand-gap";
 
 interface GroupedGap {
@@ -82,7 +81,7 @@ export default function AdminDemandGapPage() {
                   )}
                 </div>
                 <div className="t-disp" style={{ fontWeight: 700, fontSize: 20 }}>
-                  {toArabicDigits(g.count)}
+                  {g.count}
                 </div>
               </div>
               <div className="mt-2.5 flex flex-wrap gap-2">

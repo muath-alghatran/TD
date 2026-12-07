@@ -1,6 +1,6 @@
 /**
  * قراءة قاموس القطع وقائمة الأسعار من docs/data والتحقق منهما — يستعمله سكربت التوليد
- * والاختبارات معاً (برومت أكتوبر ٢٠٢٦، المرحلة 5).
+ * والاختبارات معاً (برومت أكتوبر 2026، المرحلة 5).
  */
 import { parse } from "csv-parse/sync";
 import {
@@ -83,7 +83,7 @@ export function parsePriceList(text: string, types: PartType[]): PriceListRow[] 
     const min = Number(r.min_sar);
     const max = Number(r.max_sar);
     if (!(price > 0)) fail("سعر غير صالح");
-    if (!(min <= price && price <= max)) fail(`السعر ${price} خارج ${min}–${max}`);
+    if (!(min <= price && price <= max)) fail(`السعر ${price} خارج ${min}-${max}`);
     const pair = `${r.part_type_key}|${r.quality_tier}`;
     if (seen.has(pair)) fail("سطران لنفس النوع والجودة");
     seen.add(pair);

@@ -94,7 +94,7 @@ describe("promiseLegs — أجزاء المدة المعروضة في «كيف �
 });
 
 /**
- * المرحلة 6 (برومت أكتوبر ٢٠٢٦): وعد «3–4 أيام» للماركات التي لا مخزون لها لدى المركز.
+ * المرحلة 6 (برومت أكتوبر 2026): وعد «3-4 أيام» للماركات التي لا مخزون لها لدى المركز.
  * قرار المالك: المدى يشمل التركيب في المركز والاستلام في حائل، ويُضاف الشحن فقط للمدن الأخرى
  * (المتصل يمرر shipDaysMax = 0 لمدينة المركز). الحالة كهرمانية دائماً: بلا دفع حتى التأكيد.
  */
@@ -102,24 +102,24 @@ describe("calcSupplyRangePromise — وعد المدى للماركات بلا �
   const CENTER_CITY = { shipDaysMax: 0, trustFactor: 1.0 };
   const RIYADH = { shipDaysMax: 2, trustFactor: 0.94 };
 
-  it("الإعدادات الافتراضية: توريد 3–4 أيام بثقة 75٪", () => {
+  it("الإعدادات الافتراضية: توريد 3-4 أيام بثقة 75%", () => {
     expect(SETTINGS.supplyMinDays).toBe(3);
     expect(SETTINGS.supplyMaxDays).toBe(4);
     expect(SETTINGS.supplyConfidence).toBe(0.75);
   });
 
-  it("التركيب في المركز ← ٣–٤ أيام بلا يوم تركيب إضافي", () => {
+  it("التركيب في المركز ← 3-4 أيام بلا يوم تركيب إضافي", () => {
     const r = calcSupplyRangePromise(RIYADH, "fit", SETTINGS);
     expect([r.daysMin, r.days]).toEqual([3, 4]);
     expect(r.confidence).toBeCloseTo(0.75, 5);
   });
 
-  it("الاستلام أو التوصيل في مدينة المركز ← ٣–٤ أيام", () => {
+  it("الاستلام أو التوصيل في مدينة المركز ← 3-4 أيام", () => {
     const r = calcSupplyRangePromise(CENTER_CITY, "ship", SETTINGS);
     expect([r.daysMin, r.days]).toEqual([3, 4]);
   });
 
-  it("يُضاف الشحن للمدن الأخرى: الرياض ← ٥–٦، أبها ← ٧–٨", () => {
+  it("يُضاف الشحن للمدن الأخرى: الرياض ← 5-6، أبها ← 7-8", () => {
     const riyadh = calcSupplyRangePromise(RIYADH, "ship", SETTINGS);
     expect([riyadh.daysMin, riyadh.days]).toEqual([5, 6]);
     const abha = calcSupplyRangePromise(ABHA, "ship", SETTINGS);

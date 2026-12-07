@@ -6,6 +6,7 @@ import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import type { GradeKey, GradeRow } from "@/lib/data/grades";
+import { PRICE_AFTER_CONFIRM } from "@/lib/data/services";
 import type { TasfiyaOffer, TasfiyaPartRow } from "@/lib/data/tasfiya";
 import type { WarrantyRuleRow } from "@/lib/data/warranty";
 import { WARRANTY_PENDING_LINE, warrantyLabel, warrantyMonthsFor } from "@/lib/data/warranty";
@@ -47,7 +48,7 @@ export function TasfiyaGradeSection({
         <div className="grade-price" aria-live="polite">
           {price === null ? (
             <>
-              <span className="pkg-amount pkg-amount-pending">السعر بعد الفحص</span>
+              <span className="pkg-amount pkg-amount-pending">{PRICE_AFTER_CONFIRM}</span>
               <p className="hint">نفحص السيارة أول، ونأكد معك اللي يحتاج تبديل والسعر قبل أي شغل.</p>
             </>
           ) : (

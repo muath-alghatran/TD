@@ -7,7 +7,6 @@ import { RoadTrack } from "@/components/orders/RoadTrack";
 import { Icon } from "@/components/ui/Icon";
 import { requestProgress, CUSTOMER_STAGE_LABEL, isActive } from "@/lib/demo/stages";
 import { useMyRequests } from "@/lib/demo/hooks";
-import { toArabicDigits } from "@/lib/format";
 import { markJourneyPlayed } from "@/lib/motion";
 import { requestWhen } from "@/lib/request-format";
 import { useRunWhenVisible } from "@/lib/use-run-when-visible";
@@ -75,7 +74,7 @@ export function ActiveRequest() {
           {others === 0 && "عرض تجريبي"}
           {others === 1 && "ومعه طلب آخر"}
           {others === 2 && "ومعه طلبان آخران"}
-          {others > 2 && `ومعه ${toArabicDigits(others)} طلبات أخرى`}
+          {others > 2 && `ومعه ${others} طلبات أخرى`}
         </span>{" "}
         <Link href={`/orders/${request.id}`} className="btn btn-primary run-go">
           تابع طلبك

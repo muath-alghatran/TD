@@ -4,13 +4,12 @@ import { useState } from "react";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
+import type { DocumentContext } from "@/lib/data/documents";
 import type { GradeRow } from "@/lib/data/grades";
-import { keyPackagePriceKey, type KeyPackageRow } from "@/lib/data/keys";
 import type { MessageTemplateRow } from "@/lib/data/messages";
 import type { TasfiyaOffer } from "@/lib/data/tasfiya";
 import { setRole } from "@/lib/demo/auth";
-import { useDemoRequests, useDemoRole, usePriceOverrides } from "@/lib/demo/hooks";
-import { resolvePrice } from "@/lib/demo/prices";
+import { useDemoRequests, useDemoRole } from "@/lib/demo/hooks";
 import { addRequests, resetDemo } from "@/lib/demo/requests";
 import { sampleRequests } from "@/lib/demo/samples";
 import { ADMIN_STAGE_LABEL, KIND_LABEL, STAGE_ORDER } from "@/lib/demo/stages";
@@ -37,22 +36,21 @@ function amount(r: RequestRow): string {
  * وتفاصيل الطلب المختار جنب الجدول على الكمبيوتر)، والأسعار للمدير، و«طلبات مثال» و«تصفير».
  */
 export function AdminDashboard({
-  keyPackage,
   offers,
   grades,
   templates,
   rules,
+  documentContext,
 }: {
-  keyPackage: KeyPackageRow;
   offers: TasfiyaOffer[];
   grades: GradeRow[];
   templates: MessageTemplateRow[];
   rules: BookingRulesRow;
+  documentContext: DocumentContext;
 }) {
   const hydrated = useHydrated();
   const requests = useDemoRequests();
   const role = useDemoRole();
-  const overrides = usePriceOverrides();
   const [tab, setTab] = useState<"requests" | "prices">("requests");
   const [kind, setKind] = useState<RequestKind | "all">("all");
   const [stage, setStageFilter] = useState<RequestStage | "all">("all");
@@ -67,7 +65,6 @@ export function AdminDashboard({
     working: requests.filter((r) => ["paid", "prep", "install", "ready"].includes(r.stage)).length,
     delivered: requests.filter((r) => r.stage === "delivered").length,
   };
-  const keyPrice = resolvePrice(keyPackage.price, overrides, keyPackagePriceKey(keyPackage.slug));
   const effectiveTab = role === "manager" ? tab : "requests";
 
   function select(id: string) {
@@ -88,7 +85,9 @@ export function AdminDashboard({
         role={role}
         templates={templates}
         rules={rules}
-        suggestedAmount={selected.kind === "keys" ? keyPrice : null}
+        // لا سعر معلن لأي طلب: المشرف يكتب المبلغ بعد التأكيد
+        suggestedAmount={null}
+        documentContext={documentContext}
         onClose={() => setSelectedId(null)}
       />
     </div>
@@ -162,7 +161,7 @@ export function AdminDashboard({
       </div>
 
       {effectiveTab === "prices" ? (
-        <PricesPanel keyPackage={keyPackage} offers={offers} grades={grades} />
+        <PricesPanel offers={offers} grades={grades} />
       ) : (
         <>
           <dl className="adm-stats">

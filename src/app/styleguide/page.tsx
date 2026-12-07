@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 import { KsaPlate } from "@/components/garage/KsaPlate";
+import { KeySetArt } from "@/components/keys/KeySetArt";
 import { RoadTrack } from "@/components/orders/RoadTrack";
+import { CommonRow, SystemTiles } from "@/components/parts/PartsCatalog";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { ActButton } from "@/components/ui/ActButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
-import { getPartsCatalog } from "@/lib/data";
-import { ELECTRICAL_ZONES, catalogGroupsInZone } from "@/lib/diagram-zones";
+import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
+import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog } from "@/lib/data";
 import type { OrderStage } from "@/lib/order-progress";
-import { DiagramDemo } from "./DiagramDemo";
 
 const STATUSES: PromiseStatus[] = ["ok", "wait", "spec"];
 
@@ -105,12 +107,6 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function StyleguidePage() {
   const catalog = await getPartsCatalog();
-  const zoneCounts = Object.fromEntries(
-    ELECTRICAL_ZONES.map((zone) => [
-      zone.id,
-      catalogGroupsInZone(zone.id, catalog.categories, catalog.types).reduce((n, group) => n + group.types.length, 0),
-    ]),
-  );
   return (
     <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
@@ -149,7 +145,7 @@ export default async function StyleguidePage() {
         <div className="card" style={{ padding: 18, display: "grid", gap: 14 }}>
           <div>
             <div style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", color: "var(--head)" }}>
-              كهرباء سيارات ومفاتيح في حائل
+              ميزان وكهرباء سيارات في حائل
             </div>
             <div className="hint">عنوان الصفحة</div>
           </div>
@@ -245,7 +241,7 @@ export default async function StyleguidePage() {
             <span className="live-dot" aria-hidden="true" />
             تم التسليم
           </span>
-          <span className="tag tag-accent">السعر بعد الفحص</span>
+          <span className="tag tag-accent">{PRICE_AFTER_CONFIRM}</span>
           <span className="tag tag-outline">
             <Icon name="badgeCheck" size={13} />
             بإدارة سعودية
@@ -277,7 +273,7 @@ export default async function StyleguidePage() {
             </label>
             <select id="sg-year" name="sg-year" autoComplete="off" defaultValue="">
               <option value="">اختر السنة</option>
-              <option value="2018">٢٠١٨</option>
+              <option value="2018">2018</option>
             </select>
           </div>
           <fieldset className="choice-set choice-cards">
@@ -334,7 +330,7 @@ export default async function StyleguidePage() {
           <div className="cell cd">
             <div className="cd-row">
               <div className="cd-say">
-                <span className="cd-say-main">الرد على واتساب</span> <span className="cd-say-sub">خلال ١٢ ساعة كحد أقصى</span>
+                <span className="cd-say-main">الرد على واتساب</span> <span className="cd-say-sub">خلال 12 ساعة كحد أقصى</span>
               </div>
               <div className="cd-clock">
                 <span className="cd-digits" translate="no">
@@ -377,7 +373,7 @@ export default async function StyleguidePage() {
       </Section>
 
       <Section title="اللوحة السعودية">
-        <KsaPlate plate="ر ن ح ٤٧٢٩" />
+        <KsaPlate plate="ر ن ح 4729" />
       </Section>
 
       <Section title="الأيقونات" note="من Icon.tsx فقط، بخط 1.75 داخل مربع الأيقونة.">
@@ -400,10 +396,78 @@ export default async function StyleguidePage() {
         </ul>
       </Section>
 
-      <Section title="مخطط السيارة" note="في صفحة القطع: نقطتا الكهرباء والمكيف فقط، والضغط على نقطة يفتح قطعها. الرسم زخرفي، والأزرار تحته هي عناصر التحكم.">
-        <div style={{ maxWidth: 520 }}>
-          <DiagramDemo counts={zoneCounts} />
+      <Section
+        title="المتاجر: سيارتك ثم القطعة أو الطقم"
+        note="منتقي السيارة واحد في القطع والمفاتيح والحجز والسطحة وكراجي: أزرار كبيرة بلا قوائم منسدلة، وبعد الاختيار شريحة بزر «تغيير». الأنظمة بلاطات (شبكة في الفاتح وصفوف في الليلي بالرمز --sys-cols)، والجودتان وأطقم المفاتيح بطاقات اختيار."
+      >
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 18 }}>
+          <div style={{ display: "grid", gap: 12, maxWidth: 380 }}>
+            <div className="card vchip">
+              <span className="tile-ic">
+                <Icon name="car" size={22} strokeWidth={1.75} />
+              </span>
+              <div className="vchip-text">
+                <div className="vchip-label">تويوتا كامري 2017-2024</div>
+                <div className="vchip-hint">التوافق مع سيارتك يتأكد في رسالة التأكيد</div>
+              </div>
+              <button type="button" className="chg" aria-label="تغيير السيارة: تويوتا كامري 2017-2024">
+                تغيير
+              </button>
+            </div>
+            <div className="card vpanel">
+              <div className="vpick">
+                <p className="vpick-title">اختر الجيل</p>
+                <div className="vbtn-grid" role="group" aria-label="نموذج أزرار الجيل">
+                  {["حتى 2011", "2011-2017", "2017-2024", "من 2024"].map((label) => (
+                    <button key={label} type="button" className="vbtn vbtn-num" aria-pressed={label === "2017-2024"}>
+                      <GenerationLabel label={label} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <SystemTiles systems={catalog.systems} selected="chassis" />
+          {/* في صفحة القطع يمتد الصف لحافتَي الشاشة بهامش الصفحة؛ هنا يبقى داخل عمود الدليل */}
+          <div style={{ "--gutter": "0px" } as CSSProperties}>
+            <CommonRow types={catalog.types} />
+          </div>
+
+          <fieldset className="choice-set kset-set" style={{ maxWidth: 380 }}>
+            <legend className="label">طقم المفاتيح</legend>
+            <div className="kset-grid">
+              {(["smart", "remote"] as const).map((type) => (
+                <div key={type} className="kset-cell">
+                  <label className="choice-opt kset-opt">
+                    <input type="radio" className="sr-only" name="sg-kset" value={type} defaultChecked={type === "smart"} />
+                    <span className="choice-face kset">
+                      <span className="kset-media">
+                        <KeySetArt type={type} />
+                        <span className="kset-cap" aria-hidden="true">
+                          صورة توضيحية
+                        </span>
+                      </span>
+                      <span className="kset-text">
+                        <span className="kset-name">{KEY_SET_NAMES[type]}</span>
+                        <span className="kset-also">{KEY_SET_ALSO[type]}</span>
+                        <span className="kset-line">{KEY_SET_LINE}</span>
+                        <span className="kset-price">{PRICE_AFTER_CONFIRM}</span>
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
         </div>
+      </Section>
+
+      <Section title="مخطط السيارة" note="رسم لكل نوع هيكل بمقياس واحد، خمس طبقات وعشر نقاط، في صفحة القطع بهيكل سيارة العميل. الرسم زخرفي، والأزرار تحته هي عناصر التحكم.">
+        <Link href="/styleguide/diagram" className="sec-link">
+          افتح دليل المخطط الحي بهياكله العشرة
+          <Icon name="chevronLeft" size={15} />
+        </Link>
       </Section>
 
       <Section title="مكونات لوحة التحكم السابقة" note="لطلبات القطع السابقة وصفحات اللوحة.">

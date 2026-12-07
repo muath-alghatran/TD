@@ -1,12 +1,17 @@
 /**
  * «طلبات مثال» للوحة التجريبية: طلبات متنوعة بأنواعها ومراحلها لعملاء مثال بأرقام وهمية
  * واضحة (0500000xxx). لا تظهر في «طلباتي» لعميل حقيقي لأن أرقامها مختلفة.
- * لا مبالغ مخترعة: المعتمد منها طلبات مفاتيح بسعر الباقة المعلن (700 ر.س)، والباقي
- * «تحت المراجعة» بلا مبلغ حتى يعتمده المشرف.
+ * المعتمد منها ثلاثة طلبات أطقم مفاتيح بمبلغ مثال يكتبه المشرف عند الاعتماد (ليس سعراً معلناً:
+ * الموقع لا يعرض أي سعر)، والباقي «تحت المراجعة» بلا مبلغ حتى يعتمده المشرف.
  */
-import { KEY_PACKAGE } from "@/data/keys";
+import { KEY_SET_FULFILLMENT, KEY_SET_NAMES, KEY_SET_UNKNOWN } from "@/data/key-sets";
 import { applyPatch, buildRequest } from "./requests";
 import type { NewRequest, RequestRow, RequestStage } from "./types";
+
+/** مبلغ طلبات المثال المعتمدة بالهللة — للعرض التجريبي في اللوحة فقط، رقم مثال مدوّر لا يطابق أي سعر سابق */
+const SAMPLE_AMOUNT = 10000;
+
+const KEY_DETAILS = [{ label: "الاستلام", value: KEY_SET_FULFILLMENT }];
 
 interface Sample {
   input: NewRequest;
@@ -32,7 +37,7 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000101",
         vehicle_id: null,
         vehicle_slug: "toyota-camry",
-        vehicle_label: "تويوتا كامري ٢٠١٩",
+        vehicle_label: "تويوتا كامري 2019",
         service_key: "electrical-check",
         service_label: "فحص كهرباء وكمبيوتر",
         slot_date: day(1, now),
@@ -50,19 +55,17 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000102",
         vehicle_id: null,
         vehicle_slug: "hyundai-elantra",
-        vehicle_label: "هيونداي إلنترا ٢٠٢١",
-        service_key: "two-keys-programming",
-        service_label: "مفتاحين مع البرمجة",
+        vehicle_label: "هيونداي إلنترا 2021",
+        vehicle_generation_id: "hyundai-elantra-cn7",
+        service_key: "hyundai-elantra-cn7-smart",
+        service_label: KEY_SET_NAMES.smart,
         slot_date: null,
         slot_time: null,
         notes: "",
-        details: [
-          { label: "نوع المفتاح", value: "بصمة" },
-          { label: "طريقة الاستلام", value: "تركيب وبرمجة في المركز" },
-        ],
+        details: KEY_DETAILS,
       },
       hoursAgo: 5,
-      stages: [{ stage: "confirmed", patch: { approved_date: day(2, now), approved_time: "17:00", amount: KEY_PACKAGE.price, payment_type: "full" } }],
+      stages: [{ stage: "confirmed", patch: { approved_date: day(2, now), approved_time: "17:00", amount: SAMPLE_AMOUNT, payment_type: "full" } }],
     },
     {
       input: {
@@ -71,7 +74,7 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000103",
         vehicle_id: null,
         vehicle_slug: "honda-accord",
-        vehicle_label: "هوندا أكورد ٢٠١٥",
+        vehicle_label: "هوندا أكورد 2015",
         service_key: "accord-2013-2017",
         service_label: "تصفية كهرباء أكورد",
         slot_date: day(3, now),
@@ -89,7 +92,7 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000104",
         vehicle_id: null,
         vehicle_slug: "nissan-patrol",
-        vehicle_label: "نيسان باترول ٢٠١٧",
+        vehicle_label: "نيسان باترول 2017",
         service_key: "alternator",
         service_label: "دينمو",
         slot_date: null,
@@ -112,7 +115,7 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000105",
         vehicle_id: null,
         vehicle_slug: "gmc-yukon",
-        vehicle_label: "جي إم سي يوكن ٢٠١٦",
+        vehicle_label: "جي إم سي يوكن 2016",
         service_key: "tow",
         service_label: "طلب سطحة",
         slot_date: null,
@@ -133,20 +136,18 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000107",
         vehicle_id: null,
         vehicle_slug: "toyota-land-cruiser",
-        vehicle_label: "تويوتا لاندكروزر ٢٠١٤",
-        service_key: "two-keys-programming",
-        service_label: "مفتاحين مع البرمجة",
+        vehicle_label: "تويوتا لاندكروزر 2014",
+        vehicle_generation_id: "toyota-land-cruiser-j200",
+        service_key: KEY_SET_UNKNOWN.key,
+        service_label: KEY_SET_UNKNOWN.label,
         slot_date: null,
         slot_time: null,
         notes: "",
-        details: [
-          { label: "نوع المفتاح", value: "ما أعرف، حددوه لي" },
-          { label: "طريقة الاستلام", value: "تركيب وبرمجة في المركز" },
-        ],
+        details: [{ label: "نوع الطقم", value: KEY_SET_UNKNOWN.option }, ...KEY_DETAILS],
       },
       hoursAgo: 30,
       stages: [
-        { stage: "confirmed", patch: { approved_date: day(0, now), approved_time: "10:30", amount: KEY_PACKAGE.price, payment_type: "full" } },
+        { stage: "confirmed", patch: { approved_date: day(0, now), approved_time: "10:30", amount: SAMPLE_AMOUNT, payment_type: "full" } },
         { stage: "paid", patch: { payment_confirmation: "moyasar" } },
         { stage: "prep" },
         { stage: "install" },
@@ -159,20 +160,18 @@ export function sampleRequests(now: Date = new Date()): RequestRow[] {
         customer_phone: "0500000106",
         vehicle_id: null,
         vehicle_slug: "toyota-hilux",
-        vehicle_label: "تويوتا هايلكس ٢٠٢٠",
-        service_key: "two-keys-programming",
-        service_label: "مفتاحين مع البرمجة",
+        vehicle_label: "تويوتا هايلكس 2020",
+        vehicle_generation_id: "toyota-hilux-an110",
+        service_key: "toyota-hilux-an110-remote",
+        service_label: KEY_SET_NAMES.remote,
         slot_date: null,
         slot_time: null,
         notes: "",
-        details: [
-          { label: "نوع المفتاح", value: "عادي" },
-          { label: "طريقة الاستلام", value: "تركيب وبرمجة في المركز" },
-        ],
+        details: KEY_DETAILS,
       },
       hoursAgo: 120,
       stages: [
-        { stage: "confirmed", patch: { approved_date: day(-2, now), approved_time: "18:00", amount: KEY_PACKAGE.price, payment_type: "cash" } },
+        { stage: "confirmed", patch: { approved_date: day(-2, now), approved_time: "18:00", amount: SAMPLE_AMOUNT, payment_type: "cash" } },
         { stage: "paid", patch: { payment_confirmation: "cash" } },
         { stage: "prep" },
         { stage: "install" },

@@ -31,7 +31,7 @@ test("دخول تجريبي، ثم حجز على التقويم، ثم اعتم�
   const slot = customer.locator('fieldset:has(> legend:text-is("الوقت")) .choice-opt:not(.is-disabled)').first();
   await slot.click();
   await expect(slot.locator("input")).toBeChecked();
-  await pickListVehicle(customer, "هيونداي", "hyundai-accent", "2019");
+  await pickListVehicle(customer, "هيونداي", "أكسنت", "2017-2023");
   await expect(customer.getByText("هذا طلب حجز، والاعتماد يوصلك على واتساب.")).toBeVisible();
   await customer.getByRole("button", { name: "أرسل طلب الحجز" }).click();
   await expect(customer.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();

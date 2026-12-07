@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { CENTER } from "@/lib/center-info";
 
+/** المفاتيح لا تتكرر هنا: مكانها بطاقة «المفاتيح وبرمجتها» في «تخصصاتنا» (docs/brief-v2.0.md §9) */
 const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] = [
-  { href: "/parts", name: "قطع الكهرباء", hint: "قطع الكهرباء والمكيف لأشهر السيارات", icon: "zap" },
-  { href: "/booking", name: "حجز موعد", hint: "اختر اليوم والوقت من التقويم", icon: "calendarCheck" },
-  { href: "/keys", name: "متجر المفاتيح", hint: "مفتاحين مع البرمجة بسعر موحد", icon: "key" },
-  { href: "/tow", name: "طلب سطحة", hint: "مجانية عند موافقتك على السعر", icon: "truck" },
+  { href: "/parts", name: "قطع الغيار", hint: "كل القطع عدا داخل المكينة والقير والبدي", icon: "cog" },
+  { href: "/booking", name: "حجز موعد", hint: "ميزان أو كهرباء، واختر اليوم والوقت", icon: "calendarCheck" },
+  { href: "/symptoms", name: "وش تحس في سيارتك؟", hint: "اختر العرَض ونقول لك الأقرب", icon: "activity" },
+  { href: "/tow", name: "طلب سطحة", hint: CENTER.towPolicy, icon: "truck" },
   { href: "/garage", name: "كراجي", hint: "سياراتك المحفوظة", icon: "warehouse" },
   { href: "/support", name: "الدعم", hint: "واتساب واتصال مباشر", icon: "headset" },
 ];
 
 /**
- * «ماذا تحتاج اليوم؟» (docs/brief-v1.2.md §4.10) — ست خدمات بلا ترقيم. نفس الـDOM للوضعين:
+ * «ماذا تحتاج اليوم؟» (docs/brief-v1.2.md §4.10) — بلاطات الخدمات بلا ترقيم. نفس الـDOM للوضعين:
  * شبكة بطاقات في الفاتح (عمودان، وثلاثة من الآيباد)، وصفوف في الليلي (عمود، وعمودان على
  * الآيباد، وثلاثة على الكمبيوتر) — والفرق رموز (--svc-cols و--svc-tpl) في بلوك الثيم.
  */

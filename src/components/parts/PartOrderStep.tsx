@@ -10,7 +10,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { CENTER, FACADE_PHOTO } from "@/lib/center-info";
 import { CITIES } from "@/lib/city-catalog";
-import { dayRangeWord, formatHours, formatListPrice, formatPrice, toArabicDigits } from "@/lib/format";
+import { dayRangeWord, formatHours, formatListPrice, formatPrice } from "@/lib/format";
 import { orderCode, createLocalOrder } from "@/lib/orders";
 import { offerPricing, offerPromise } from "@/lib/part-promise";
 import { tierLabel, type PartType } from "@/lib/parts-offer";
@@ -30,7 +30,7 @@ const FACADE_STRIP_FOCUS = "12% 30%";
 /**
  * نموذج طلب القطعة (المرحلة 6): السيارة + النوع + الطرف + الجودة وسعرها + الاستلام + ملاحظات.
  * الوعد يُحسب من الدفع (قاعدة 13)، والسعر يُعاد اشتقاقه في الخادم قبل الطلب (قاعدة 18).
- * مخزون المركز = دفع فوري، والتوريد = بلا دفع حتى يؤكد المركز ثم رابط ١٢ ساعة (قواعد 11 و14 و15).
+ * مخزون المركز = دفع فوري، والتوريد = بلا دفع حتى يؤكد المركز ثم رابط 12 ساعة (قواعد 11 و14 و15).
  * التصميم (ملاحظات المالك، الجولة 1): بطاقة التركيب الفاخرة بشعار المركز وصورة واجهته، وبطاقة التوصيل
  * الأبسط — مجموعة اختيار واحدة — ثم مشهد الوعد بعدّاد الثقة، والفاتورة في ورقة.
  */
@@ -237,7 +237,7 @@ export function PartOrderStep({
                 {PRICING_SETTINGS.fitDiscount > 0 && (
                   <span className="recv-perk">
                     <Icon name="receipt" size={17} />
-                    خصم «اطلب وركّب» على أجرة اليد {toArabicDigits(Math.round(PRICING_SETTINGS.fitDiscount * 100))}٪
+                    خصم «اطلب وركّب» على أجرة اليد {Math.round(PRICING_SETTINGS.fitDiscount * 100)}%
                   </span>
                 )}
                 <span className="recv-perk">
@@ -348,7 +348,7 @@ export function PartOrderStep({
               </div>
               {pricing.discount > 0 && (
                 <div className="ledger-row credit-line">
-                  <span>خصم «اطلب وركّب» على أجرة اليد {toArabicDigits(Math.round(PRICING_SETTINGS.fitDiscount * 100))}٪</span>
+                  <span>خصم «اطلب وركّب» على أجرة اليد {Math.round(PRICING_SETTINGS.fitDiscount * 100)}%</span>
                   <span>−{formatPrice(pricing.discount)}</span>
                 </div>
               )}
@@ -378,11 +378,11 @@ export function PartOrderStep({
         ) : fromStock ? (
           <>
             <b>لا دفع الآن.</b> القطعة في مخزون المركز، ونؤكد لك الشحن إلى {city.n} على واتساب، ثم يصلك رابط دفع صالح
-            ١٢ ساعة.
+            12 ساعة.
           </>
         ) : (
           <>
-            <b>لا دفع الآن.</b> نؤكد لك التوفر والسعر على واتساب، ثم يصلك رابط دفع صالح ١٢ ساعة — والسعر يُثبَّت عند
+            <b>لا دفع الآن.</b> نؤكد لك التوفر والسعر على واتساب، ثم يصلك رابط دفع صالح 12 ساعة — والسعر يُثبَّت عند
             التأكيد ولا يتغير بعده.
           </>
         )}

@@ -29,7 +29,7 @@ export interface PromiseLeg {
   label: string;
   /** الحد الأعلى للجزء */
   days: number;
-  /** الحد الأدنى حين يكون الجزء مدى (التوريد «3–4 أيام») */
+  /** الحد الأدنى حين يكون الجزء مدى (التوريد «3-4 أيام») */
   daysMin?: number;
 }
 
@@ -52,7 +52,7 @@ function toDate(value: string | null): Date | null {
   return value ? new Date(value) : null;
 }
 
-/** أيام الوعد للعرض: «٣–٤ أيام» للمدى، أو «يومين» */
+/** أيام الوعد للعرض: «3-4 أيام» للمدى، أو «يومين» */
 export function orderDaysLabel(order: Pick<LocalOrder, "promisedDays" | "promisedDaysMin">): string {
   return dayRangeWord(order.promisedDaysMin ?? order.promisedDays, order.promisedDays);
 }
@@ -82,7 +82,7 @@ export function orderProgress(order: LocalOrder): OrderProgress {
   const confirmedDone = order.confirmedAt !== null && !failed;
   const paidAt = toDate(order.paidAt);
   const fit = order.mode === "fit";
-  // المرحلة 6: الدفع تحكمه الحالة (قاعدة 11) — أخضر فوري، وكهرماني بلا دفع حتى التأكيد ثم رابط ١٢ ساعة —
+  // المرحلة 6: الدفع تحكمه الحالة (قاعدة 11) — أخضر فوري، وكهرماني بلا دفع حتى التأكيد ثم رابط 12 ساعة —
   // ومصدر القطعة مستقل عنها: مخزون المركز المشحون لأبعد المدن كهرماني
   const fromStock = order.fromStock === true;
   const immediate = order.promiseStatus === "ok";
@@ -91,8 +91,8 @@ export function orderProgress(order: LocalOrder): OrderProgress {
       ? "القطعة في مخزون المركز — نرسل لك رابط الدفع مباشرة على واتساب."
       : order.promiseStatus === "wait"
         ? fromStock
-          ? "القطعة في مخزون المركز — نؤكد الشحن إلى مدينتك، ثم يصلك رابط دفع صالح ١٢ ساعة."
-          : "نتأكد من التوفر والسعر، ثم يصلك رابط دفع صالح ١٢ ساعة."
+          ? "القطعة في مخزون المركز — نؤكد الشحن إلى مدينتك، ثم يصلك رابط دفع صالح 12 ساعة."
+          : "نتأكد من التوفر والسعر، ثم يصلك رابط دفع صالح 12 ساعة."
         : "نتأكد من المورد، ونرسل لك السعر المفصّل على واتساب.";
 
   const stages: OrderStage[] = [
@@ -138,7 +138,7 @@ export function orderProgress(order: LocalOrder): OrderProgress {
       key: "handover",
       label: fit ? "التركيب في المركز" : `الشحن إلى ${order.cityName}`,
       short: fit ? "التركيب" : "الشحن",
-      note: fit ? "موعد تركيب خلال ٢٤ ساعة من وصول القطعة." : "من مركز حائل إلى مدينتك.",
+      note: fit ? "موعد تركيب خلال 24 ساعة من وصول القطعة." : "من مركز حائل إلى مدينتك.",
       at: null,
       state: delivered ? "done" : "next",
     },

@@ -2,7 +2,7 @@
  * جداول عروض «تصفية الكهرباء» (الخطوة 5): أربعة عروض بنفس روابط باقات الترهيم السابقة
  * (/packages/<slug>)، والقطع الجديدة وشغل اليد وخطوات «كيف تتم» مشتركة بينها.
  *
- * الأسعار بالهللة لكل جودة، وكلها null الآن: البطاقة تقول «السعر بعد الفحص»، وشارة
+ * الأسعار بالهللة لكل جودة، وكلها null الآن: البطاقة تقول «السعر بعد التأكيد»، وشارة
  * «سعر شامل ثابت» تظهر فقط حين يتحدد السعر. الصورة الحقيقية من
  * public/media/tasfiya/<slug>.webp، وبديلها رسمة نوع الهيكل لين توصل الصورة.
  */
@@ -16,7 +16,7 @@ export interface TasfiyaOfferRow {
   vehicle_slug: string;
   year_from: number;
   year_to: number;
-  /** بالهللة لكل جودة — null = «السعر بعد الفحص» */
+  /** بالهللة لكل جودة — null = «السعر بعد التأكيد» */
   prices: Record<GradeKey, number | null>;
   published: boolean;
   sort: number;
@@ -48,10 +48,10 @@ export const TASFIYA_INCLUDES_LINE = "فحص كهرباء كامل، وبواج�
 
 /** القطع الجديدة — كل قطعة بالجودتين */
 export const TASFIYA_PARTS: readonly TasfiyaPartRow[] = [
-  { key: "spark_plugs", name: "بواجي", note: "وعددها حسب سلندرات المكينة", category_key: "ignition" },
-  { key: "coil", name: "كويلات", note: "إذا احتاجت بعد الفحص", category_key: "ignition" },
-  { key: "battery", name: "بطارية", note: "إذا ضعفت بعد الفحص", category_key: "battery_charging" },
-  { key: "fuses_bulbs", name: "فيوزات وريليهات ولمبات", note: "حسب الحاجة", category_key: "lights_fuses" },
+  { key: "spark_plugs", name: "بواجي", note: "وعددها حسب سلندرات المكينة", category_key: "electrical" },
+  { key: "coil", name: "كويلات", note: "إذا احتاجت بعد الفحص", category_key: "electrical" },
+  { key: "battery", name: "بطارية", note: "إذا ضعفت بعد الفحص", category_key: "electrical" },
+  { key: "fuses_bulbs", name: "فيوزات وريليهات ولمبات", note: "حسب الحاجة", category_key: "electrical" },
 ];
 
 /** شغل اليد */

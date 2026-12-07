@@ -15,19 +15,28 @@ export interface WarrantyRuleRow {
   months: number | null;
 }
 
+/** صف لكل فئة منشورة × جودة */
 export const WARRANTY_RULES: readonly WarrantyRuleRow[] = [
-  { category_key: "battery_charging", grade_key: "agency", months: null },
-  { category_key: "battery_charging", grade_key: "first", months: null },
-  { category_key: "ignition", grade_key: "agency", months: null },
-  { category_key: "ignition", grade_key: "first", months: null },
-  { category_key: "sensors", grade_key: "agency", months: null },
-  { category_key: "sensors", grade_key: "first", months: null },
-  { category_key: "lights_fuses", grade_key: "agency", months: null },
-  { category_key: "lights_fuses", grade_key: "first", months: null },
-  { category_key: "motors_fans", grade_key: "agency", months: null },
-  { category_key: "motors_fans", grade_key: "first", months: null },
+  { category_key: "electrical", grade_key: "agency", months: null },
+  { category_key: "electrical", grade_key: "first", months: null },
+  { category_key: "lights", grade_key: "agency", months: null },
+  { category_key: "lights", grade_key: "first", months: null },
   { category_key: "ac", grade_key: "agency", months: null },
   { category_key: "ac", grade_key: "first", months: null },
+  { category_key: "suspension", grade_key: "agency", months: null },
+  { category_key: "suspension", grade_key: "first", months: null },
+  { category_key: "steering", grade_key: "agency", months: null },
+  { category_key: "steering", grade_key: "first", months: null },
+  { category_key: "cooling", grade_key: "agency", months: null },
+  { category_key: "cooling", grade_key: "first", months: null },
+  { category_key: "brakes", grade_key: "agency", months: null },
+  { category_key: "brakes", grade_key: "first", months: null },
+  { category_key: "engine", grade_key: "agency", months: null },
+  { category_key: "engine", grade_key: "first", months: null },
+  { category_key: "fuel", grade_key: "agency", months: null },
+  { category_key: "fuel", grade_key: "first", months: null },
+  { category_key: "filters", grade_key: "agency", months: null },
+  { category_key: "filters", grade_key: "first", months: null },
 ];
 
 /** يُعرض مكان المدة ما دامت غير محددة */

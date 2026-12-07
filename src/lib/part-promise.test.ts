@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseHondaInventory } from "../../scripts/honda-inventory-csv";
 import { CITIES } from "./city-catalog";
-import { DIAGRAM_ZONES, partsInZone, zoneOfPart } from "./diagram-zones";
 import { HONDA_INVENTORY } from "./honda-inventory";
 import type { StockItem } from "./inventory-schema";
 import { offerPricing, offerPromise, partOptions, partStatus, stockFitDays, stockFor } from "./part-promise";
@@ -77,7 +76,7 @@ describe("الوعد لخيار ومدينة", () => {
   const listOption = { kind: "list" as const, stockQty: 0 };
   const stockOption = { kind: "stock" as const, stockQty: 3 };
 
-  it("القائمة: التركيب أو حائل ٣–٤، الرياض ٥–٦، أبها ٧–٨ — كهرماني", () => {
+  it("القائمة: التركيب أو حائل 3-4، الرياض 5-6، أبها 7-8 — كهرماني", () => {
     const fit = offerPromise(listOption, ABHA, "fit");
     expect([fit.daysMin, fit.days, fit.status]).toEqual([3, 4, "wait"]);
     const hail = offerPromise(listOption, HAIL, "ship");
@@ -132,20 +131,6 @@ describe("تفصيل السعر", () => {
   it("الشحن من تكلفة المدينة، وبلا سعر للقطعة لا إجمالي", () => {
     expect(offerPricing({ kind: "list", price: 100, laborHours: null }, RIYADH, "ship").total).toBe(100 + RIYADH.c);
     expect(offerPricing(null, RIYADH, "ship").total).toBeNull();
-  });
-});
-
-describe("مناطق المخطط", () => {
-  it("كل نوع في القاموس له منطقة من الثماني، وكل منطقة فيها أنواع", () => {
-    const ids = new Set(DIAGRAM_ZONES.map((z) => z.id));
-    for (const t of PART_TYPES) expect(ids.has(zoneOfPart(t.key) ?? ""), t.key).toBe(true);
-    for (const z of DIAGRAM_ZONES) expect(partsInZone(z.id).length, z.name).toBeGreaterThan(0);
-  });
-
-  it("الخلفي في المناطق الخلفية", () => {
-    expect(zoneOfPart("front_pads")).toBe("Z3");
-    expect(zoneOfPart("rear_pads")).toBe("Z7");
-    expect(zoneOfPart("tail_lamp")).toBe("Z8");
   });
 });
 

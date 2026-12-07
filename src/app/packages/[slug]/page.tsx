@@ -11,6 +11,7 @@ import { CENTER } from "@/lib/center-info";
 import { allTasfiyaSlugs, fillFaq, getTasfiyaContent, getTasfiyaOffer, listFaq, listGrades, listWarrantyRules } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { formatYearRange } from "@/lib/format";
+import { OG_IMAGE_URL } from "@/lib/seo";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { PageTransition } from "@/components/shell/PageTransition";
 
@@ -22,9 +23,9 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-/** «تصفية كهرباء أكورد 2013–2017 في حائل» — السنوات لاتينية في العنوان لأن الناس تبحث بها هكذا */
+/** «تصفية كهرباء أكورد 2013-2017 في حائل» — السنوات لاتينية في العنوان لأن الناس تبحث بها هكذا */
 function pageTitle(offer: { title: string; year_from: number; year_to: number }): string {
-  return `${offer.title} ${offer.year_from}–${offer.year_to} في ${CENTER.city}`;
+  return `${offer.title} ${offer.year_from}-${offer.year_to} في ${CENTER.city}`;
 }
 
 export async function generateMetadata({ params }: PageProps<"/packages/[slug]">): Promise<Metadata> {
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
   if (!offer) return { title: "عرض غير موجود" };
   const { includesLine } = await getTasfiyaContent();
   const title = pageTitle(offer);
-  const description = `${offer.title} لموديلات ${offer.year_from}–${offer.year_to}: ${includesLine}، بجودتين وكالة أو درجة أولى، وتستلم سيارتك مع الكشفية. ${CENTER.legalName} في ${CENTER.city}.`;
+  const description = `${offer.title} لموديلات ${offer.year_from}-${offer.year_to}: ${includesLine}، بجودتين وكالة أو درجة أولى، وتستلم سيارتك مع الكشفية. ${CENTER.legalName} في ${CENTER.city}.`;
   return {
     title,
     description,
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
       title: `${title} — ${CENTER.nameAr}`,
       description,
       // تعريف openGraph هنا يُسقط صورة الجذر الموروثة — نعيدها صراحةً لمعاينة رابط واتساب
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: OG_ALT }],
+      images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: OG_ALT }],
     },
   };
 }

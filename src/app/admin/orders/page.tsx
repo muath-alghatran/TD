@@ -7,7 +7,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
 import { logDemandGap } from "@/lib/demand-gap";
 import { DEFAULT_PROMISE_SETTINGS } from "@/lib/default-promise-settings";
-import { formatClock, formatPrice, formatShortDate, toArabicDigits } from "@/lib/format";
+import { formatClock, formatPrice, formatShortDate } from "@/lib/format";
 import { orderDaysLabel } from "@/lib/order-progress";
 import { findOrderVehicle, getGaragedVehicles } from "@/lib/garage";
 import { listLocalOrders, orderCode, updateLocalOrder, type LocalOrder, type OrderStatus } from "@/lib/orders";
@@ -160,10 +160,10 @@ export default function AdminOrdersPage() {
                   )}
                 </Tag>
                 {order.fromStock && <Tag>من المخزون</Tag>}
-                <Tag>ثقة {toArabicDigits(Math.round(order.confidenceAtOrder * 100))}٪</Tag>
+                <Tag>ثقة {Math.round(order.confidenceAtOrder * 100)}%</Tag>
                 {order.actualDays !== null && (
                   <Tag>
-                    الوعد {orderDaysLabel(order)} · الفعلي {toArabicDigits(order.actualDays)}
+                    الوعد {orderDaysLabel(order)} · الفعلي {order.actualDays}
                   </Tag>
                 )}
               </div>

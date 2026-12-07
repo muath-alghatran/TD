@@ -11,7 +11,7 @@ export interface BookingPeriodRow {
   name: string;
   from: string;
   to: string;
-  /** مواعيد الوصول «HH:MM» بنظام ٢٤ ساعة */
+  /** مواعيد الوصول «HH:MM» بنظام 24 ساعة */
   slots: string[];
 }
 

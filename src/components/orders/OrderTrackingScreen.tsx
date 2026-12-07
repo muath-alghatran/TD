@@ -16,7 +16,6 @@ import {
   formatShortDate,
   formatWeekday,
   remainingParts,
-  toArabicDigits,
 } from "@/lib/format";
 import { findOrderVehicle, vehicleLabel } from "@/lib/garage";
 import { useGaragedVehicles, useHydrated, useLocalOrders, useNow } from "@/lib/local-store";
@@ -75,7 +74,7 @@ function PriceLedger({ order }: { order: LocalOrder }) {
               </div>
               {(order.discount ?? 0) > 0 && (
                 <div className="ledger-row credit-line">
-                  <span>خصم «اطلب وركّب» على أجرة اليد {toArabicDigits(Math.round(PRICING_SETTINGS.fitDiscount * 100))}٪</span>
+                  <span>خصم «اطلب وركّب» على أجرة اليد {Math.round(PRICING_SETTINGS.fitDiscount * 100)}%</span>
                   <span>−{formatPrice(order.discount ?? 0)}</span>
                 </div>
               )}
@@ -112,7 +111,7 @@ function StageTime({ stage }: { stage: OrderStage }) {
   if (!stage.at) return null;
   if (stage.dateOnly) return <span className="tl-time">{formatShortDate(stage.at)}</span>;
   const clock = formatClock(stage.at);
-  // فاصلة عربية لا نقطة وسطى: «·» بجانب «٠» تُقرأ صفراً إضافياً
+  // فاصلة عربية لا نقطة وسطى: «·» بجانب «0» تُقرأ صفراً إضافياً
   return (
     <span className="tl-time">
       {formatShortDate(stage.at)}، <span className="ltr">{clock.time}</span> {clock.period}

@@ -19,7 +19,8 @@ export async function loginDemo(page: Page, name = "سعد", phone = "0551234567
   await page.getByRole("button", { name: "أرسل كود التحقق" }).click();
   await expect(page.getByText("أرسلنا لك كود التحقق على واتساب")).toBeVisible();
   await typeCode(page, page);
-  await page.waitForURL("**/orders");
+  // بالمسار لا بالنمط: رابط الدخول نفسه ينتهي بـ next=/orders فيطابق "**/orders" قبل حفظ الدخول
+  await page.waitForURL((url) => url.pathname === "/orders");
 }
 
 /** يكمل الدخول من النافذة التي تفتح فوق النموذج عند «أرسل الطلب» */
@@ -33,11 +34,35 @@ export async function loginInDialog(page: Page, name = "سعد", phone = "055123
   await expect(dialog).toBeHidden();
 }
 
-/** يختار سيارة من القائمة: الماركة والموديل والسنة */
-export async function pickListVehicle(page: Page, brand: string, slug: string, year: string): Promise<void> {
-  await page.getByLabel("الماركة", { exact: true }).selectOption(brand);
-  await page.getByLabel("الموديل", { exact: true }).selectOption(slug);
-  await page.getByLabel("السنة", { exact: true }).selectOption(year);
+/**
+ * يختار سيارة بمنتقي السيارة الموحد: الماركة ثم الموديل ثم الجيل كأزرار (أو السنة للموديل بلا
+ * أجيال مسجلة). الموديل بجيل واحد ينتهي عند الموديل (tail = null). بعد الاختيار تظهر شريحة
+ * السيارة وزر «تغيير».
+ */
+export async function pickListVehicle(page: Page, brand: string, model: string, tail: string | null): Promise<void> {
+  const field = page.locator(".vehicle-field");
+  await field.getByRole("button", { name: brand, exact: true }).click();
+  await field.getByRole("button", { name: model, exact: true }).click();
+  if (tail) await field.getByRole("button", { name: tail, exact: true }).click();
+  await expect(field.getByRole("button", { name: /^تغيير السيارة/ })).toBeVisible();
+}
+
+/** مجموعات الأرقام في العنصر كما تُرسم، من اليسار لليمين — لفحص اتجاه مدى السنوات */
+export async function digitsLeftToRight(target: Locator): Promise<string[]> {
+  return target.evaluate((el) => {
+    const groups: { text: string; x: number }[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (const match of (node.textContent ?? "").matchAll(/\d+/g)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        groups.push({ text: match[0], x: range.getBoundingClientRect().left });
+      }
+    }
+    return groups.sort((a, b) => a.x - b.x).map((g) => g.text);
+  });
 }
 
 /** في اللوحة: يفتح طلباً بنوعه من الجدول (الكمبيوتر) */

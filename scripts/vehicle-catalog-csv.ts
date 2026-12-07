@@ -1,6 +1,6 @@
 /**
  * قراءة docs/data/vehicle-catalog.csv والتحقق منه — يستعمله سكربت التوليد والاختبارات معاً،
- * فلا يدخل ملف مولَّد يخالف قواعد البيانات (برومت أكتوبر ٢٠٢٦، المرحلة 4).
+ * فلا يدخل ملف مولَّد يخالف قواعد البيانات (برومت أكتوبر 2026، المرحلة 4).
  */
 import { parse } from "csv-parse/sync";
 import {
@@ -45,7 +45,7 @@ export function parseVehicleCatalogCsv(text: string): VehicleCatalogRow[] {
     const yearTo = Number(r.year_to);
     if (!Number.isInteger(yearFrom) || !Number.isInteger(yearTo)) fail("السنوات ليست أعداداً صحيحة");
     if (yearFrom > yearTo) fail("year_from أكبر من year_to");
-    if (yearFrom < CATALOG_YEAR_MIN || yearTo > CATALOG_YEAR_MAX) fail(`السنوات خارج ${CATALOG_YEAR_MIN}–${CATALOG_YEAR_MAX}`);
+    if (yearFrom < CATALOG_YEAR_MIN || yearTo > CATALOG_YEAR_MAX) fail(`السنوات خارج ${CATALOG_YEAR_MIN}-${CATALOG_YEAR_MAX}`);
     if (!VEHICLE_BODIES.includes(r.body as VehicleBody)) fail(`body غير معروف: ${r.body}`);
     if (!VEHICLE_CATALOG_STATUSES.includes(r.status as VehicleCatalogStatus)) fail(`status غير معروف: ${r.status}`);
     if (r.status === "verified" && !r.generation_code) fail("verified بلا رمز جيل");

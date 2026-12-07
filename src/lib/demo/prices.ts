@@ -1,6 +1,6 @@
 /**
  * تعديلات الأسعار من اللوحة التجريبية («الأسعار» للمدير فقط). السعر المعروض = الأساسي من
- * src/data/ وفوقه التعديل إن وُجد. المفاتيح من src/lib/data/ (keyPackagePriceKey، tasfiyaPriceKey).
+ * src/data/ وفوقه التعديل إن وُجد. المفاتيح من src/lib/data/ (tasfiyaPriceKey).
  */
 import { DEMO_KEYS, readJson, writeJson } from "./storage";
 import type { PriceOverrides } from "./types";
@@ -18,7 +18,7 @@ export async function setPrice(key: string, halalas: number | null): Promise<voi
   writeJson(DEMO_KEYS.prices, Object.keys(next).length > 0 ? next : null);
 }
 
-/** السعر المعروض: التعديل إن وُجد، وإلا الأساسي (وقد يكون null = «السعر بعد الفحص») */
+/** السعر المعروض: التعديل إن وُجد، وإلا الأساسي (وقد يكون null = «السعر بعد التأكيد») */
 export function resolvePrice(base: number | null, overrides: PriceOverrides, key: string): number | null {
   const override = overrides[key];
   return typeof override === "number" && Number.isFinite(override) ? override : base;
