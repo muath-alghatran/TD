@@ -23,6 +23,8 @@ function watchConsole(page: Page): string[] {
 /** سيارة العميل الحالية في الجلسة قبل تحميل أي صفحة */
 async function seedVehicle(context: BrowserContext, draft: unknown): Promise<void> {
   await context.addInitScript((raw) => {
+    // الصفحة الفارغة (about:blank) بلا تخزين للموقع
+    if (window.location.protocol === "about:") return;
     if (!window.sessionStorage.getItem("td-current-vehicle")) window.sessionStorage.setItem("td-current-vehicle", raw);
   }, JSON.stringify(draft));
 }
@@ -139,7 +141,9 @@ for (const width of [390, 1280]) {
     await expect.poll(() => viewBox(back)).toBe(HOME);
     await noHorizontalOverflow(page);
 
-    // رابط مباشر لنقطة وسيارة العميل محفوظة: الهيكل يتبدل بعد التحميل والنقطة تبقى مفتوحة وفي الرابط
+    // رابط مباشر لنقطة وسيارة العميل محفوظة: الهيكل يتبدل بعد التحميل والنقطة تبقى مفتوحة وفي الرابط.
+    // الصفحة الآن /parts، والانتقال لنفس الرابط بجزء آخر بعد # لا يحمّلها من جديد: صفحة فارغة قبله
+    await page.goto("about:blank");
     await page.goto("/parts#dg-z9");
     const direct = await hydratedDiagram(page);
     await expect(direct.locator(".dg-car")).toContainText("هايلكس");
