@@ -24,7 +24,7 @@ export interface OwnerTodo {
 export const REPORT = {
   /** آخر مرحلة مكتوبة في docs/report-v2.0.md */
   number: 4,
-  updatedAt: "2026-12-06",
+  updatedAt: "2026-12-07",
   branch: "feat/v2-alignment-stores",
 };
 
@@ -94,6 +94,21 @@ export const V2: RoundStep[] = [
       { href: "/certificate/sample", label: "نموذج وثيقة الصيانة" },
       { href: "/verify/sample", label: "صفحة التحقق من الوثيقة" },
       { href: "/admin", label: "اللوحة: وصّل طلباً إلى «تم التسليم» لتتولد وثيقته" },
+    ],
+  },
+  {
+    id: "نشر",
+    title: "القبول والنشر",
+    status: "done",
+    summary:
+      "شروط القبول كلها ناجحة على النسخة المبنية (432 اختبار وحدة و64 اختبار Playwright، ومراجعة 23 صفحة على أربعة مقاسات بالوضعين)، وثلاث مراجعات مستقلة قبل النشر وما وجدته أُصلح. منشور على الإنتاج بالدمج 8e30dbf، وفرع الرجوع للنسخة السابقة محفوظ، والتفصيل وطريقة الرجوع آخر التقرير.",
+    pages: [
+      { href: "/", label: "الرئيسية" },
+      { href: "/parts#dg-z7", label: "القطع والمخطط" },
+      { href: "/keys", label: "المفاتيح" },
+      { href: "/booking", label: "الحجز" },
+      { href: "/symptoms", label: "وش تحس في سيارتك؟" },
+      { href: "/verify/sample", label: "التحقق من الوثيقة" },
     ],
   },
 ];

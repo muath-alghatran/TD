@@ -69,7 +69,9 @@ function StepCard({
  */
 export default function ProgressPage() {
   if (process.env.VERCEL_ENV === "production") notFound();
-  const done = V2.filter((s) => s.status === "done").length;
+  // المراحل الأربع (م1 إلى م4)، وبعدها بطاقة القبول والنشر («نشر»)
+  const stages = V2.filter((s) => s.id.startsWith("م"));
+  const done = stages.filter((s) => s.status === "done").length;
 
   return (
     <main id="main" className="screen">
@@ -77,7 +79,7 @@ export default function ProgressPage() {
         <header className="prog-head">
           <h1 className="tab-title">لوحة المنجز</h1>
           <p className="lead-note">
-            النسخة v2.0 (ميزان وكهرباء) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من {V2.length} مراحل،
+            النسخة v2.0 (ميزان وكهرباء) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من {stages.length} مراحل،
             وآخر تحديث <span className="t-data">{REPORT.updatedAt}</span>. هذه الصفحة في المعاينة فقط ولا تُفهرس.
           </p>
         </header>
