@@ -15,23 +15,43 @@ import "./globals.css";
 
 /* الخطوط (docs/brief-v1.2.md §3): Barlow Condensed لأرقام العناوين واللاتيني، وBarlow للنص
    والأرقام اللاتينية، وIBM Plex Sans Arabic خط النص العربي. عناوين العربي: Readex Pro في
-   الفاتح «أ» وChanga في الليلي «ب»، بالوزنين 600 و700 فقط. الترتيب في مجموعات globals.css. */
+   الفاتح «أ» وChanga في الليلي «ب»، بالوزنين 600 و700 فقط. الترتيب في مجموعات globals.css.
+
+   التحميل المسبق (docs/brief-v2.1.md §8أ): ثمانية ملفات فقط، هي ما ترسمه الشاشة الأولى في كل
+   الصفحات: نص عربي 400 و500 و600، وعنوان عربي (ملف واحد للوزنين)، ولاتيني النص 400 و600،
+   وأرقام العناوين 600 و700. الأوزان الأقل ظهوراً (عربي 700، ولاتيني 500 و700) تُعرَّف في نداء
+   ثانٍ بالاسم نفسه وبلا تحميل مسبق، فيطلبها المتصفح حين تُرسم فقط. والمجموعة اللاتينية من
+   IBM Plex لا تُحمَّل مسبقاً: اللاتيني يرسمه Barlow أولاً حسب ترتيب ‎--font-body. */
 const barlow = Barlow({
   variable: "--font-barlow",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
+});
+
+const barlowRest = Barlow({
+  variable: "--font-barlow-rest",
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  preload: false,
 });
 
 const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["600", "700"],
 });
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-ibm-plex-sans-arabic",
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  subsets: ["arabic"],
+  weight: ["400", "500", "600"],
+});
+
+const ibmPlexSansArabicBold = IBM_Plex_Sans_Arabic({
+  variable: "--font-ibm-plex-sans-arabic-bold",
+  subsets: ["arabic"],
+  weight: ["700"],
+  preload: false,
 });
 
 const readexPro = Readex_Pro({
@@ -85,7 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${barlow.variable} ${barlowCondensed.variable} ${ibmPlexSansArabic.variable} ${readexPro.variable} ${changa.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowRest.variable} ${barlowCondensed.variable} ${ibmPlexSansArabic.variable} ${ibmPlexSansArabicBold.variable} ${readexPro.variable} ${changa.variable} h-full antialiased`}
     >
       <head>
         {/* يطبّق الوضع المحفوظ قبل أول رسم لتفادي وميض الوضع الخاطئ */}
