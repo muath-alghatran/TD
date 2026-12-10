@@ -29,7 +29,7 @@ export function PartsStore({
   const router = useRouter();
   const params = useSearchParams();
   const choice = useVehicleChoice(vehicleCatalog, { preferredId: params.get("vehicle") ?? undefined, fresh: params.get("new") === "1" });
-  const { chosen, hydrated } = choice;
+  const { chosen } = choice;
 
   // الروابط الأقدم ‎?part=‎ تفتح صفحة القطعة
   const legacyPart = params.get("part");
@@ -58,16 +58,14 @@ export function PartsStore({
   return (
     <>
       <section className="parts-sec parts-vehicle" aria-label="سيارتك">
-        {hydrated && (
-          <VehicleField
-            catalog={vehicleCatalog}
-            choice={choice}
-            legend="سيارتك"
-            startOpen={params.get("new") === "1"}
-            chipHint={listed ? "التوافق مع سيارتك يتأكد في رسالة التأكيد" : "اطلب ونأكد لك التوفر خلال 12 ساعة"}
-            notListedNote="اطلب ونأكد لك التوفر خلال 12 ساعة"
-          />
-        )}
+        <VehicleField
+          catalog={vehicleCatalog}
+          choice={choice}
+          legend="سيارتك"
+          startOpen={params.get("new") === "1"}
+          chipHint={listed ? "التوافق مع سيارتك يتأكد في رسالة التأكيد" : "اطلب ونأكد لك التوفر خلال 12 ساعة"}
+          notListedNote="اطلب ونأكد لك التوفر خلال 12 ساعة"
+        />
       </section>
 
       <PartsSearch

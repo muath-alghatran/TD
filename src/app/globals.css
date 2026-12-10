@@ -8967,6 +8967,47 @@ a.copy-btn {
   line-height: 20px;
   color: var(--muted);
 }
+/* v21-cls:start — حقل السيارة قبل الترطيب (برومت v2.1 §7، src/lib/vehicle-shape.ts): يصل من الخادم
+   منتقياً مفتوحاً ومعه هيكل الشريحة، وسمة data-vehicle على <html> (سكربت ما قبل الرسم) تختار
+   الظاهر منهما، فلا يتحرك ما تحته حين يكتمل الترطيب. بلا السمة (بلا JavaScript) لا يظهر الحقل. */
+.vehicle-field[data-pending],
+.vehicle-field[data-pending] > .vchip-wait,
+html[data-vehicle="chip"] .vehicle-field[data-pending] > .vpanel {
+  display: none;
+}
+html[data-vehicle] .vehicle-field[data-pending] {
+  display: block;
+}
+html[data-vehicle="chip"] .vehicle-field[data-pending] > .vchip-wait {
+  display: flex;
+}
+.vchip-wait {
+  pointer-events: none;
+}
+.vchip-wait .chg {
+  display: flex;
+  align-items: center;
+}
+/* سطر مكان اسم السيارة: بارتفاع السطر نفسه، والشريط في وسطه */
+.vchip-bone {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+.vchip-bone-hint {
+  height: 20px;
+}
+.vchip-bone::before {
+  content: "";
+  width: min(100%, 10.5em);
+  height: 0.75em;
+  border-radius: 6px;
+  background: var(--tile);
+}
+.vchip-bone-hint::before {
+  width: min(100%, 13em);
+}
+/* v21-cls:end */
 
 /*── لوح تغيير السيارة: من كراجي، ثم المنتقي، أو الكتابة الحرة ──*/
 .vpanel {

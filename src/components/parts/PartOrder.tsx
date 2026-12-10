@@ -47,7 +47,7 @@ const SENT_SAY = "خلال 12 ساعة كحد أقصى يوصلك على وات�
 export function PartOrder({ part, options, catalog }: { part: { key: string; name: string }; options: GradeOption[]; catalog: VehicleCatalog }) {
   const router = useRouter();
   const choice = useVehicleChoice(catalog);
-  const { hydrated, chosen } = choice;
+  const { chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   const firstAvailable = options.find((o) => o.available !== false) ?? options[0];
@@ -110,15 +110,13 @@ export function PartOrder({ part, options, catalog }: { part: { key: string; nam
     <>
       <form id="part-form" onSubmit={submit} noValidate aria-label={`طلب ${part.name}`}>
         <div className="form-block">
-          {hydrated && (
-            <VehicleField
-              catalog={catalog}
-              choice={choice}
-              legend="سيارتك"
-              chipHint="التوافق مع سيارتك يتأكد في رسالة التأكيد"
-              notListedNote="اطلب ونأكد لك التوفر خلال 12 ساعة"
-            />
-          )}
+          <VehicleField
+            catalog={catalog}
+            choice={choice}
+            legend="سيارتك"
+            chipHint="التوافق مع سيارتك يتأكد في رسالة التأكيد"
+            notListedNote="اطلب ونأكد لك التوفر خلال 12 ساعة"
+          />
           {tried && !ready && (
             <p className="form-error" role="alert">
               اختر سيارتك عشان نأكد التوافق.

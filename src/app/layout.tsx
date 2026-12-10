@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/certificate-sample";
 import { getSite } from "@/lib/data/site";
 import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
+import { VEHICLE_SHAPE_INIT_SCRIPT } from "@/lib/vehicle-shape";
 import "./globals.css";
 
 /* الخطوط (docs/brief-v1.2.md §3): Barlow Condensed لأرقام العناوين واللاتيني، وBarlow للنص
@@ -112,6 +113,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* سمات الحركة قبل أول رسم — حالة البداية تُرسم مباشرة بلا وميض (src/lib/motion.ts) */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
+        {/* شكل حقل السيارة قبل أول رسم: شريحة أو منتقٍ مفتوح، فلا يقفز النموذج بعد الترطيب (src/lib/vehicle-shape.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: VEHICLE_SHAPE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full">
         {/* أول ما يصله مستخدم لوحة المفاتيح: يتخطى الرأس إلى محتوى الصفحة */}

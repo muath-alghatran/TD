@@ -27,7 +27,7 @@ const SENT_SAY = "نتواصل معك على واتساب لترتيب السط�
  */
 export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCatalog; towPolicy: string; towScope: string }) {
   const choice = useVehicleChoice(catalog);
-  const { hydrated, chosen } = choice;
+  const { chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   const [reason, setReason] = useState<Reason | null>(null);
@@ -151,7 +151,7 @@ export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCata
         </div>
 
         <div className="form-block">
-          {hydrated && <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />}
+          <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />
           {tried && !chosen && (
             <p className="form-error" role="alert">
               اختر سيارتك أو اكتبها.

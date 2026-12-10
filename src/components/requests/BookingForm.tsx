@@ -72,7 +72,7 @@ export function BookingForm({
   const services = groups.flatMap((g) => g.services);
   const nowMs = useNow();
   const choice = useVehicleChoice(catalog, { preferredId: vehicleId });
-  const { hydrated, chosen } = choice;
+  const { chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   // مفاتيح الخدمات المختارة بترتيب اختيارها، ومنها «other» لخيار «أخرى»
@@ -274,7 +274,7 @@ export function BookingForm({
             )}
 
             <div className="form-block">
-              {hydrated && <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نتواصل معك" />}
+              <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نتواصل معك" />
               {tried && !chosen && (
                 <p className="form-error" role="alert">
                   اختر سيارتك أو اكتبها.
