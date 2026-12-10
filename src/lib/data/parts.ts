@@ -8,6 +8,7 @@ import { DIAGRAM_ZONE_ROWS, type DiagramZoneRow } from "@/data/diagram-zones";
 import { AVAILABILITY_LINES, PART_OFFERS, type PartOfferRow } from "@/data/part-offers";
 import { PART_SYSTEMS, type PartSystemKey, type PartSystemRow } from "@/data/part-systems";
 import { BORDERLINE_PART_KEYS, PART_TYPES, type PartTypeRow } from "@/data/part-types";
+import { SEARCH_ALIASES, type SearchAliasRow } from "@/data/search-aliases";
 import type { GradeKey } from "@/data/grades";
 import { defineReader } from "./define";
 import { TAGS } from "./tags";
@@ -17,6 +18,7 @@ export type { PartCategoryKey, PartCategoryRow } from "@/data/part-categories";
 export type { PartOfferRow } from "@/data/part-offers";
 export type { PartSystemIcon, PartSystemKey, PartSystemRow } from "@/data/part-systems";
 export type { DiagramZoneId, PartScopeNote, PartTypeRow } from "@/data/part-types";
+export type { SearchAliasRow, SearchAliasTargetKind } from "@/data/search-aliases";
 export { AVAILABILITY_LINES, BORDERLINE_PART_KEYS, OUT_OF_SCOPE_MESSAGE };
 
 export interface PartsCatalog {
@@ -28,6 +30,8 @@ export interface PartsCatalog {
   types: PartTypeRow[];
   /** كلمات يعطي بحثها رسالة خارج النطاق: القائمة اليدوية وأسماء غير المنشور ومرادفاته */
   outOfScopeTerms: string[];
+  /** كلمات بحث توصل لقسم أو وجهة (متجر المفاتيح، الحجز) لا لقطعة — للبحث فقط، وعمودها `term` لا يُعرض */
+  searchAliases: SearchAliasRow[];
 }
 
 function buildCatalog(): PartsCatalog {
@@ -42,6 +46,7 @@ function buildCatalog(): PartsCatalog {
     categories,
     types,
     outOfScopeTerms: [...new Set([...OUT_OF_SCOPE_TERMS, ...hidden])],
+    searchAliases: [...SEARCH_ALIASES].sort((a, b) => a.sort - b.sort),
   };
 }
 

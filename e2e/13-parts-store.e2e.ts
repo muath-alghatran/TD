@@ -175,7 +175,7 @@ test("بدون JavaScript: الأنظمة الأربعة بفئاتها وقطع
   await page.goto("/parts");
   await expect(page.locator(".sys-panel")).toHaveCount(4);
   await expect(page.locator(".sys-panel details:not([open])")).toHaveCount(0);
-  expect(await page.locator('.sys-panel a[href^="/parts/"]').count()).toBe(80);
+  expect(await page.locator('.sys-panel a[href^="/parts/"]').count()).toBe(83);
   // الظاهر فقط: خادم التطوير يرسل معها نسخة المتصفح مخفية بانتظار JavaScript
   await expect(page.locator(".common-row a:visible")).toHaveCount(10);
   await expect(page.locator('.sys-tile[href="#sys-chassis"]')).toBeVisible();

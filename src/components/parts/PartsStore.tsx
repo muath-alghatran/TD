@@ -75,6 +75,7 @@ export function PartsStore({
         categories={catalog.categories}
         types={catalog.types}
         outOfScopeTerms={catalog.outOfScopeTerms}
+        searchAliases={catalog.searchAliases}
         vehicleLabel={chosen?.vehicle_label ?? null}
         initialQuery={params.get("q") ?? ""}
         openSystem={systemKey}

@@ -117,8 +117,8 @@ describe("src/data — شكل الجداول", () => {
     for (const key of ["body", "mirrors", "wheels", "transmission"]) expect(PART_CATEGORIES.find((c) => c.key === key)?.published, key).toBe(false);
   });
 
-  it("أنواع القطع: كل القاموس ومعه أنواع الموقع الأربعة، بمفاتيح فريدة وأعمدة لوحة التحكم", () => {
-    expect(PART_TYPES).toHaveLength(DICTIONARY.length + 4);
+  it("أنواع القطع: كل القاموس ومعه أنواع الموقع السبعة، بمفاتيح فريدة وأعمدة لوحة التحكم", () => {
+    expect(PART_TYPES).toHaveLength(DICTIONARY.length + 7);
     expect(new Set(PART_TYPES.map((t) => t.key)).size).toBe(PART_TYPES.length);
     const categories = new Set<string>(PART_CATEGORIES.map((c) => c.key));
     expect(PART_TYPES.every((t) => categories.has(t.category_key))).toBe(true);
@@ -138,7 +138,7 @@ describe("src/data — شكل الجداول", () => {
         expect(t.common, t.key).toBe(false);
       }
     }
-    expect(PART_TYPES.filter((t) => t.published)).toHaveLength(80);
+    expect(PART_TYPES.filter((t) => t.published)).toHaveLength(83);
   });
 
   it("قاعدة النطاق: خارجه داخل المكينة وداخل القير والبدي، وداخله الكراسي والسيور والتبريد والفرامل والوقود والعادم", () => {
@@ -186,7 +186,7 @@ describe("src/data — شكل الجداول", () => {
   });
 
   it("عروض القطع: كل قطعة منشورة بالجودتين، والسعر والضمان فارغان", () => {
-    expect(PART_OFFERS).toHaveLength(80 * 2);
+    expect(PART_OFFERS).toHaveLength(83 * 2);
     expect(PART_OFFERS.every((o) => o.price === null && o.warranty_months === null)).toBe(true);
     expect(availabilityLine(PART_OFFERS[0])).toBe("متوفرة بالطلب");
     expect(availabilityLine(null)).toBe("التوفر بعد التأكيد");
@@ -309,7 +309,7 @@ describe("src/lib/data — دوال القراءة", () => {
     expect(await listKeySets()).toHaveLength(KEY_SETS.length);
     const catalog = await getPartsCatalog();
     expect(catalog.systems).toHaveLength(4);
-    expect(catalog.types).toHaveLength(80);
+    expect(catalog.types).toHaveLength(83);
     expect(catalog.types.every((t) => t.published)).toBe(true);
     expect(catalog.outOfScopeTerms).toContain("بساتم");
     expect(await listEnabledVehicles()).toHaveLength(20);
