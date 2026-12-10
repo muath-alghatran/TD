@@ -178,10 +178,3 @@ export function orderProgress(order: LocalOrder): OrderProgress {
     legs: legsFor(order),
   };
 }
-
-/** الطلب «النشط»: لم يكتمل ولم يتعذّر — الأحدث أولاً */
-export function activeOrders(orders: LocalOrder[]): LocalOrder[] {
-  return orders
-    .filter((o) => o.status !== "unavailable" && !(o.status === "paid" && o.actualDays !== null))
-    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
-}

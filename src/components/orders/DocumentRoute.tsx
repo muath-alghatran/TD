@@ -12,7 +12,8 @@ import { Icon } from "@/components/ui/Icon";
 import { toDocumentView, todayIso, verifyPath } from "@/lib/certificate-schema";
 import type { DocumentContext } from "@/lib/data/documents";
 import { ensureDocument, findDocumentByRequest, hasDocument } from "@/lib/demo/documents";
-import { useDemoDocuments, useDemoRequests, useDemoUser } from "@/lib/demo/hooks";
+import { useDemoDocuments } from "@/lib/demo/document-hooks";
+import { useDemoRequests, useDemoUser } from "@/lib/demo/hooks";
 import { useHydrated } from "@/lib/local-store";
 
 /**

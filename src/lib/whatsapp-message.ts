@@ -17,17 +17,3 @@ export function buildSupplierMessage(order: LocalOrder): string {
     `يُرجى تأكيد التوفر والسعر خلال 24 ساعة.`,
   ].join("\n");
 }
-
-/** رسالة العميل بعد تأكيد التوفر — تتضمن رابط الدفع (docs/payment-spec.md §4 خطوة 6أ) */
-export function buildCustomerConfirmedMessage(order: LocalOrder, payUrl: string): string {
-  return [
-    `أكّدنا التوفر — ${order.partName}`,
-    `السعر: ${order.totalPrice.toFixed(2)} ريال`,
-    `رابط الدفع صالح 12 ساعة: ${payUrl}`,
-  ].join("\n");
-}
-
-/** رسالة العميل عند عدم التوفر (docs/payment-spec.md §4 خطوة 6ب) */
-export function buildCustomerUnavailableMessage(order: LocalOrder): string {
-  return `لم تتوفر ${order.partName} — سجّلناها في قائمة الطلب المفقود وسنبلغك فور توفرها.`;
-}

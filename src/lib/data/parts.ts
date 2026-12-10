@@ -87,10 +87,6 @@ export function typesOfCategory(types: readonly PartTypeRow[], category: string)
   return types.filter((t) => t.category_key === category);
 }
 
-export function typesOfSystem(types: readonly PartTypeRow[], system: PartSystemKey): PartTypeRow[] {
-  return types.filter((t) => t.system === system);
-}
-
 /** صف «القطع الشائعة» بترتيبه */
 export function commonTypes(types: readonly PartTypeRow[]): PartTypeRow[] {
   return types.filter((t) => t.common);

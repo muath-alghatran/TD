@@ -1,5 +1,8 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// مرجع فقط لمرحلة القاعدة (Supabase): نُقل من prisma/schema.prisma في v2.1 حين حُذفت حزم Prisma
+// من المشروع (docs/brief-v2.1.md §8ج). لا يُولَّد منه شيء ولا يقرؤه الموقع.
+// هذا نموذج الإصدار الأول. جداول v2 (الطلبات وخدماتها request_services وعمود problem_text،
+// ووثائق الصيانة، وجداول المحتوى) أشكالها الحالية في src/data/ وsrc/lib/demo/types.ts،
+// وهي المرجع الأحدث عند بناء القاعدة.
 //
 // نموذج البيانات — من docs/brief.md §5 + docs/auth-spec.md §9 + docs/payment-spec.md §6
 // راجع docs/CLAUDE.md للقواعد الحاكمة (خصوصاً Fitment وSetting).

@@ -227,8 +227,3 @@ export function searchStore(query: string, index: PartIndex, source: StoreSearch
 export function sectionHref(hit: Pick<SectionHit, "system" | "category">): string {
   return `/parts?system=${hit.system}${hit.category ? `&cat=${hit.category}` : ""}`;
 }
-
-/** الفئة باسمها */
-export function categoryLabel(categories: readonly PartCategoryRow[], key: string): string {
-  return categories.find((c) => c.key === key)?.name ?? "";
-}

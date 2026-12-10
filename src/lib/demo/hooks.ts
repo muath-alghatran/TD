@@ -4,18 +4,20 @@
  * خطافات قراءة المخزن التجريبي عبر useSyncExternalStore — لقطة الخادم ثابتة (فارغة أو السعر
  * الأساسي) فلا أخطاء hydration، ثم تُقرأ لقطة المتصفح بعد التحميل وتتحدث مع كل كتابة في هذه
  * النافذة (حدث محلي) أو في نافذة ثانية على نفس الجهاز (حدث storage).
+ *
+ * خطاف وثائق الصيانة في ملف وحده (document-hooks.ts): هذا الملف تحمّله كل صفحة (الشريط العلوي
+ * والرئيسية)، ومولّد الوثيقة لا يلزم إلا كراجي وصفحة الوثيقة والتحقق.
  */
 import { useSyncExternalStore } from "react";
 import { LOCAL_CHANGE_EVENT } from "@/lib/local-events";
-import type { MaintenanceDocumentRow } from "@/data/maintenance-documents";
 import { readRole, readUser } from "./auth";
-import { readDocuments, sortDocumentsNewestFirst } from "./documents";
 import { readPriceOverrides } from "./prices";
 import { filterRequests } from "./requests";
 import { DEMO_KEYS, readRaw, type DemoKey } from "./storage";
 import type { DemoRole, DemoUser, PriceOverrides, RequestRow } from "./types";
 
-function subscribe(onChange: () => void): () => void {
+/** اشتراك واحد لكل خطافات المخزن: كتابة في هذه النافذة (حدث محلي) أو في نافذة ثانية (storage) */
+export function subscribe(onChange: () => void): () => void {
   window.addEventListener("storage", onChange);
   window.addEventListener(LOCAL_CHANGE_EVENT, onChange);
   return () => {
@@ -25,7 +27,7 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /** لقطة ثابتة المرجع: لا يُعاد التحليل إلا إذا تغيّر النص المخزّن */
-function cached<T>(key: DemoKey, parse: () => T): () => T {
+export function cached<T>(key: DemoKey, parse: () => T): () => T {
   let lastRaw: string | null | undefined;
   let lastValue: T;
   return () => {
@@ -49,11 +51,6 @@ const readRequestsSnapshot = cached(DEMO_KEYS.requests, () => {
   } catch {
     return NO_REQUESTS;
   }
-});
-const NO_DOCUMENTS: MaintenanceDocumentRow[] = [];
-const readDocumentsSnapshot = cached(DEMO_KEYS.documents, () => {
-  const rows = readDocuments();
-  return rows.length > 0 ? sortDocumentsNewestFirst(rows) : NO_DOCUMENTS;
 });
 const readUserSnapshot = cached(DEMO_KEYS.user, readUser);
 const readPricesSnapshot = cached(DEMO_KEYS.prices, readPriceOverrides);
@@ -83,9 +80,4 @@ export function usePriceOverrides(): PriceOverrides {
 
 export function useDemoRole(): DemoRole {
   return useSyncExternalStore(subscribe, readRoleSnapshot, () => "supervisor" as DemoRole);
-}
-
-/** وثائق الصيانة المولّدة على هذا الجهاز، الأحدث أولاً (وعلى الخادم فارغة) */
-export function useDemoDocuments(): MaintenanceDocumentRow[] {
-  return useSyncExternalStore(subscribe, readDocumentsSnapshot, () => NO_DOCUMENTS);
 }

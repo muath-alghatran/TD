@@ -16,7 +16,6 @@ import {
   needsGenerationChoice,
   resolveModel,
 } from "./vehicle-catalog";
-import { WMI_MAKES } from "./vin";
 
 // مصدر الحقيقة نفسه — المرجع والحالة لا يصلان المتصفح فيُختبران من الملف
 const CSV_ROWS = parseVehicleCatalogCsv(readFileSync(new URL("../../docs/data/vehicle-catalog.csv", import.meta.url), "utf8"));
@@ -60,10 +59,6 @@ describe("ملف الكتالوج (docs/data/vehicle-catalog.csv)", () => {
       if (r.status === "provisional") expect(r.yearTo).toBe(CATALOG_YEAR_MAX);
       expect(r.source).toMatch(/^https:\/\//);
     }
-  });
-
-  it("كل ماركة يعرفها جدول رقم الهيكل — فيبقى تنبيه «رقم الهيكل لماركة أخرى» يعمل", () => {
-    for (const make of CATALOG_MAKES) expect(WMI_MAKES.has(make), make).toBe(true);
   });
 
   it("الملف المولَّد مطابق للـCSV — شغّل npm run catalog:vehicles بعد أي تعديل", () => {

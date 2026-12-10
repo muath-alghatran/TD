@@ -11,18 +11,6 @@ export function formatPrice(value: number): string {
   return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-/** مبلغ صحيح بلا كسور: «10,000» — لأسعار الباقات */
-export function formatWholePrice(value: number): string {
-  return Math.round(value).toLocaleString("en-US", { maximumFractionDigits: 0 });
-}
-
-/** سعر القائمة بلا كسور حين يكون صحيحاً: «199» · «228.85» — أرقام لاتينية (قاعدة 3) */
-export function formatListPrice(value: number): string {
-  return Number.isInteger(value)
-    ? value.toLocaleString("en-US")
-    : value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 /** مدى سنوات الموديل: «2008-2015» */
 export function formatYearRange(from: number, to: number): string {
   return `${from}-${to}`;
@@ -70,7 +58,6 @@ const DAY_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
 });
 const SHORT_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long" });
 const WEEKDAY = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { weekday: "long" });
-const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "long" });
 const DAY_NUMBER = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric" });
 
 const FULL_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" });
@@ -92,10 +79,6 @@ export function formatShortDate(date: Date): string {
 
 export function formatWeekday(date: Date): string {
   return WEEKDAY.format(date);
-}
-
-export function formatMonth(date: Date): string {
-  return MONTH.format(date);
 }
 
 /** رقم اليوم من الشهر: «12» */
@@ -132,16 +115,6 @@ function hourWord(hours: number): string {
   if (hours === 2) return "ساعتان";
   if (hours <= 10) return `${hours} ساعات`;
   return `${hours} ساعة`;
-}
-
-/** المتبقي حتى الموعد بصيغة سرد: «يومين و4 ساعات»، «5 ساعات»، «أقل من ساعة» */
-export function formatRemaining(ms: number): string {
-  if (ms <= 0) return "حان الموعد";
-  const days = Math.floor(ms / 86_400_000);
-  const hours = Math.floor((ms % 86_400_000) / 3_600_000);
-  if (days >= 1) return hours > 0 ? `${dayWord(days)} و${hourWord(hours)}` : dayWord(days);
-  if (hours >= 1) return hourWord(hours);
-  return "أقل من ساعة";
 }
 
 /** المتبقي كرقم لاتيني ووحدة — للخلية الكبيرة: {value: "2", unit: "يوم"} */
