@@ -76,9 +76,10 @@ describe("نموذج وثيقة الصيانة", () => {
     expect(SAMPLE_CERTIFICATE.vehicle).toMatchObject({ make: "هوندا", model: "أكورد", year: 2015, generationCode: "CR", generationLabel: "2012-2017", label: null });
   });
 
-  it("مدة الضمان غير المحددة تُعرض بسطر جدول الضمان البديل", () => {
+  it("مدة الضمان غير المحددة تُعرض بسطر جدول الضمان البديل، وبلا حالة توحي بمدة", () => {
     expect(SAMPLE_CERTIFICATE.warrantyPendingLine).toBe("مدة الضمان تتحدد مع تأكيد السعر");
-    expect(SAMPLE_CERTIFICATE.warranty?.status).toBe("ساري");
+    expect(SAMPLE_CERTIFICATE.warranty).not.toBeNull();
+    expect(SAMPLE_CERTIFICATE.warranty?.status).toBeNull();
   });
 
   it("الرمز يفتح صفحة التحقق التوضيحية، والـPDF في public/samples", () => {

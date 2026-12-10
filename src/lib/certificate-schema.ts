@@ -109,7 +109,8 @@ export interface CertificateData {
   warranty: {
     covers: string;
     term: string;
-    status: string;
+    /** «ساري» أو «منتهي» أو «موقوف»، وnull ما دامت المدد لم تُحدَّد — يُعرض مكانها warrantyPendingLine */
+    status: string | null;
   } | null;
   /** الضمان لكل بند */
   warrantyItems: WarrantyItem[];
@@ -158,19 +159,28 @@ export function warrantyEnd(startsAt: string, months: number | null): string | n
   return end.toISOString().slice(0, 10);
 }
 
-/** حالة ضمان الوثيقة اليوم: ساري ما لم تنتهِ كل بنوده المحددة المدة، أو تُلغَ الوثيقة */
+/**
+ * حالة ضمان الوثيقة اليوم (برومت v2.1 §7): «موقوف» للوثيقة الملغاة أو المستبدلة، و«ساري» حين يوجد
+ * بند محدد المدة لم ينتهِ، و«منتهي» حين تكون كل البنود محددة المدة وانتهت. وnull في حالتين: لا بنود
+ * ضمان أصلاً، أو لا بند سارٍ وبعض البنود بلا مدة بعد — فلا تُكتب حالة توحي بمدة لم تُحدَّد، ويُعرض
+ * مكانها سطر جدول الضمان البديل (warrantyPendingLine).
+ */
 export function warrantyStatus(row: Pick<MaintenanceDocumentRow, "status" | "warranty_items">, today: string): string | null {
   if (row.warranty_items.length === 0) return null;
   if (row.status !== "valid") return "موقوف";
   const dated = row.warranty_items.filter((w) => w.ends_at !== null);
-  if (dated.length === row.warranty_items.length && dated.every((w) => (w.ends_at as string) < today)) return "منتهي";
-  return "ساري";
+  if (dated.some((w) => (w.ends_at as string) >= today)) return "ساري";
+  return dated.length === row.warranty_items.length ? "منتهي" : null;
 }
 
-/** حالة بند واحد اليوم: «ساري» أو «منتهي»، و«موقوف» إن أُلغيت الوثيقة أو استُبدلت */
-export function warrantyItemStatus(item: Pick<WarrantyItem, "endsAt">, today: string, overall: string | null): string {
+/**
+ * حالة بند واحد اليوم: «ساري» أو «منتهي»، و«موقوف» إن أُلغيت الوثيقة أو استُبدلت. البند الذي لم
+ * تُحدَّد مدته بلا حالة (null): سطره يعرض السطر البديل للمدة، ولا يُكتب بجانبه «ساري».
+ */
+export function warrantyItemStatus(item: Pick<WarrantyItem, "endsAt">, today: string, overall: string | null): string | null {
   if (overall === "موقوف") return "موقوف";
-  return item.endsAt !== null && item.endsAt < today ? "منتهي" : "ساري";
+  if (item.endsAt === null) return null;
+  return item.endsAt < today ? "منتهي" : "ساري";
 }
 
 export interface DocumentViewOptions {
@@ -208,7 +218,7 @@ export function toDocumentView(row: MaintenanceDocumentRow, today: string, optio
     alignment: row.alignment_readings.map((w) => ({ ...w })),
     photos: row.photos.map((p) => ({ key: p.key, label: p.label, imageUrl: p.image_url })),
     warranty:
-      status === null
+      row.warranty_items.length === 0
         ? null
         : { covers: "القطع والتركيب", term: allSet ? "لكل بند مدته في الجدول" : "حسب القطعة وجودتها", status },
     warrantyItems: row.warranty_items.map((w) => ({ item: w.item, months: w.months, startsAt: w.starts_at, endsAt: w.ends_at })),

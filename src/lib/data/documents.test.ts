@@ -46,20 +46,29 @@ describe("وثائق الصيانة: القراءة والعرض العام", ()
     expect(angleInRange(-0.01, { min: 0, max: 0.2 })).toBe(false);
   });
 
-  it("حالة الضمان: ساري بلا مدة محددة، ومنتهي حين تنتهي كل بنوده، وموقوف للوثيقة الملغاة أو المستبدلة", () => {
+  it("حالة الضمان: بلا حالة ما دامت المدد غير محددة، وساري لبند لم ينتهِ، ومنتهي حين تنتهي كل البنود، وموقوف للملغاة أو المستبدلة", () => {
     expect(warrantyStatus(withWarranty([]), "2026-12-06")).toBeNull();
-    expect(warrantyStatus(SAMPLE, "2030-01-01")).toBe("ساري");
+    // وثيقة المثال كل بنودها بلا مدة: لا حالة توحي بمدة، والسطر البديل يُعرض مكانها
+    expect(warrantyStatus(SAMPLE, "2030-01-01")).toBeNull();
     const ended = { item: "دينمو", months: 6, starts_at: "2026-01-01", ends_at: "2026-07-01" };
     const running = { item: "مقص", months: 12, starts_at: "2026-01-01", ends_at: "2027-01-01" };
+    const undated = { item: "حساس", months: null, starts_at: "2026-01-01", ends_at: null };
     expect(warrantyStatus(withWarranty([ended, running]), "2026-12-06")).toBe("ساري");
     expect(warrantyStatus(withWarranty([ended]), "2026-12-06")).toBe("منتهي");
     expect(warrantyStatus(withWarranty([ended]), "2026-07-01")).toBe("ساري");
+    expect(warrantyStatus(withWarranty([undated]), "2026-12-06")).toBeNull();
+    expect(warrantyStatus(withWarranty([running, undated]), "2026-12-06")).toBe("ساري");
+    // بند انتهى وبند بلا مدة: لا «منتهي» للكل ولا «ساري» بلا مدة
+    expect(warrantyStatus(withWarranty([ended, undated]), "2026-12-06")).toBeNull();
     expect(warrantyStatus(withWarranty([running], "revoked"), "2026-12-06")).toBe("موقوف");
+    expect(warrantyStatus(withWarranty([undated], "revoked"), "2026-12-06")).toBe("موقوف");
     expect(warrantyStatus(withWarranty([running], "superseded"), "2026-12-06")).toBe("موقوف");
 
     expect(warrantyItemStatus({ endsAt: "2026-07-01" }, "2026-12-06", "ساري")).toBe("منتهي");
     expect(warrantyItemStatus({ endsAt: "2027-01-01" }, "2026-12-06", "ساري")).toBe("ساري");
-    expect(warrantyItemStatus({ endsAt: null }, "2026-12-06", "ساري")).toBe("ساري");
+    expect(warrantyItemStatus({ endsAt: null }, "2026-12-06", "ساري")).toBeNull();
+    expect(warrantyItemStatus({ endsAt: null }, "2026-12-06", null)).toBeNull();
+    expect(warrantyItemStatus({ endsAt: null }, "2026-12-06", "موقوف")).toBe("موقوف");
     expect(warrantyItemStatus({ endsAt: "2027-01-01" }, "2026-12-06", "موقوف")).toBe("موقوف");
   });
 

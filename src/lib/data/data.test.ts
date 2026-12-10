@@ -260,7 +260,9 @@ describe("src/data — شكل الجداول", () => {
     expect(JSON.stringify(view)).not.toContain(row.customer_phone);
     expect(view.verifyUrl).toBe("https://example.test/verify/sample");
     expect(view.warrantyItems.every((w) => w.months === null && w.endsAt === null)).toBe(true);
-    expect(view.warranty?.status).toBe("ساري");
+    // بلا مدة محددة لا حالة «ساري»: يُعرض السطر البديل مكانها
+    expect(view.warranty).not.toBeNull();
+    expect(view.warranty?.status).toBeNull();
     expect(view.alignment).toHaveLength(4);
     expect(view.photos.map((p) => [p.label, p.imageUrl])).toEqual([
       ["قبل", null],
