@@ -8,12 +8,12 @@ import type { DiagramZoneId } from "@/data/part-types";
 import type { BodyType } from "@/lib/data/vehicles";
 import { diagramBody } from "@/lib/diagram/bodies";
 import { HOME_VIEW, nearestPin, viewBoxAttr, viewToReveal, type Point, type View } from "@/lib/diagram/camera";
-import { VB } from "@/lib/diagram/model";
 import { renderCar } from "@/lib/diagram/render";
-import { partCount, zoneAnchor, zoneFromHash, zonesWithParts, type ZoneWithParts } from "@/lib/diagram/zone-parts";
-import { DIAGRAM_LAYERS, zoneById, type DiagramLayerId, type DiagramZone } from "@/lib/diagram/zones";
-import { useHydrated } from "@/lib/local-store";
+import { ZONE_BOOKING_LABEL, zoneAnchor, zoneBookingHref, zoneFromHash, zonesWithParts } from "@/lib/diagram/zone-parts";
+import { DIAGRAM_LAYERS, zoneById, type DiagramLayerId } from "@/lib/diagram/zones";
+import { BACK_ICON, BOOK_BUTTON_CLASS, HINT, ZONES_ID, ZoneTabBody } from "./DiagramBits";
 import { DiagramStateStyle } from "./DiagramStateStyle";
+import { returnedJustNow } from "@/lib/history-return";
 import { createStageController, type StageController } from "./stage-controller";
 import { createTrayFollower, type TrayFollower } from "./tray-follower";
 
@@ -37,11 +37,14 @@ export interface VehicleDiagramProps {
   partHrefBase?: string;
   /** صورة حقيقية للجيل. معها يظهر تبديل «صورة / مخطط» فوق الرسم */
   image?: { src: string; alt: string } | null;
+  /**
+   * الرسم نفسه كان ظاهراً في نسخة الخادم قبل التركيب: لا تُعاد حركة دخوله، فالتبديل لا يُرى.
+   * حركة الدخول ترجع مع أول هيكل جديد.
+   */
+  calmFirst?: boolean;
 }
 
 const HOME_VIEWBOX = viewBoxAttr(HOME_VIEW);
-const HINT = { idle: "اضغط رقم النقطة وتطلع قطعها.", zone: "اضغط القطعة أو بطاقتها." } as const;
-const ZONES_ID = "dg-zones";
 const NO_PARTS: readonly DiagramPart[] = [];
 
 interface Selection {
@@ -86,93 +89,21 @@ function writeHashZone(zone: DiagramZoneId | null): void {
   hashListeners.forEach((notify) => notify());
 }
 
-/*
- * آخر رجوع أو تقدّم في سجل المتصفح. المخطط الذي يُركَّب بعده مباشرة رجع له العميل (من صفحة قطعة مثلاً)،
- * فيبقى موضع التمرير الذي يستعيده المتصفح ولا يُسحب الرسم إلى الشاشة. وحين يركّب React الصفحة داخل
- * حدث popstate نفسه (قبل هذا المستمع) يُسحب الرسم، ثم يعيد المتصفح الموضع المحفوظ بعد الحدث: النتيجة واحدة.
- */
-const RETURN_WINDOW_MS = 2000;
-let traversedAt = Number.NEGATIVE_INFINITY;
-if (typeof window !== "undefined") {
-  window.addEventListener("popstate", () => {
-    traversedAt = performance.now();
-  });
-}
-
-/** موضع عنصر فوق الرسم كنسبة من اللوحة: قبل تشغيل JavaScript، والرسم كامل */
-function homeSpot(at: readonly [number, number]): { left: string; top: string } {
-  return { left: ((at[0] / VB.w) * 100).toFixed(3) + "%", top: ((at[1] / VB.h) * 100).toFixed(3) + "%" };
-}
-
-const BACK_ICON = (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="m9 6 6 6-6 6" />
-  </svg>
-);
-
-/** محتوى زر النقطة: رقمها واسمها وعدد قطعها */
-function ZoneTabBody({ zone, count }: { zone: DiagramZone; count: number }) {
-  const { n, word } = partCount(count);
-  return (
-    <>
-      <span className="zone-tab-n" aria-hidden="true">
-        {zone.n}
-      </span>
-      <span className="zone-tab-text">
-        <span className="zone-tab-name">{zone.name}</span>
-        <span className="zone-tab-count">
-          {n !== null ? (
-            <>
-              <span className="num">{n}</span>{" "}
-            </>
-          ) : null}
-          {word}
-        </span>
-      </span>
-    </>
-  );
-}
-
-/** بدون JavaScript: قائمة قطع كل نقطة من الخادم، تظهر حين يصلها رابط زر النقطة (:target) */
-function StaticZones({ zones, partHrefBase }: { zones: readonly ZoneWithParts<DiagramPart>[]; partHrefBase: string }) {
-  return (
-    <div className="dg-static">
-      {zones.map(({ zone, parts }) =>
-        parts.length ? (
-          <section key={zone.id} className="dg-static-zone" id={zoneAnchor(zone.id)} aria-labelledby={zoneAnchor(zone.id) + "-title"}>
-            <div className="parts-head">
-              <a className="back" href={"#" + ZONES_ID}>
-                {BACK_ICON}
-                كل النقاط
-              </a>
-              <h3 id={zoneAnchor(zone.id) + "-title"}>{zone.name}</h3>
-            </div>
-            <ul className="dg-static-list">
-              {parts.map((part) => (
-                <li key={part.key}>
-                  <a href={partHrefBase + part.key}>{part.name}</a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null,
-      )}
-    </div>
-  );
-}
-
 /**
  * مخطط السيارة التفاعلي (برومت v2.0، القسم 5): رسم جانبي تقني للهيكل، خمس طبقات وعشر نقاط، والضغط على
  * نقطة يكبّر عليها ويعرض قطعها بأشكالها. مطابق للنموذج المرجعي docs/design/v2/vehicle-diagram.html.
  *
  * الحالة ثلاث سمات على الجذر (data-layer و data-zone و data-part) والتلوين كله CSS يقرأها. الرسم وما
  * فوقه زخرفيان، وعناصر التحكم أزرار حقيقية: الطبقات، والنقاط تحت الرسم، وبطاقات القطع، والتكبير.
- * الكاميرا يحرّكها stage-controller مباشرة في DOM. بدون JavaScript يبقى الرسم كاملاً من الخادم،
- * وأزرار النقاط روابط لقوائم قطعها داخل المكوّن.
+ * الكاميرا يحرّكها stage-controller مباشرة في DOM.
+ *
+ * يُركَّب في المتصفح فقط (برومت v2.1، القسم 7): الخادم يرسل نسخته الثابتة DiagramShell (الرسم كاملاً
+ * وأزرار النقاط روابط لقوائم قطعها، وهي ما يبقى بلا JavaScript)، وLazyDiagram يحمّل هذا الملف حين
+ * يقترب المخطط من الشاشة ويضعه مكانها في خطوة واحدة. فلا يُستورد هذا الملف استيراداً ثابتاً من
+ * صفحة أو مكوّن: نوعه فقط (import type).
  */
-export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase = "/parts/", image }: VehicleDiagramProps) {
+export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase = "/parts/", image, calmFirst = false }: VehicleDiagramProps) {
   const titleId = useId();
-  const hydrated = useHydrated();
   const { svg, scene } = useMemo(() => renderCar(diagramBody(body)), [body]);
   const svgHtml = useMemo(() => ({ __html: svg }), [svg]);
   const zones = useMemo(() => zonesWithParts(parts), [parts]);
@@ -183,8 +114,10 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
 
   // هيكل جديد: الرسم يرجع كاملاً بلا نقطة ولا قطعة، والطبقة المختارة تبقى
   const [shownBody, setShownBody] = useState(body);
+  const [calm, setCalm] = useState(calmFirst);
   if (shownBody !== body) {
     setShownBody(body);
+    setCalm(false);
     setSel((s) => ({ layer: s.layer, zone: null, part: null }));
   }
 
@@ -210,6 +143,8 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
 
   const open = sel.zone ? (zones.find((z) => z.zone.id === sel.zone) ?? null) : null;
   const openParts = open ? open.parts : NO_PARTS;
+  // زر «احجز فحص لهذي المنطقة»: رابط حجز خدمة النقطة، أو null للنقطة التي بلا خدمة
+  const bookHref = open ? zoneBookingHref(open.zone) : null;
   const selected = sel.part ? (openParts.find((p) => p.key === sel.part) ?? null) : null;
 
   const rootRef = useRef<HTMLElement>(null);
@@ -345,11 +280,17 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
     const now = latest.current;
     if (!now) return;
     ctrlRef.current?.jumpTo(now.zone ? now.scene.frames[now.zone] : HOME_VIEW);
-    // رابط فتح نقطة (رابط مباشر عند تحميل الصفحة أو بعده، أو تعديل يدوي): الرسم يدخل الشاشة، فالمخطط
-    // آخر الصفحة ومرساة المتصفح تقع على قائمة نسخة الخادم التي تُستبدل. الاستثناء الرجوع لصفحة سبق
+    // رابط فتح نقطة (رابط مباشر عند تحميل الصفحة أو بعده، أو تعديل يدوي): الرسم يدخل الشاشة تحت
+    // الأشرطة الثابتة، فمرساة المتصفح تقع على قائمة نسخة الخادم التي تُستبدل. الاستثناء الرجوع لصفحة سبق
     // فتحها: المخطط يُركَّب من جديد والمتصفح يستعيد موضع التمرير، فلا يُمس.
-    const returned = !mounted.current && performance.now() - traversedAt < RETURN_WINDOW_MS;
-    if (now.zone && !returned) stageRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const returned = !mounted.current && returnedJustNow();
+    if (!now.zone || returned) return;
+    // بعد إطارين: البلوك يأخذ ارتفاعه بالنقطة المفتوحة أولاً ثم يدخل الرسم الشاشة، فما تحت المخطط لا
+    // يتحرك أمام العين (المخطط أعلى صفحة القطع وتحته أقسامها)
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" }));
+    });
+    return () => cancelAnimationFrame(frame);
   }, [linkJump]);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -368,8 +309,8 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
 
   // بعد كل تغيير في ما فوق الرسم: مواضع البالونات والدبابيس والتسمية من المشهد
   useLayoutEffect(() => {
-    if (hydrated) ctrlRef.current?.sync(scene, sel.zone, sel.part);
-  }, [hydrated, scene, sel.zone, sel.part]);
+    ctrlRef.current?.sync(scene, sel.zone, sel.part);
+  }, [scene, sel.zone, sel.part]);
 
   // التركيز: فتح النقطة ينقله لعنوان قطعها، وإغلاقها يرجعه لزرها
   useEffect(() => {
@@ -430,7 +371,7 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
             <svg
               key={body}
               ref={svgRef}
-              className="car is-in"
+              className={calm ? "car" : "car is-in"}
               viewBox={HOME_VIEWBOX}
               aria-hidden="true"
               focusable="false"
@@ -446,13 +387,12 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
                   tabIndex={-1}
                   data-zone={zone.id}
                   data-s={zoneParts.length === 0 ? "off" : sel.layer === "all" ? undefined : zone.layer === sel.layer ? "on" : "off"}
-                  style={hydrated ? undefined : homeSpot(scene.balloons[zone.id])}
                   onClick={() => openZone(zone.id)}
                 >
                   <i>{zone.n}</i>
                 </button>
               ))}
-              <div className="scale-lb" style={hydrated ? undefined : homeSpot(scene.scaleLabel)}>
+              <div className="scale-lb">
                 <span>
                   <span className="num">1</span> متر
                 </span>
@@ -489,69 +429,62 @@ export function VehicleDiagram({ body, bodyLabel, carLabel, parts, partHrefBase 
           </div>
         </div>
         <div className="dg-side">
-          <div className="zone-tabs" id={ZONES_ID} role="group" aria-label="نقاط المخطط" hidden={hydrated && !!open}>
-            {zones.map(({ zone, parts: zoneParts }) =>
-              hydrated ? (
-                <button
-                  key={zone.id}
-                  type="button"
-                  className="zone-tab"
-                  data-zone={zone.id}
-                  aria-pressed={zone.id === sel.zone}
-                  hidden={sel.layer !== "all" && zone.layer !== sel.layer}
-                  disabled={zoneParts.length === 0}
-                  onClick={() => openZone(zone.id)}
-                >
-                  <ZoneTabBody zone={zone} count={zoneParts.length} />
-                </button>
-              ) : zoneParts.length ? (
-                <a key={zone.id} className="zone-tab" data-zone={zone.id} href={"#" + zoneAnchor(zone.id)}>
-                  <ZoneTabBody zone={zone} count={zoneParts.length} />
-                </a>
-              ) : (
-                <span key={zone.id} className="zone-tab" data-zone={zone.id}>
-                  <ZoneTabBody zone={zone} count={0} />
-                </span>
-              ),
-            )}
+          <div className="zone-tabs" id={ZONES_ID} role="group" aria-label="نقاط المخطط" hidden={!!open}>
+            {zones.map(({ zone, parts: zoneParts }) => (
+              <button
+                key={zone.id}
+                type="button"
+                className="zone-tab"
+                data-zone={zone.id}
+                aria-pressed={zone.id === sel.zone}
+                hidden={sel.layer !== "all" && zone.layer !== sel.layer}
+                disabled={zoneParts.length === 0}
+                onClick={() => openZone(zone.id)}
+              >
+                <ZoneTabBody zone={zone} count={zoneParts.length} />
+              </button>
+            ))}
           </div>
-          {hydrated ? (
-            <div className="dg-parts" hidden={!open}>
-              {open ? (
-                <>
-                  <div className="parts-head">
-                    <button type="button" className="back" onClick={(e) => closeZone(e.detail === 0)}>
-                      {BACK_ICON}
-                      كل النقاط
-                    </button>
-                    <h3 ref={headingRef} tabIndex={-1}>
-                      {open.zone.name}
-                    </h3>
+          <div className="dg-parts" hidden={!open}>
+            {open ? (
+              <>
+                <div className="parts-head">
+                  <button type="button" className="back" onClick={(e) => closeZone(e.detail === 0)}>
+                    {BACK_ICON}
+                    كل النقاط
+                  </button>
+                  <h3 ref={headingRef} tabIndex={-1}>
+                    {open.zone.name}
+                  </h3>
+                </div>
+                <ul key={open.zone.id} ref={trayRef} className="tray" onScroll={onTrayScroll}>
+                  {openParts.map((part) => {
+                    const on = part.key === sel.part;
+                    return (
+                      <li key={part.key} className="pcard" data-part={part.key} data-s={on ? "sel" : undefined}>
+                        <button type="button" className="psel" aria-pressed={on} onClick={() => selectPart(part.key)}>
+                          <span className="tile-ic">
+                            <PartShape glyph={part.key} system={open.zone.layer} size={52} />
+                          </span>
+                          <span className="pname">{part.name}</span>
+                        </button>
+                        <Link className="pgo" href={partHrefBase + part.key} aria-label={"افتح صفحة القطعة: " + part.name}>
+                          افتح صفحة القطعة
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {bookHref ? (
+                  <div className="dg-book">
+                    <Link className={BOOK_BUTTON_CLASS} href={bookHref}>
+                      {ZONE_BOOKING_LABEL}
+                    </Link>
                   </div>
-                  <ul key={open.zone.id} ref={trayRef} className="tray" onScroll={onTrayScroll}>
-                    {openParts.map((part) => {
-                      const on = part.key === sel.part;
-                      return (
-                        <li key={part.key} className="pcard" data-part={part.key} data-s={on ? "sel" : undefined}>
-                          <button type="button" className="psel" aria-pressed={on} onClick={() => selectPart(part.key)}>
-                            <span className="tile-ic">
-                              <PartShape glyph={part.key} system={open.zone.layer} size={52} />
-                            </span>
-                            <span className="pname">{part.name}</span>
-                          </button>
-                          <Link className="pgo" href={partHrefBase + part.key} aria-label={"افتح صفحة القطعة: " + part.name}>
-                            افتح صفحة القطعة
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
-              ) : null}
-            </div>
-          ) : (
-            <StaticZones zones={zones} partHrefBase={partHrefBase} />
-          )}
+                ) : null}
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

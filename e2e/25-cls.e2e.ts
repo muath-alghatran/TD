@@ -170,6 +170,23 @@ test("بلا قفزة تخطيط مع سيارة الجلسة، وهيكل غي�
   });
 });
 
+test("بلا قفزة تخطيط في /parts والمخطط أعلاها: هيكل غير الافتراضي، ورابط نقطة، ونظام في الرابط", async ({ browser }) => {
+  // المخطط بعد البحث (برومت v2.1، القسم 7): نسخة الخادم تُستبدل بالمخطط التفاعلي في الصندوق نفسه
+  const cases: [string, string, Seed, "chip" | "open"][] = [
+    // سيارة العميل بيك أب: الرسم يتبدل لهيكلها حين يُحمَّل منطق المخطط، والمخطط في أول شاشة
+    ["هايلكس من كراجي", "/parts", { garage: [HILUX] }, "chip"],
+    ["رابط نقطة", "/parts#dg-z7", FIRST, "open"],
+    ["رابط نقطة لزائر عائد", "/parts#dg-z7", RETURNING, "chip"],
+    ["نظام في الرابط", "/parts?system=chassis", FIRST, "open"],
+  ];
+  const results = await Promise.all(cases.map(([, path, seed, shape]) => measure(browser, path, seed, shape)));
+  results.forEach((m, i) => {
+    report(cases[i][1], cases[i][0], m);
+    expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
+    expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}`).toBeLessThanOrEqual(LIMIT);
+  });
+});
+
 test("قبل الترطيب: الزائر العائد يرى هيكل الشريحة، والجديد يرى المنتقي المفتوح، وبلا JavaScript لا حقل", async ({ browser }) => {
   // ملفات JavaScript محجوبة فلا ترطيب، والسكربتات المضمّنة في <head> تعمل
   const before = async (seed: Seed, javaScriptEnabled = true) => {

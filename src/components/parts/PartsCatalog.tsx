@@ -12,6 +12,9 @@ import {
 import { typesWord } from "@/lib/format";
 import { PartShape } from "./PartShape";
 
+/** الصفحة تُعد «لم تُمرَّر» وهي فوق هذا الحد (px): دونه ينزل القادم لنظامه المفتوح */
+const ARRIVAL_UNTOUCHED = 8;
+
 /** رابط صفحة القطعة */
 export function partHref(key: string): string {
   return `/parts/${key}`;
@@ -33,6 +36,23 @@ export function revealSection(systemKey: string, categoryKey: string | null) {
   const title = document.getElementById(`sys-${systemKey}-title`);
   title?.focus({ preventScroll: true });
   title?.scrollIntoView({ block: "nearest" });
+}
+
+/**
+ * الوصول لصفحة القطع ونظام مفتوح في رابطها (رجوع من صفحة قطعة، أو رابط مباشر): قسم النظام، أو فئته
+ * المسماة، يصعد لأعلى الشاشة تحت الأشرطة الثابتة. الأنظمة تحت مخطط السيارة (برومت v2.1، القسم 7)،
+ * فبلا هذا يبقى النظام المطلوب تحت الشاشة. تمرير فقط بلا نقل للتركيز: هذا أول ما يراه القادم.
+ * التمرير بعد إطارين من فتح القسم: القسم يُرسم أولاً في مكانه تحت الشاشة ثم تنزل له الصفحة، فلا يتحرك
+ * شيء أمام العين. ومن مرّر الصفحة قبلها يبقى مكانه.
+ */
+export function arriveAtSection(systemKey: string, categoryKey: string | null) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (window.scrollY >= ARRIVAL_UNTOUCHED) return;
+      const target = (categoryKey ? document.getElementById(`pcat-${categoryKey}`) : null) ?? document.getElementById(`sys-${systemKey}`);
+      target?.scrollIntoView({ block: "start" });
+    }),
+  );
 }
 
 /**
@@ -180,25 +200,16 @@ export function CommonRow({ types }: { types: PartTypeRow[] }) {
 }
 
 /**
- * المحتوى الثابت لصفحة القطع — يُعرض من الخادم كاملاً بلا «جارٍ التحميل…»، وهو ما يراه من لا
- * يعمل عنده JavaScript: الأنظمة الأربعة، والقطع الشائعة، ثم كل نظام بفئاته وقطعه. كل قطعة رابط
- * لصفحتها.
+ * كل نظام بفئاته وقطعه مفتوحة — لمن لا يعمل عنده JavaScript: بلاطات الأنظمة في نسخة الخادم روابط
+ * لهذه الأقسام (‎#sys-…‎)، وكل قطعة رابط لصفحتها. يصل من الخادم مع الصفحة، ويختفي بـCSS حين يعمل
+ * JavaScript (.parts-nojs في globals.css) فلا يراه غيرهم ولا يحجز مكاناً، ثم يُزال بعد الترطيب.
  */
-export function PartsCatalog({ systems, categories, types }: { systems: PartSystemRow[]; categories: PartCategoryRow[]; types: PartTypeRow[] }) {
+export function StaticPanels({ systems, categories, types }: { systems: PartSystemRow[]; categories: PartCategoryRow[]; types: PartTypeRow[] }) {
   return (
-    <>
-      <section className="parts-sec" aria-labelledby="systems-title">
-        <h2 id="systems-title" className="sec-title">
-          اختر النظام
-        </h2>
-        <SystemTiles systems={systems} anchors />
-      </section>
-      <CommonRow types={types} />
-      <div className="parts-sec sys-panels">
-        {systems.map((s) => (
-          <SystemPanel key={s.key} system={s} categories={categories} types={types} allOpen />
-        ))}
-      </div>
-    </>
+    <div className="parts-sec sys-panels parts-nojs">
+      {systems.map((s) => (
+        <SystemPanel key={s.key} system={s} categories={categories} types={types} allOpen />
+      ))}
+    </div>
   );
 }

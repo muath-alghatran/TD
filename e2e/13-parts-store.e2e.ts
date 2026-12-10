@@ -80,7 +80,9 @@ test("القطع: البحث يفتح صفحة القطعة، وتغيير ال�
   const panel = page.locator(".sys-panel");
   await expect(panel.locator("details")).toHaveCount(0);
   await expect(panel.getByRole("link", { name: /كمبروسر مكيف/ })).toBeVisible();
-  // حقل السيارة يظهر بعد اكتمال تشغيل الصفحة ويزيح ما تحته، فيُنتظر قبل الضغط
+  // النظام المفتوح تحت مخطط السيارة (برومت v2.1، القسم 7)، فالقادم برابطه ينزل له
+  await expect(page.locator("#sys-ac-title")).toBeInViewport();
+  // حقل السيارة يصل من الخادم ويكتمل مع تشغيل الصفحة، فيُنتظر قبل الضغط
   await expect(page.locator(".parts-vehicle .vpanel")).toBeVisible();
   // ضغطة ثانية على البلاطة المفتوحة تقفلها
   await page.locator(".sys-tile", { hasText: "التكييف" }).click();

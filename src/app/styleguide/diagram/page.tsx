@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DiagramShell } from "@/components/diagram/DiagramShell";
+import { LazyDiagram } from "@/components/diagram/LazyDiagram";
 import { PartLocation } from "@/components/diagram/PartLocation";
-import { VehicleDiagram, type DiagramPart } from "@/components/diagram/VehicleDiagram";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { TopBar } from "@/components/shell/TopBar";
 import { getPartsCatalog } from "@/lib/data";
 import { BODY_TYPES, bodyName, type BodyType } from "@/lib/data/vehicles";
+import { placedParts } from "@/lib/diagram/zone-parts";
 import { zoneById } from "@/lib/diagram/zones";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,7 +30,7 @@ function bodyFrom(value: string | string[] | undefined): BodyType {
 export default async function DiagramStyleguidePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [{ body: bodyParam }, catalog] = await Promise.all([searchParams, getPartsCatalog()]);
   const body = bodyFrom(bodyParam);
-  const parts: DiagramPart[] = catalog.types.flatMap((t) => (t.zone_id ? [{ key: t.key, name: t.name, zone_id: t.zone_id }] : []));
+  const parts = placedParts(catalog.types);
   const sampleName = parts.find((p) => p.key === SAMPLE.partKey)?.name ?? SAMPLE.partKey;
   return (
     <>
@@ -48,7 +50,9 @@ export default async function DiagramStyleguidePage({ searchParams }: { searchPa
           <span dir="ltr" translate="no">
             docs/design/v2/vehicle-diagram.html
           </span>
-          .
+          . الرسم يصل من الخادم كاملاً، ومنطقه التفاعلي يُحمَّل حين يقترب المخطط من الشاشة أو يفتح الرابط نقطة أو مع أول لمسة.
+          وتحت قطع النقطة المفتوحة زر ثانوي «احجز فحص لهذي المنطقة» يفتح حجز خدمتها واسم النقطة في الملاحظات، ونقاط الميكانيكا
+          العامة بلا زر.
         </p>
         <nav aria-label="الهيكل" style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginBottom: 16 }}>
           {BODY_TYPES.map((b) => (
@@ -72,7 +76,7 @@ export default async function DiagramStyleguidePage({ searchParams }: { searchPa
           ))}
         </nav>
 
-        <VehicleDiagram body={body} bodyLabel={bodyName(body)} parts={parts} />
+        <LazyDiagram shell={<DiagramShell body={body} bodyLabel={bodyName(body)} parts={parts} />} shellBody={body} body={body} bodyLabel={bodyName(body)} parts={parts} />
 
         <section style={{ marginTop: 44 }}>
           <h2 className="sec-title" style={{ marginBottom: 4 }}>

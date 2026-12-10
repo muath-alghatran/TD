@@ -32,6 +32,8 @@ export interface DiagramZone {
   name: string;
   /** مفاتيح قطعها بترتيب عرضها */
   parts: readonly string[];
+  /** خدمة الحجز التي يفتحها زر «احجز فحص لهذي المنطقة»، أو null للنقطة التي بلا زر */
+  booking_service: string | null;
   /** قطع موضعها بعيد عن بقية النقطة: لا تدخل في إطار التكبير، والكاميرا تنتقل لها عند اختيارها */
   remote?: readonly string[];
 }
@@ -59,7 +61,16 @@ export function joinDiagramZones(rows: readonly DiagramZoneRow[]): DiagramZone[]
     .sort((a, b) => a.n - b.n)
     .map((row): DiagramZone => {
       const { row: balloonRow, remote } = ZONE_GEOMETRY[row.id];
-      return { id: row.id, n: row.n, layer: row.layer, row: balloonRow, name: row.name, parts: row.parts, ...(remote ? { remote } : {}) };
+      return {
+        id: row.id,
+        n: row.n,
+        layer: row.layer,
+        row: balloonRow,
+        name: row.name,
+        parts: row.parts,
+        booking_service: row.booking_service,
+        ...(remote ? { remote } : {}),
+      };
     });
 }
 

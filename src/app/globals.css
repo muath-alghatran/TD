@@ -9176,6 +9176,13 @@ html[data-vehicle="chip"] .vehicle-field[data-pending] > .vchip-wait {
 .parts-dg {
   margin-top: 32px;
 }
+/* المتجر يصل من الخادم بأقسامه (برومت v2.1، القسم 7). السمة data-vehicle على <html> يضعها سكربت ما
+   قبل الرسم (src/lib/vehicle-shape.ts)، فوجودها يعني أن JavaScript يعمل: كل الأنظمة مفتوحةً
+   (.parts-nojs) لمن بلا JavaScript فقط، والبحث لا يعمل بلا JavaScript فلا يظهر له، مثل حقل السيارة. */
+html[data-vehicle] .parts-nojs,
+html:not([data-vehicle]) .parts-search {
+  display: none;
+}
 @media (min-width: 1024px) {
   .parts-store > .parts-dg {
     max-width: none;
@@ -10281,6 +10288,22 @@ html[data-vehicle="chip"] .vehicle-field[data-pending] > .vchip-wait {
 .dg .pgo:hover {
   color: var(--head);
 }
+/* — زر «احجز فحص لهذي المنطقة» تحت قطع النقطة (برومت v2.1، القسم 7): الزر الثانوي (.btn) بأدوار
+   البلوك، في لوحة النقطة وفي قائمة نسخة الخادم. بعرض العمود على الجوال وبجانب الرسم على الكمبيوتر،
+   وبعرض نصه بينهما — */
+.dg .dg-book {
+  display: flex;
+  padding: 4px 12px 12px;
+}
+.dg .dg-book .btn {
+  flex: 1 1 auto;
+}
+@media (min-width: 480px) and (max-width: 1023.98px) {
+  .dg .dg-book .btn {
+    flex: 0 1 auto;
+    min-width: 240px;
+  }
+}
 
 @media (max-width: 479px) {
   /* الجوال: الرسم بعرض البلوك كاملاً */
@@ -10359,7 +10382,12 @@ html[data-vehicle="chip"] .vehicle-field[data-pending] > .vchip-wait {
   }
 }
 
-/* — بدون JavaScript: أزرار النقاط روابط، وكل رابط يُظهر قائمة قطع نقطته مكانها — */
+/* — حاوية التحميل المؤجل (LazyDiagram): بلا صندوق، فنسخة الخادم والمخطط التفاعلي في المكان نفسه — */
+.dg-lazy {
+  display: contents;
+}
+/* — نسخة الخادم (DiagramShell)، وهي ما يبقى بدون JavaScript: أزرار النقاط روابط، وكل رابط يُظهر
+   قائمة قطع نقطته مكانها — */
 .dg-static-zone {
   display: none;
 }
@@ -10368,6 +10396,15 @@ html[data-vehicle="chip"] .vehicle-field[data-pending] > .vchip-wait {
 }
 .dg-side:has(.dg-static-zone:target) .zone-tabs {
   display: none;
+}
+/* حين يعمل JavaScript (السمة data-vehicle على <html> من سكربت ما قبل الرسم) ومنطق المخطط في الطريق:
+   رابط النقطة لا يفتح قائمة نسخة الخادم، فالمخطط التفاعلي يفتح النقطة نفسها حين يصل ولا يتبدل ارتفاع
+   البلوك مرتين. وإن تعذّر تحميله (data-diagram="failed") ترجع القوائم كما هي بدون JavaScript. */
+html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-static-zone:target {
+  display: none;
+}
+html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-side:has(.dg-static-zone:target) .zone-tabs {
+  display: grid;
 }
 .dg-static-list {
   display: grid;

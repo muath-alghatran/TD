@@ -10,6 +10,7 @@ import { PART_CATEGORIES } from "@/data/part-categories";
 import { PART_OFFERS } from "@/data/part-offers";
 import { PART_SYSTEMS } from "@/data/part-systems";
 import { BORDERLINE_PART_KEYS, PART_TYPES } from "@/data/part-types";
+import { SEARCH_ALIASES } from "@/data/search-aliases";
 import { SERVICES } from "@/data/services";
 import { SITE } from "@/data/site";
 import { SYMPTOMS } from "@/data/symptoms";
@@ -304,7 +305,10 @@ describe("src/data — شكل الجداول", () => {
 
   it("لا أثر للكلمات الممنوعة ولا لأرقام مشرقية في نصوص الجداول", () => {
     const text = JSON.stringify([FAQ, SERVICES, SITE, SYMPTOMS, DASH_LIGHTS, PART_SYSTEMS, PART_CATEGORIES, PART_TYPES, KEY_SETS, KEY_SET_NAMES, KEY_SET_ALSO, KEY_SET_UNKNOWN, KEY_SET_FULFILLMENT, VEHICLE_GENERATIONS, MAINTENANCE_DOCUMENTS]);
-    for (const word of ["مؤسسة", "عفشة", "مجاني", "تجاري", "أصلي", "باقة", "مفتاحين"]) expect(text, word).not.toContain(word);
+    // الكلمة التي لا تُكتب في الواجهة تُقرأ من جدول مرادفات البحث (hidden)، ولا تُكتب هنا
+    const hiddenTerms = SEARCH_ALIASES.filter((alias) => alias.hidden).map((alias) => alias.term);
+    expect(hiddenTerms.length).toBeGreaterThan(0);
+    for (const word of ["مؤسسة", ...hiddenTerms, "مجاني", "تجاري", "أصلي", "باقة", "مفتاحين"]) expect(text, word).not.toContain(word);
     expect(/[\u0660-\u0669]/.test(text)).toBe(false);
   });
 });

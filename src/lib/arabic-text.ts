@@ -51,7 +51,7 @@ export function canonicalArabicWord(word: string): string {
   return stripFinalHaa(stripDefiniteArticle(word));
 }
 
-/** كلمات النص بصيغة المقارنة: «العفشه» و«عفشة» كلمة واحدة، و«أذرعة» = «اذرعه» */
+/** كلمات النص بصيغة المقارنة: «البطاريه» و«بطارية» كلمة واحدة، و«أذرعة» = «اذرعه» */
 export function canonicalArabicWords(text: string): string[] {
   return searchableArabic(text).split(" ").filter(Boolean).map(canonicalArabicWord);
 }

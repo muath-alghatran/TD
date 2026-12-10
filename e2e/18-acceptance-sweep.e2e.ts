@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SEARCH_ALIASES } from "../src/data/search-aliases";
 
 /**
  * شرط القبول في برومت v2.0 (القسم 10): واجهة الزائر خالية من نوع المنشأة، ومن المصطلح القديم
@@ -43,9 +44,12 @@ const PUBLIC_PAGES = [
   "/warranty",
 ];
 
+/** المصطلح القديم لعضلات السيارة لا يُكتب إلا في جدول مرادفات البحث: يُقرأ منه بجذره (بلا تائه) */
+const HIDDEN_STEMS = SEARCH_ALIASES.filter((alias) => alias.hidden).map((alias) => alias.term.replace(/[ةه]$/, ""));
+
 const BANNED: { pattern: RegExp; why: string }[] = [
   { pattern: /مؤسسة/, why: "نوع المنشأة لا يُكتب" },
-  { pattern: /عفش/, why: "المصطلح القديم لعضلات السيارة" },
+  { pattern: new RegExp(HIDDEN_STEMS.join("|")), why: "المصطلح القديم لعضلات السيارة" },
   { pattern: /مجان/, why: "لا «مجاني» ولا «مجانية» (السطحة نصف قيمتها على المركز)" },
   { pattern: /مفتاحين|باقة/, why: "المنتج «طقم مفاتيح»" },
   // العملة: «ر.س» أو كلمة «ريال» مستقلتين (لا جزءاً من كلمة أخرى ولا نهاية جملة وبداية التي بعدها)، أو رمزها

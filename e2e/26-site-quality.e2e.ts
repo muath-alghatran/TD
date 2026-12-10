@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-/* جودة الموقع (docs/brief-v2.1.md §8-ب): ترويسات الأمان، وrobots والرابط الأساسي، وأيقونة الموقع */
+/* جودة الموقع (docs/brief-v2.1.md §8): ترويسات الأمان، وrobots والرابط الأساسي، وأيقونة الموقع، وعدد الخطوط المحمَّلة مسبقاً */
 
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
@@ -75,4 +75,16 @@ test("أيقونة الموقع صغيرة، ومقاس 512 في manifest فقط
   expect(manifest.icons.map((i) => i.sizes)).toContain("512x512");
   const big = manifest.icons.find((i) => i.sizes === "512x512");
   expect((await request.get(big?.src as string)).status()).toBe(200);
+});
+
+test("ملفات الخط المحمَّلة مسبقاً لا تزيد عن ثمانية في أي صفحة مفهرسة", async ({ request }) => {
+  for (const path of INDEXED) {
+    const response = await request.get(path);
+    // الصفحة الثابتة تكتبها وسوماً في HTML، والمتغيرة (مثل الحجز) ترسلها في ترويسة Link
+    const tags = ((await response.text()).match(/<link[^>]+rel="preload"[^>]*>/g) ?? []).filter((tag) => tag.includes('as="font"'));
+    const header = (response.headers()["link"] ?? "").split(",").filter((part) => part.includes('as="font"'));
+    const fonts = new Set([...tags.map((tag) => /href="([^"]+)"/.exec(tag)?.[1]), ...header.map((part) => /<([^>]+)>/.exec(part)?.[1])]);
+    expect(fonts.size, path).toBeGreaterThan(0);
+    expect(fonts.size, path).toBeLessThanOrEqual(8);
+  }
 });
