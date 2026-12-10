@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
-import { OWNER_TODOS, REPORT, ROUND2, STEPS, V2, type StepStatus } from "./progress-data";
+import { OWNER_TODOS, REPORT, ROUND2, STEPS, V2, V21, type StepStatus } from "./progress-data";
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: "لوحة المنجز", description: "حالة خطوات نسخة الإطلاق، في المعاينة فقط.", noindex: true }),
@@ -65,13 +65,13 @@ function StepCard({
 }
 
 /**
- * لوحة المنجز: مراحل النسخة v2.0 (docs/brief-v2.0.md) ثم خطوات الجولة 2 وv1.1، بحالتها وروابط
+ * لوحة المنجز: مراحل النسخة v2.1 (docs/brief-v2.1.md) ثم v2.0 وخطوات الجولة 2 وv1.1، بحالتها وروابط
  * صفحاتها، وقائمة TODO_OWNER. ممنوعة في الإنتاج: نشرة Vercel للإنتاج تبنيها 404.
  */
 export default function ProgressPage() {
   if (process.env.VERCEL_ENV === "production") notFound();
   // المراحل الأربع (م1 إلى م4)، وبعدها بطاقة القبول والنشر («نشر»)
-  const stages = V2.filter((s) => s.id.startsWith("م"));
+  const stages = V21.filter((s) => s.id.startsWith("م"));
   const done = stages.filter((s) => s.status === "done").length;
 
   return (
@@ -82,14 +82,26 @@ export default function ProgressPage() {
           <header className="prog-head">
             <h1 className="tab-title">لوحة المنجز</h1>
             <p className="lead-note">
-              النسخة v2.0 (ميزان وكهرباء) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من {stages.length} مراحل،
+              النسخة v2.1 (الثبات والشريط العلوي والحجز المتعدد والسرعة) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من{" "}
+              {stages.length} مراحل،
               وآخر تحديث <span className="t-data">{REPORT.updatedAt}</span>. هذه الصفحة في المعاينة فقط ولا تُفهرس.
             </p>
           </header>
 
+          <section aria-labelledby="v21-title" className="prog-round">
+            <h2 id="v21-title" className="sec-title">
+              النسخة v2.1 — الثبات والشريط العلوي والحجز المتعدد والسرعة
+            </h2>
+            <ol className="prog-steps">
+              {V21.map((step) => (
+                <StepCard key={step.id} mark={step.id} spoken={step.id} title={step.title} status={step.status} summary={step.summary} pages={step.pages} />
+              ))}
+            </ol>
+          </section>
+
           <section aria-labelledby="v2-title" className="prog-round">
             <h2 id="v2-title" className="sec-title">
-              النسخة v2.0 — ميزان وكهرباء
+              النسخة v2.0 (ميزان وكهرباء): منجزة
             </h2>
             <ol className="prog-steps">
               {V2.map((step) => (
