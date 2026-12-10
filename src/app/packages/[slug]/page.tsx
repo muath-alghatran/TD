@@ -38,12 +38,14 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
   return {
     title,
     description,
+    alternates: { canonical: `/packages/${offer.slug}` },
     openGraph: {
       type: "website",
       locale: "ar_SA",
       siteName: CENTER.nameAr,
       title: `${title} — ${CENTER.nameAr}`,
       description,
+      url: `/packages/${offer.slug}`,
       // تعريف openGraph هنا يُسقط صورة الجذر الموروثة — نعيدها صراحةً لمعاينة رابط واتساب
       images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: OG_ALT }],
     },

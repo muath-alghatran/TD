@@ -1,7 +1,25 @@
 import type { NextConfig } from "next";
 
+/**
+ * ترويسات الأمان لكل المسارات (docs/brief-v2.1.md §8-ب):
+ * - لا تخمين لنوع الملف، والمرجع يُرسل كاملاً داخل الموقع وبالنطاق فقط خارجه.
+ * - الموقع لا يُضمَّن في إطار: X-Frame-Options للمتصفحات الأقدم، وframe-ancestors للحديثة.
+ * - الكاميرا والميكروفون مغلقان، والموقع الجغرافي للموقع نفسه لأن طلب السطحة يستخدمه. رفع صورة
+ *   الاستمارة حقل ملف عادي لا يحتاج إذن الكاميرا.
+ * لا CSP مقيّدة للسكربتات الآن: سكربتا الوضع والحركة مضمّنان في <head>، وهي بند لاحق.
+ */
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
 };
 
 export default nextConfig;

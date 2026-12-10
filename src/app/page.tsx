@@ -23,7 +23,10 @@ const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 export const metadata: Metadata = {
   title: { absolute: `${CENTER.tagline} — ${CENTER.nameAr}` },
   description: CENTER.summary,
+  // الرئيسية لا تمر على pageMetadata، فرابطها الأساسي هنا
+  alternates: { canonical: "/" },
   openGraph: {
+    url: "/",
     title: `${CENTER.tagline} — ${CENTER.nameAr}`,
     description: CENTER.summary,
     images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` }],
