@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
@@ -8,11 +9,13 @@ import { KeySetArt } from "@/components/keys/KeySetArt";
 import { RoadTrack } from "@/components/orders/RoadTrack";
 import { CommonRow, SystemTiles } from "@/components/parts/PartsCatalog";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
+import { TopBar } from "@/components/shell/TopBar";
 import { ActButton } from "@/components/ui/ActButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
+import { FACADE_PHOTO } from "@/lib/center-info";
 import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
 import { CENTER } from "@/lib/center-info";
 import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog } from "@/lib/data";
@@ -76,7 +79,7 @@ const SAMPLE_STAGES: OrderStage[] = [
 ];
 
 const MOTION = [
-  "انتقال الصفحات: تلاشٍ وصعود 10px في 240ms، وشريط التبويبات والرأس العلوي ثابتان.",
+  "انتقال الصفحات: تلاشٍ وصعود 10px في 240ms، وشريط التبويبات والشريط العلوي والرأس العلوي ثابتة.",
   "ظهور أقسام الرئيسية مع التمرير مرة واحدة: صعود 12px وتلاشٍ 360ms، وبطاقات الشبكة متتابعة 60ms.",
   "الحالة الحية: نبض النقطة 1.8 ثانية، وسريان الخط المتقطع 0.9 ثانية، وتوهج سلك الصفحة في الليلي.",
   "اللمس: الزر ينضغط 2% في 120ms، والبطاقة الرابط ترتفع 2px عند المرور على الكمبيوتر فقط.",
@@ -118,13 +121,16 @@ export const metadata: Metadata = pageMetadata({
   noindex: true,
 });
 
-export default async function StyleguidePage() {
+async function StyleguideContent() {
   const catalog = await getPartsCatalog();
   return (
     <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
         <h1 style={{ fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", fontWeight: 700 }}>دليل التصميم</h1>
-        <ThemeToggle />
+        {/* تحت 1024 زر الوضع في الشريط العلوي، فلا يتكرر هنا */}
+        <span className="contents max-lg:hidden">
+          <ThemeToggle />
+        </span>
       </div>
       <p className="lead-note" style={{ marginBottom: 36 }}>
         نظام الجولة 2: الاتجاه «أ» للوضع الفاتح و«ب» للوضع الليلي. في الفاتح بطاقات بيضاء بزوايا ناعمة وبلوك كحلي للحدث
@@ -217,6 +223,37 @@ export default async function StyleguidePage() {
             </span>
           </div>
         </div>
+      </Section>
+
+      <Section
+        title="الشريط العلوي"
+        note="ثابت أعلى كل شاشات الجوال والآيباد بارتفاع 56، ومن 1024 الرأس العلوي مكانه. الشعار يمين وزرّا الوضع والحساب يسار، وسهم الرجوع معه في الصفحات الداخلية. هذي نسخ عرض ساكنة داخل إطارها."
+      >
+        <div className="topbar-demos">
+          <figure className="topbar-demo">
+            <figcaption>الشكل الثابت: خلفية الصفحة وخط خفيف تحته</figcaption>
+            <div className="topbar-demo-frame">
+              <TopBar demo="fixed" />
+            </div>
+          </figure>
+          <figure className="topbar-demo">
+            <figcaption>مع سهم الرجوع في الصفحات الداخلية</figcaption>
+            <div className="topbar-demo-frame">
+              <TopBar demo="fixed" back="/styleguide" />
+            </div>
+          </figure>
+          <figure className="topbar-demo">
+            <figcaption>فوق صورة الرئيسية: شفاف، ويتحول للشكل الثابت حين تصله ورقة العنوان</figcaption>
+            <div className="topbar-demo-frame is-photo">
+              <Image src={FACADE_PHOTO} alt="" fill sizes="420px" className="topbar-demo-photo" />
+              <TopBar demo="over" />
+            </div>
+          </figure>
+        </div>
+        <p className="hint topbar-demo-note">
+          الليلي: نفس الشريط ونفس الـDOM والفرق رموز فقط. بدّل الوضع من زر الشريط وشوف الحالات الثلاث: الكلمة الفاتحة مكان
+          الداكنة، وفوق الصورة بلا حبة والزرّان بحد فاتح.
+        </p>
       </Section>
 
       <Section title="الأزرار" note="الزر يقول وش يصير بالضبط. زر أساسي واحد في الشاشة.">
@@ -505,6 +542,13 @@ export default async function StyleguidePage() {
         </Link>
       </Section>
 
+      <Section title="حارس نافذة العرض" note="الأشرطة الثابتة (السفلي، وشريط الإجراء، والعلوي) تقرأ الرمز ‎--vv-shift‎ الذي يكتبه ViewportGuard حين تعلق نافذة Safari المرئية بعد نزول لوحة المفاتيح. بدون JavaScript لا يُكتب الرمز والأشرطة كما هي.">
+        <Link href="/styleguide/viewport" className="sec-link">
+          افتح صفحة فحص نافذة العرض على الآيفون
+          <Icon name="chevronLeft" size={15} />
+        </Link>
+      </Section>
+
       <Section title="مكونات لوحة التحكم السابقة" note="لطلبات القطع السابقة وصفحات اللوحة.">
         <div style={{ display: "grid", gap: 14 }}>
           <Sheet>
@@ -517,5 +561,15 @@ export default async function StyleguidePage() {
         </div>
       </Section>
     </main>
+  );
+}
+
+/** الشريط العلوي قبل محتوى الدليل، أخاً لـmain مثل كل الصفحات */
+export default function StyleguidePage() {
+  return (
+    <>
+      <TopBar />
+      <StyleguideContent />
+    </>
   );
 }

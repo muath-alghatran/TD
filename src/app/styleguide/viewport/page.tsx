@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TopBar } from "@/components/shell/TopBar";
 import { ViewportLab } from "@/components/styleguide/ViewportLab";
 import { pageMetadata } from "@/lib/seo";
 import "./viewport.css";
@@ -18,24 +19,27 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function ViewportLabPage() {
   return (
-    <main id="main" className="vvlab">
-      <h1 className="vvlab-title">فحص نافذة العرض</h1>
-      <p className="lead-note">
-        صفحة لفحص خلل واحد: الشريط السفلي يطلع في نص الشاشة على الآيفون بعد نزول لوحة المفاتيح. جرّب الطرق تحت واحدة واحدة،
-        وأرسل لنا القراءات مع رقم إصدار iOS.
-      </p>
-      <ol className="vvlab-steps">
-        <li>اختر طريقة العلاج.</li>
-        <li>اضغط خانة الكتابة، ثم أنزل لوحة المفاتيح.</li>
-        <li>مرّر الصفحة وشف الشريط التجريبي: مكانه الصحيح ملتصق بأسفل الشاشة.</li>
-        <li>اضغط «انسخ القراءات» أو صوّر الشاشة، وأرسلها مع رقم إصدار iOS.</li>
-      </ol>
-      <ViewportLab />
-      <p className="vvlab-back">
-        <Link href="/styleguide" className="sec-link">
-          دليل التصميم
-        </Link>
-      </p>
-    </main>
+    <>
+      <TopBar back="/styleguide" />
+      <main id="main" className="vvlab">
+        <h1 className="vvlab-title">فحص نافذة العرض</h1>
+        <p className="lead-note">
+          صفحة لفحص خلل واحد: الشريط السفلي يطلع في نص الشاشة على الآيفون بعد نزول لوحة المفاتيح. جرّب الطرق تحت واحدة واحدة،
+          وأرسل لنا القراءات مع رقم إصدار iOS.
+        </p>
+        <ol className="vvlab-steps">
+          <li>اختر طريقة العلاج.</li>
+          <li>اضغط خانة الكتابة، ثم أنزل لوحة المفاتيح.</li>
+          <li>مرّر الصفحة وشف الشريط التجريبي: مكانه الصحيح ملتصق بأسفل الشاشة.</li>
+          <li>اضغط «انسخ القراءات» أو صوّر الشاشة، وأرسلها مع رقم إصدار iOS.</li>
+        </ol>
+        <ViewportLab />
+        <p className="vvlab-back">
+          <Link href="/styleguide" className="sec-link">
+            دليل التصميم
+          </Link>
+        </p>
+      </main>
+    </>
   );
 }

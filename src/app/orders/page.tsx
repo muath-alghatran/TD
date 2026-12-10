@@ -6,6 +6,7 @@ import { DemoBanner } from "@/components/shell/DemoBanner";
 import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 
 export const metadata: Metadata = pageMetadata({
   title: "طلباتي",
@@ -17,6 +18,7 @@ export const metadata: Metadata = pageMetadata({
 export default function OrdersPage() {
   return (
     <>
+      <TopBar />
       <PageTransition>
         <DemoBanner>حالات الطلبات تتحدث من لوحة التحكم التجريبية</DemoBanner>
         <main id="main" className="screen has-tabbar">

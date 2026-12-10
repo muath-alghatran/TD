@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { OrderRoute } from "@/components/orders/OrderRoute";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 
 export const metadata: Metadata = pageMetadata({
   title: "تتبع الطلب",
@@ -12,8 +13,11 @@ export const metadata: Metadata = pageMetadata({
 export default async function OrderTrackingPage({ params }: PageProps<"/orders/[id]">) {
   const { id } = await params;
   return (
-    <PageTransition>
-      <OrderRoute id={id} />
-    </PageTransition>
+    <>
+      <TopBar back="/orders" />
+      <PageTransition>
+        <OrderRoute id={id} />
+      </PageTransition>
+    </>
   );
 }

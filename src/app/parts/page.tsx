@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { PartsCatalog } from "@/components/parts/PartsCatalog";
 import { PartsDiagram } from "@/components/parts/PartsDiagram";
 import { PartsStore } from "@/components/parts/PartsStore";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
@@ -29,38 +30,41 @@ export default async function PartsPage() {
   const askLink = buildWhatsAppLink(buildVehicleNotListedMessage(""));
 
   return (
-    <PageTransition>
-      <AppBar title="قطع الغيار" titleAs="div" />
-      <main id="main" className="screen">
-        <div className="page parts-page parts-store">
-          <header className="parts-intro">
-            <h1 className="parts-title">قطع الغيار لسيارتك</h1>
-            <p className="lead-note">
-              اختر سيارتك ثم القطعة، واطلبها بالجودة اللي تبيها: وكالة أو درجة أولى. نأكد التوفر والسعر معك قبل أي دفع، والضمان مكتوب يشمل التركيب عندنا.
-            </p>
-            <div className="parts-intro-links">
-              <Link href="/symptoms" className="sec-link">
-                ما تعرف وش القطعة؟ اختر اللي تحسه
-                <Icon name="chevronLeft" size={15} />
-              </Link>
-              <a href={askLink} target="_blank" rel="noopener noreferrer" className="sec-link">
-                سيارتك مو في القائمة؟ اسألنا
-                <Icon name="chevronLeft" size={15} />
-              </a>
-            </div>
-          </header>
-          <Suspense
-            fallback={
-              <>
-                <PartsCatalog systems={catalog.systems} categories={catalog.categories} types={catalog.types} />
-                <PartsDiagram types={catalog.types} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} />
-              </>
-            }
-          >
-            <PartsStore catalog={catalog} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} />
-          </Suspense>
-        </div>
-      </main>
-    </PageTransition>
+    <>
+      <TopBar back="/" />
+      <PageTransition>
+        <BackRow label="قطع الغيار" />
+        <main id="main" className="screen">
+          <div className="page parts-page parts-store">
+            <header className="parts-intro">
+              <h1 className="parts-title">قطع الغيار لسيارتك</h1>
+              <p className="lead-note">
+                اختر سيارتك ثم القطعة، واطلبها بالجودة اللي تبيها: وكالة أو درجة أولى. نأكد التوفر والسعر معك قبل أي دفع، والضمان مكتوب يشمل التركيب عندنا.
+              </p>
+              <div className="parts-intro-links">
+                <Link href="/symptoms" className="sec-link">
+                  ما تعرف وش القطعة؟ اختر اللي تحسه
+                  <Icon name="chevronLeft" size={15} />
+                </Link>
+                <a href={askLink} target="_blank" rel="noopener noreferrer" className="sec-link">
+                  سيارتك مو في القائمة؟ اسألنا
+                  <Icon name="chevronLeft" size={15} />
+                </a>
+              </div>
+            </header>
+            <Suspense
+              fallback={
+                <>
+                  <PartsCatalog systems={catalog.systems} categories={catalog.categories} types={catalog.types} />
+                  <PartsDiagram types={catalog.types} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} />
+                </>
+              }
+            >
+              <PartsStore catalog={catalog} vehicleCatalog={vehicleCatalog} vehicleImages={vehicleImages} />
+            </Suspense>
+          </div>
+        </main>
+      </PageTransition>
+    </>
   );
 }

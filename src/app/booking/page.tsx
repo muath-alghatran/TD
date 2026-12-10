@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { BookingForm, type BookingOffer } from "@/components/requests/BookingForm";
-import { AppBar } from "@/components/shell/AppBar";
+import { PageHead } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { CENTER } from "@/lib/center-info";
 import { PRICE_AFTER_CONFIRM, getBookingRules, getTasfiyaOffer, groupServices, listGrades, getVehicleCatalog, listServices } from "@/lib/data";
 import { formatYearRange } from "@/lib/format";
@@ -35,21 +36,25 @@ export async function generateMetadata({ searchParams }: PageProps<"/booking">):
 export default async function BookingPage({ searchParams }: PageProps<"/booking">) {
   const { vehicle, package: slug, grade, service, note } = await searchParams;
   const [offer, services, rules, catalog] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), getVehicleCatalog()]);
+  const back = offer ? `/packages/${offer.slug}` : "/";
   return (
-    <PageTransition>
-      <AppBar title={offer ? "طلب عرض" : "حجز موعد"} backHref={offer ? `/packages/${offer.slug}` : "/"} />
-      <main id="main" className="screen has-actionbar">
-        <BookingForm
-          groups={groupServices(services)}
-          priceLine={PRICE_AFTER_CONFIRM}
-          rules={rules}
-          catalog={catalog}
-          initialService={typeof service === "string" ? service : undefined}
-          initialNotes={typeof note === "string" ? note : undefined}
-          vehicleId={typeof vehicle === "string" ? vehicle : undefined}
-          offer={offer ?? undefined}
-        />
-      </main>
-    </PageTransition>
+    <>
+      <TopBar back={back} />
+      <PageTransition>
+        <main id="main" className="screen has-actionbar">
+          <PageHead title={offer ? "طلب عرض" : "حجز موعد"} back={back} className="page" />
+          <BookingForm
+            groups={groupServices(services)}
+            priceLine={PRICE_AFTER_CONFIRM}
+            rules={rules}
+            catalog={catalog}
+            initialService={typeof service === "string" ? service : undefined}
+            initialNotes={typeof note === "string" ? note : undefined}
+            vehicleId={typeof vehicle === "string" ? vehicle : undefined}
+            offer={offer ?? undefined}
+          />
+        </main>
+      </PageTransition>
+    </>
   );
 }

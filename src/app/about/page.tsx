@@ -12,6 +12,7 @@ import { getSite, listFaq } from "@/lib/data";
 import { hoursSentence } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 
 export const metadata: Metadata = pageMetadata({
   title: "هوية ترست درايف",
@@ -30,6 +31,7 @@ export default async function AboutPage() {
 
   return (
     <>
+      <TopBar />
       <PageTransition>
         <main id="main" className="screen has-tabbar">
           <section className="about-hero hero steel" aria-label="ترست درايف">

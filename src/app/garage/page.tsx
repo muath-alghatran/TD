@@ -5,6 +5,7 @@ import { TabBar } from "@/components/shell/TabBar";
 import { TabHead } from "@/components/shell/TabHead";
 import { getDocumentContext, getVehicleCatalog } from "@/lib/data";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 
 export const metadata: Metadata = pageMetadata({
   title: "كراجي",
@@ -17,6 +18,7 @@ export default async function GaragePage() {
   const [catalog, documentContext] = await Promise.all([getVehicleCatalog(), getDocumentContext()]);
   return (
     <>
+      <TopBar />
       <PageTransition>
         <main id="main" className="screen has-tabbar">
           <TabHead title="كراجي" narrow={false}>

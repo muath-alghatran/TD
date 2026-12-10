@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AppBar } from "@/components/shell/AppBar";
+import { PageHead } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { DashLightGrid } from "@/components/symptoms/DashLightGrid";
 import { SymptomHashOpener } from "@/components/symptoms/SymptomHashOpener";
@@ -20,18 +21,21 @@ export default async function SymptomsPage() {
   const [symptoms, lights, services] = await Promise.all([listSymptoms(), listDashLights(), listServices()]);
   const serviceBySlug = Object.fromEntries(services.map((s) => [s.slug, s]));
   return (
-    <PageTransition>
-      <AppBar title={TITLE} />
-      <main id="main" className="screen">
-        <div className="page sym-page">
-          <p className="lead-note sym-lead">
-            اختر اللي تحسه، ونقول لك الأقرب والخدمة اللي تناسبه. كلامنا احتمال مو تشخيص: الأقرب كذا، ونأكده بالفحص.
-          </p>
-          <SymptomList groups={groupSymptoms(symptoms)} services={serviceBySlug} />
-          <DashLightGrid lights={lights} />
-        </div>
-      </main>
-      <SymptomHashOpener />
-    </PageTransition>
+    <>
+      <TopBar back="/" />
+      <PageTransition>
+        <main id="main" className="screen">
+          <div className="page sym-page">
+            <PageHead title={TITLE} />
+            <p className="lead-note sym-lead">
+              اختر اللي تحسه، ونقول لك الأقرب والخدمة اللي تناسبه. كلامنا احتمال مو تشخيص: الأقرب كذا، ونأكده بالفحص.
+            </p>
+            <SymptomList groups={groupSymptoms(symptoms)} services={serviceBySlug} />
+            <DashLightGrid lights={lights} />
+          </div>
+        </main>
+        <SymptomHashOpener />
+      </PageTransition>
+    </>
   );
 }

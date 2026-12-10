@@ -3,7 +3,8 @@ import { pageMetadata } from "@/lib/seo";
 import { CertificateDocument } from "@/components/certificate/CertificateDocument";
 import { ShareSampleButton } from "@/components/certificate/ShareSampleButton";
 import { ActionBar } from "@/components/shell/ActionBar";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
 import { SAMPLE_CERTIFICATE, SAMPLE_PDF_PATH, SITE_URL } from "@/lib/certificate-sample";
 import { PageTransition } from "@/components/shell/PageTransition";
@@ -36,24 +37,27 @@ export default async function CertificateSamplePage({ searchParams }: PageProps<
   }
 
   return (
-    <PageTransition>
-      <AppBar title="وثيقة الصيانة" backHref="/orders" titleAs="div" />
-      <main id="main" className="screen has-actionbar">
-        <div className="page cert-page">
-          <p className="lead-note doc-hint">
-            هكذا تبدو وثيقة الصيانة اللي تستلمها مع سيارتك: الخدمات المنفذة، والقطع المركبة بجودتها، والكشفية بقراءات قبل الشغل وبعده،
-            والضمان لكل بند. ويتحقق منها من يشتري سيارتك برمز QR.
-          </p>
-          <CertificateDocument data={SAMPLE_CERTIFICATE} />
-        </div>
-      </main>
-      <ActionBar>
-        <a href={SAMPLE_PDF_PATH} download="td-certificate-sample.pdf" className="btn btn-primary btn-lg">
-          <Icon name="scrollText" size={20} />
-          حمّل النموذج PDF
-        </a>
-        <ShareSampleButton pdfPath={SAMPLE_PDF_PATH} pageUrl={`${SITE_URL}/certificate/sample`} />
-      </ActionBar>
-    </PageTransition>
+    <>
+      <TopBar back="/orders" />
+      <PageTransition>
+        <BackRow label="وثيقة الصيانة" back="/orders" />
+        <main id="main" className="screen has-actionbar">
+          <div className="page cert-page">
+            <p className="lead-note doc-hint">
+              هكذا تبدو وثيقة الصيانة اللي تستلمها مع سيارتك: الخدمات المنفذة، والقطع المركبة بجودتها، والكشفية بقراءات قبل الشغل وبعده،
+              والضمان لكل بند. ويتحقق منها من يشتري سيارتك برمز QR.
+            </p>
+            <CertificateDocument data={SAMPLE_CERTIFICATE} />
+          </div>
+        </main>
+        <ActionBar>
+          <a href={SAMPLE_PDF_PATH} download="td-certificate-sample.pdf" className="btn btn-primary btn-lg">
+            <Icon name="scrollText" size={20} />
+            حمّل النموذج PDF
+          </a>
+          <ShareSampleButton pdfPath={SAMPLE_PDF_PATH} pageUrl={`${SITE_URL}/certificate/sample`} />
+        </ActionBar>
+      </PageTransition>
+    </>
   );
 }

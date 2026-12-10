@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DemoBanner } from "@/components/shell/DemoBanner";
+import { TopBar } from "@/components/shell/TopBar";
 
 /** لوحة التحكم التجريبية — غير مربوطة في قوائم الموقع، ولا تُفهرس */
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <TopBar />
       <DemoBanner sticky />
       <div className="page adm-shell">
         <nav className="layers adm-nav" aria-label="أقسام لوحة التحكم">

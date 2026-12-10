@@ -195,11 +195,14 @@
   --hero-h-sm: 336px;
   --hero-lift: 30px;
   --hero-chip: rgb(16 26 36 / 0.84);
-  --hero-logo-pad: 10px 16px;
+  --hero-chip-pad-s: 10px;
+  --hero-chip-pad-e: 16px;
   --hero-logo-scale: 1;
   --hero-btn-bg: rgb(16 26 36 / 0.84);
   --hero-btn-line: transparent;
   --hero-btn-r: 50%;
+  --hero-btn-fg: #ffffff;
+  --hero-btn-hover: rgb(16 26 36 / 0.96);
   --hero-sheet-pad: 26px;
   /* تدرّج الصورة إلى لون الصفحة (الليلي فقط) */
   --hero-fade: none;
@@ -236,7 +239,9 @@
   --otp-h: 66px;
   --otp-size: 32px;
   --otp-gap: 10px;
-  --appbar-btn-r: 50%;
+  --back-btn-r: 50%;
+  /* الشريط العلوي: كلمة TRUST DRIVE الداكنة ظاهرة (1) أو الفاتحة مكانها (0) */
+  --wm-ink: 1;
   --demo-line: transparent;
   /* بلوك الطلب النشط، وشريط العروض، وصورة الواجهة على الكمبيوتر */
   --run-pad: 18px;
@@ -411,7 +416,8 @@
     --hero-h-sm: 330px;
     --hero-lift: 40px;
     --hero-chip: transparent;
-    --hero-logo-pad: 0px;
+    --hero-chip-pad-s: 0px;
+    --hero-chip-pad-e: 0px;
     --hero-logo-scale: 1.14;
     --hero-btn-bg: rgb(15 24 34 / 0.72);
     --hero-btn-line: rgb(255 255 255 / 0.24);
@@ -455,7 +461,8 @@
     --otp-wrong-style: dashed;
     --step-done-bg: #f2b33c;
     --step-done-fg: #0f1822;
-    --appbar-btn-r: 10px;
+    --back-btn-r: 10px;
+    --wm-ink: 0;
     --demo-line: rgb(242 179 60 / 0.5);
     --run-pad: 16px;
     --run-gap: 14px;
@@ -601,7 +608,8 @@
     --hero-h-sm: 330px;
     --hero-lift: 40px;
     --hero-chip: transparent;
-    --hero-logo-pad: 0px;
+    --hero-chip-pad-s: 0px;
+    --hero-chip-pad-e: 0px;
     --hero-logo-scale: 1.14;
     --hero-btn-bg: rgb(15 24 34 / 0.72);
     --hero-btn-line: rgb(255 255 255 / 0.24);
@@ -645,7 +653,8 @@
     --otp-wrong-style: dashed;
     --step-done-bg: #f2b33c;
     --step-done-fg: #0f1822;
-    --appbar-btn-r: 10px;
+    --back-btn-r: 10px;
+    --wm-ink: 0;
     --demo-line: rgb(242 179 60 / 0.5);
     --run-pad: 16px;
     --run-gap: 14px;
@@ -692,7 +701,8 @@
    بمقداره. المكوّن ViewportGuard يكتب الإزاحة في ‎--vv-shift على <html>، والأشرطة الثابتة تنزل
    بها. بدون JavaScript وعلى الجهاز السليم لا يُكتب الرمز، فالقيمة صفر ولا يتغير شيء. */
 .tabbar,
-.actionbar {
+.actionbar,
+.topbar {
   translate: 0 var(--vv-shift, 0px);
 }
 
@@ -706,8 +716,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
-  /* العنصر الذي يأخذ التركيز لا يختفي تحت الرأس الثابت ولا تحت الشريط السفلي */
+  /* العنصر الذي يأخذ التركيز لا يختفي تحت الرأس الثابت (64 على الكمبيوتر، والشريط العلوي 56
+     تحته) ولا تحت الشريط السفلي */
   scroll-padding-block: 76px 96px;
+}
+/* لوحة التحكم: شريط «عرض تجريبي» لاصق تحت الشريط العلوي، فيُحسب الاثنان */
+html:has(.demo-bar) {
+  scroll-padding-block-start: calc(var(--topbar-h) + 76px);
 }
 
 body {
@@ -2106,14 +2121,244 @@ body:has(.actionbar) {
   }
 }
 
-/* شريط العنوان: رجوع · العنوان · زر أو رمز */
-.appbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--bg);
+/*── الشريط العلوي (برومت v2.1 §4): ثابت أعلى كل شاشات الجوال والآيباد ──
+   من اليمين سهم الرجوع (الصفحات الداخلية) ثم الشعار، ومن اليسار زرّا الوضع والحساب. من 1024
+   يختفي والرأس العلوي ‎.site-header‎ مكانه. ارتفاعه في ‎--topbar-h‎ (صفر من 1024): منه حشوة
+   الصفحة من فوق، وموضع شريط «عرض تجريبي» اللاصق، وscroll-padding في لوحة التحكم.
+   الشكل الثابت: خلفية الصفحة وخط سفلي مثل الرأس العلوي. في الرئيسية (data-hero) يبدأ فوق
+   الصورة شفافاً بشكل الواجهة ورموزها (‎--hero-chip‎ و‎--hero-btn-*‎ و‎--hero-logo-scale‎)، ثم
+   يأخذ الشكل الثابت حين تصل ورقة العنوان إليه (TopBarHeroWatch): ألوان وشفافية وtransform فقط،
+   فلا يتحرك شيء من مكانه. الوضعان بنفس الـDOM والفرق رموز. */
+:root {
+  --topbar-h: 56px;
 }
-.appbar-in {
+@media (min-width: 1024px) {
+  :root {
+    --topbar-h: 0px;
+  }
+}
+.topbar {
+  /* الكلمة الداكنة أعرض من الفاتحة بهذا القدر (98 و86 بارتفاع 13): الحبة تُرسم على الفاتحة */
+  --topbar-wm-slack: 12px;
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  /* فوق المحتوى وشريط «عرض تجريبي» اللاصق (45) وقائمة الحساب معه، وتحت رابط التخطّي والنوافذ */
+  z-index: 48;
+  height: 56px;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--divider);
+}
+.topbar-in {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 16px;
+}
+.topbar-start,
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.topbar-logo {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  transform-origin: right center;
+}
+/* الكلمتان فوق بعض، والظاهرة منهما بالشفافية: الداكنة في الفاتح والفاتحة في الليلي (‎--wm-ink‎) */
+.topbar-wm {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+}
+.topbar .topbar-logo .topbar-wm > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+}
+.topbar .topbar-wm > .wm-on-light {
+  opacity: var(--wm-ink);
+}
+.topbar .topbar-wm > .wm-on-dark {
+  opacity: calc(1 - var(--wm-ink));
+}
+/* أقل من 360: العناصر الأربعة في صف واحد — يصغر الفراغ لا الأهداف */
+@media (max-width: 359.98px) {
+  .topbar-in,
+  .topbar-start,
+  .topbar-tools {
+    gap: 4px;
+  }
+}
+@media (min-width: 768px) {
+  .topbar-in {
+    padding-inline: var(--gutter);
+  }
+}
+@media (min-width: 1024px) {
+  .topbar {
+    display: none;
+  }
+}
+/* المحتوى يبدأ تحت الشريط — إلا الرئيسية، فصورتها من أعلى الشاشة تحت الشريط الشفاف */
+@media screen {
+  body:has(.topbar:not(.is-demo, [data-hero])) {
+    padding-top: var(--topbar-h);
+  }
+}
+
+/* — فوق صورة الرئيسية: شفاف، والشعار داخل حبته، والزرّان بلون الواجهة — */
+.topbar[data-hero="over"] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+}
+/* الحبة خلف الشعار رسم لا يغيّر التخطيط: الشعار ينزاح داخلها بـtransform، وفي الشكل الثابت يرجع
+   لحافة الهامش مثل كل الصفحات. بلا حبة في الليلي يكبر الشعار قليلاً من جهة بدايته. */
+.topbar[data-hero] .topbar-logo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--hero-chip-pad-s)) calc(var(--topbar-wm-slack) - var(--hero-chip-pad-e));
+  border-radius: var(--r-pill);
+  background: var(--hero-chip);
+  opacity: 0;
+}
+.topbar[data-hero="over"] .topbar-logo::before {
+  opacity: 1;
+}
+.topbar[data-hero="over"] .topbar-logo {
+  transform: translateX(calc(-1 * var(--hero-chip-pad-s))) scale(var(--hero-logo-scale));
+}
+.topbar[data-hero="over"] .topbar-wm > .wm-on-light {
+  opacity: 0;
+}
+.topbar[data-hero="over"] .topbar-wm > .wm-on-dark {
+  opacity: 1;
+}
+.topbar[data-hero="over"] .icon-btn {
+  border-color: var(--hero-btn-line);
+  border-radius: var(--hero-btn-r);
+  background: var(--hero-btn-bg);
+  color: var(--hero-btn-fg);
+}
+.topbar[data-hero="over"] .icon-btn:hover {
+  background: var(--hero-btn-hover);
+}
+/* التحول بين الشكلين: لون 160ms، وفوراً مع تقليل الحركة */
+@media (prefers-reduced-motion: no-preference) {
+  .topbar[data-hero] {
+    transition:
+      background-color 160ms var(--ease),
+      border-color 160ms var(--ease);
+  }
+  .topbar[data-hero] .topbar-logo {
+    transition: transform 160ms var(--ease);
+  }
+  .topbar[data-hero] .topbar-logo::before,
+  .topbar[data-hero] .topbar-wm > span {
+    transition: opacity 160ms var(--ease);
+  }
+  .topbar[data-hero] .icon-btn {
+    transition:
+      background-color 160ms var(--ease),
+      border-color 160ms var(--ease),
+      color 160ms var(--ease),
+      border-radius 160ms var(--ease),
+      transform 0.12s var(--ease);
+  }
+}
+/* نسخة العرض في دليل التصميم: نفس الشريط ساكناً داخل إطاره، ظاهرة في كل المقاسات */
+.topbar.is-demo {
+  position: relative;
+  z-index: auto;
+  display: block;
+  translate: none;
+}
+.topbar-demos {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+}
+.topbar-demo figcaption {
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.topbar-demo-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell);
+}
+.topbar-demo-frame.is-photo {
+  height: 132px;
+  background: var(--steel-bg);
+}
+.topbar-demo-photo {
+  object-fit: cover;
+}
+.topbar-demo-note {
+  margin-top: 12px;
+}
+
+/*── عنوان الصفحة الداخلية وسهم الرجوع ──
+   تحت 1024 السهم في الشريط العلوي والعنوان h1 داخل الصفحة. من 1024 السهم بجانب العنوان. */
+.page-head {
+  padding-top: 20px;
+}
+/* مباشرة داخل main: يأخذ عرض العمود الذي يليه */
+.page-head.page:has(+ .page.narrow) {
+  max-width: calc(var(--read-max) + 2 * var(--gutter));
+}
+.page-head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page-head-row > .tab-title {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+/* زر الرجوع: دائرة بيضاء بحد */
+.back-btn {
+  width: 44px;
+  height: 44px;
+  display: none;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--back-btn-r);
+  background: var(--card);
+  color: var(--head);
+  transition: background-color 0.15s var(--ease);
+}
+.back-btn:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--card));
+}
+/* رمز الصفحة: رقم الطلب أو الوثيقة */
+.page-meta {
+  font: 600 13px/1 var(--font-num);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  direction: ltr;
+  white-space: nowrap;
+}
+/* صف الرجوع على الكمبيوتر للصفحات التي عنوانها داخل محتواها: رجوع · اسم القسم · رمز */
+.back-row {
+  display: none;
+}
+.back-row-in {
   max-width: calc(var(--read-max) + 2 * var(--gutter));
   margin-inline: auto;
   height: 64px;
@@ -2123,7 +2368,7 @@ body:has(.actionbar) {
   gap: 8px;
   padding: 0 16px;
 }
-.appbar-title {
+.back-row-label {
   text-align: center;
   font-family: var(--font-heading);
   font-weight: 600;
@@ -2131,28 +2376,19 @@ body:has(.actionbar) {
   line-height: 26px;
   color: var(--head);
 }
-/* زر الرجوع: دائرة بيضاء بحد */
-.appbar-btn {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--appbar-btn-r);
-  background: var(--card);
-  color: var(--head);
-  transition: background-color 0.15s var(--ease);
-}
-.appbar-btn:hover {
-  background: color-mix(in srgb, var(--fg) 6%, var(--card));
-}
-.appbar-meta {
+.back-row-end {
   justify-self: center;
-  font: 600 13px/1 var(--font-num);
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  direction: ltr;
-  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .back-btn {
+    display: grid;
+  }
+  .back-row {
+    display: block;
+  }
+  .page-head {
+    padding-top: 24px;
+  }
 }
 
 /* شريط الإجراء السفلي */
@@ -2378,44 +2614,6 @@ main.home > .page,
   overflow: hidden;
   background: var(--steel-bg);
 }
-.hero-top {
-  position: absolute;
-  top: 14px;
-  inset-inline: 0;
-  z-index: 3;
-}
-.hero-top-in {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-inline: 16px;
-}
-/* الشعار داخل حبة غامقة، وزرّا الوضع والحساب دائريان بنفس اللون */
-.hero-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding-inline: var(--hero-logo-pad);
-  border-radius: var(--r-pill);
-  background: var(--hero-chip);
-  /* بلا حبة في الليلي يكبر الشعار قليلاً (الدرع 32px) من جهة بدايته */
-  transform: scale(var(--hero-logo-scale));
-  transform-origin: right center;
-}
-.hero-tools {
-  display: flex;
-  gap: 8px;
-}
-.hero-top .icon-btn {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--hero-btn-line);
-  border-radius: var(--hero-btn-r);
-  background: var(--hero-btn-bg);
-  color: #ffffff;
-}
 /* الليلي: الصورة تذوب في لون الصفحة من فوق (تحت الشعار) ومن تحت (تحت العنوان) */
 .hero-fade {
   display: var(--hero-fade);
@@ -2432,9 +2630,6 @@ main.home > .page,
   bottom: 0;
   height: 170px;
   background: linear-gradient(to bottom, rgb(15 24 34 / 0), rgb(15 24 34 / 0.9) 70%, var(--bg));
-}
-.hero-top .icon-btn:hover {
-  background: rgb(16 26 36 / 0.96);
 }
 .hero-sheet {
   position: relative;
@@ -2463,11 +2658,6 @@ main.home > .page,
   font-size: 16px;
   line-height: 26px;
   color: var(--text-2);
-}
-@media (min-width: 768px) {
-  .hero-top-in {
-    padding-inline: var(--gutter);
-  }
 }
 /* الكمبيوتر: نفس الفكرة بعرض الحاوية — الصورة داخل عمود المحتوى بزوايا علوية، والرأس العلوي فوقها */
 @media (min-width: 1024px) {
@@ -3591,9 +3781,15 @@ html[data-motion="ok"] .journey-replay {
 }
 
 /* صفحة الباقة: الرأس حقل فولاذي فيه الرسم بخط المخطط */
+/* تحت الشريط العلوي (وله خط سفلي) يبعد البلوك الأول 16؛ على الكمبيوتر كما كان تحت صف الرجوع */
 .pkg-hero {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 20px 20px 22px;
+}
+@media (min-width: 1024px) {
+  .pkg-hero {
+    margin-top: 8px;
+  }
 }
 .pkg-hero-art {
   stroke-width: 2px;
@@ -3916,6 +4112,18 @@ html[data-motion="ok"] .journey-replay {
   line-height: 28px;
   color: var(--head);
   overflow-wrap: anywhere;
+}
+/* رقم الطلب بجانب العنوان على الجوال والآيباد، ومن 1024 في صف الرجوع فوق */
+.job-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+@media (min-width: 1024px) {
+  .job-code {
+    display: none;
+  }
 }
 .job-sub {
   font-size: 13px;
@@ -4938,7 +5146,7 @@ a.contact-row:hover {
   .act,
   .copy-btn,
   .icon-btn,
-  .appbar-btn,
+  .back-btn,
   .lay,
   .chg {
     transition:
@@ -4951,7 +5159,7 @@ a.contact-row:hover {
   .act:active:not(:disabled),
   .copy-btn:active,
   .icon-btn:active:not(:disabled),
-  .appbar-btn:active,
+  .back-btn:active,
   .lay:active,
   .chg:active {
     transform: scale(0.98);
@@ -5337,23 +5545,29 @@ a.order-row:active {
 /*── انتقال الصفحات (§6): View Transitions ──
    المحتوى القديم يتلاشى، والجديد يدخل بتلاشٍ وصعود 10px خلال 240ms بمنحنى --ease. الأصناف
    يضعها PageTransition (enter="page-in" و exit="page-out"). شريط التبويبات والرأس العلوي
-   معزولان باسميهما فلا يتحركان، وما ليس له اسم (خلفية الصفحة والفوتر) يتبدل فوراً بلا تلاشٍ. */
+   والشريط العلوي معزولة بأسمائها فلا تتحرك، وما ليس له اسم (خلفية الصفحة والفوتر) يتبدل فوراً بلا تلاشٍ. */
 .tabbar {
   view-transition-name: tabbar;
 }
 .site-header {
   view-transition-name: site-header;
 }
+.topbar:not(.is-demo) {
+  view-transition-name: topbar;
+}
 ::view-transition-group(tabbar),
+::view-transition-group(topbar),
 ::view-transition-group(site-header) {
   animation: none;
   z-index: 100;
 }
 ::view-transition-old(tabbar),
+::view-transition-old(topbar),
 ::view-transition-old(site-header) {
   display: none;
 }
 ::view-transition-new(tabbar),
+::view-transition-new(topbar),
 ::view-transition-new(site-header) {
   animation: none;
 }
@@ -6203,7 +6417,8 @@ a.order-row:active {
 }
 @media print {
   /* طباعة صفحة الوثيقة نفسها (Ctrl+P أو «حمّل PDF»): الوثيقة وحدها، بلا الأشرطة ولا المقدمة */
-  .appbar,
+  .topbar,
+  .back-row,
   .actionbar,
   .skip-link,
   .cert-page > .lead-note {
@@ -6482,14 +6697,6 @@ a.order-row:active {
     background: var(--bg);
     border-bottom: 1px solid var(--divider);
   }
-  /* تحت الرأس الثابت: شريط عنوان الصفحات الفرعية يمشي مع الصفحة */
-  .appbar {
-    position: static;
-  }
-  /* الرأس يحمل الشعار والوضع والدخول — لا تكرار فوق صورة الواجهة */
-  .hero-top {
-    display: none;
-  }
 }
 .site-header-in {
   display: flex;
@@ -6672,7 +6879,8 @@ a.order-row:active {
 }
 .demo-bar {
   position: sticky;
-  top: 0;
+  /* تحت الشريط العلوي على الجوال والآيباد (صفر من 1024) */
+  top: var(--topbar-h);
   z-index: 45;
   background: var(--demo-bg);
   border-bottom: 1px solid color-mix(in srgb, var(--demo-fg) 22%, transparent);
@@ -7025,9 +7233,15 @@ a.copy-btn {
 }
 
 /*── متجر المفاتيح ──*/
+/* تحت الشريط العلوي (وله خط سفلي) يبعد البلوك الأول 16؛ على الكمبيوتر كما كان تحت صف الرجوع */
 .keys-hero {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 22px 20px 20px;
+}
+@media (min-width: 1024px) {
+  .keys-hero {
+    margin-top: 8px;
+  }
 }
 .keys-title {
   font-size: var(--h1-size);
@@ -7095,6 +7309,13 @@ a.copy-btn {
 /* عمود الدخول: بعرض الجوال، وفي وسط الصفحة على الشاشات الأعرض */
 .login-col {
   max-width: calc(440px + 2 * var(--gutter));
+  /* تحت الشريط العلوي وخطه؛ على الكمبيوتر صف الرجوع فوقه بلا حشوة */
+  padding-top: 16px;
+}
+@media (min-width: 1024px) {
+  .login-col {
+    padding-top: 0;
+  }
 }
 .login-panel {
   display: flex;
@@ -8541,7 +8762,7 @@ a.copy-btn {
   font-weight: 500;
   color: var(--text-2);
 }
-/* الدعم: مرسى «كل الأسئلة» لا يختفي تحت شريط العنوان */
+/* الدعم: مرسى «كل الأسئلة» لا يختفي تحت الشريط العلوي */
 .faq-anchor {
   scroll-margin-top: 80px;
 }

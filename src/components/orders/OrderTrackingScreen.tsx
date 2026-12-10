@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ActionBar } from "@/components/shell/ActionBar";
-import { AppBar } from "@/components/shell/AppBar";
+import { PageHead } from "@/components/shell/PageHead";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
 import { WARRANTY_PENDING_LINE } from "@/lib/data/warranty";
@@ -119,6 +119,17 @@ function StageTime({ stage }: { stage: OrderStage }) {
   );
 }
 
+/** قبل قراءة المخزن على الجهاز: العنوان وحده — main واحد وh1 واحد من أول رسم */
+export function OrderPending() {
+  return (
+    <main id="main" className="screen">
+      <div className="page narrow">
+        <PageHead title="تتبع الطلب" back="/orders" />
+      </div>
+    </main>
+  );
+}
+
 /** تتبع الطلب — الوعد مفصّل مثل السعر (1a)، ومراحل العمل عمودياً بنمط الخط */
 export function OrderTrackingScreen({ id }: { id: string }) {
   const hydrated = useHydrated();
@@ -129,14 +140,14 @@ export function OrderTrackingScreen({ id }: { id: string }) {
   const order = orders.find((o) => o.id === id);
 
   if (!hydrated) {
-    return <AppBar title="تتبع الطلب" backHref="/orders" />;
+    return <OrderPending />;
   }
 
   if (!order) {
     return (
-      <>
-        <AppBar title="تتبع الطلب" backHref="/orders" />
-        <main id="main" className="page">
+      <main id="main" className="screen">
+        <div className="page">
+          <PageHead title="تتبع الطلب" back="/orders" />
           <div className="card empty" style={{ marginTop: 24 }}>
             <span className="box-ic">
               <Icon name="route" size={22} />
@@ -149,8 +160,8 @@ export function OrderTrackingScreen({ id }: { id: string }) {
               طلباتي
             </Link>
           </div>
-        </main>
-      </>
+        </div>
+      </main>
     );
   }
 
@@ -168,9 +179,9 @@ export function OrderTrackingScreen({ id }: { id: string }) {
 
   return (
     <>
-      <AppBar title="تتبع الطلب" backHref="/orders" trailing={<span className="appbar-meta">{code}</span>} />
       <main id="main" className="screen has-actionbar">
         <div className="page">
+          <PageHead title="تتبع الطلب" back="/orders" meta={code} />
           <div className="job-head">
             <span className="box-ic">
               <Icon name="car" size={24} />

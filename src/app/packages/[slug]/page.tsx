@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaqList } from "@/components/home/FaqSection";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { TasfiyaGradeSection } from "@/components/tasfiya/TasfiyaGradeSection";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
@@ -80,90 +81,93 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
   };
 
   return (
-    <PageTransition>
-      <AppBar title="عروض تصفية الكهرباء" backHref="/#packages" titleAs="div" />
-      <main id="main" className="screen has-actionbar">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+    <>
+      <TopBar back="/#packages" />
+      <PageTransition>
+        <BackRow label="عروض تصفية الكهرباء" back="/#packages" />
+        <main id="main" className="screen has-actionbar">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-        <div className="page narrow">
-          <section className="steel block pkg-hero" aria-labelledby="pkg-title">
-            {photo ? (
-              <figure className="pkg-hero-photo">
-                <Image
-                  src={photo}
-                  alt={`${offer.brand_ar} ${offer.model_ar}`}
-                  fill
-                  sizes="(max-width: 767px) 100vw, 720px"
-                  loading="eager"
-                  fetchPriority="high"
-                  style={{ objectFit: "cover" }}
-                />
-              </figure>
-            ) : (
-              <BodyArt body={offer.body} className="pkg-hero-art" />
-            )}
-            <h1 id="pkg-title" className="pkg-title">
-              {offer.title}
-            </h1>
-            <p className="pkg-hero-sub">
-              {offer.brand_ar} {offer.model_ar}، موديلات {years}
-            </p>
-            <p className="pkg-hero-incl">{content.includesLine}</p>
-          </section>
-        </div>
-
-        <div className="page narrow">
-          <div style={{ marginTop: 22 }}>
-            <TasfiyaGradeSection offer={offer} grades={grades} parts={content.parts} rules={rules} whatsappHref={whatsapp} />
+          <div className="page narrow">
+            <section className="steel block pkg-hero" aria-labelledby="pkg-title">
+              {photo ? (
+                <figure className="pkg-hero-photo">
+                  <Image
+                    src={photo}
+                    alt={`${offer.brand_ar} ${offer.model_ar}`}
+                    fill
+                    sizes="(max-width: 767px) 100vw, 720px"
+                    loading="eager"
+                    fetchPriority="high"
+                    style={{ objectFit: "cover" }}
+                  />
+                </figure>
+              ) : (
+                <BodyArt body={offer.body} className="pkg-hero-art" />
+              )}
+              <h1 id="pkg-title" className="pkg-title">
+                {offer.title}
+              </h1>
+              <p className="pkg-hero-sub">
+                {offer.brand_ar} {offer.model_ar}، موديلات {years}
+              </p>
+              <p className="pkg-hero-incl">{content.includesLine}</p>
+            </section>
           </div>
 
-          <section style={{ marginTop: 28 }} aria-labelledby="labor-title">
-            <h2 id="labor-title" className="sec-title">
-              شغل اليد
-            </h2>
-            <ul className="card check-list" style={{ marginTop: 12 }}>
-              {content.labor.map((item) => (
-                <li key={item}>
-                  <Icon name="check" size={17} />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className="page narrow">
+            <div style={{ marginTop: 22 }}>
+              <TasfiyaGradeSection offer={offer} grades={grades} parts={content.parts} rules={rules} whatsappHref={whatsapp} />
+            </div>
 
-          {/* كيف تتم: خطوات متسلسلة على الطريق نفسه في صفحة الهوية */}
-          <h2 className="sec-title" style={{ marginTop: 34 }}>
-            كيف تتم
-          </h2>
-          <div className="route">
-            <i className="route-lane" aria-hidden="true" />
-            <i className="route-center" aria-hidden="true" />
-            <ol>
-              {content.steps.map((step) => (
-                <li key={step.n} className="route-stop">
-                  <i aria-hidden="true" />
-                  <div className="route-stop-hd">
-                    <span className="route-n">{step.n}</span>{" "}
-                  </div>
-                  <div className="route-stop-say">{step.text}</div>
-                </li>
-              ))}
-            </ol>
+            <section style={{ marginTop: 28 }} aria-labelledby="labor-title">
+              <h2 id="labor-title" className="sec-title">
+                شغل اليد
+              </h2>
+              <ul className="card check-list" style={{ marginTop: 12 }}>
+                {content.labor.map((item) => (
+                  <li key={item}>
+                    <Icon name="check" size={17} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* كيف تتم: خطوات متسلسلة على الطريق نفسه في صفحة الهوية */}
+            <h2 className="sec-title" style={{ marginTop: 34 }}>
+              كيف تتم
+            </h2>
+            <div className="route">
+              <i className="route-lane" aria-hidden="true" />
+              <i className="route-center" aria-hidden="true" />
+              <ol>
+                {content.steps.map((step) => (
+                  <li key={step.n} className="route-stop">
+                    <i aria-hidden="true" />
+                    <div className="route-stop-hd">
+                      <span className="route-n">{step.n}</span>{" "}
+                    </div>
+                    <div className="route-stop-say">{step.text}</div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <section style={{ marginTop: 34 }} aria-labelledby="pkg-faq-title">
+              <h2 id="pkg-faq-title" className="sec-title">
+                أسئلة عن العرض
+              </h2>
+              <FaqList items={faq} />
+            </section>
+
+            <Link href="/#packages" className="sec-link" style={{ marginTop: 22 }}>
+              كل عروض تصفية الكهرباء
+              <Icon name="chevronLeft" size={15} />
+            </Link>
           </div>
-
-          <section style={{ marginTop: 34 }} aria-labelledby="pkg-faq-title">
-            <h2 id="pkg-faq-title" className="sec-title">
-              أسئلة عن العرض
-            </h2>
-            <FaqList items={faq} />
-          </section>
-
-          <Link href="/#packages" className="sec-link" style={{ marginTop: 22 }}>
-            كل عروض تصفية الكهرباء
-            <Icon name="chevronLeft" size={15} />
-          </Link>
-        </div>
-      </main>
-    </PageTransition>
+        </main>
+      </PageTransition>
+    </>
   );
 }

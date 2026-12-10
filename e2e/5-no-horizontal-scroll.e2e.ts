@@ -27,7 +27,8 @@ const PAGES = [
   "/admin",
 ];
 
-for (const width of [390, 820, 1180, 1440]) {
+// 320: أصغر عرض — الشريط العلوي بعناصره الأربعة (ومعه سهم الرجوع في الصفحات الداخلية) يبقى في صف واحد
+for (const width of [320, 390, 820, 1180, 1440]) {
   test(`كل الصفحات على ${width} بلا تمرير أفقي`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();

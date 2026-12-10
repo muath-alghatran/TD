@@ -22,7 +22,18 @@ const WORDMARKS = {
   dark: { src: "/brand/td-wordmark.png", w: 1005, h: 134 },
 } as const;
 
-export function Wordmark({ tone, height = 13, className }: { tone: "light" | "dark"; height?: number; className?: string }) {
+/** eager: تُحمَّل مع الصفحة ولو كانت مخفية الآن — الشريط العلوي يبدّل بين النسختين بلا وميض */
+export function Wordmark({
+  tone,
+  height = 13,
+  className,
+  eager = false,
+}: {
+  tone: "light" | "dark";
+  height?: number;
+  className?: string;
+  eager?: boolean;
+}) {
   const mark = WORDMARKS[tone];
   return (
     <Image
@@ -31,6 +42,7 @@ export function Wordmark({ tone, height = 13, className }: { tone: "light" | "da
       width={Math.round((height * mark.w) / mark.h)}
       height={height}
       className={className}
+      loading={eager ? "eager" : undefined}
     />
   );
 }

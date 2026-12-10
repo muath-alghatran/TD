@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ActionBar } from "@/components/shell/ActionBar";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
@@ -50,7 +50,7 @@ export function RequestTracking({ request }: { request: RequestRow }) {
 
   return (
     <>
-      <AppBar title="تتبع الطلب" backHref="/orders" titleAs="div" trailing={<span className="appbar-meta">{request.code}</span>} />
+      <BackRow label="تتبع الطلب" back="/orders" meta={request.code} />
       <DemoBanner>الحالات يغيّرها المشرف من لوحة التحكم</DemoBanner>
       <main id="main" className="screen has-actionbar">
         <div className="page narrow">
@@ -59,7 +59,11 @@ export function RequestTracking({ request }: { request: RequestRow }) {
               <Icon name={request.kind === "keys" ? "key" : request.kind === "tow" ? "truck" : "car"} size={22} strokeWidth={1.75} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h1 className="job-title">{request.service_label}</h1>
+              {/* رقم الطلب بجانب العنوان تحت 1024، ومن 1024 في صف الرجوع */}
+              <div className="job-title-row">
+                <h1 className="job-title">{request.service_label}</h1>
+                <span className="page-meta job-code">{request.code}</span>
+              </div>
               <div className="job-sub">
                 {KIND_LABEL[request.kind]} لسيارة {request.vehicle_label}
               </div>

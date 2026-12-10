@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 
@@ -9,21 +10,24 @@ import { Icon } from "@/components/ui/Icon";
  */
 export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
-    <PageTransition>
-      {/* عنوان الصفحة h1 داخل المقال، فعنوان الرأس نص عادي: h1 واحد فقط */}
-      <AppBar title={title} titleAs="div" />
-      <main id="main" className="screen">
-        <article className="page narrow policy">
-          <p className="policy-draft" role="note">
-            <Icon name="fileText" size={16} />
-            <b>مسودة</b> — لم يعتمدها المالك بعد، وقد تتغير.
-          </p>
-          <h1 className="policy-title">{title}</h1>
-          <p className="lead-note">{intro}</p>
-          {children}
-        </article>
-      </main>
-    </PageTransition>
+    <>
+      <TopBar back="/" />
+      <PageTransition>
+        {/* عنوان الصفحة h1 داخل المقال، واسمها في صف الرجوع نص عادي: h1 واحد فقط */}
+        <BackRow label={title} />
+        <main id="main" className="screen">
+          <article className="page narrow policy">
+            <p className="policy-draft" role="note">
+              <Icon name="fileText" size={16} />
+              <b>مسودة</b> — لم يعتمدها المالك بعد، وقد تتغير.
+            </p>
+            <h1 className="policy-title">{title}</h1>
+            <p className="lead-note">{intro}</p>
+            {children}
+          </article>
+        </main>
+      </PageTransition>
+    </>
   );
 }
 

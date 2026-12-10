@@ -16,6 +16,7 @@ import { getSite, getTasfiyaContent, listFaq, listTasfiyaOffers } from "@/lib/da
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { OG_IMAGE_URL } from "@/lib/seo";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 
 /** ترقيم getDay: 0 = الأحد */
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -68,6 +69,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <TopBar hero />
       <PageTransition>
         <main id="main" className="screen has-tabbar home">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PartLocation } from "@/components/diagram/PartLocation";
 import { VehicleDiagram, type DiagramPart } from "@/components/diagram/VehicleDiagram";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
+import { TopBar } from "@/components/shell/TopBar";
 import { getPartsCatalog } from "@/lib/data";
 import { BODY_TYPES, bodyName, type BodyType } from "@/lib/data/vehicles";
 import { zoneById } from "@/lib/diagram/zones";
@@ -30,61 +31,67 @@ export default async function DiagramStyleguidePage({ searchParams }: { searchPa
   const parts: DiagramPart[] = catalog.types.flatMap((t) => (t.zone_id ? [{ key: t.key, name: t.name, zone_id: t.zone_id }] : []));
   const sampleName = parts.find((p) => p.key === SAMPLE.partKey)?.name ?? SAMPLE.partKey;
   return (
-    // عرض المحتوى مثل صفحة النموذج المرجعي (1200 شاملة الهامش) لتصح المقارنة به عند كل عرض
-    <main id="main" className="mx-auto w-full max-w-[1200px]" style={{ padding: "20px var(--gutter) 48px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
-        <h1 style={{ fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", fontWeight: 700 }}>مخطط السيارة: الدليل الحي</h1>
-        <ThemeToggle />
-      </div>
-      <p className="lead-note" style={{ marginBottom: 16 }}>
-        مخطط صفحة القطع كما يظهر للعميل: رسم لكل نوع هيكل بمقياس واحد، خمس طبقات وعشر نقاط. الهيكل في الموقع يتحدد من سيارة
-        العميل، وهنا تبدّله من الروابط. المرجع{" "}
-        <span dir="ltr" translate="no">
-          docs/design/v2/vehicle-diagram.html
-        </span>
-        .
-      </p>
-      <nav aria-label="الهيكل" style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginBottom: 16 }}>
-        {BODY_TYPES.map((b) => (
-          <Link
-            key={b.key}
-            href={{ pathname: "/styleguide/diagram", query: { body: b.key } }}
-            scroll={false}
-            aria-current={b.key === body ? "page" : undefined}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              minHeight: 44,
-              fontWeight: 600,
-              color: b.key === body ? "var(--head)" : "var(--muted)",
-              textDecoration: b.key === body ? "none" : "underline",
-              textUnderlineOffset: 3,
-            }}
-          >
-            {b.name}
-          </Link>
-        ))}
-      </nav>
-
-      <VehicleDiagram body={body} bodyLabel={bodyName(body)} parts={parts} />
-
-      <section style={{ marginTop: 44 }}>
-        <h2 className="sec-title" style={{ marginBottom: 4 }}>
-          مكانها في السيارة
-        </h2>
-        <p className="hint" style={{ marginBottom: 14 }}>
-          رسم صغير زخرفي يوضع في رأس صفحة القطعة: السيارة كاملة والقطعة مضاءة والباقي هادئ.
-        </p>
-        <div className="card" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, padding: 18 }}>
-          <div style={{ flex: "0 1 320px", minWidth: 0 }}>
-            <PartLocation body={body} zoneId={SAMPLE.zoneId} partKey={SAMPLE.partKey} />
-          </div>
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 17, color: "var(--head)" }}>{sampleName}</div>
-            <div className="hint">مكانها: {zoneById(SAMPLE.zoneId).name}</div>
-          </div>
+    <>
+      <TopBar />
+      {/* عرض المحتوى مثل صفحة النموذج المرجعي (1200 شاملة الهامش) لتصح المقارنة به عند كل عرض */}
+      <main id="main" className="mx-auto w-full max-w-[1200px]" style={{ padding: "20px var(--gutter) 48px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
+          <h1 style={{ fontSize: "var(--h1-size)", lineHeight: "var(--h1-lh)", fontWeight: 700 }}>مخطط السيارة: الدليل الحي</h1>
+          {/* تحت 1024 زر الوضع في الشريط العلوي، فلا يتكرر هنا */}
+          <span className="contents max-lg:hidden">
+            <ThemeToggle />
+          </span>
         </div>
-      </section>
-    </main>
+        <p className="lead-note" style={{ marginBottom: 16 }}>
+          مخطط صفحة القطع كما يظهر للعميل: رسم لكل نوع هيكل بمقياس واحد، خمس طبقات وعشر نقاط. الهيكل في الموقع يتحدد من سيارة
+          العميل، وهنا تبدّله من الروابط. المرجع{" "}
+          <span dir="ltr" translate="no">
+            docs/design/v2/vehicle-diagram.html
+          </span>
+          .
+        </p>
+        <nav aria-label="الهيكل" style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginBottom: 16 }}>
+          {BODY_TYPES.map((b) => (
+            <Link
+              key={b.key}
+              href={{ pathname: "/styleguide/diagram", query: { body: b.key } }}
+              scroll={false}
+              aria-current={b.key === body ? "page" : undefined}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 44,
+                fontWeight: 600,
+                color: b.key === body ? "var(--head)" : "var(--muted)",
+                textDecoration: b.key === body ? "none" : "underline",
+                textUnderlineOffset: 3,
+              }}
+            >
+              {b.name}
+            </Link>
+          ))}
+        </nav>
+
+        <VehicleDiagram body={body} bodyLabel={bodyName(body)} parts={parts} />
+
+        <section style={{ marginTop: 44 }}>
+          <h2 className="sec-title" style={{ marginBottom: 4 }}>
+            مكانها في السيارة
+          </h2>
+          <p className="hint" style={{ marginBottom: 14 }}>
+            رسم صغير زخرفي يوضع في رأس صفحة القطعة: السيارة كاملة والقطعة مضاءة والباقي هادئ.
+          </p>
+          <div className="card" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, padding: 18 }}>
+            <div style={{ flex: "0 1 320px", minWidth: 0 }}>
+              <PartLocation body={body} zoneId={SAMPLE.zoneId} partKey={SAMPLE.partKey} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 17, color: "var(--head)" }}>{sampleName}</div>
+              <div className="hint">مكانها: {zoneById(SAMPLE.zoneId).name}</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }

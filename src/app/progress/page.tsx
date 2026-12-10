@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
 import { OWNER_TODOS, REPORT, ROUND2, STEPS, V2, type StepStatus } from "./progress-data";
 
@@ -74,83 +75,86 @@ export default function ProgressPage() {
   const done = stages.filter((s) => s.status === "done").length;
 
   return (
-    <main id="main" className="screen">
-      <div className="page prog">
-        <header className="prog-head">
-          <h1 className="tab-title">لوحة المنجز</h1>
-          <p className="lead-note">
-            النسخة v2.0 (ميزان وكهرباء) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من {stages.length} مراحل،
-            وآخر تحديث <span className="t-data">{REPORT.updatedAt}</span>. هذه الصفحة في المعاينة فقط ولا تُفهرس.
-          </p>
-        </header>
+    <>
+      <TopBar />
+      <main id="main" className="screen">
+        <div className="page prog">
+          <header className="prog-head">
+            <h1 className="tab-title">لوحة المنجز</h1>
+            <p className="lead-note">
+              النسخة v2.0 (ميزان وكهرباء) على الفرع <span className="t-data">{REPORT.branch}</span>: المنجز {done} من {stages.length} مراحل،
+              وآخر تحديث <span className="t-data">{REPORT.updatedAt}</span>. هذه الصفحة في المعاينة فقط ولا تُفهرس.
+            </p>
+          </header>
 
-        <section aria-labelledby="v2-title" className="prog-round">
-          <h2 id="v2-title" className="sec-title">
-            النسخة v2.0 — ميزان وكهرباء
-          </h2>
-          <ol className="prog-steps">
-            {V2.map((step) => (
-              <StepCard key={step.id} mark={step.id} spoken={step.id} title={step.title} status={step.status} summary={step.summary} pages={step.pages} />
-            ))}
-          </ol>
-        </section>
+          <section aria-labelledby="v2-title" className="prog-round">
+            <h2 id="v2-title" className="sec-title">
+              النسخة v2.0 — ميزان وكهرباء
+            </h2>
+            <ol className="prog-steps">
+              {V2.map((step) => (
+                <StepCard key={step.id} mark={step.id} spoken={step.id} title={step.title} status={step.status} summary={step.summary} pages={step.pages} />
+              ))}
+            </ol>
+          </section>
 
-        <section aria-labelledby="round2-title" className="prog-round">
-          <h2 id="round2-title" className="sec-title">
-            الجولة 2 (تطوير التصميم): منجزة
-          </h2>
-          <ol className="prog-steps">
-            {ROUND2.map((step) => (
-              <StepCard key={step.id} mark={step.id} spoken={step.id} title={step.title} status={step.status} summary={step.summary} pages={step.pages} />
-            ))}
-          </ol>
-        </section>
+          <section aria-labelledby="round2-title" className="prog-round">
+            <h2 id="round2-title" className="sec-title">
+              الجولة 2 (تطوير التصميم): منجزة
+            </h2>
+            <ol className="prog-steps">
+              {ROUND2.map((step) => (
+                <StepCard key={step.id} mark={step.id} spoken={step.id} title={step.title} status={step.status} summary={step.summary} pages={step.pages} />
+              ))}
+            </ol>
+          </section>
 
-        <section aria-labelledby="round1-title" className="prog-round">
-          <h2 id="round1-title" className="sec-title">
-            نسخة الإطلاق v1.1 — منجزة
-          </h2>
-          <ol className="prog-steps">
-            {STEPS.map((step) => (
-              <StepCard
-                key={step.n}
-                mark={String(step.n)}
-                spoken={`الخطوة ${step.n}`}
-                title={step.title}
-                status={step.status}
-                summary={step.summary}
-                pages={step.pages}
-              />
-            ))}
-          </ol>
-        </section>
+          <section aria-labelledby="round1-title" className="prog-round">
+            <h2 id="round1-title" className="sec-title">
+              نسخة الإطلاق v1.1 — منجزة
+            </h2>
+            <ol className="prog-steps">
+              {STEPS.map((step) => (
+                <StepCard
+                  key={step.n}
+                  mark={String(step.n)}
+                  spoken={`الخطوة ${step.n}`}
+                  title={step.title}
+                  status={step.status}
+                  summary={step.summary}
+                  pages={step.pages}
+                />
+              ))}
+            </ol>
+          </section>
 
-        <section aria-labelledby="todo-title" className="prog-todo">
-          <h2 id="todo-title" className="sec-title">
-            معلومات ناقصة من المالك (TODO_OWNER)
-          </h2>
-          <div className="card prog-table-wrap">
-            <table className="prog-table">
-              <thead>
-                <tr>
-                  <th scope="col">المعلومة</th>
-                  <th scope="col">مكانها</th>
-                  <th scope="col">لين تتوفر</th>
-                </tr>
-              </thead>
-              <tbody>
-                {OWNER_TODOS.map((todo) => (
-                  <tr key={todo.item}>
-                    <td>{todo.item}</td>
-                    <td className="t-data prog-where">{todo.where}</td>
-                    <td>{todo.meanwhile}</td>
+          <section aria-labelledby="todo-title" className="prog-todo">
+            <h2 id="todo-title" className="sec-title">
+              معلومات ناقصة من المالك (TODO_OWNER)
+            </h2>
+            <div className="card prog-table-wrap">
+              <table className="prog-table">
+                <thead>
+                  <tr>
+                    <th scope="col">المعلومة</th>
+                    <th scope="col">مكانها</th>
+                    <th scope="col">لين تتوفر</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </main>
+                </thead>
+                <tbody>
+                  {OWNER_TODOS.map((todo) => (
+                    <tr key={todo.item}>
+                      <td>{todo.item}</td>
+                      <td className="t-data prog-where">{todo.where}</td>
+                      <td>{todo.meanwhile}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </>
   );
 }
