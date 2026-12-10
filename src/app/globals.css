@@ -4187,10 +4187,18 @@ html[data-motion="ok"] .journey-replay {
   inset: 0;
   height: auto;
 }
+/* التدرّج يضمن تباين 4.5:1 للتوقيع والشارة مهما كانت الصورة: خلف التوقيع كله (حتى 180px من
+   الأسفل) لا تقل عتامته عن 86%، وهذا يكفي لنص أبيض حتى فوق صورة بيضاء، ثم يتلاشى نحو الصورة. */
 .about-hero .hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--bg) 26%, color-mix(in srgb, var(--bg) 30%, transparent) 62%, transparent 82%);
+  background: linear-gradient(
+    to top,
+    var(--bg) 26%,
+    color-mix(in srgb, var(--bg) 86%, transparent) 180px,
+    color-mix(in srgb, var(--bg) 30%, transparent) 68%,
+    transparent 86%
+  );
 }
 .about-hero .hero-body {
   position: absolute;
@@ -4198,18 +4206,165 @@ html[data-motion="ok"] .journey-replay {
   inset-inline: 0;
   z-index: 3;
 }
+/* الصف (التوقيع) ثم الشارة تحته بفراغ 14 */
 .about-hero .hero-body .page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/*── توقيع العلامة (docs/brief-v2.1.md §5) ──
+   صف واحد: الدرع يمين، ثم خط رأسي 1px بارتفاع العمود، ثم عمود من سطرين محاذيين لليمين: كلمة
+   TRUST DRIVE فوق والاسم العربي تحت. الفراغات 14 بين الدرع والخط، و14 بين الخط والعمود، و8 بين
+   السطرين. المقاسات رموز على الجذر: 72 و18 على الجوال، و96 و24 و56 من 1024، و‎.is-sm و‎.is-lg
+   يثبّتانها لدليل التصميم. يوضع على حقل غامق (.steel) في الوضعين، فيقرأ أدواره منه. */
+.brand-sig {
+  --sig-shield: 72px;
+  --sig-word: 18px;
+  --sig-title: clamp(36px, 10vw, 44px);
+  --sig-rule: color-mix(in srgb, var(--fg) 28%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .brand-sig {
+    --sig-shield: 96px;
+    --sig-word: 24px;
+    --sig-title: 56px;
+  }
+}
+.brand-sig.is-sm {
+  --sig-shield: 72px;
+  --sig-word: 18px;
+  --sig-title: clamp(36px, 10vw, 44px);
+}
+.brand-sig.is-lg {
+  --sig-shield: 96px;
+  --sig-word: 24px;
+  --sig-title: 56px;
+}
+.brand-sig-shield {
+  flex: none;
+  width: var(--sig-shield);
+  height: auto;
+}
+.brand-sig-text {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+.brand-sig-rule {
+  flex: none;
+  width: 1px;
+  background: var(--sig-rule);
+}
+.brand-sig-col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
 }
-.about-title {
+.brand-sig-word {
+  flex: none;
+  width: auto;
+  height: var(--sig-word);
+}
+.brand-sig-title {
   font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: clamp(36px, 10vw, 44px);
+  font-weight: 700;
+  font-size: var(--sig-title);
   line-height: 1.1;
+  color: var(--head);
+  /* الاسم لا ينكسر أبداً. بخط الفاتح عند أصغر حجم (36) الصف أعرض من عمود المحتوى بأقل من 9px بين
+     340 و348، فيأخذها من هامش الصفحة الأيسر (20px) ولا يخرج عن الشاشة. */
+  white-space: nowrap;
+}
+/* تحت 340 ينزل العمود تحت الدرع، ولا خط بينهما */
+@media (max-width: 339.98px) {
+  .brand-sig {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .brand-sig-rule {
+    display: none;
+  }
+}
+/* حركة الدخول، مرة واحدة عند فتح الصفحة: الدرع بتلاشٍ وتكبير من 0.96 خلال 240ms، ثم السطران
+   بتلاشٍ وصعود 8px بفارق 60ms، والخط يظهر مع السطر الأول. حالة البداية من data-motion الذي
+   يضعه MOTION_INIT_SCRIPT قبل أول رسم فلا وميض، وبدون JavaScript لا حركة وكل شيء ظاهر.
+   opacity وtransform فقط، فلا يتحرك التخطيط. والتعبئة backwards: حالة البداية تُرسم في مدة
+   التأخير، وبعد النهاية يرجع العنصر لشكله الثابت بلا transform باقٍ عليه. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-shield {
+    animation: sig-shield 240ms var(--ease) backwards;
+  }
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-rule {
+    animation: sig-fade 240ms var(--ease) 240ms backwards;
+  }
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-word {
+    animation: sig-rise 240ms var(--ease) 240ms backwards;
+  }
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-title {
+    animation: sig-rise 240ms var(--ease) 300ms backwards;
+  }
+}
+/* مع تقليل الحركة تلاشٍ فقط بالتوقيت نفسه (‎!important يغلب إيقاف الحركة العام) */
+@media (prefers-reduced-motion: reduce) {
+  .brand-sig.sig-in .brand-sig-shield {
+    animation: sig-fade 240ms linear backwards !important;
+  }
+  .brand-sig.sig-in .brand-sig-rule,
+  .brand-sig.sig-in .brand-sig-word {
+    animation: sig-fade 240ms linear 240ms backwards !important;
+  }
+  .brand-sig.sig-in .brand-sig-title {
+    animation: sig-fade 240ms linear 300ms backwards !important;
+  }
+}
+@keyframes sig-shield {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes sig-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sig-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* دليل التصميم: التوقيع بمقاسيه على بلوك كحلي. على شاشة الجوال الصف أعرض من البلوك فيتمرر داخله. */
+.sg-sig {
+  display: grid;
+  gap: 14px;
+}
+.sg-sig-box {
+  padding: 22px 18px;
+  overflow-x: auto;
+}
+.sg-sig-cap {
   margin-top: 12px;
+}
+.sg-sig-notes {
+  margin-top: 14px;
+  padding: 6px 18px;
+  list-style: none;
+  font-size: 14.5px;
+  line-height: 24px;
+}
+.sg-sig-notes li {
+  padding: 10px 0;
+}
+.sg-sig-notes li + li {
+  border-top: 1px solid var(--line);
 }
 
 /* التزاماتنا: قائمة داخل بطاقة */

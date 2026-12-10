@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
+import { BrandSignature } from "@/components/brand/Brand";
 import { KsaPlate } from "@/components/garage/KsaPlate";
 import { KeySetArt } from "@/components/keys/KeySetArt";
 import { RoadTrack } from "@/components/orders/RoadTrack";
@@ -13,6 +14,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { StatusPill, type PromiseStatus } from "@/components/ui/StatusPill";
 import { Tag } from "@/components/ui/Tag";
 import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
+import { CENTER } from "@/lib/center-info";
 import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog } from "@/lib/data";
 import type { OrderStage } from "@/lib/order-progress";
 
@@ -80,6 +82,17 @@ const MOTION = [
   "اللمس: الزر ينضغط 2% في 120ms، والبطاقة الرابط ترتفع 2px عند المرور على الكمبيوتر فقط.",
   "الدخول: حالة نجاح 360ms بعد الكود الصحيح (خضراء في الفاتح، وإضاءة عقدة الصاعقة في الليلي)، واهتزاز خفيف للكود الخطأ.",
   "مع تقليل الحركة يبقى التلاشي فقط، وبدون JavaScript كل المحتوى ظاهر.",
+];
+
+/** توقيع العلامة (docs/brief-v2.1.md §5) — المقاسات والفراغات كما في ‎.brand-sig */
+const SIGNATURE = [
+  "التركيب من اليمين: الدرع، ثم خط رأسي بارتفاع العمود، ثم عمود من سطرين محاذيين لليمين: الكلمة الإنجليزية فوق والاسم العربي تحت.",
+  "الدرع زخرفي بلا نص بديل، والكلمة الإنجليزية صورة الشعار الرسمية ونصها البديل Trust Drive.",
+  "الاسم العربي عنوان الصفحة الوحيد، بخط العناوين ووزن 700 وارتفاع سطر 1.1.",
+  "الفراغات: 14 بين الدرع والخط، و14 بين الخط والعمود، و8 بين السطرين، و14 بين الصف والشارة تحته.",
+  "الخط الرأسي 1px بلون النص بشفافية 28%.",
+  "تحت عرض 340 ينزل العمود تحت الدرع بلا خط.",
+  "عند فتح الصفحة مرة واحدة: الدرع بتلاشٍ وتكبير من 0.96 خلال 240ms، ثم السطران بتلاشٍ وصعود 8px بفارق 60ms. مع تقليل الحركة تلاشٍ فقط، وبدون JavaScript كل شيء ظاهر.",
 ];
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
@@ -374,6 +387,28 @@ export default async function StyleguidePage() {
 
       <Section title="اللوحة السعودية">
         <KsaPlate plate="ر ن ح 4729" />
+      </Section>
+
+      {/* توقيع العلامة (docs/brief-v2.1.md §5) */}
+      <Section
+        title="توقيع العلامة"
+        note="في واجهة «عن TD» فقط، وهو اللمسة الجريئة الوحيدة فيها. على حقل غامق في الوضعين، فتُستعمل النسخة الفاتحة من الكلمة فيهما."
+      >
+        <div className="sg-sig">
+          <div className="steel block sg-sig-box" role="group" aria-label="التوقيع بمقاس الجوال والآيباد" tabIndex={0}>
+            <BrandSignature title={CENTER.nameAr} size="sm" />
+            <p className="hint sg-sig-cap">الجوال والآيباد: الدرع 72، والكلمة 18، والاسم من 36 إلى 44.</p>
+          </div>
+          <div className="steel block sg-sig-box" role="group" aria-label="التوقيع بمقاس الكمبيوتر" tabIndex={0}>
+            <BrandSignature title={CENTER.nameAr} size="lg" />
+            <p className="hint sg-sig-cap">من 1024: الدرع 96، والكلمة 24، والاسم 56.</p>
+          </div>
+        </div>
+        <ul className="card sg-sig-notes">
+          {SIGNATURE.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       </Section>
 
       <Section title="الأيقونات" note="من Icon.tsx فقط، بخط 1.75 داخل مربع الأيقونة.">

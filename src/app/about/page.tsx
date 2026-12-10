@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
-import { Shield } from "@/components/brand/Brand";
+import { BrandSignature, Shield } from "@/components/brand/Brand";
 import { IdentityPlate } from "@/components/shell/IdentityPlate";
 import { TabBar } from "@/components/shell/TabBar";
 import { Icon } from "@/components/ui/Icon";
@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * هوية ترست درايف: واجهة المركز الحقيقية بصبغة فولاذية · نص «من نحن» كما اعتمده المركز وفقرة
+ * هوية ترست درايف: واجهة المركز الحقيقية بصبغة فولاذية وعليها توقيع العلامة · نص «من نحن» كما اعتمده المركز وفقرة
  * التخصصين · لوحة تعريف المركز · «التزاماتنا» (وحدها، بلا «كيف نعمل» المكررة لها) · ورقة تماس
  * لصور الورشة وختم «بإدارة سعودية» · أهم ثلاثة أسئلة مع رابط للباقي (docs/brief-v2.0.md §3 و§9).
  */
@@ -47,10 +47,10 @@ export default async function AboutPage() {
             <div className="hero-shade" />
             <div className="hero-body">
               <div className="page">
-                <Shield size={56} alt="TD" />
-                <h1 className="about-title">{CENTER.nameAr}</h1>
-                <div className="flex flex-wrap items-center gap-2.5" style={{ marginTop: 10 }}>
-                  <span className="tag" style={{ color: "var(--fg)", fontWeight: 600 }}>
+                {/* توقيع العلامة (docs/brief-v2.1.md §5): اللمسة الجريئة الوحيدة في الصفحة */}
+                <BrandSignature title={CENTER.nameAr} heading enter />
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="tag">
                     <Icon name="badgeCheck" size={13} />
                     بإدارة سعودية
                   </span>
