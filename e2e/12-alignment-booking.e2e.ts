@@ -16,25 +16,30 @@ test("حجز ميزان: من بطاقة «ميزان السيارات» إلى 
   await page.getByRole("link", { name: "احجز ميزان" }).click();
   await expect(page).toHaveURL(/\/booking\?service=alignment$/);
 
-  // مجموعتان بعنوانين: الميزان ثم الكهرباء، وتحت كل خدمة «السعر بعد التأكيد»
+  // مجموعتان بعنوانين: الميزان ثم الكهرباء، و«السعر بعد التأكيد» مرة واحدة تحت عنوان «الخدمة» لا تحت كل بطاقة
   const groups = page.locator(".svc-group");
   await expect(groups).toHaveCount(2);
   await expect(groups.nth(0).locator("legend")).toHaveText("الميزان");
   await expect(groups.nth(1).locator("legend")).toHaveText("الكهرباء");
   await expect(groups.nth(0).locator(".choice-label")).toHaveText(["ميزان أذرعة بالكمبيوتر", "فحص عضلات السيارة", "تبديل عضلات السيارة"]);
   await expect(groups.nth(1).locator(".choice-opt")).toHaveCount(7);
-  const prices = await page.locator(".svc-group .svc-price").allTextContents();
-  expect(prices).toHaveLength(10);
-  expect([...new Set(prices)]).toEqual(["السعر بعد التأكيد"]);
+  await expect(page.locator(".svc-groups .svc-priceline")).toHaveText(["السعر بعد التأكيد"]);
+  await expect(page.locator(".svc-groups .choice-opt").getByText("السعر بعد التأكيد")).toHaveCount(0);
+  await expect(page.locator(".svc-groups").getByText("السعر بعد التأكيد")).toHaveCount(1);
   await expect(page.getByText("ر.س")).toHaveCount(0);
 
-  // الرابط ?service= اختار «ميزان أذرعة بالكمبيوتر»، وتبديله لخدمة ثانية من الميزان يعمل
-  const alignment = groups.nth(0).getByRole("radio", { name: /ميزان أذرعة بالكمبيوتر/ });
+  // الرابط ?service= اختار «ميزان أذرعة بالكمبيوتر». البطاقات خانات اختيار: إضافة خدمة ثانية
+  // لا تلغي الأولى، والضغطة الثانية تلغيها
+  const alignment = groups.nth(0).getByRole("checkbox", { name: /ميزان أذرعة بالكمبيوتر/ });
   await expect(alignment).toBeChecked();
+  const check = groups.nth(0).getByRole("checkbox", { name: /فحص عضلات السيارة/ });
   await groups.nth(0).locator(".choice-opt", { hasText: "فحص عضلات السيارة" }).click();
-  await expect(groups.nth(0).getByRole("radio", { name: /فحص عضلات السيارة/ })).toBeChecked();
-  await expect(alignment).not.toBeChecked();
-  await groups.nth(0).locator(".choice-opt", { hasText: "ميزان أذرعة بالكمبيوتر" }).click();
+  await expect(check).toBeChecked();
+  await expect(alignment).toBeChecked();
+  await expect(page.locator(".svc-chip-name")).toHaveText(["ميزان أذرعة بالكمبيوتر", "فحص عضلات السيارة"]);
+  await groups.nth(0).locator(".choice-opt", { hasText: "فحص عضلات السيارة" }).click();
+  await expect(check).not.toBeChecked();
+  await expect(page.locator(".svc-chip-name")).toHaveText(["ميزان أذرعة بالكمبيوتر"]);
 
   // اليوم والفترة والوقت والسيارة
   await page.locator('.cal-day:not([aria-disabled="true"])').first().click();
@@ -46,7 +51,7 @@ test("حجز ميزان: من بطاقة «ميزان السيارات» إلى 
   // الملخص: الخدمة والسعر بنصه الموحد
   const summary = page.locator(".booking-summary");
   await expect(summary).toContainText("ميزان أذرعة بالكمبيوتر");
-  await expect(summary).toContainText("السعر بعد التأكيد");
+  await expect(summary.getByText("السعر بعد التأكيد")).toHaveCount(1);
 
   await page.getByRole("button", { name: "أرسل طلب الحجز" }).click();
   await expect(page.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();

@@ -8745,8 +8745,10 @@ a.copy-btn {
   margin-top: 28px;
   scroll-margin-top: 88px;
 }
-/* الحجز: مجموعتا الخدمات بعنوانيهما (الميزان ثم الكهرباء)، وتحت كل خدمة سطر السعر الموحد */
-.svc-group + .svc-group {
+/* الحجز (v2.1 §6): مجموعتا الخدمات بعنوانيهما (الميزان ثم الكهرباء) ببطاقات اختيار متعدد، وبعدهما
+   «أخرى» بخانة المشكلة. السعر الموحد مرة واحدة تحت عنوان «الخدمة»، وتحته سطر «اخترت» بالشرائح */
+.svc-group + .svc-group,
+.svc-other {
   margin-top: 16px;
 }
 .svc-group > legend.label {
@@ -8754,13 +8756,185 @@ a.copy-btn {
   line-height: 20px;
   color: var(--text-2);
 }
-.svc-price {
-  display: block;
-  margin-top: 2px;
+.svc-groups > legend.label {
+  margin-bottom: 2px;
+}
+.svc-priceline {
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
   color: var(--text-2);
+}
+/* سطر «اخترت»: ارتفاعه محجوز بصف شرائح واحد (زر 44 وحدّا الشريحة) حتى وهو فارغ، فالبطاقات لا
+   تنزل مع أول اختيار */
+.svc-picked {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 46px;
+  margin: 8px 0 14px;
+}
+.svc-picked-k,
+.svc-picked-empty {
+  line-height: 46px;
+  font-size: 14px;
+}
+.svc-picked-k {
+  flex: none;
+  font-weight: 600;
+  color: var(--head);
+}
+.svc-picked-empty {
+  color: var(--muted);
+}
+.svc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.svc-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline-start: 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--tile);
+  color: var(--head);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.svc-chip-name {
+  min-width: 0;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+/* زر الحذف: هدف 44 كامل داخل الشريحة */
+.svc-chip-del {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+.svc-chip-del:hover {
+  color: var(--head);
+}
+.svc-chip-del:focus-visible {
+  outline-offset: -4px;
+}
+.svc-problem {
+  margin-top: 12px;
+}
+.svc-problem .hint {
+  margin-top: 6px;
+}
+/* بطاقة الاختيار المتعدد (CheckCards): مربع علامة ظاهر، فارغ أو فيه ✓ — الاختيار لا يعتمد على اللون وحده */
+.check-face {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.check-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--muted);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--btn-fg);
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+.check-mark svg {
+  opacity: 0;
+}
+.check-opt input:checked + .check-face .check-mark {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+}
+.check-opt input:checked + .check-face .check-mark svg {
+  opacity: 1;
+}
+/* عينة خانة الخدمة في دليل التصميم: بعرض عمود الحجز على الجوال، وبلا هامش الخانة العلوي */
+.sg-svc-pick {
+  max-width: 560px;
+}
+.sg-svc-pick > .form-block {
+  margin-top: 0;
+}
+/* قائمة الخدمات في «ملخص الطلب»: كل خدمة في سطرها بترتيب اختيارها */
+.booking-summary-services {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+/* خدمات الطلب والمشكلة المكتوبة (RequestServices) في طلباتي والتتبع والطلب النشط واللوحة:
+   «lines» سطران نصيان داخل رابط أو زر، و«facts» صفّا dt/dd */
+.req-svc-lines {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--text-2);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.req-svc-line {
+  display: block;
+}
+.req-svc-k {
+  color: var(--muted);
+}
+.req-svc-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.req-svc-fact dd {
+  overflow-wrap: anywhere;
+}
+/* المشكلة كما كتبها العميل: فواصل الأسطر تبقى */
+.req-svc-problem {
+  white-space: pre-line;
+}
+.req-svc-facts {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.req-svc-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.req-svc-facts dd {
+  font-size: 14.5px;
 }
 /* الدعم: مرسى «كل الأسئلة» لا يختفي تحت الشريط العلوي */
 .faq-anchor {

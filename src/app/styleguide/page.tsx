@@ -10,6 +10,7 @@ import { RoadTrack } from "@/components/orders/RoadTrack";
 import { CommonRow, SystemTiles } from "@/components/parts/PartsCatalog";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { TopBar } from "@/components/shell/TopBar";
+import { ServicePickerSample } from "@/components/styleguide/ServicePickerSample";
 import { ActButton } from "@/components/ui/ActButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -18,7 +19,7 @@ import { Tag } from "@/components/ui/Tag";
 import { FACADE_PHOTO } from "@/lib/center-info";
 import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
 import { CENTER } from "@/lib/center-info";
-import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog } from "@/lib/data";
+import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog, groupServices, listServices } from "@/lib/data";
 import type { OrderStage } from "@/lib/order-progress";
 
 const STATUSES: PromiseStatus[] = ["ok", "wait", "spec"];
@@ -122,7 +123,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 async function StyleguideContent() {
-  const catalog = await getPartsCatalog();
+  const [catalog, services] = await Promise.all([getPartsCatalog(), listServices()]);
   return (
     <main id="main" className="mx-auto max-w-[900px] px-5 py-10">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
@@ -360,6 +361,15 @@ async function StyleguideContent() {
               </label>
             </div>
           </fieldset>
+        </div>
+      </Section>
+
+      <Section
+        title="الحجز: أكثر من خدمة و«أخرى»"
+        note="بطاقات الخدمات خانات اختيار حقيقية: كل بطاقة محطة Tab، والمسافة تختار وتلغي، ومربع العلامة يبيّن المختار بغير اللون. سطر «اخترت» شرائح بترتيب الاختيار، ولكل شريحة زر حذف بهدف 44 اسمه «احذف» مع اسم الخدمة، وبعد الحذف ينتقل التركيز للشريحة المجاورة. «أخرى» تفتح تحتها خانة «اكتب المشكلة» الإلزامية (5 إلى 300 حرف). «السعر بعد التأكيد» مرة واحدة تحت العنوان."
+      >
+        <div className="sg-svc-pick">
+          <ServicePickerSample groups={groupServices(services)} priceLine={PRICE_AFTER_CONFIRM} initial={["battery", "alignment", "other"]} />
         </div>
       </Section>
 

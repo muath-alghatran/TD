@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PromiseCountdown } from "@/components/orders/PromiseCountdown";
 import { RoadTrack } from "@/components/orders/RoadTrack";
+import { RequestServices } from "@/components/requests/RequestServices";
 import { Icon } from "@/components/ui/Icon";
 import { requestProgress, CUSTOMER_STAGE_LABEL, isActive } from "@/lib/demo/stages";
 import { useMyRequests } from "@/lib/demo/hooks";
@@ -52,6 +53,7 @@ export function ActiveRequest() {
         <span className="run-kicker">طلبك النشط</span>{" "}
         <h2 className="run-title">{request.service_label}</h2>{" "}
         <span className="run-vehicle">{request.vehicle_label}</span>
+        <RequestServices request={request} variant="lines" />
       </div>
 
       {request.stage === "requested" ? (

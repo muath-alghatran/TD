@@ -14,8 +14,10 @@ import type { RequestRow } from "@/lib/demo/types";
 import { clock12, clockParts, periodLabel } from "@/lib/hours";
 import { useNow } from "@/lib/local-store";
 import { parseDay, slotLabel } from "@/lib/request-format";
+import { OTHER_SERVICE_KEY, PROBLEM_MAX, problemValid, selectionToRequest } from "@/lib/request-services";
 import { requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
 import { RequestSent } from "./RequestSent";
+import { ServicePicker } from "./ServicePicker";
 import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 export interface BookingOffer {
@@ -27,23 +29,26 @@ export interface BookingOffer {
 }
 
 const NOTES_MAX = 300;
+const NO_SERVICES: readonly string[] = [];
 
 const SENT_SAY =
   "الرد خلال 12 ساعة كحد أقصى على واتساب. طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
 
 /**
- * الحجز بالتقويم: الخدمة (مجموعتان بعنوانيهما: الميزان ثم الكهرباء، وتحت كل خدمة «السعر بعد
- * التأكيد»)، ثم اليوم من التقويم، ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات، وملخص قبل
- * الإرسال. «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
- * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة، ومن صفحة الأعراض
- * (‎?service=‎ و‎?note=‎) تُختار الخدمة ويُكتب العرَض في الملاحظات.
+ * الحجز بالتقويم: الخدمة (خدمة أو أكثر و«أخرى» بمشكلتها — ServicePicker)، ثم اليوم من التقويم،
+ * ثم الفترة، ثم الوقت بضغطة، ثم السيارة والملاحظات، وملخص قبل الإرسال بقائمة الخدمات نفسها.
+ * «أرسل طلب الحجز» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة» في المخزن.
+ * من صفحة عرض تصفية (‎?package=‎) يصير طلب ذلك العرض بالجودة المختارة، ومن الروابط المسبقة
+ * (‎?service=‎ مرة أو أكثر و‎?note=‎) تُختار الخدمات ويُكتب العرَض في الملاحظات، أو في خانة
+ * المشكلة مع ‎?service=other‎.
  */
 export function BookingForm({
   groups,
   priceLine,
   rules,
   catalog,
-  initialService,
+  initialServices = NO_SERVICES,
+  initialProblem = "",
   initialNotes = "",
   vehicleId,
   offer,
@@ -55,7 +60,10 @@ export function BookingForm({
   rules: BookingRulesRow;
   /** قائمة منتقي السيارة الموحد */
   catalog: VehicleCatalog;
-  initialService?: string;
+  /** الخدمات المختارة مسبقاً بترتيب الرابط (ومنها «other») — من parseBookingPrefill */
+  initialServices?: readonly string[];
+  /** نص خانة «اكتب المشكلة» مع ‎?service=other‎ */
+  initialProblem?: string;
   /** العرَض كما اختاره العميل في /symptoms */
   initialNotes?: string;
   vehicleId?: string;
@@ -67,9 +75,9 @@ export function BookingForm({
   const { hydrated, chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
-  const [service, setService] = useState<string | null>(
-    offer ? "tasfiya" : services.some((s) => s.slug === initialService) ? (initialService as string) : null,
-  );
+  // مفاتيح الخدمات المختارة بترتيب اختيارها، ومنها «other» لخيار «أخرى»
+  const [picked, setPicked] = useState<string[]>(() => (offer ? [] : [...initialServices]));
+  const [problem, setProblem] = useState(initialProblem.slice(0, PROBLEM_MAX));
   const [day, setDay] = useState<string | null>(null);
   const [periodKey, setPeriodKey] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
@@ -78,12 +86,14 @@ export function BookingForm({
   const [sent, setSent] = useState<RequestRow | null>(null);
 
   const now = nowMs > 0 ? new Date(nowMs) : null;
-  const serviceRow = services.find((s) => s.slug === service) ?? null;
-  const serviceLabel = offer ? offer.label : serviceRow?.name ?? null;
+  const selection = offer ? null : selectionToRequest(picked, services, problem);
+  const otherPicked = picked.includes(OTHER_SERVICE_KEY);
+  const problemBad = otherPicked && !problemValid(problem);
+  const serviceLabel = offer ? offer.label : (selection?.service_label ?? null);
   const dayDate = day ? parseDay(day) : null;
   const period = rules.periods.find((p) => p.key === periodKey) ?? null;
   const slots = period && dayDate && now ? periodSlots(period, dayDate, now) : [];
-  const valid = Boolean(serviceLabel && day && time && chosen);
+  const valid = Boolean(serviceLabel && !problemBad && day && time && chosen);
 
   function pickDay(next: string) {
     setDay(next);
@@ -95,15 +105,16 @@ export function BookingForm({
   function submit(e: FormEvent) {
     e.preventDefault();
     setTried(true);
-    if (!valid || !chosen || !day || !time || !serviceLabel) return;
+    // طلب العرض كما هو: مفتاحه واسمه. والحجز: الجدول الفرعي بخدماته والعنوان المختصر والمشكلة
+    const what = offer ? { service_key: offer.slug, service_label: offer.label } : selection;
+    if (!valid || !chosen || !day || !time || !what) return;
     requireLogin(async (user) => {
       const row = await createRequest({
         kind: offer ? "tasfiya" : "booking",
         customer_name: user.name,
         customer_phone: user.phone,
         ...requestVehicle(choice.remember() ?? chosen),
-        service_key: offer ? offer.slug : (service as string),
-        service_label: serviceLabel,
+        ...what,
         slot_date: day,
         slot_time: time,
         notes: notes.trim(),
@@ -129,7 +140,19 @@ export function BookingForm({
       <dl>
         <div>
           <dt>الخدمة</dt>
-          <dd>{serviceLabel ?? "—"}</dd>
+          <dd>
+            {offer ? (
+              offer.label
+            ) : selection ? (
+              <ul className="booking-summary-services">
+                {selection.services.map((s) => (
+                  <li key={s.sort}>{s.label}</li>
+                ))}
+              </ul>
+            ) : (
+              "—"
+            )}
+          </dd>
         </div>
         <div>
           <dt>السيارة</dt>
@@ -174,36 +197,15 @@ export function BookingForm({
         <div className="booking-grid">
           <div className="booking-main">
             {!offer && (
-              <fieldset className="form-block choice-set svc-groups">
-                <legend className="label">الخدمة</legend>
-                {/* المجموعتان بنفس اسم الراديو، فالأسهم تنتقل بين كل الخدمات كمجموعة واحدة */}
-                {groups.map((g) => (
-                  <Choice<string>
-                    key={g.key}
-                    legend={g.name}
-                    name="service"
-                    value={service}
-                    onChange={setService}
-                    variant="cards"
-                    className="services-choice svc-group"
-                    options={g.services.map((s) => ({
-                      value: s.slug,
-                      label: s.name,
-                      hint: (
-                        <>
-                          {s.hint}
-                          <span className="svc-price">{priceLine}</span>
-                        </>
-                      ),
-                    }))}
-                  />
-                ))}
-                {tried && !service && (
-                  <p className="form-error" role="alert">
-                    اختر الخدمة.
-                  </p>
-                )}
-              </fieldset>
+              <ServicePicker
+                groups={groups}
+                priceLine={priceLine}
+                picked={picked}
+                onPickedChange={setPicked}
+                problem={problem}
+                onProblemChange={setProblem}
+                showErrors={tried}
+              />
             )}
 
             <fieldset className="form-block choice-set">

@@ -10,6 +10,7 @@ import type { MaintenanceDocumentRow, WarrantyItemRow } from "@/data/maintenance
 import { todayIso, warrantyEnd, type InstalledPart } from "@/lib/certificate-schema";
 import type { DocumentContext } from "@/lib/data/documents";
 import { getGaragedVehicles, type GaragedVehicle } from "@/lib/garage";
+import { OTHER_SERVICE_TITLE, isOtherService, requestProblem, requestServices } from "@/lib/request-services";
 import { isCompleteVin } from "@/lib/vin";
 import { DEMO_KEYS, readJson, writeJson } from "./storage";
 import type { RequestRow } from "./types";
@@ -17,7 +18,11 @@ import type { RequestRow } from "./types";
 /** عنوان خانة الجودة في تفاصيل طلب القطعة وعرض التصفية */
 const GRADE_DETAIL_LABEL = "الجودة";
 
-export type KashfiyaKind = "electrical" | "alignment" | null;
+/** جزآ الكشفية في الوثيقة: قراءات الكهرباء، وزوايا الميزان — وقد يجتمعان في طلب واحد */
+export interface KashfiyaParts {
+  electrical: boolean;
+  alignment: boolean;
+}
 
 /** رمز عام عشوائي لا يُخمَّن — لرابط التحقق ورمز QR */
 export function newDocumentToken(): string {
@@ -32,22 +37,26 @@ export function documentNumber(requestCode: string): string {
   return `TD-K-${requestCode.replace(/\D/g, "")}`;
 }
 
-/** أي قسم من الكشفية يخص شغل الطلب: الكهرباء، أو الميزان وعضلات السيارة، أو لا شيء */
-export function kashfiyaKind(request: Pick<RequestRow, "kind" | "service_key">, context: DocumentContext): KashfiyaKind {
+/**
+ * أي جزء من الكشفية يخص شغل الطلب. الحجز بكل خدماته: جزء الكهرباء إذا فيه خدمة كهرباء، وجزء
+ * الميزان إذا فيه خدمة ميزان، وكلاهما إذا اجتمعتا، و«أخرى» وحدها بلا كشفية.
+ */
+export function kashfiyaParts(request: Pick<RequestRow, "kind" | "service_key"> & Partial<Pick<RequestRow, "services">>, context: DocumentContext): KashfiyaParts {
   switch (request.kind) {
-    case "booking":
-      return context.serviceSpecialty[request.service_key] ?? null;
+    case "booking": {
+      const specialties = requestServices(request).map((s) => (s.service_slug ? context.serviceSpecialty[s.service_slug] : undefined));
+      return { electrical: specialties.includes("electrical"), alignment: specialties.includes("alignment") };
+    }
     case "part": {
       const system = context.partTypes[request.service_key]?.system;
-      if (system === "electrical" || system === "ac") return "electrical";
-      return system === "chassis" ? "alignment" : null;
+      return { electrical: system === "electrical" || system === "ac", alignment: system === "chassis" };
     }
     // المفاتيح وتصفية الكهرباء ضمن تخصص الكهرباء
     case "keys":
     case "tasfiya":
-      return "electrical";
+      return { electrical: true, alignment: false };
     default:
-      return null;
+      return { electrical: false, alignment: false };
   }
 }
 
@@ -89,7 +98,10 @@ function installedParts(request: RequestRow, context: DocumentContext): PartLine
 function servicesOf(request: RequestRow): string[] {
   if (request.kind === "part") return [`تركيب ${request.service_label}`];
   if (request.kind === "keys") return [`${request.service_label} مع البرمجة في المركز`];
-  return [request.service_label];
+  if (request.kind !== "booking") return [request.service_label];
+  // الحجز: كل خدمات الطلب بترتيب اختيارها، و«أخرى» بالمشكلة كما كتبها العميل
+  const problem = requestProblem(request);
+  return requestServices(request).map((s) => (isOtherService(s) ? (problem ? `${OTHER_SERVICE_TITLE}: ${problem}` : OTHER_SERVICE_TITLE) : s.label));
 }
 
 const YEAR_TAIL = /(?:^|\s)((?:19|20)\d{2})$/;
@@ -148,7 +160,7 @@ export function buildDocumentRow(
   if (request.kind === "tow") return null;
   const issued = todayIso(request.delivered_at ? new Date(request.delivered_at) : now);
   const parts = installedParts(request, context);
-  const kashfiya = kashfiyaKind(request, context);
+  const kashfiya = kashfiyaParts(request, context);
   const warranty: WarrantyItemRow[] = parts.map((p) => {
     const months = context.warrantyRules.find((r) => r.category_key === p.category && r.grade_key === p.gradeKey)?.months ?? null;
     return { item: p.grade ? `${p.name} (${p.grade})` : p.name, months, starts_at: issued, ends_at: warrantyEnd(issued, months) };
@@ -165,8 +177,8 @@ export function buildDocumentRow(
     vehicle: vehicleOf(request, context, extras.garage ?? []),
     services: servicesOf(request),
     parts: parts.map(({ name, grade, qty }) => ({ name, grade, qty })),
-    electrical_readings: kashfiya === "electrical" ? context.sampleElectricalReadings.map((r) => ({ ...r })) : [],
-    alignment_readings: kashfiya === "alignment" ? context.sampleAlignmentReadings.map((w) => ({ ...w })) : [],
+    electrical_readings: kashfiya.electrical ? context.sampleElectricalReadings.map((r) => ({ ...r })) : [],
+    alignment_readings: kashfiya.alignment ? context.sampleAlignmentReadings.map((w) => ({ ...w })) : [],
     photos: context.emptyPhotoSlots.map((p) => ({ ...p })),
     warranty_items: warranty,
   };

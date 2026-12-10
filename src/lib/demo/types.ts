@@ -29,6 +29,19 @@ export interface StageEvent {
   by: "customer" | DemoRole;
 }
 
+/**
+ * صف الجدول الفرعي request_services: خدمة واحدة من خدمات طلب الحجز، بترتيب اختيار العميل.
+ * عمود request_id في الجدول القادم يقابله هنا مكان الصف: داخل طلبه نفسه في المخزن التجريبي.
+ */
+export interface RequestServiceRow {
+  /** slug الخدمة من جدول services، أو null لخيار «أخرى» */
+  service_slug: string | null;
+  /** الاسم كما اختاره العميل — «بطارية»، و«أخرى» لخيار أخرى */
+  label: string;
+  /** ترتيب الاختيار من 1 */
+  sort: number;
+}
+
 /** جدول requests */
 export interface RequestRow {
   id: string;
@@ -50,10 +63,17 @@ export interface RequestRow {
   /** من src/data/vehicle-generations.ts إن عُرف الجيل — غائب في الطلبات الأقدم */
   vehicle_generation_id?: string | null;
 
-  /** slug الخدمة، أو نوع القطعة، أو عرض التصفية، أو معرّف طقم المفاتيح */
+  /** slug أول خدمة مختارة (أو «other» إذا كانت «أخرى» الأولى)، أو نوع القطعة، أو عرض التصفية، أو معرّف طقم المفاتيح */
   service_key: string;
-  /** الاسم كما يظهر للعميل والمشرف */
+  /** العنوان المختصر كما يظهر للعميل والمشرف وفي قوالب الرسائل */
   service_label: string;
+  /**
+   * خدمات طلب الحجز كلها (الجدول الفرعي request_services). غائب في الطلبات المحفوظة قبل v2.1 وفي
+   * غير الحجز: تُقرأ خدمة واحدة من service_key وservice_label عبر requestServices (src/lib/request-services.ts).
+   */
+  services?: RequestServiceRow[];
+  /** المشكلة كما كتبها العميل مع «أخرى» (عمود problem_text) — null أو غائب بلا «أخرى» */
+  problem_text?: string | null;
 
   /** الموعد الذي طلبه العميل — «2026-12-01» و«09:30» */
   slot_date: string | null;
@@ -100,7 +120,7 @@ export type NewRequest = Pick<
   | "notes"
   | "details"
 > &
-  Partial<Pick<RequestRow, "promise_days_min" | "promise_days_max" | "vehicle_generation_id">>;
+  Partial<Pick<RequestRow, "promise_days_min" | "promise_days_max" | "vehicle_generation_id" | "services" | "problem_text">>;
 
 /** جدول users (عميل الموقع) */
 export interface DemoUser {

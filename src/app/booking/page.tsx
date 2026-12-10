@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/TopBar";
 import { CENTER } from "@/lib/center-info";
 import { PRICE_AFTER_CONFIRM, getBookingRules, getTasfiyaOffer, groupServices, listGrades, getVehicleCatalog, listServices } from "@/lib/data";
 import { formatYearRange } from "@/lib/format";
+import { parseBookingPrefill } from "@/lib/request-services";
 import { PageTransition } from "@/components/shell/PageTransition";
 
 /** ‎?package=‎ من صفحة عرض تصفية (و‎?grade=‎ بالجودة المختارة): الحجز يصير طلب ذلك العرض */
@@ -37,6 +38,11 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
   const { vehicle, package: slug, grade, service, note } = await searchParams;
   const [offer, services, rules, catalog] = await Promise.all([offerFrom(slug, grade), listServices(), getBookingRules(), getVehicleCatalog()]);
   const back = offer ? `/packages/${offer.slug}` : "/";
+  // ‎?service=‎ مرة أو أكثر و‎?note=‎: الخدمات المختارة مسبقاً، والملاحظة للمشكلة مع «أخرى» وإلا للملاحظات
+  const prefill = parseBookingPrefill(
+    { service, note },
+    services.map((s) => s.slug),
+  );
   return (
     <>
       <TopBar back={back} />
@@ -48,8 +54,9 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
             priceLine={PRICE_AFTER_CONFIRM}
             rules={rules}
             catalog={catalog}
-            initialService={typeof service === "string" ? service : undefined}
-            initialNotes={typeof note === "string" ? note : undefined}
+            initialServices={prefill.services}
+            initialProblem={prefill.problem}
+            initialNotes={offer ? (typeof note === "string" ? note : undefined) : prefill.notes}
             vehicleId={typeof vehicle === "string" ? vehicle : undefined}
             offer={offer ?? undefined}
           />

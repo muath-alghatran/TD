@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { RequestServices } from "@/components/requests/RequestServices";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
 import type { DocumentContext } from "@/lib/data/documents";
@@ -94,6 +95,7 @@ export function RequestPanel({
           <dt>السيارة</dt>
           <dd>{request.vehicle_label}</dd>
         </div>
+        <RequestServices request={request} inList />
         {request.slot_date && (
           <div>
             <dt>الموعد المطلوب</dt>

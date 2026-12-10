@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { RequestServices } from "@/components/requests/RequestServices";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { BackRow } from "@/components/shell/PageHead";
 import { DemoBanner } from "@/components/shell/DemoBanner";
@@ -165,6 +166,8 @@ export function RequestTracking({ request }: { request: RequestRow }) {
                   <dd>{slotLabel(request.slot_date, request.slot_time)}</dd>
                 </div>
               )}
+              {/* خدمات الطلب كاملة والمشكلة المكتوبة — للطلب بأكثر من خدمة أو بـ«أخرى» */}
+              <RequestServices request={request} inList />
               {request.details.map((d) => (
                 <div key={d.label}>
                   <dt>{d.label}</dt>

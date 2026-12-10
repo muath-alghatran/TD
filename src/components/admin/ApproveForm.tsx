@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RequestServices } from "@/components/requests/RequestServices";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
@@ -66,6 +67,8 @@ export function ApproveForm({
   return (
     <div className="adm-approve">
       <h3 className="adm-h">اعتماد الطلب</h3>
+      {/* ما يُسعَّر: كل خدمات الطلب والمشكلة المكتوبة أمام المشرف وهو يكتب المبلغ */}
+      <RequestServices request={request} className="adm-approve-svc" />
       <div className="adm-approve-grid">
         <div>
           <label className="label" htmlFor="ap-date">
