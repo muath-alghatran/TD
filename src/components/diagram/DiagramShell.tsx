@@ -7,6 +7,7 @@ import { ZONE_BOOKING_LABEL, zoneAnchor, zoneBookingHref, zonesWithParts, type Z
 import { DIAGRAM_LAYERS } from "@/lib/diagram/zones";
 import { BACK_ICON, BOOK_BUTTON_CLASS, HINT, ZONES_ID, ZoneTabBody, homeSpot } from "./DiagramBits";
 import { DiagramStateStyle } from "./DiagramStateStyle";
+import "./diagram.css";
 
 export interface DiagramShellProps {
   /** أي الرسومات العشرة */

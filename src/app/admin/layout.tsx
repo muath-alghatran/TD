@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { TopBar } from "@/components/shell/TopBar";
+import "./admin.css";
 
 /** لوحة التحكم التجريبية — غير مربوطة في قوائم الموقع، ولا تُفهرس */
 export const metadata: Metadata = {

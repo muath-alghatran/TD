@@ -5,6 +5,7 @@ import { toDocumentView, todayIso } from "@/lib/certificate-schema";
 import { findDocumentByToken } from "@/lib/demo/documents";
 import { useDemoDocuments } from "@/lib/demo/document-hooks";
 import { VerifyNotFound, VerifyView } from "./VerifyView";
+import "./document.css";
 
 /**
  * رمز ليس في الجدول: قد يكون وثيقة عرض تجريبي مخزّنة على هذا الجهاز. الخادم يرسم «غير موجودة»

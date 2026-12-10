@@ -1,0 +1,60 @@
+/* لوحة المنجز (/progress): قواعدها وحدها، تستوردها صفحتها فقط.
+   نُقلت من globals.css في v2.1 (docs/brief-v2.1.md §8ج) بترتيبها، والألوان كلها من أدوار globals.css. */
+/* لوحة المنجز /progress (المعاينة فقط) */
+.prog {
+  padding-bottom: 48px;
+}
+.prog-head {
+  padding-top: 28px;
+}
+.prog-round {
+  margin-top: 28px;
+}
+.prog-steps {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.prog-step-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.prog-n {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--tile);
+  color: var(--tile-fg);
+  padding-inline: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.prog-say {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--text-2);
+}
+.prog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 8px;
+}
+.prog-todo {
+  margin-top: 34px;
+}
+.prog-table-wrap {
+  margin-top: 12px;
+  padding: 4px 12px;
+  overflow-x: auto;
+}
+.prog-where {
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-word;
+}

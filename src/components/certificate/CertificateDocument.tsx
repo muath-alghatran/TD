@@ -14,6 +14,7 @@ import { CENTER } from "@/lib/center-info";
 import { formatFullDate, monthsWord } from "@/lib/format";
 import { QrCode } from "./QrCode";
 import { Example, Num, VehicleFacts } from "./VehicleFacts";
+import "./document.css";
 
 const ANGLE_KEYS: readonly AlignmentAngleKey[] = ["camber", "caster", "toe"];
 

@@ -6,6 +6,7 @@ import { ZONE_ANCHOR_PREFIX, looksLikeZoneHash } from "@/lib/diagram/zone-hash";
 // يسجّل مستمع الرجوع في السجل من أول تحميل للصفحة، قبل أن يُحمَّل منطق المخطط
 import "@/lib/history-return";
 import type { VehicleDiagram, VehicleDiagramProps } from "./VehicleDiagram";
+import "./diagram.css";
 
 type Diagram = typeof VehicleDiagram;
 

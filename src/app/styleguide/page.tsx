@@ -21,6 +21,7 @@ import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
 import { CENTER } from "@/lib/center-info";
 import { KEY_SET_ALSO, KEY_SET_LINE, KEY_SET_NAMES, PRICE_AFTER_CONFIRM, getPartsCatalog, groupServices, listServices } from "@/lib/data";
 import type { OrderStage } from "@/lib/order-progress";
+import "./styleguide.css";
 
 const STATUSES: PromiseStatus[] = ["ok", "wait", "spec"];
 

@@ -135,6 +135,20 @@
 
 **حقل السيارة قبل الترطيب.** قواعده في `globals.css` بين علامتَي `v21-cls:start` و`v21-cls:end` بعد `.vchip-hint`. الهيكل بأصناف الشريحة نفسها (`.card.vchip` و`.tile-ic` و`.chg`)، وشريطا مكان النص `.vchip-bone` بلون `--tile`، بلا رمز جديد وبلا حركة. سمة `data-vehicle` على `<html>` تختار بين المنتقي المفتوح وهيكل الشريحة، فلا يتحرك ما تحت الحقل حين يكتمل الترطيب.
 
+**ملفات CSS حسب المسار.** `globals.css` يحمل الرموز بالوضعين والمكونات العامة وما يشترك فيه أكثر من مسار، وتحمّله كل الصفحات. قواعد الصفحات المعزولة في ملف بجانب مسارها أو مكوّنها، يستورده هو فقط ويصل بعد `globals.css`:
+
+| الملف | ما فيه | من يستورده |
+| --- | --- | --- |
+| `src/app/admin/admin.css` | لوحة التحكم | `admin/layout.tsx` |
+| `src/app/styleguide/styleguide.css` | دليل التصميم | `styleguide/page.tsx` |
+| `src/app/progress/progress.css` | لوحة المنجز | `progress/page.tsx` |
+| `src/app/symptoms/symptoms.css` | «وش تحس في سيارتك؟» ولمبات الطبلون | `symptoms/page.tsx` |
+| `src/components/certificate/document.css` | وثيقة الصيانة وصفحة التحقق وقواعد الطباعة (`@page cert`) | مكونات الوثيقة والتحقق ومساراتها |
+| `src/components/keys/keys.css` | متجر المفاتيح ورسم طقم المفاتيح | `keys/page.tsx` و`KeysStore` و`KeySetArt` |
+| `src/components/diagram/diagram.css` | مخطط السيارة كاملاً بين علامتَي `v2-p3-diagram` | `DiagramShell` و`LazyDiagram` و`PartLocation` |
+
+القاعدة تدخل ملف مجموعتها إذا كان في محددها صنف لا يُستعمل إلا في ملفات المجموعة، فلا قاعدة من ملف مسار تصيب عنصراً في مسار آخر. قاعدة جديدة لواحدة من هذه الصفحات تُكتب في ملفها لا في `globals.css`، والمكوّن الذي يُعرض خارج مساره يستورد ملفه بنفسه. الألوان والخطوط تبقى رموزاً في `globals.css` وحده.
+
 ---
 
 ## جولة 1 — نظام Industry (سابقة، للتاريخ)

@@ -4,6 +4,7 @@ import { diagramBody } from "@/lib/diagram/bodies";
 import { VB } from "@/lib/diagram/model";
 import { renderCar } from "@/lib/diagram/render";
 import { DIAGRAM_STYLE_PRECEDENCE, DiagramStateStyle } from "./DiagramStateStyle";
+import "./diagram.css";
 
 /** مفتاح قطعة كما في جدول part_types: يدخل في محدد CSS، فلا يُقبل غير هذا الشكل */
 const SAFE_KEY = /^[a-z0-9_]+$/;

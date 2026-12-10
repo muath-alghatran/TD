@@ -1,4 +1,5 @@
 import type { KeySetType } from "@/lib/data/keys";
+import "./keys.css";
 
 /** مفتاح بصمة: جسم بيضاوي، وفتحة الحلقة، وثلاثة أزرار */
 function SmartKey() {

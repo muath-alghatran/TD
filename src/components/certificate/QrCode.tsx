@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import "./document.css";
 
 /**
  * رمز QR كـSVG مرسوم من مصفوفة المكتبة — بلا صورة ولا خدمة خارجية، ويُطبع حاداً في الـPDF.

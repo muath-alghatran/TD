@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
 import { OWNER_TODOS, REPORT, ROUND2, STEPS, V2, V21, type StepStatus } from "./progress-data";
+import "./progress.css";
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: "لوحة المنجز", description: "حالة خطوات نسخة الإطلاق، في المعاينة فقط.", noindex: true }),
