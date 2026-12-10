@@ -1,8 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Shield, Wordmark } from "@/components/brand/Brand";
-import { ThemeToggle } from "@/components/shell/ThemeToggle";
-import { UserMenu } from "@/components/shell/UserMenu";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER, FACADE_FOCUS_HOME, FACADE_PHOTO } from "@/lib/center-info";
 import { WireNode } from "./WireNode";
@@ -10,8 +7,9 @@ import { WireNode } from "./WireNode";
 /**
  * الواجهة (docs/brief-v1.2.md §4.4): صورة المركز بألوانها الحقيقية، وتحتها «ورقة» بلون الصفحة
  * تطلع فوق الصورة وتحمل العنوان والتخصص وزرّي أول شاشة: «احجز موعد» و«اطلب قطعة»
- * (docs/brief-v2.0.md §9). على الجوال والآيباد يحمل أعلى الصورة الشعار وزرّي الوضع والحساب؛
- * على الكمبيوتر ينقلها الرأس العلوي، والصورة بعرض الحاوية.
+ * (docs/brief-v2.0.md §9). على الجوال والآيباد الصورة من أعلى الشاشة تحت الشريط العلوي الشفاف
+ * (TopBar بصيغة hero، وحدّ تحوّله حافة ‎.hero-sheet‎)؛ على الكمبيوتر الصورة بعرض الحاوية تحت
+ * الرأس العلوي.
  */
 export function HomeHero() {
   return (
@@ -30,19 +28,6 @@ export function HomeHero() {
           {/* الليلي: الصورة تتدرّج من فوق ومن تحت إلى لون الصفحة (--hero-fade) */}
           <span className="hero-fade hero-fade-top" aria-hidden="true" />
           <span className="hero-fade hero-fade-bottom" aria-hidden="true" />
-        </div>
-
-        <div className="hero-top">
-          <div className="page hero-top-in">
-            <Link href="/" className="hero-logo" aria-label="ترست درايف — الرئيسية">
-              <Shield size={28} />
-              <Wordmark tone="light" height={13} />
-            </Link>
-            <div className="hero-tools">
-              <ThemeToggle className="icon-btn" />
-              <UserMenu compact />
-            </div>
-          </div>
         </div>
       </div>
 

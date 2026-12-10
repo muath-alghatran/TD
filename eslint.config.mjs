@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/generated/**",
+    // أدوات المساعد ونسخ العمل المؤقتة (.claude/worktrees) ليست من كود الموقع
+    ".claude/**",
   ]),
 ]);
 

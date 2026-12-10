@@ -4,6 +4,7 @@
  * وتُنقل لاحقاً إلى حسابه تلقائياً عند الدخول (غير مُنفَّذ في هذه المرحلة).
  */
 import type { BodyType } from "@/data/vehicles";
+import { vehicleName } from "./format";
 import { notifyLocalChange } from "./local-events";
 import type { LocalOrder } from "./orders";
 import { isCompleteVin } from "./vin";
@@ -119,11 +120,11 @@ export function findOrderVehicle(
 
 /**
  * اسم المركبة للعرض: «تويوتا كامري 2022» بالسنة إن عُرفت، وإلا بالجيل المختار من المنتقي
- * «تويوتا كامري 2017-2024»، وإلا الماركة والموديل فقط.
+ * «تويوتا كامري 2017-2024»، وإلا الماركة والموديل فقط. الماركة لا تتكرر إذا بدأ بها اسم الموديل.
  */
 export function vehicleLabel(vehicle: Pick<GaragedVehicle, "make" | "model" | "year"> & { generationLabel?: string | null }): string {
   const tail = vehicle.year > 0 ? String(vehicle.year) : (vehicle.generationLabel ?? "");
-  return [vehicle.make, vehicle.model, tail].filter(Boolean).join(" ");
+  return [vehicleName(vehicle.make, vehicle.model), tail].filter(Boolean).join(" ");
 }
 
 /** الفئة للعرض: شرطة غير قابلة للكسر حتى لا ينقسم رمز المحرك «2AR‑FE» على سطرين */

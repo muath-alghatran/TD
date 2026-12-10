@@ -195,11 +195,14 @@
   --hero-h-sm: 336px;
   --hero-lift: 30px;
   --hero-chip: rgb(16 26 36 / 0.84);
-  --hero-logo-pad: 10px 16px;
+  --hero-chip-pad-s: 10px;
+  --hero-chip-pad-e: 16px;
   --hero-logo-scale: 1;
   --hero-btn-bg: rgb(16 26 36 / 0.84);
   --hero-btn-line: transparent;
   --hero-btn-r: 50%;
+  --hero-btn-fg: #ffffff;
+  --hero-btn-hover: rgb(16 26 36 / 0.96);
   --hero-sheet-pad: 26px;
   /* تدرّج الصورة إلى لون الصفحة (الليلي فقط) */
   --hero-fade: none;
@@ -236,7 +239,9 @@
   --otp-h: 66px;
   --otp-size: 32px;
   --otp-gap: 10px;
-  --appbar-btn-r: 50%;
+  --back-btn-r: 50%;
+  /* الشريط العلوي: كلمة TRUST DRIVE الداكنة ظاهرة (1) أو الفاتحة مكانها (0) */
+  --wm-ink: 1;
   --demo-line: transparent;
   /* بلوك الطلب النشط، وشريط العروض، وصورة الواجهة على الكمبيوتر */
   --run-pad: 18px;
@@ -411,7 +416,8 @@
     --hero-h-sm: 330px;
     --hero-lift: 40px;
     --hero-chip: transparent;
-    --hero-logo-pad: 0px;
+    --hero-chip-pad-s: 0px;
+    --hero-chip-pad-e: 0px;
     --hero-logo-scale: 1.14;
     --hero-btn-bg: rgb(15 24 34 / 0.72);
     --hero-btn-line: rgb(255 255 255 / 0.24);
@@ -455,7 +461,8 @@
     --otp-wrong-style: dashed;
     --step-done-bg: #f2b33c;
     --step-done-fg: #0f1822;
-    --appbar-btn-r: 10px;
+    --back-btn-r: 10px;
+    --wm-ink: 0;
     --demo-line: rgb(242 179 60 / 0.5);
     --run-pad: 16px;
     --run-gap: 14px;
@@ -601,7 +608,8 @@
     --hero-h-sm: 330px;
     --hero-lift: 40px;
     --hero-chip: transparent;
-    --hero-logo-pad: 0px;
+    --hero-chip-pad-s: 0px;
+    --hero-chip-pad-e: 0px;
     --hero-logo-scale: 1.14;
     --hero-btn-bg: rgb(15 24 34 / 0.72);
     --hero-btn-line: rgb(255 255 255 / 0.24);
@@ -645,7 +653,8 @@
     --otp-wrong-style: dashed;
     --step-done-bg: #f2b33c;
     --step-done-fg: #0f1822;
-    --appbar-btn-r: 10px;
+    --back-btn-r: 10px;
+    --wm-ink: 0;
     --demo-line: rgb(242 179 60 / 0.5);
     --run-pad: 16px;
     --run-gap: 14px;
@@ -687,6 +696,16 @@
   --ease-td: var(--ease);
 }
 
+/* حارس نافذة العرض (برومت v2.1 §3): في سفاري من iOS 26 يبقى visualViewport.offsetTop عالقاً فوق
+   الصفر بعد نزول لوحة المفاتيح، فتُرسم العناصر الثابتة (position: fixed) مرفوعة عن مكانها
+   بمقداره. المكوّن ViewportGuard يكتب الإزاحة في ‎--vv-shift على <html>، والأشرطة الثابتة تنزل
+   بها. بدون JavaScript وعلى الجهاز السليم لا يُكتب الرمز، فالقيمة صفر ولا يتغير شيء. */
+.tabbar,
+.actionbar,
+.topbar {
+  translate: 0 var(--vv-shift, 0px);
+}
+
 /*── الأساس ──*/
 *,
 *::before,
@@ -697,8 +716,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
-  /* العنصر الذي يأخذ التركيز لا يختفي تحت الرأس الثابت ولا تحت الشريط السفلي */
+  /* العنصر الذي يأخذ التركيز لا يختفي تحت الرأس الثابت (64 على الكمبيوتر، والشريط العلوي 56
+     تحته) ولا تحت الشريط السفلي */
   scroll-padding-block: 76px 96px;
+}
+/* لوحة التحكم: شريط «عرض تجريبي» لاصق تحت الشريط العلوي، فيُحسب الاثنان */
+html:has(.demo-bar) {
+  scroll-padding-block-start: calc(var(--topbar-h) + 76px);
 }
 
 body {
@@ -1152,26 +1176,6 @@ img {
   color: var(--spec);
 }
 
-/*── الرقم المؤطَّر ──*/
-.callout {
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border-radius: 8px;
-  border: 1px solid var(--accent);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-heading);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-accent);
-}
-.callout.gap {
-  border-style: dashed;
-  border-color: var(--dash);
-  color: var(--muted);
-}
-
 /*── لوح المحتوى: بطاقة بحشوة أوسع ──*/
 .sheet {
   position: relative;
@@ -1201,31 +1205,6 @@ img {
     repeating-linear-gradient(90deg, transparent 0 47px, #ffffff08 47px 48px),
     radial-gradient(120% 90% at 50% 0%, #416180 18%, transparent 62%);
   opacity: 0.9;
-}
-.field-hd {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 15px 18px 0;
-  position: relative;
-  z-index: 2;
-}
-.field-hd .t-eyebrow {
-  color: var(--glint);
-}
-.field-hd .t-data {
-  margin-inline-start: auto;
-  font-size: 10.5px;
-  color: var(--stroke-2);
-  letter-spacing: 0.1em;
-}
-
-/*── مسطرة الإحداثيات ──*/
-.ruler {
-  fill: var(--stroke);
-  font-family: var(--font-heading);
-  font-size: 12px;
-  letter-spacing: 0.08em;
 }
 
 /*── تخطيط الصفحات القائمة والعناوين ──*/
@@ -1373,159 +1352,6 @@ select:focus-visible,
   color: var(--muted);
   margin-top: 6px;
 }
-.label-aside {
-  font-weight: 400;
-  color: var(--muted);
-}
-
-/*── قائمة يُبحث فيها بالكتابة (SearchSelect) ──*/
-.combo {
-  position: relative;
-}
-.combo-input {
-  padding-inline-end: 40px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position:
-    18px calc(50% + 1px),
-    24px calc(50% + 1px);
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-}
-/* المعطّل «قادم» بنمط الخط المتقطع، ونصه مقروء لأنه يشرح سبب التعطيل */
-.combo-input:disabled {
-  border-style: dashed;
-  background-color: transparent;
-  cursor: not-allowed;
-}
-.combo-input:disabled::placeholder {
-  color: var(--muted);
-}
-.combo-pop {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-}
-.combo-list {
-  max-height: 264px;
-  overflow-y: auto;
-  padding: 4px 0;
-}
-.combo-opt {
-  padding: 10px 12px;
-  font-size: 15px;
-  cursor: pointer;
-  border-inline-start: 2px solid transparent;
-}
-.combo-opt[data-active] {
-  background: var(--tint);
-  border-inline-start-color: var(--accent);
-}
-.combo-opt[aria-selected="true"] {
-  color: var(--ink-accent);
-  font-weight: 600;
-}
-.combo-empty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-/*── رقم الهيكل ──*/
-.vin-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 20px;
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: var(--muted);
-  direction: ltr;
-}
-.vin-meta .t-data:first-child {
-  letter-spacing: 0.12em;
-  color: var(--fg);
-}
-.vin-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 10px;
-  padding: 10px 12px;
-  font-size: 13px;
-  color: var(--text-2);
-  background: var(--surface);
-  border-inline-start: 2px solid var(--accent);
-}
-.vin-note .btn {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 14px;
-}
-.vin-help-toggle {
-  margin-top: 6px;
-}
-.vin-help {
-  margin-top: 8px;
-}
-.vin-spots li {
-  display: grid;
-  grid-template-columns: 25px 1fr minmax(96px, 132px);
-  gap: 12px;
-  align-items: center;
-  padding: 12px 0;
-}
-.vin-spots li + li {
-  border-top: 1px solid var(--hair);
-}
-.vin-spot-text strong {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 600;
-}
-.vin-spot-text span {
-  display: block;
-  font-size: 13px;
-  color: var(--text-2);
-}
-.vin-spot-art {
-  width: 100%;
-  height: auto;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.vin-spot-art .vs-ln {
-  stroke: var(--text-2);
-  stroke-width: 1.5;
-}
-.vin-spot-art .vs-faint {
-  stroke: var(--divider);
-  stroke-width: 1.5;
-}
-.vin-spot-art .vs-hi {
-  stroke: var(--accent);
-  stroke-width: 1.8;
-  fill: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.vin-spot-art .vs-hi-ln {
-  stroke: var(--accent);
-  stroke-width: 1.8;
-}
-.not-listed {
-  padding-top: 16px;
-  border-top: 1px solid var(--hair);
-}
 
 .pair {
   display: flex;
@@ -1551,103 +1377,6 @@ select:focus-visible,
   flex: 1;
   height: 1px;
   background: var(--hair);
-}
-.grid2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-/*── ترويسة المركبة في المخطط ──*/
-.vplate {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-  background: var(--ink);
-  color: var(--n-100);
-  position: relative;
-  overflow: hidden;
-}
-.vplate::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 34%;
-  background: radial-gradient(70% 130% at 100% 50%, #41618066, transparent 70%);
-  pointer-events: none;
-}
-.vplate .ic {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 1px solid var(--stroke);
-  display: grid;
-  place-items: center;
-  color: var(--glint);
-}
-.vplate strong {
-  display: block;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 17px;
-}
-.vplate small {
-  display: block;
-  color: var(--glint);
-  font-size: 12px;
-}
-.vplate .t-data {
-  font-size: 10.5px;
-  color: var(--stroke-2);
-  letter-spacing: 0.13em;
-  margin-top: 3px;
-}
-.vplate .chg {
-  margin-inline-start: auto;
-  position: relative;
-  z-index: 2;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--glint);
-  border: 1px solid var(--stroke);
-  padding: 5px 11px;
-  flex: none;
-}
-.vplate .chg:hover {
-  color: var(--n-100);
-  border-color: var(--stroke-2);
-}
-
-/*── شريط القراءة وأزرار الطبقات ──*/
-.readout {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 18px;
-  border-top: 1px solid var(--ink-3);
-  background: color-mix(in srgb, var(--ink) 78%, #000);
-  position: relative;
-  z-index: 2;
-  min-height: 52px;
-  font-size: 13.5px;
-  color: var(--glint);
-  flex-wrap: wrap;
-}
-.readout b {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  color: var(--n-100);
-}
-.readout .t-data {
-  color: var(--stroke-2);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-.readout .idle {
-  color: var(--glint);
-  font-size: 12.5px;
 }
 
 .layers {
@@ -1747,62 +1476,6 @@ select:focus-visible,
 .spec.gap:hover {
   border-color: var(--wait);
 }
-.spec-hd {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 14px;
-}
-.spec-id {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  min-width: 0;
-}
-.spec.gap .callout {
-  border-style: dashed;
-  border-color: var(--dash);
-  color: var(--muted);
-}
-.spec-nm {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 16px;
-}
-.spec-oem {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--muted);
-  letter-spacing: 0.05em;
-  margin-top: 4px;
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-.spec-pr {
-  text-align: end;
-  flex: none;
-}
-.spec-pr b {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 19px;
-  font-variant-numeric: tabular-nums;
-}
-.spec-pr small {
-  display: block;
-  font-size: 10.5px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.spec-ft {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 13px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--hair);
-}
 /* «stat spec» (شارة طلب خاص) يشترك في اسم الصنف مع صف القطعة .spec —
    نعيد له شكل الشارة صراحةً */
 .stat.spec,
@@ -1887,23 +1560,6 @@ select:focus-visible,
   color: var(--text-2);
   margin-top: 4px;
 }
-.credit {
-  display: inline-block;
-  margin-top: 9px;
-  font-size: 11.5px;
-  color: var(--tag-accent-fg);
-  background: var(--tag-accent-bg);
-  padding: 4px 10px;
-  font-weight: 600;
-}
-
-/*── مقياس الثقة ──*/
-.gauge-wrap {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  flex-wrap: wrap;
-}
 .gauge {
   width: 132px;
   height: 132px;
@@ -1912,95 +1568,6 @@ select:focus-visible,
 .gauge svg {
   width: 100%;
   height: 100%;
-}
-.g-track {
-  fill: none;
-  stroke: color-mix(in srgb, var(--n-100) 9%, transparent);
-  stroke-width: 7;
-}
-.g-fill {
-  fill: none;
-  stroke-width: 7;
-  transition:
-    stroke-dashoffset 1.15s var(--ease),
-    stroke 0.4s;
-}
-.g-tick {
-  stroke: color-mix(in srgb, var(--n-100) 18%, transparent);
-  stroke-width: 1.4;
-}
-.g-val {
-  font-family: var(--font-heading);
-  font-size: 30px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-.g-cap {
-  font-family: var(--font-heading);
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-anchor: middle;
-  fill: var(--glint);
-}
-/* لون العدّاد لحالة التوفر وحدها (قاعدة 1) — المضاءة لأنه على حقل فولاذي في الوضعين */
-.g-fill.ok {
-  stroke: var(--ok-lit);
-}
-.g-fill.wait {
-  stroke: var(--wait-lit);
-}
-.g-fill.spec {
-  stroke: var(--spec-lit);
-}
-.g-val.ok {
-  fill: var(--ok-lit);
-}
-.g-val.wait {
-  fill: var(--wait-lit);
-}
-.g-val.spec {
-  fill: var(--spec-lit);
-}
-
-/*── بطاقة الوعد ──*/
-.verdict {
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--n-100);
-  border: 1px solid var(--ink-3);
-}
-.verdict::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 47px, color-mix(in srgb, var(--n-100) 3%, transparent) 47px 48px),
-    repeating-linear-gradient(90deg, transparent 0 47px, color-mix(in srgb, var(--n-100) 3%, transparent) 47px 48px);
-}
-.verdict > * {
-  position: relative;
-  z-index: 2;
-}
-.verdict .t-eyebrow {
-  display: block;
-  margin-bottom: 10px;
-}
-.verdict .say {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: clamp(22px, 5vw, 28px);
-  line-height: 1.3;
-}
-.verdict .why {
-  font-size: 13px;
-  margin-top: 10px;
-  color: var(--glint);
-  max-width: 42ch;
 }
 
 .tally {
@@ -2036,9 +1603,6 @@ select:focus-visible,
 }
 .tally .ln-i.sum span:last-child {
   font-size: 21px;
-}
-.tally .ln-i.cr span {
-  color: var(--ink-accent) !important;
 }
 
 /*═══════════════════════════════════════════════════════════════
@@ -2097,14 +1661,217 @@ body:has(.actionbar) {
   }
 }
 
-/* شريط العنوان: رجوع · العنوان · زر أو رمز */
-.appbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--bg);
+/*── الشريط العلوي (برومت v2.1 §4): ثابت أعلى كل شاشات الجوال والآيباد ──
+   من اليمين سهم الرجوع (الصفحات الداخلية) ثم الشعار، ومن اليسار زرّا الوضع والحساب. من 1024
+   يختفي والرأس العلوي ‎.site-header‎ مكانه. ارتفاعه في ‎--topbar-h‎ (صفر من 1024): منه حشوة
+   الصفحة من فوق، وموضع شريط «عرض تجريبي» اللاصق، وscroll-padding في لوحة التحكم.
+   الشكل الثابت: خلفية الصفحة وخط سفلي مثل الرأس العلوي. في الرئيسية (data-hero) يبدأ فوق
+   الصورة شفافاً بشكل الواجهة ورموزها (‎--hero-chip‎ و‎--hero-btn-*‎ و‎--hero-logo-scale‎)، ثم
+   يأخذ الشكل الثابت حين تصل ورقة العنوان إليه (TopBarHeroWatch): ألوان وشفافية وtransform فقط،
+   فلا يتحرك شيء من مكانه. الوضعان بنفس الـDOM والفرق رموز. */
+:root {
+  --topbar-h: 56px;
 }
-.appbar-in {
+@media (min-width: 1024px) {
+  :root {
+    --topbar-h: 0px;
+  }
+}
+.topbar {
+  /* الكلمة الداكنة أعرض من الفاتحة بهذا القدر (98 و86 بارتفاع 13): الحبة تُرسم على الفاتحة */
+  --topbar-wm-slack: 12px;
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  /* فوق المحتوى وشريط «عرض تجريبي» اللاصق (45) وقائمة الحساب معه، وتحت رابط التخطّي والنوافذ */
+  z-index: 48;
+  height: 56px;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--divider);
+}
+.topbar-in {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 16px;
+}
+.topbar-start,
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.topbar-logo {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  transform-origin: right center;
+}
+/* الكلمتان فوق بعض، والظاهرة منهما بالشفافية: الداكنة في الفاتح والفاتحة في الليلي (‎--wm-ink‎) */
+.topbar-wm {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+}
+.topbar .topbar-logo .topbar-wm > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+}
+.topbar .topbar-wm > .wm-on-light {
+  opacity: var(--wm-ink);
+}
+.topbar .topbar-wm > .wm-on-dark {
+  opacity: calc(1 - var(--wm-ink));
+}
+/* أقل من 360: العناصر الأربعة في صف واحد — يصغر الفراغ لا الأهداف */
+@media (max-width: 359.98px) {
+  .topbar-in,
+  .topbar-start,
+  .topbar-tools {
+    gap: 4px;
+  }
+}
+@media (min-width: 768px) {
+  .topbar-in {
+    padding-inline: var(--gutter);
+  }
+}
+@media (min-width: 1024px) {
+  .topbar {
+    display: none;
+  }
+}
+/* المحتوى يبدأ تحت الشريط — إلا الرئيسية، فصورتها من أعلى الشاشة تحت الشريط الشفاف */
+@media screen {
+  body:has(.topbar:not(.is-demo, [data-hero])) {
+    padding-top: var(--topbar-h);
+  }
+}
+
+/* — فوق صورة الرئيسية: شفاف، والشعار داخل حبته، والزرّان بلون الواجهة — */
+.topbar[data-hero="over"] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+}
+/* الحبة خلف الشعار رسم لا يغيّر التخطيط: الشعار ينزاح داخلها بـtransform، وفي الشكل الثابت يرجع
+   لحافة الهامش مثل كل الصفحات. بلا حبة في الليلي يكبر الشعار قليلاً من جهة بدايته. */
+.topbar[data-hero] .topbar-logo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--hero-chip-pad-s)) calc(var(--topbar-wm-slack) - var(--hero-chip-pad-e));
+  border-radius: var(--r-pill);
+  background: var(--hero-chip);
+  opacity: 0;
+}
+.topbar[data-hero="over"] .topbar-logo::before {
+  opacity: 1;
+}
+.topbar[data-hero="over"] .topbar-logo {
+  transform: translateX(calc(-1 * var(--hero-chip-pad-s))) scale(var(--hero-logo-scale));
+}
+.topbar[data-hero="over"] .topbar-wm > .wm-on-light {
+  opacity: 0;
+}
+.topbar[data-hero="over"] .topbar-wm > .wm-on-dark {
+  opacity: 1;
+}
+.topbar[data-hero="over"] .icon-btn {
+  border-color: var(--hero-btn-line);
+  border-radius: var(--hero-btn-r);
+  background: var(--hero-btn-bg);
+  color: var(--hero-btn-fg);
+}
+.topbar[data-hero="over"] .icon-btn:hover {
+  background: var(--hero-btn-hover);
+}
+/* التحول بين الشكلين: لون 160ms، وفوراً مع تقليل الحركة */
+@media (prefers-reduced-motion: no-preference) {
+  .topbar[data-hero] {
+    transition:
+      background-color 160ms var(--ease),
+      border-color 160ms var(--ease);
+  }
+  .topbar[data-hero] .topbar-logo {
+    transition: transform 160ms var(--ease);
+  }
+  .topbar[data-hero] .topbar-logo::before,
+  .topbar[data-hero] .topbar-wm > span {
+    transition: opacity 160ms var(--ease);
+  }
+  .topbar[data-hero] .icon-btn {
+    transition:
+      background-color 160ms var(--ease),
+      border-color 160ms var(--ease),
+      color 160ms var(--ease),
+      border-radius 160ms var(--ease),
+      transform 0.12s var(--ease);
+  }
+}
+/* نسخة العرض في دليل التصميم: نفس الشريط ساكناً داخل إطاره، ظاهرة في كل المقاسات */
+.topbar.is-demo {
+  position: relative;
+  z-index: auto;
+  display: block;
+  translate: none;
+}
+
+/*── عنوان الصفحة الداخلية وسهم الرجوع ──
+   تحت 1024 السهم في الشريط العلوي والعنوان h1 داخل الصفحة. من 1024 السهم بجانب العنوان. */
+.page-head {
+  padding-top: 20px;
+}
+/* مباشرة داخل main: يأخذ عرض العمود الذي يليه */
+.page-head.page:has(+ .page.narrow) {
+  max-width: calc(var(--read-max) + 2 * var(--gutter));
+}
+.page-head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page-head-row > .tab-title {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+/* زر الرجوع: دائرة بيضاء بحد */
+.back-btn {
+  width: 44px;
+  height: 44px;
+  display: none;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--back-btn-r);
+  background: var(--card);
+  color: var(--head);
+  transition: background-color 0.15s var(--ease);
+}
+.back-btn:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--card));
+}
+/* رمز الصفحة: رقم الطلب أو الوثيقة */
+.page-meta {
+  font: 600 13px/1 var(--font-num);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  direction: ltr;
+  white-space: nowrap;
+}
+/* صف الرجوع على الكمبيوتر للصفحات التي عنوانها داخل محتواها: رجوع · اسم القسم · رمز */
+.back-row {
+  display: none;
+}
+.back-row-in {
   max-width: calc(var(--read-max) + 2 * var(--gutter));
   margin-inline: auto;
   height: 64px;
@@ -2114,7 +1881,7 @@ body:has(.actionbar) {
   gap: 8px;
   padding: 0 16px;
 }
-.appbar-title {
+.back-row-label {
   text-align: center;
   font-family: var(--font-heading);
   font-weight: 600;
@@ -2122,28 +1889,19 @@ body:has(.actionbar) {
   line-height: 26px;
   color: var(--head);
 }
-/* زر الرجوع: دائرة بيضاء بحد */
-.appbar-btn {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--appbar-btn-r);
-  background: var(--card);
-  color: var(--head);
-  transition: background-color 0.15s var(--ease);
-}
-.appbar-btn:hover {
-  background: color-mix(in srgb, var(--fg) 6%, var(--card));
-}
-.appbar-meta {
+.back-row-end {
   justify-self: center;
-  font: 600 13px/1 var(--font-num);
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  direction: ltr;
-  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .back-btn {
+    display: grid;
+  }
+  .back-row {
+    display: block;
+  }
+  .page-head {
+    padding-top: 24px;
+  }
 }
 
 /* شريط الإجراء السفلي */
@@ -2216,15 +1974,6 @@ body:has(.actionbar) {
   margin-left: -20px;
   border-radius: 0 0 2px 2px;
   background: var(--head);
-}
-
-/* رأس القسم: عنوان، ومعه رابط إن وُجد */
-.sec-hd {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin-top: 28px;
 }
 .sec-title {
   font-family: var(--font-heading);
@@ -2369,44 +2118,6 @@ main.home > .page,
   overflow: hidden;
   background: var(--steel-bg);
 }
-.hero-top {
-  position: absolute;
-  top: 14px;
-  inset-inline: 0;
-  z-index: 3;
-}
-.hero-top-in {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-inline: 16px;
-}
-/* الشعار داخل حبة غامقة، وزرّا الوضع والحساب دائريان بنفس اللون */
-.hero-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding-inline: var(--hero-logo-pad);
-  border-radius: var(--r-pill);
-  background: var(--hero-chip);
-  /* بلا حبة في الليلي يكبر الشعار قليلاً (الدرع 32px) من جهة بدايته */
-  transform: scale(var(--hero-logo-scale));
-  transform-origin: right center;
-}
-.hero-tools {
-  display: flex;
-  gap: 8px;
-}
-.hero-top .icon-btn {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--hero-btn-line);
-  border-radius: var(--hero-btn-r);
-  background: var(--hero-btn-bg);
-  color: #ffffff;
-}
 /* الليلي: الصورة تذوب في لون الصفحة من فوق (تحت الشعار) ومن تحت (تحت العنوان) */
 .hero-fade {
   display: var(--hero-fade);
@@ -2423,9 +2134,6 @@ main.home > .page,
   bottom: 0;
   height: 170px;
   background: linear-gradient(to bottom, rgb(15 24 34 / 0), rgb(15 24 34 / 0.9) 70%, var(--bg));
-}
-.hero-top .icon-btn:hover {
-  background: rgb(16 26 36 / 0.96);
 }
 .hero-sheet {
   position: relative;
@@ -2454,11 +2162,6 @@ main.home > .page,
   font-size: 16px;
   line-height: 26px;
   color: var(--text-2);
-}
-@media (min-width: 768px) {
-  .hero-top-in {
-    padding-inline: var(--gutter);
-  }
 }
 /* الكمبيوتر: نفس الفكرة بعرض الحاوية — الصورة داخل عمود المحتوى بزوايا علوية، والرأس العلوي فوقها */
 @media (min-width: 1024px) {
@@ -3582,9 +3285,15 @@ html[data-motion="ok"] .journey-replay {
 }
 
 /* صفحة الباقة: الرأس حقل فولاذي فيه الرسم بخط المخطط */
+/* تحت الشريط العلوي (وله خط سفلي) يبعد البلوك الأول 16؛ على الكمبيوتر كما كان تحت صف الرجوع */
 .pkg-hero {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 20px 20px 22px;
+}
+@media (min-width: 1024px) {
+  .pkg-hero {
+    margin-top: 8px;
+  }
 }
 .pkg-hero-art {
   stroke-width: 2px;
@@ -3618,31 +3327,6 @@ html[data-motion="ok"] .journey-replay {
 .pkg-hero .pkg-price {
   margin-top: 14px;
 }
-.pkg-target {
-  padding: 11px 14px;
-  border-top: 1px solid var(--divider);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 15px;
-}
-.pkg-ba {
-  margin-top: 12px;
-}
-.pkg-ba-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-.pkg-ba-img {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: var(--surface);
-}
-.pkg-ba-img .tag {
-  position: absolute;
-  top: 8px;
-  inset-inline-start: 8px;
-}
 
 /* الحجز من صفحة باقة: بطاقة «معاينة» في أعلى النموذج */
 .pkg-booking {
@@ -3662,33 +3346,6 @@ html[data-motion="ok"] .journey-replay {
 .pkg-booking-sub {
   font-size: 12.5px;
   color: var(--muted);
-}
-
-/* سطر ملاحظة بأيقونة */
-.note-line {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.note-line svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--ink-accent);
-}
-
-/* بطاقة مركبة في كراجي */
-.car-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-}
-.car-row .car-ic {
-  flex: none;
-  color: var(--accent);
 }
 .car-name {
   font-family: var(--font-heading);
@@ -3908,6 +3565,18 @@ html[data-motion="ok"] .journey-replay {
   color: var(--head);
   overflow-wrap: anywhere;
 }
+/* رقم الطلب بجانب العنوان على الجوال والآيباد، ومن 1024 في صف الرجوع فوق */
+.job-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+@media (min-width: 1024px) {
+  .job-code {
+    display: none;
+  }
+}
 .job-sub {
   font-size: 13px;
   line-height: 20px;
@@ -4110,9 +3779,6 @@ html[data-motion="ok"] .journey-replay {
 .ledger-row.credit-line {
   color: var(--ink-accent);
 }
-.ledger-row.minor {
-  color: var(--muted);
-}
 .ledger-sum {
   display: flex;
   justify-content: space-between;
@@ -4178,10 +3844,18 @@ html[data-motion="ok"] .journey-replay {
   inset: 0;
   height: auto;
 }
+/* التدرّج يضمن تباين 4.5:1 للتوقيع والشارة مهما كانت الصورة: خلف التوقيع كله (حتى 180px من
+   الأسفل) لا تقل عتامته عن 86%، وهذا يكفي لنص أبيض حتى فوق صورة بيضاء، ثم يتلاشى نحو الصورة. */
 .about-hero .hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--bg) 26%, color-mix(in srgb, var(--bg) 30%, transparent) 62%, transparent 82%);
+  background: linear-gradient(
+    to top,
+    var(--bg) 26%,
+    color-mix(in srgb, var(--bg) 86%, transparent) 180px,
+    color-mix(in srgb, var(--bg) 30%, transparent) 68%,
+    transparent 86%
+  );
 }
 .about-hero .hero-body {
   position: absolute;
@@ -4189,18 +3863,140 @@ html[data-motion="ok"] .journey-replay {
   inset-inline: 0;
   z-index: 3;
 }
+/* الصف (التوقيع) ثم الشارة تحته بفراغ 14 */
 .about-hero .hero-body .page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/*── توقيع العلامة (docs/brief-v2.1.md §5) ──
+   صف واحد: الدرع يمين، ثم خط رأسي 1px بارتفاع العمود، ثم عمود من سطرين محاذيين لليمين: كلمة
+   TRUST DRIVE فوق والاسم العربي تحت. الفراغات 14 بين الدرع والخط، و14 بين الخط والعمود، و8 بين
+   السطرين. المقاسات رموز على الجذر: 72 و18 على الجوال، و96 و24 و56 من 1024، و‎.is-sm و‎.is-lg
+   يثبّتانها لدليل التصميم. يوضع على حقل غامق (.steel) في الوضعين، فيقرأ أدواره منه. */
+.brand-sig {
+  --sig-shield: 72px;
+  --sig-word: 18px;
+  --sig-title: clamp(36px, 10vw, 44px);
+  --sig-rule: color-mix(in srgb, var(--fg) 28%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .brand-sig {
+    --sig-shield: 96px;
+    --sig-word: 24px;
+    --sig-title: 56px;
+  }
+}
+.brand-sig.is-sm {
+  --sig-shield: 72px;
+  --sig-word: 18px;
+  --sig-title: clamp(36px, 10vw, 44px);
+}
+.brand-sig.is-lg {
+  --sig-shield: 96px;
+  --sig-word: 24px;
+  --sig-title: 56px;
+}
+.brand-sig-shield {
+  flex: none;
+  width: var(--sig-shield);
+  height: auto;
+}
+.brand-sig-text {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+.brand-sig-rule {
+  flex: none;
+  width: 1px;
+  background: var(--sig-rule);
+}
+.brand-sig-col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
 }
-.about-title {
+.brand-sig-word {
+  flex: none;
+  width: auto;
+  height: var(--sig-word);
+}
+.brand-sig-title {
   font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: clamp(36px, 10vw, 44px);
+  font-weight: 700;
+  font-size: var(--sig-title);
   line-height: 1.1;
-  margin-top: 12px;
+  color: var(--head);
+  /* الاسم لا ينكسر أبداً. بخط الفاتح عند أصغر حجم (36) الصف أعرض من عمود المحتوى بأقل من 9px بين
+     340 و348، فيأخذها من هامش الصفحة الأيسر (20px) ولا يخرج عن الشاشة. */
+  white-space: nowrap;
+}
+/* تحت 340 ينزل العمود تحت الدرع، ولا خط بينهما */
+@media (max-width: 339.98px) {
+  .brand-sig {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .brand-sig-rule {
+    display: none;
+  }
+}
+/* حركة الدخول، مرة واحدة عند فتح الصفحة: الدرع بتلاشٍ وتكبير من 0.96 خلال 240ms، ثم السطران
+   بتلاشٍ وصعود 8px بفارق 60ms، والخط يظهر مع السطر الأول. حالة البداية من data-motion الذي
+   يضعه MOTION_INIT_SCRIPT قبل أول رسم فلا وميض، وبدون JavaScript لا حركة وكل شيء ظاهر.
+   opacity وtransform فقط، فلا يتحرك التخطيط. والتعبئة backwards: حالة البداية تُرسم في مدة
+   التأخير، وبعد النهاية يرجع العنصر لشكله الثابت بلا transform باقٍ عليه. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-shield {
+    animation: sig-shield 240ms var(--ease) backwards;
+  }
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-rule {
+    animation: sig-fade 240ms var(--ease) 240ms backwards;
+  }
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-word {
+    animation: sig-rise 240ms var(--ease) 240ms backwards;
+  }
+  html[data-motion="ok"] .brand-sig.sig-in .brand-sig-title {
+    animation: sig-rise 240ms var(--ease) 300ms backwards;
+  }
+}
+/* مع تقليل الحركة تلاشٍ فقط بالتوقيت نفسه (‎!important يغلب إيقاف الحركة العام) */
+@media (prefers-reduced-motion: reduce) {
+  .brand-sig.sig-in .brand-sig-shield {
+    animation: sig-fade 240ms linear backwards !important;
+  }
+  .brand-sig.sig-in .brand-sig-rule,
+  .brand-sig.sig-in .brand-sig-word {
+    animation: sig-fade 240ms linear 240ms backwards !important;
+  }
+  .brand-sig.sig-in .brand-sig-title {
+    animation: sig-fade 240ms linear 300ms backwards !important;
+  }
+}
+@keyframes sig-shield {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes sig-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sig-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* التزاماتنا: قائمة داخل بطاقة */
@@ -4301,16 +4097,6 @@ html[data-motion="ok"] .journey-replay {
   height: 100%;
   object-fit: cover;
 }
-.frame-no {
-  position: absolute;
-  bottom: 6px;
-  inset-inline-start: 6px;
-  z-index: 2;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--card);
-  font: 600 11px/1.4 var(--font-num);
-}
 
 /* الفريق */
 .team {
@@ -4355,52 +4141,6 @@ html[data-motion="ok"] .journey-replay {
 }
 .form-block > .label {
   margin-bottom: 10px;
-}
-
-/* شبكة الأيام (مسار القطع القديم) */
-.day-board {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.day-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--fg);
-  transition: border-color 0.15s var(--ease);
-}
-.day-cell:hover {
-  border-color: var(--btn-bg);
-}
-.day-cell .wd {
-  font-size: 12px;
-  color: var(--muted);
-}
-.day-cell .dn {
-  font-family: var(--font-num);
-  font-weight: 600;
-  font-size: 22px;
-  line-height: 1.1;
-}
-.day-cell .mo {
-  font-size: 12px;
-  color: var(--muted);
-}
-.day-cell[aria-pressed="true"] {
-  background: var(--btn-bg);
-  border-color: var(--btn-bg);
-  color: var(--btn-fg);
-}
-.day-cell[aria-pressed="true"] .wd,
-.day-cell[aria-pressed="true"] .mo {
-  color: inherit;
-  opacity: 0.85;
 }
 
 .chips {
@@ -4473,12 +4213,6 @@ html[data-motion="ok"] .journey-replay {
   background: var(--btn-bg);
   box-shadow: inset 0 0 0 3px var(--tile);
 }
-
-/* «أي جيل؟» في سنة التحول: الجيل ورمزه اللاتيني وسنواته */
-.gen-say {
-  flex: 1;
-  min-width: 0;
-}
 .gen-name {
   display: flex;
   align-items: baseline;
@@ -4487,22 +4221,6 @@ html[data-motion="ok"] .journey-replay {
   font-weight: 600;
   font-size: 15px;
   line-height: 24px;
-}
-.gen-sub {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.gen-hint {
-  margin: 0 0 10px;
-}
-/* رمز الجيل — بيانات نظام لاتينية */
-.gen-code {
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
 }
 
 /* خطوات مرقّمة قصيرة: بطاقة، وكل خطوة برقمها في دائرة */
@@ -4774,7 +4492,7 @@ a.contact-row:hover {
   .act,
   .copy-btn,
   .icon-btn,
-  .appbar-btn,
+  .back-btn,
   .lay,
   .chg {
     transition:
@@ -4787,7 +4505,7 @@ a.contact-row:hover {
   .act:active:not(:disabled),
   .copy-btn:active,
   .icon-btn:active:not(:disabled),
-  .appbar-btn:active,
+  .back-btn:active,
   .lay:active,
   .chg:active {
     transform: scale(0.98);
@@ -5173,23 +4891,29 @@ a.order-row:active {
 /*── انتقال الصفحات (§6): View Transitions ──
    المحتوى القديم يتلاشى، والجديد يدخل بتلاشٍ وصعود 10px خلال 240ms بمنحنى --ease. الأصناف
    يضعها PageTransition (enter="page-in" و exit="page-out"). شريط التبويبات والرأس العلوي
-   معزولان باسميهما فلا يتحركان، وما ليس له اسم (خلفية الصفحة والفوتر) يتبدل فوراً بلا تلاشٍ. */
+   والشريط العلوي معزولة بأسمائها فلا تتحرك، وما ليس له اسم (خلفية الصفحة والفوتر) يتبدل فوراً بلا تلاشٍ. */
 .tabbar {
   view-transition-name: tabbar;
 }
 .site-header {
   view-transition-name: site-header;
 }
+.topbar:not(.is-demo) {
+  view-transition-name: topbar;
+}
 ::view-transition-group(tabbar),
+::view-transition-group(topbar),
 ::view-transition-group(site-header) {
   animation: none;
   z-index: 100;
 }
 ::view-transition-old(tabbar),
+::view-transition-old(topbar),
 ::view-transition-old(site-header) {
   display: none;
 }
 ::view-transition-new(tabbar),
+::view-transition-new(topbar),
 ::view-transition-new(site-header) {
   animation: none;
 }
@@ -5244,9 +4968,6 @@ a.order-row:active {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .drawn {
-    stroke-dashoffset: 0;
-  }
   /* مع تقليل الحركة يبقى التلاشي فقط: الأقسام تظهر بلا صعود ولا تتابع */
   .will-reveal:not([data-reveal="grid"]),
   .will-reveal[data-reveal="grid"] > * {
@@ -5263,109 +4984,12 @@ a.order-row:active {
 /*═══════════════════════════════════════════════════════════════
   قطع الغيار لكل الماركات (المرحلة 5): البحث · كل القطع · بطاقة الشفافية
 ═══════════════════════════════════════════════════════════════*/
-
-/* بحث القطع — النتائج تحت الحقل مباشرة (لا تغطي الفئات) */
-.ps-field {
-  position: relative;
-}
-.ps-ic {
-  position: absolute;
-  top: 50%;
-  inset-inline-start: 14px;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-.ps-input {
-  padding-inline-start: 42px;
-}
-.ps-pop {
-  margin-top: 6px;
-  border: 1px solid var(--accent);
-  background: var(--bg);
-}
-.ps-list {
-  padding: 4px 0;
-}
-.ps-hd {
-  padding: 10px 12px 4px;
-  font-family: var(--font-heading);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.ps-opt {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  cursor: pointer;
-  border-inline-start: 2px solid transparent;
-}
-.ps-opt[data-active] {
-  background: var(--tint);
-  border-inline-start-color: var(--accent);
-}
-.ps-opt-main {
-  min-width: 0;
-}
 .ps-name {
   display: block;
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 15.5px;
   line-height: 1.35;
-}
-.ps-alias {
-  display: block;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.ps-opt-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex: none;
-}
-.ps-from {
-  font-size: 12px;
-  color: var(--muted);
-}
-.ps-mark {
-  background: var(--tint);
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
-}
-.ps-empty:first-child {
-  border-top: 0;
-}
-.ps-empty {
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-2);
-  border-top: 1px solid var(--hair);
-}
-.ps-miss {
-  display: block;
-  width: 100%;
-  padding: 11px 12px;
-  border-top: 1px solid var(--divider);
-  text-align: start;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ink-accent);
-}
-.ps-miss:hover {
-  background: var(--tint);
-}
-.ps-wa {
-  margin-top: 10px;
 }
 
 /* كل القطع: كل فئة بطاقة، وصفوف القطع داخلها بفواصل */
@@ -5440,208 +5064,16 @@ a.order-row:active {
   flex: none;
   color: var(--arrow);
 }
-
-/* بطاقة الشفافية: الجودة جنباً إلى جنب (حتى 3 ظاهرة) */
-.tier-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.tier-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 10px;
-  border: 1px solid var(--divider);
-  text-align: start;
-  color: var(--fg);
-}
-.tier-cell:hover {
-  border-color: var(--accent);
-}
-.tier-cell[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--tint);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
 .tier-name {
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 15px;
   line-height: 1.3;
 }
-.tier-price {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.tier-price b {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--fg);
-}
-.tier-note {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.tier-more {
-  margin-top: 8px;
-}
-.tier-none {
-  padding: 14px;
-  border: 1px dashed var(--dash);
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-2);
-}
-.part-terms {
-  margin-top: 22px;
-}
-.part-terms li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.part-terms li + li {
-  border-top: 1px solid var(--hair);
-}
-.part-terms svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--accent);
-}
-.part-terms b {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  margin-inline-end: 4px;
-}
-@media (max-width: 380px) {
-  .tier-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* زر المسح الأصلي في حقل البحث لا يتبع الرموز — Escape يمسح */
-.ps-input::-webkit-search-cancel-button {
-  appearance: none;
-}
 
 /*═══════════════════════════════════════════════════════════════
   مسار القطع حسب الماركة (المرحلة 6): مخطط هوندا · المخزون · نموذج الطلب
 ═══════════════════════════════════════════════════════════════*/
-
-/* خيار من مخزون المركز في بطاقة القطعة — التوفر في شارته الخضراء، والإطار للاختيار وحده */
-.tier-stock {
-  align-self: flex-start;
-  padding: 2px 7px;
-  font-size: 11px;
-}
-
-/*── «أين تريدها؟» (ملاحظات المالك، الجولة 1) ──
-   بطاقة التركيب الفاخرة (حقل فولاذي بصورة الواجهة وشعار المركز) وبطاقة التوصيل الأبسط — مجموعة
-   اختيار واحدة؛ المختارة بإطار الهوية وعلامة اختيار، بلا أخضر ولا كهرماني (قاعدة 1). */
-.recv {
-  display: grid;
-  gap: 12px;
-}
-.recv-card {
-  position: relative;
-  display: block;
-  width: 100%;
-  text-align: start;
-  color: var(--fg);
-  border: 1px solid var(--divider);
-  transition:
-    border-color 0.15s var(--ease),
-    box-shadow 0.15s var(--ease);
-}
-.recv-card:hover {
-  border-color: var(--dash);
-}
-.recv-card[aria-checked="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.recv-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-/* البلوك الكحلي يعيد تعريف ألوانه لما بداخله، لكن حلقة التركيز خارجه فوق الصفحة:
-   --steel-2 يحمل لون الهوية من الجذر */
-.steel.recv-card:focus-visible {
-  outline-color: var(--steel-2);
-}
-/* علامة الاختيار: مربع فارغ، ويمتلئ بلون الهوية مع ✓ للمختارة */
-.recv-check {
-  position: absolute;
-  z-index: 3;
-  top: 12px;
-  inset-inline-end: 12px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1.5px solid var(--muted);
-  background: var(--bg);
-  color: transparent;
-}
-.recv-card[aria-checked="true"] .recv-check {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.recv-fit {
-  padding: 0;
-}
-.recv-media {
-  position: relative;
-  display: block;
-  height: 112px;
-}
-.recv-media img {
-  object-fit: cover;
-}
-/* تظليل يحفظ قراءة الشعار فوق الصورة — كما في الواجهة */
-.recv-shade {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 112px;
-  background: linear-gradient(to top, var(--bg) 8%, color-mix(in srgb, var(--bg) 30%, transparent) 70%, transparent);
-}
-.recv-badge {
-  position: absolute;
-  z-index: 3;
-  top: 12px;
-  inset-inline-start: 12px;
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.recv-brand {
-  position: absolute;
-  z-index: 3;
-  top: 70px;
-  inset-inline-start: 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.recv-body {
-  position: relative;
-  z-index: 2;
-  display: block;
-  padding: 10px 16px 16px;
-}
-.recv-center {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-}
 .recv-title {
   display: block;
   margin-top: 4px;
@@ -5649,119 +5081,6 @@ a.order-row:active {
   font-weight: 600;
   font-size: 19px;
   line-height: 1.35;
-}
-.recv-perks {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--divider);
-}
-.recv-perk {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-.recv-perk svg {
-  flex: none;
-  color: var(--ink-accent);
-}
-/* التوصيل: الخيار الثاني — فاتح وأبسط، دون أن يبدو معطّلاً */
-.recv-ship {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  padding-inline-end: 50px;
-  background: var(--bg);
-}
-.recv-ship .recv-check {
-  top: 50%;
-  margin-top: -12px;
-}
-.recv-ship-ic {
-  flex: none;
-  color: var(--ink-accent);
-}
-.recv-ship .recv-title {
-  margin-top: 0;
-  font-size: 16px;
-}
-.recv-sub {
-  display: block;
-  margin-top: 3px;
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-/* مشهد الوعد: حقل فولاذي بعدّاد الثقة (روح PromiseVerdict قبل المرحلة 5) */
-.order-verdict {
-  margin-top: 22px;
-  padding: 20px 18px 12px;
-}
-.order-verdict .gauge-wrap {
-  margin-top: 14px;
-  gap: 18px;
-  flex-wrap: nowrap;
-}
-.order-verdict .gauge {
-  width: 118px;
-  height: 118px;
-}
-.order-verdict-say {
-  flex: 1;
-  min-width: 0;
-}
-.verdict .stat.ok {
-  color: var(--ok-lit);
-}
-.verdict .stat.wait {
-  color: var(--wait-lit);
-}
-.verdict .stat.spec {
-  color: var(--spec-lit);
-}
-.order-days {
-  margin-top: 6px;
-  font-size: 15px;
-}
-.order-days b {
-  font-family: var(--font-heading);
-  font-size: 30px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.order-days .nowrap {
-  white-space: nowrap;
-}
-.order-legs {
-  margin-top: 12px;
-}
-.order-legs li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 0;
-  font-size: 13px;
-  color: var(--glint);
-  border-top: 1px dashed color-mix(in srgb, var(--n-100) 14%, transparent);
-}
-
-/* الفاتورة في ورقة بزوايا — والأسطر غير المحددة مقروءة بوضوح لا باهتة */
-.order-bill {
-  margin-top: 18px;
-}
-.order-bill .ledger {
-  margin-top: 8px;
-  padding: 0;
-  border: 0;
-  font-size: 14px;
-}
-.order-bill .ledger-row {
-  padding: 6px 0;
 }
 .ledger .ledger-row .pending:last-child,
 .ledger .ledger-sum .pending:last-child {
@@ -6039,7 +5358,8 @@ a.order-row:active {
 }
 @media print {
   /* طباعة صفحة الوثيقة نفسها (Ctrl+P أو «حمّل PDF»): الوثيقة وحدها، بلا الأشرطة ولا المقدمة */
-  .appbar,
+  .topbar,
+  .back-row,
   .actionbar,
   .skip-link,
   .cert-page > .lead-note {
@@ -6217,42 +5537,8 @@ a.order-row:active {
 /*═══════════════════════════════════════════════════════════════
   v1.1 — نسخة الإطلاق (docs/brief-v1.1.md)
 ═══════════════════════════════════════════════════════════════*/
-
-/* لوحة المنجز /progress (المعاينة فقط) */
-.prog {
-  padding-bottom: 48px;
-}
-.prog-head {
-  padding-top: 28px;
-}
-.prog-round {
-  margin-top: 28px;
-}
-.prog-steps {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
 .prog-step {
   padding: 16px;
-}
-.prog-step-hd {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.prog-n {
-  display: grid;
-  place-items: center;
-  min-width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 9px;
-  background: var(--tile);
-  color: var(--tile-fg);
-  padding-inline: 8px;
-  font-weight: 600;
-  font-size: 14px;
 }
 .prog-title {
   flex: 1;
@@ -6260,26 +5546,6 @@ a.order-row:active {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 24px;
-}
-.prog-say {
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 24px;
-  color: var(--text-2);
-}
-.prog-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 8px;
-}
-.prog-todo {
-  margin-top: 34px;
-}
-.prog-table-wrap {
-  margin-top: 12px;
-  padding: 4px 12px;
-  overflow-x: auto;
 }
 .prog-table {
   width: 100%;
@@ -6299,11 +5565,6 @@ a.order-row:active {
   color: var(--muted);
   font-size: 12.5px;
 }
-.prog-where {
-  font-size: 12px;
-  color: var(--muted);
-  word-break: break-word;
-}
 
 /*── الرأس العلوي (الكمبيوتر فقط) ──*/
 .site-header {
@@ -6317,14 +5578,6 @@ a.order-row:active {
     z-index: 40;
     background: var(--bg);
     border-bottom: 1px solid var(--divider);
-  }
-  /* تحت الرأس الثابت: شريط عنوان الصفحات الفرعية يمشي مع الصفحة */
-  .appbar {
-    position: static;
-  }
-  /* الرأس يحمل الشعار والوضع والدخول — لا تكرار فوق صورة الواجهة */
-  .hero-top {
-    display: none;
   }
 }
 .site-header-in {
@@ -6508,7 +5761,8 @@ a.order-row:active {
 }
 .demo-bar {
   position: sticky;
-  top: 0;
+  /* تحت الشريط العلوي على الجوال والآيباد (صفر من 1024) */
+  top: var(--topbar-h);
   z-index: 45;
   background: var(--demo-bg);
   border-bottom: 1px solid color-mix(in srgb, var(--demo-fg) 22%, transparent);
@@ -6574,16 +5828,6 @@ a.order-row:active {
   align-self: stretch;
   margin-top: auto;
   gap: 4px;
-}
-
-.pkg-photo {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 8px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--surface);
 }
 .pkg-hero-incl {
   margin-top: 10px;
@@ -6861,9 +6105,15 @@ a.copy-btn {
 }
 
 /*── متجر المفاتيح ──*/
+/* تحت الشريط العلوي (وله خط سفلي) يبعد البلوك الأول 16؛ على الكمبيوتر كما كان تحت صف الرجوع */
 .keys-hero {
-  margin-top: 8px;
+  margin-top: 16px;
   padding: 22px 20px 20px;
+}
+@media (min-width: 1024px) {
+  .keys-hero {
+    margin-top: 8px;
+  }
 }
 .keys-title {
   font-size: var(--h1-size);
@@ -6931,6 +6181,13 @@ a.copy-btn {
 /* عمود الدخول: بعرض الجوال، وفي وسط الصفحة على الشاشات الأعرض */
 .login-col {
   max-width: calc(440px + 2 * var(--gutter));
+  /* تحت الشريط العلوي وخطه؛ على الكمبيوتر صف الرجوع فوقه بلا حشوة */
+  padding-top: 16px;
+}
+@media (min-width: 1024px) {
+  .login-col {
+    padding-top: 0;
+  }
 }
 .login-panel {
   display: flex;
@@ -7841,334 +7098,23 @@ a.copy-btn {
   padding-inline: 4px;
   font-size: 14px;
 }
-
-/*── لوحة التحكم التجريبية /admin ──*/
-.adm-shell {
-  flex: 1 0 auto;
-  padding-bottom: 48px;
-}
-.adm-nav {
-  padding-top: 12px;
-}
-.adm-skeleton {
-  height: 60vh;
-}
-.adm-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-top: 14px;
-}
 .adm-title {
   font-size: clamp(24px, 6vw, 30px);
-}
-.adm-role {
-  min-width: 220px;
-}
-.adm-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 6px;
-  border-bottom: 1px solid var(--divider);
-  padding-bottom: 10px;
-}
-.adm-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.adm-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
-}
-@media (min-width: 768px) {
-  .adm-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.adm-stats > div {
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-inner);
-}
-.adm-stats dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-.adm-stats dd {
-  font-family: var(--font-num);
-  font-weight: 700;
-  font-size: 28px;
-  line-height: 1.2;
-  color: var(--head);
-}
-.adm-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
-  max-width: 520px;
-}
-.adm-body {
-  display: grid;
-  gap: 18px;
-  margin-top: 16px;
-}
-@media (min-width: 1024px) {
-  .adm-body.has-panel {
-    grid-template-columns: minmax(0, 1fr) 420px;
-    align-items: start;
-  }
-  .adm-side {
-    position: sticky;
-    top: 52px;
-    max-height: calc(100dvh - 64px);
-    overflow-y: auto;
-  }
-}
-.adm-list {
-  min-width: 0;
-}
-/* الجوال: بطاقات — الآيباد والكمبيوتر: جدول */
-.adm-table {
-  display: none;
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-.adm-cards {
-  display: grid;
-  gap: 12px;
-}
-@media (min-width: 768px) {
-  .adm-table {
-    display: table;
-  }
-  .adm-cards {
-    display: none;
-  }
-}
-.adm-table th {
-  padding: 8px;
-  border-bottom: 1px solid var(--divider);
-  text-align: start;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.adm-table td {
-  padding: 8px;
-  border-bottom: 1px solid var(--hair);
-  vertical-align: top;
-  line-height: 1.5;
-}
-.adm-table tr.is-selected td {
-  background: var(--tile);
-}
-.adm-row-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 44px;
-  gap: 2px;
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--ink-accent);
-  text-align: start;
-  cursor: pointer;
-  font: inherit;
-}
-.adm-row-btn b {
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.adm-cell-sub {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-}
-.adm-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  padding: 14px 16px;
-  font: inherit;
-  color: var(--fg);
-  text-align: start;
-  cursor: pointer;
-}
-.adm-card.is-selected {
-  border-color: var(--btn-bg);
-  background: var(--tile);
-  box-shadow: inset 0 0 0 1px var(--btn-bg);
-}
-.adm-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  font-family: var(--font-heading);
-  font-size: 15.5px;
-}
-.adm-card-line {
-  font-size: 13px;
-  color: var(--muted);
-}
-.adm-panel {
-  padding: 16px;
-}
-.adm-panel-hd {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
 }
 .adm-panel-title {
   margin-top: 8px;
   font-size: 19px;
-}
-.adm-panel-sub {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.adm-facts {
-  display: grid;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.adm-facts dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-.adm-facts dd {
-  font-size: 14.5px;
-}
-.adm-h {
-  font-size: 16px;
-  margin-bottom: 10px;
-}
-.adm-approve,
-.adm-actions,
-.adm-cancel {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--divider);
-}
-.adm-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-.adm-approve-grid {
-  display: grid;
-  gap: 10px;
-}
-@media (min-width: 560px) {
-  .adm-approve-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.adm-msg {
-  margin: 12px 0;
-  border-radius: var(--r-inner);
-  background: var(--inset);
-}
-.adm-msg-hd {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--hair);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.adm-msg-body {
-  margin: 0;
-  padding: 10px 12px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.adm-stages {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.adm-stage[aria-pressed="true"] {
-  border-color: var(--btn-bg);
-  background: var(--tile);
-}
-.adm-cancel .sec-link {
-  background: none;
-  border: 0;
-  cursor: pointer;
-  padding: 4px 0;
-}
-.adm-history {
-  margin-top: 14px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.adm-history summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.adm-history ol {
-  display: grid;
-  gap: 4px;
-  margin-top: 8px;
-  padding-inline-start: 4px;
 }
 .prices {
   display: grid;
   gap: 18px;
   margin-top: 18px;
 }
-.prices-sec {
-  padding: 16px;
-}
-.price-row {
-  display: grid;
-  gap: 8px;
-  padding: 12px 0;
-}
-.price-row + .price-row {
-  border-top: 1px solid var(--hair);
-}
 .price-row-name label {
   display: block;
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 15px;
-}
-.price-row-edit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.price-row-edit .input {
-  flex: 1 1 140px;
-  max-width: 220px;
 }
 
 /*── طلب سطحة ──*/
@@ -8360,8 +7306,10 @@ a.copy-btn {
   margin-top: 28px;
   scroll-margin-top: 88px;
 }
-/* الحجز: مجموعتا الخدمات بعنوانيهما (الميزان ثم الكهرباء)، وتحت كل خدمة سطر السعر الموحد */
-.svc-group + .svc-group {
+/* الحجز (v2.1 §6): مجموعتا الخدمات بعنوانيهما (الميزان ثم الكهرباء) ببطاقات اختيار متعدد، وبعدهما
+   «أخرى» بخانة المشكلة. السعر الموحد مرة واحدة تحت عنوان «الخدمة»، وتحته سطر «اخترت» بالشرائح */
+.svc-group + .svc-group,
+.svc-other {
   margin-top: 16px;
 }
 .svc-group > legend.label {
@@ -8369,15 +7317,180 @@ a.copy-btn {
   line-height: 20px;
   color: var(--text-2);
 }
-.svc-price {
-  display: block;
-  margin-top: 2px;
+.svc-groups > legend.label {
+  margin-bottom: 2px;
+}
+.svc-priceline {
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
   color: var(--text-2);
 }
-/* الدعم: مرسى «كل الأسئلة» لا يختفي تحت شريط العنوان */
+/* سطر «اخترت»: ارتفاعه محجوز بصف شرائح واحد (زر 44 وحدّا الشريحة) حتى وهو فارغ، فالبطاقات لا
+   تنزل مع أول اختيار */
+.svc-picked {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 46px;
+  margin: 8px 0 14px;
+}
+.svc-picked-k,
+.svc-picked-empty {
+  line-height: 46px;
+  font-size: 14px;
+}
+.svc-picked-k {
+  flex: none;
+  font-weight: 600;
+  color: var(--head);
+}
+.svc-picked-empty {
+  color: var(--muted);
+}
+.svc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.svc-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline-start: 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--tile);
+  color: var(--head);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.svc-chip-name {
+  min-width: 0;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+/* زر الحذف: هدف 44 كامل داخل الشريحة */
+.svc-chip-del {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+.svc-chip-del:hover {
+  color: var(--head);
+}
+.svc-chip-del:focus-visible {
+  outline-offset: -4px;
+}
+.svc-problem {
+  margin-top: 12px;
+}
+.svc-problem .hint {
+  margin-top: 6px;
+}
+/* بطاقة الاختيار المتعدد (CheckCards): مربع علامة ظاهر، فارغ أو فيه ✓ — الاختيار لا يعتمد على اللون وحده */
+.check-face {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.check-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--muted);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--btn-fg);
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+.check-mark svg {
+  opacity: 0;
+}
+.check-opt input:checked + .check-face .check-mark {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+}
+.check-opt input:checked + .check-face .check-mark svg {
+  opacity: 1;
+}
+/* قائمة الخدمات في «ملخص الطلب»: كل خدمة في سطرها بترتيب اختيارها */
+.booking-summary-services {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+/* خدمات الطلب والمشكلة المكتوبة (RequestServices) في طلباتي والتتبع والطلب النشط واللوحة:
+   «lines» سطران نصيان داخل رابط أو زر، و«facts» صفّا dt/dd */
+.req-svc-lines {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--text-2);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.req-svc-line {
+  display: block;
+}
+.req-svc-k {
+  color: var(--muted);
+}
+.req-svc-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.req-svc-fact dd {
+  overflow-wrap: anywhere;
+}
+/* المشكلة كما كتبها العميل: فواصل الأسطر تبقى */
+.req-svc-problem {
+  white-space: pre-line;
+}
+.req-svc-facts {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.req-svc-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.req-svc-facts dd {
+  font-size: 14.5px;
+}
+/* الدعم: مرسى «كل الأسئلة» لا يختفي تحت الشريط العلوي */
 .faq-anchor {
   scroll-margin-top: 80px;
 }
@@ -8408,6 +7521,47 @@ a.copy-btn {
   line-height: 20px;
   color: var(--muted);
 }
+/* v21-cls:start — حقل السيارة قبل الترطيب (برومت v2.1 §7، src/lib/vehicle-shape.ts): يصل من الخادم
+   منتقياً مفتوحاً ومعه هيكل الشريحة، وسمة data-vehicle على <html> (سكربت ما قبل الرسم) تختار
+   الظاهر منهما، فلا يتحرك ما تحته حين يكتمل الترطيب. بلا السمة (بلا JavaScript) لا يظهر الحقل. */
+.vehicle-field[data-pending],
+.vehicle-field[data-pending] > .vchip-wait,
+html[data-vehicle="chip"] .vehicle-field[data-pending] > .vpanel {
+  display: none;
+}
+html[data-vehicle] .vehicle-field[data-pending] {
+  display: block;
+}
+html[data-vehicle="chip"] .vehicle-field[data-pending] > .vchip-wait {
+  display: flex;
+}
+.vchip-wait {
+  pointer-events: none;
+}
+.vchip-wait .chg {
+  display: flex;
+  align-items: center;
+}
+/* سطر مكان اسم السيارة: بارتفاع السطر نفسه، والشريط في وسطه */
+.vchip-bone {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+.vchip-bone-hint {
+  height: 20px;
+}
+.vchip-bone::before {
+  content: "";
+  width: min(100%, 10.5em);
+  height: 0.75em;
+  border-radius: 6px;
+  background: var(--tile);
+}
+.vchip-bone-hint::before {
+  width: min(100%, 13em);
+}
+/* v21-cls:end */
 
 /*── لوح تغيير السيارة: من كراجي، ثم المنتقي، أو الكتابة الحرة ──*/
 .vpanel {
@@ -8575,6 +7729,13 @@ a.copy-btn {
 }
 .parts-dg {
   margin-top: 32px;
+}
+/* المتجر يصل من الخادم بأقسامه (برومت v2.1، القسم 7). السمة data-vehicle على <html> يضعها سكربت ما
+   قبل الرسم (src/lib/vehicle-shape.ts)، فوجودها يعني أن JavaScript يعمل: كل الأنظمة مفتوحةً
+   (.parts-nojs) لمن بلا JavaScript فقط، والبحث لا يعمل بلا JavaScript فلا يظهر له، مثل حقل السيارة. */
+html[data-vehicle] .parts-nojs,
+html:not([data-vehicle]) .parts-search {
+  display: none;
 }
 @media (min-width: 1024px) {
   .parts-store > .parts-dg {
@@ -9681,6 +8842,22 @@ a.copy-btn {
 .dg .pgo:hover {
   color: var(--head);
 }
+/* — زر «احجز فحص لهذي المنطقة» تحت قطع النقطة (برومت v2.1، القسم 7): الزر الثانوي (.btn) بأدوار
+   البلوك، في لوحة النقطة وفي قائمة نسخة الخادم. بعرض العمود على الجوال وبجانب الرسم على الكمبيوتر،
+   وبعرض نصه بينهما — */
+.dg .dg-book {
+  display: flex;
+  padding: 4px 12px 12px;
+}
+.dg .dg-book .btn {
+  flex: 1 1 auto;
+}
+@media (min-width: 480px) and (max-width: 1023.98px) {
+  .dg .dg-book .btn {
+    flex: 0 1 auto;
+    min-width: 240px;
+  }
+}
 
 @media (max-width: 479px) {
   /* الجوال: الرسم بعرض البلوك كاملاً */
@@ -9759,7 +8936,12 @@ a.copy-btn {
   }
 }
 
-/* — بدون JavaScript: أزرار النقاط روابط، وكل رابط يُظهر قائمة قطع نقطته مكانها — */
+/* — حاوية التحميل المؤجل (LazyDiagram): بلا صندوق، فنسخة الخادم والمخطط التفاعلي في المكان نفسه — */
+.dg-lazy {
+  display: contents;
+}
+/* — نسخة الخادم (DiagramShell)، وهي ما يبقى بدون JavaScript: أزرار النقاط روابط، وكل رابط يُظهر
+   قائمة قطع نقطته مكانها — */
 .dg-static-zone {
   display: none;
 }
@@ -9768,6 +8950,15 @@ a.copy-btn {
 }
 .dg-side:has(.dg-static-zone:target) .zone-tabs {
   display: none;
+}
+/* حين يعمل JavaScript (السمة data-vehicle على <html> من سكربت ما قبل الرسم) ومنطق المخطط في الطريق:
+   رابط النقطة لا يفتح قائمة نسخة الخادم، فالمخطط التفاعلي يفتح النقطة نفسها حين يصل ولا يتبدل ارتفاع
+   البلوك مرتين. وإن تعذّر تحميله (data-diagram="failed") ترجع القوائم كما هي بدون JavaScript. */
+html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-static-zone:target {
+  display: none;
+}
+html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-side:has(.dg-static-zone:target) .zone-tabs {
+  display: grid;
 }
 .dg-static-list {
   display: grid;

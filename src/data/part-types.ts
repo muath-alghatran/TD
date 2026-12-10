@@ -1,7 +1,8 @@
 /**
  * جدول part_types — كل أنواع القطع بأعمدة لوحة التحكم (برومت v2.0، القسم 4): النظام، ونقطة
  * المخطط، والشكل، والصورة، والنشر. المصدر قاموس السوق (src/lib/parts-dictionary.ts، 127 نوعاً)
- * ومعه أربعة أنواع يبيعها الموقع وليست في القاموس (حساس الهواء، اللهاة، اللمبات، الفيوزات).
+ * ومعه سبعة أنواع يبيعها الموقع وليست في القاموس (حساس الهواء، اللهاة، اللمبات، الفيوزات، والعكس
+ * والصليبة والبخاخات).
  *
  * قاعدة النطاق: يُنشر كل القاموس ما عدا ثلاثاً — داخل المكينة، داخل القير، البدي. كراسي المكينة
  * والقير، والسيور، والتبريد، والفرامل، والوقود والعادم كلها داخل النطاق. والقطع الحدّية (الكلتش،
@@ -75,7 +76,7 @@ const CATEGORY_OVERRIDE: Readonly<Record<string, PartCategoryKey>> = {
 
 /** أسماء الموقع ومرادفاته لما يبيعه من قبل — تتقدم على القاموس */
 const SITE_NAMES: Readonly<Record<string, { name: string; synonyms: string[] }>> = {
-  battery: { name: "بطارية", synonyms: ["بطارية سيارة", "بطاريه"] },
+  battery: { name: "بطارية", synonyms: ["بطارية سيارة", "بطاريه", "battery"] },
   alternator: { name: "دينمو", synonyms: ["دينمو كهرباء", "دينمو شحن", "مولد", "الترنيتر", "alternator"] },
   starter: { name: "سلف", synonyms: ["مارش", "دينمو تشغيل", "ستارتر", "starter"] },
   spark_plugs: { name: "بواجي", synonyms: ["بوجي", "بلكات", "شمعات احتراق", "بوجيهات", "spark plugs"] },
@@ -86,12 +87,36 @@ const SITE_NAMES: Readonly<Record<string, { name: string; synonyms: string[] }>>
   ac_compressor: { name: "كمبروسر مكيف", synonyms: ["كمبروسر", "كمبريسر", "كومبروسر", "ضاغط المكيف"] },
 };
 
-/** أنواع يبيعها الموقع وليست في قاموس السوق */
+/**
+ * مرادفات يضيفها الموقع فوق مرادفات القاموس (برومت v2.1، القسم 7): كلمات سوق كان بحثها بلا نتيجة.
+ * المرادف المكتوب وحده («سفايف»، «أذرعة»، «ليات») يذهب لأشيع قطعة في عائلته فتطلع أول النتائج،
+ * وبقية العائلة بمرادف من كلمتين («سفايف خلفية») فتطلع بعدها.
+ */
+const SITE_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  front_pads: ["سفايف", "سفايف أمامية", "سفيفة"],
+  rear_pads: ["سفايف خلفية"],
+  front_arm: ["أذرعة", "أذرعة أمامية"],
+  rear_arm: ["أذرعة خلفية"],
+  inner_tie_rod: ["أذرعة دركسون"],
+  ac_hose: ["ليات", "ليات مكيف"],
+  air_hose: ["ليات هواء"],
+  radiator_hose: ["ليات رديتر"],
+  brake_misc: ["ماستر فرامل", "ماستر"],
+};
+
+/**
+ * أنواع يبيعها الموقع وليست في قاموس السوق. الثلاثة الأخيرة (برومت v2.1، القسم 7) ليست داخل
+ * المكينة ولا داخل القير ولا من البدي، فهي داخل النطاق بقاعدته: بلا نقطة في المخطط ولا شكل ولا
+ * صورة، وسعرها وضمانها يعبّيهما المالك كبقية القطع.
+ */
 const SITE_ONLY: readonly { key: string; category_key: PartCategoryKey; name: string; synonyms: string[] }[] = [
   { key: "maf", category_key: "electrical", name: "حساس الهواء", synonyms: ["حساس هواء", "حساس كمية الهواء", "ماف", "MAF"] },
   { key: "throttle_body", category_key: "electrical", name: "لهاة", synonyms: ["الثروتل", "ثروتل", "بوابة الهواء", "throttle"] },
   { key: "fuses_relays", category_key: "electrical", name: "فيوزات وريليهات", synonyms: ["فيوز", "فيوزات", "ريليه", "ريليهات", "علبة فيوزات"] },
   { key: "bulbs", category_key: "lights", name: "لمبات", synonyms: ["لمبة", "لمبات أنوار", "لمبة زينون", "لمبة ليد"] },
+  { key: "cv_axle", category_key: "suspension", name: "عكس", synonyms: ["عكوس", "عكس أمامي", "عكس خلفي", "عمود عكس", "راس عكس"] },
+  { key: "u_joint", category_key: "suspension", name: "صليبة", synonyms: ["صلايب", "صليبة عمود", "صليبة دركسون"] },
+  { key: "injectors", category_key: "fuel", name: "بخاخات", synonyms: ["بخاخ", "بخاخ بنزين", "بخاخات بنزين", "انجكتر"] },
 ];
 
 /** صف «القطع الشائعة» بترتيبه */
@@ -155,7 +180,7 @@ function buildPartTypes(): PartTypeRow[] {
         category_key,
         system: note ? null : (systemOf.get(category_key) ?? null),
         name: site?.name ?? s.name,
-        synonyms: site?.synonyms ?? s.synonyms,
+        synonyms: [...new Set([...(site?.synonyms ?? s.synonyms), ...(SITE_SYNONYMS[s.key] ?? [])])],
         common: !note && commonAt >= 0,
         zone_id: note ? null : (ZONE_OF[s.key] ?? null),
         near_zone_id: note || s.key in ZONE_OF ? null : (NEAR_ZONE[s.key] ?? null),

@@ -1,0 +1,61 @@
+/* دليل التصميم (/styleguide وصفحاته): قواعد عرض الدليل نفسه، تستوردها صفحاته فقط.
+   نُقلت من globals.css في v2.1 (docs/brief-v2.1.md §8ج) بترتيبها، والألوان كلها من أدوار globals.css. */
+.topbar-demos {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+}
+.topbar-demo figcaption {
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.topbar-demo-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell);
+}
+.topbar-demo-frame.is-photo {
+  height: 132px;
+  background: var(--steel-bg);
+}
+.topbar-demo-photo {
+  object-fit: cover;
+}
+.topbar-demo-note {
+  margin-top: 12px;
+}
+/* دليل التصميم: التوقيع بمقاسيه على بلوك كحلي. على شاشة الجوال الصف أعرض من البلوك فيتمرر داخله. */
+.sg-sig {
+  display: grid;
+  gap: 14px;
+}
+.sg-sig-box {
+  padding: 22px 18px;
+  overflow-x: auto;
+}
+.sg-sig-cap {
+  margin-top: 12px;
+}
+.sg-sig-notes {
+  margin-top: 14px;
+  padding: 6px 18px;
+  list-style: none;
+  font-size: 14.5px;
+  line-height: 24px;
+}
+.sg-sig-notes li {
+  padding: 10px 0;
+}
+.sg-sig-notes li + li {
+  border-top: 1px solid var(--line);
+}
+/* عينة خانة الخدمة في دليل التصميم: بعرض عمود الحجز على الجوال، وبلا هامش الخانة العلوي */
+.sg-svc-pick {
+  max-width: 560px;
+}
+.sg-svc-pick > .form-block {
+  margin-top: 0;
+}

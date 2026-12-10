@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { FaqList } from "@/components/home/FaqSection";
 import { KeysStore, type KeySetOption } from "@/components/keys/KeysStore";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
@@ -59,37 +60,40 @@ export default async function KeysPage() {
   }));
 
   return (
-    <PageTransition>
-      <AppBar title="متجر المفاتيح" titleAs="div" />
-      <main id="main" className="screen has-actionbar">
-        <div className="page narrow">
-          <section className="steel block keys-hero" aria-labelledby="keys-title">
-            <h1 id="keys-title" className="keys-title">
-              طقم مفاتيح لسيارتك
-            </h1>
-            <div className="cell keys-pkg">
-              <span className="tile-ic">
-                <Icon name="key" size={22} strokeWidth={1.75} />
-              </span>
-              <div>
-                <p className="keys-pkg-name">{KEY_SET_LINE}</p>
-                <p className="keys-pkg-type">
-                  {KEY_SET_FULFILLMENT}، والنوع حسب سيارتك: بصمة أو عادي
-                </p>
+    <>
+      <TopBar back="/" />
+      <PageTransition>
+        <BackRow label="متجر المفاتيح" />
+        <main id="main" className="screen has-actionbar">
+          <div className="page narrow">
+            <section className="steel block keys-hero" aria-labelledby="keys-title">
+              <h1 id="keys-title" className="keys-title">
+                طقم مفاتيح لسيارتك
+              </h1>
+              <div className="cell keys-pkg">
+                <span className="tile-ic">
+                  <Icon name="key" size={22} strokeWidth={1.75} />
+                </span>
+                <div>
+                  <p className="keys-pkg-name">{KEY_SET_LINE}</p>
+                  <p className="keys-pkg-type">
+                    {KEY_SET_FULFILLMENT}، والنوع حسب سيارتك: بصمة أو عادي
+                  </p>
+                </div>
               </div>
-            </div>
-          </section>
-        </div>
+            </section>
+          </div>
 
-        <KeysStore sets={sets} generic={generic} priceNote={PRICE_AFTER_CONFIRM} catalog={catalog}>
-          <section className="form-block" aria-labelledby="keys-faq-title">
-            <h2 id="keys-faq-title" className="sr-only">
-              أسئلة عن أطقم المفاتيح
-            </h2>
-            <FaqList items={faq} />
-          </section>
-        </KeysStore>
-      </main>
-    </PageTransition>
+          <KeysStore sets={sets} generic={generic} priceNote={PRICE_AFTER_CONFIRM} catalog={catalog}>
+            <section className="form-block" aria-labelledby="keys-faq-title">
+              <h2 id="keys-faq-title" className="sr-only">
+                أسئلة عن أطقم المفاتيح
+              </h2>
+              <FaqList items={faq} />
+            </section>
+          </KeysStore>
+        </main>
+      </PageTransition>
+    </>
   );
 }

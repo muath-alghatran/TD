@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { RequestServices } from "@/components/requests/RequestServices";
 import { loginHref } from "@/components/shell/UserMenu";
 import { Icon } from "@/components/ui/Icon";
 import { signOut } from "@/lib/demo/auth";
@@ -43,6 +44,8 @@ function RequestRowLink({ request }: { request: RequestRow }) {
             {"، "}
             {KIND_LABEL[request.kind]} لسيارة {request.vehicle_label}
           </div>
+          {/* الطلب بأكثر من خدمة أو بمشكلة مكتوبة: القائمة كاملة تحت العنوان المختصر */}
+          <RequestServices request={request} variant="lines" />
         </div>{" "}
         <StatusBadge stage={request.stage} />
       </div>

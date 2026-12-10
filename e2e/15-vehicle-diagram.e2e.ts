@@ -21,11 +21,15 @@ function watchConsole(page: Page): string[] {
   return issues;
 }
 
-/** يفتح الدليل وينتظر اكتمال الترطيب: أزرار النقاط تصير أزراراً حقيقية */
+/**
+ * يفتح الدليل وينتظر المخطط التفاعلي: نسخة الخادم الثابتة تُستبدل به حين يُحمَّل منطقه (برومت v2.1،
+ * القسم 7 — المخطط هنا أول الصفحة فيُحمَّل مع فتحها)، وأزرار النقاط تصير أزراراً حقيقية.
+ */
 async function openDiagram(page: Page, query = ""): Promise<Locator> {
   await page.goto(PATH + query);
+  await expect(page.locator('.dg-lazy[data-diagram="live"]')).toHaveCount(1, { timeout: 60_000 });
   const dg = page.locator("section.tdd");
-  await expect(dg.locator("button.zone-tab")).toHaveCount(10, { timeout: 60_000 });
+  await expect(dg.locator("button.zone-tab")).toHaveCount(10);
   return dg;
 }
 
@@ -329,6 +333,7 @@ for (const width of [1280, 390]) {
       await expect(controls).toHaveCount(10);
       await expect(dg.locator(".zone-tabs a.zone-tab")).toHaveCount(10);
       await expect(dg.locator(".dg-static-zone:visible")).toHaveCount(0);
+      await expect(page.locator('.dg-lazy[data-diagram="static"]')).toHaveCount(1);
 
       for (let n = 1; n <= 10; n++) {
         const link = dg.locator('.zone-tabs a.zone-tab[data-zone="z' + n + '"]');

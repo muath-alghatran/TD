@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { LoginScreen } from "@/components/auth/LoginScreen";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { TabBar } from "@/components/shell/TabBar";
 import { DEMO_CODE } from "@/lib/demo/auth";
@@ -22,8 +23,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
   return (
     <>
+      <TopBar back="/" />
       <PageTransition>
-        <AppBar title="الدخول" titleAs="div" />
+        <BackRow label="الدخول" />
         <main id="main" className="screen has-tabbar">
           <div className="page login-col">
             <DemoBanner bare code={DEMO_CODE} />

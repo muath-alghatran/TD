@@ -297,9 +297,8 @@ export function CertificateDocument({ data }: { data: CertificateData }) {
           {warranty && (
             <div>
               <dt>حالة الضمان</dt>
-              <dd>
-                <span className="tag tag-outline">{warranty.status}</span>
-              </dd>
+              {/* بلا مدة محددة لا تُكتب حالة توحي بمدة: السطر البديل من جدول الضمان مكانها */}
+              <dd>{warranty.status ? <span className="tag tag-outline">{warranty.status}</span> : data.warrantyPendingLine}</dd>
             </div>
           )}
         </dl>

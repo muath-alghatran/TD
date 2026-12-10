@@ -14,20 +14,20 @@ import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 type GeoState = "idle" | "busy" | "ok" | "error";
 
-/** الأزرار السريعة لسبب الطلب */
-const REASONS = ["ما تشتغل", "بطارية", "كهرباء", "غيره"] as const;
+/** الأزرار السريعة لسبب الطلب — بالتخصصين: الكهرباء، وعضلات السيارة والدركسون */
+const REASONS = ["ما تشتغل", "بطارية", "كهرباء", "عضلات السيارة أو الدركسون", "غيره"] as const;
 type Reason = (typeof REASONS)[number];
 
 const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة، والرد خلال 12 ساعة كحد أقصى. وتتابع طلبك من «طلباتي».";
 
 /**
- * طلب سطحة — لتعطل التشغيل والأعطال الكهربائية، لا للحوادث. سياستها نص واحد من جدول site
- * (towPolicy): نصف قيمتها على المركز بعد قبول عرض السعر، والنصف الثاني في الفاتورة.
+ * طلب سطحة — نطاقها (towScope) وسياستها (towPolicy) نصّان من جدول site: النطاق يذكر التخصصين
+ * وما لا تشمله، والسياسة نصف قيمتها على المركز بعد قبول عرض السعر والنصف الثاني في الفاتورة.
  * الموقع (حالي أو مكتوب) والسبب بضغطة والسيارة، والطلب ينحفظ في المخزن «تحت المراجعة».
  */
-export function TowForm({ catalog, towPolicy }: { catalog: VehicleCatalog; towPolicy: string }) {
+export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCatalog; towPolicy: string; towScope: string }) {
   const choice = useVehicleChoice(catalog);
-  const { hydrated, chosen } = choice;
+  const { chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   const [reason, setReason] = useState<Reason | null>(null);
@@ -98,7 +98,7 @@ export function TowForm({ catalog, towPolicy }: { catalog: VehicleCatalog; towPo
           <Icon name="truck" size={24} />
           <div>
             <p className="tow-say">{CENTER.towOffer}</p>
-            <p className="tow-scope">لتعطل التشغيل والأعطال الكهربائية، لا للحوادث.</p>
+            <p className="tow-scope">{towScope}.</p>
           </div>
         </div>
 
@@ -109,7 +109,7 @@ export function TowForm({ catalog, towPolicy }: { catalog: VehicleCatalog; towPo
         </ol>
 
         <div className="form-block">
-          <Choice<Reason> legend="وش صار للسيارة؟" name="reason" variant="seg" value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />
+          <Choice<Reason> legend="وش صار للسيارة؟" name="reason" variant="split" value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />
           {tried && !reason && (
             <p className="form-error" role="alert">
               اختر وش صار للسيارة.
@@ -151,7 +151,7 @@ export function TowForm({ catalog, towPolicy }: { catalog: VehicleCatalog; towPo
         </div>
 
         <div className="form-block">
-          {hydrated && <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />}
+          <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />
           {tried && !chosen && (
             <p className="form-error" role="alert">
               اختر سيارتك أو اكتبها.

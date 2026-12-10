@@ -3,6 +3,8 @@
  * الموقع فقط. والعدد المكتوب على زر النقطة من هذه القائمة بعد التصفية.
  */
 import type { DiagramZoneId } from "@/data/part-types";
+import { bookingHref } from "@/lib/booking-link";
+import { ZONE_ANCHOR_PREFIX } from "./zone-hash";
 import { DIAGRAM_ZONES, type DiagramZone } from "./zones";
 
 /** القطعة كما يحتاجها المخطط: مفتاحها واسمها في الموقع ونقطتها */
@@ -10,6 +12,11 @@ export interface ZonePart {
   key: string;
   name: string;
   zone_id: DiagramZoneId;
+}
+
+/** من أنواع القطع المنشورة: ما له نقطة في المخطط، بالشكل الذي يحتاجه المخطط */
+export function placedParts(types: readonly { key: string; name: string; zone_id: DiagramZoneId | null }[]): ZonePart[] {
+  return types.flatMap((t) => (t.zone_id ? [{ key: t.key, name: t.name, zone_id: t.zone_id }] : []));
 }
 
 /** نقطة مع قطعها المنشورة بترتيب عرضها */
@@ -48,9 +55,25 @@ export function partCount(n: number): PartCount {
   return { n, word: n <= 10 ? "قطع" : "قطعة" };
 }
 
+/** نص زر الحجز في لوحة النقطة */
+export const ZONE_BOOKING_LABEL = "احجز فحص لهذي المنطقة";
+
+/** ملاحظة الحجز من نقطة في المخطط: «فحص منطقة: <اسم النقطة>»، والاسم كما يكتبه المخطط */
+export function zoneBookingNote(zone: Pick<DiagramZone, "name">): string {
+  return `فحص منطقة: ${zone.name}`;
+}
+
+/**
+ * رابط «احجز فحص لهذي المنطقة»: حجز خدمة النقطة (العمود booking_service) واسم النقطة في الملاحظات،
+ * بنفس باني رابط العرَض واللمبة. null للنقطة التي بلا خدمة: لا زر لها.
+ */
+export function zoneBookingHref(zone: Pick<DiagramZone, "name" | "booking_service">): string | null {
+  return zone.booking_service ? bookingHref(zone.booking_service, zoneBookingNote(zone)) : null;
+}
+
 /** معرّف قائمة النقطة داخل الصفحة: هدف رابطها بدون JavaScript، ورابط مباشر يفتحها مع JavaScript */
 export function zoneAnchor(id: DiagramZoneId): string {
-  return "dg-" + id;
+  return ZONE_ANCHOR_PREFIX + id;
 }
 
 /** النقطة التي يشير لها جزء الرابط بعد #، أو null */

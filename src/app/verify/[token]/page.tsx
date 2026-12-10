@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { DemoVerify } from "@/components/certificate/DemoVerify";
 import { VerifyView } from "@/components/certificate/VerifyView";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { WARRANTY_PENDING_LINE, documentView, getMaintenanceDocument, todayIso } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
@@ -25,17 +26,20 @@ export default async function VerifyPage({ params }: PageProps<"/verify/[token]"
   const row = await getMaintenanceDocument(token);
   const today = todayIso();
   return (
-    <PageTransition>
-      <AppBar title="التحقق من الوثيقة" titleAs="div" />
-      <main id="main" className="screen">
-        <div className="page verify-page">
-          {row ? (
-            <VerifyView data={documentView(row, today)} status={row.status} today={today} />
-          ) : (
-            <DemoVerify token={token} pendingLine={WARRANTY_PENDING_LINE} />
-          )}
-        </div>
-      </main>
-    </PageTransition>
+    <>
+      <TopBar back="/" />
+      <PageTransition>
+        <BackRow label="التحقق من الوثيقة" />
+        <main id="main" className="screen">
+          <div className="page verify-page">
+            {row ? (
+              <VerifyView data={documentView(row, today)} status={row.status} today={today} />
+            ) : (
+              <DemoVerify token={token} pendingLine={WARRANTY_PENDING_LINE} />
+            )}
+          </div>
+        </main>
+      </PageTransition>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { DASH_LIGHTS, DASH_LIGHT_COLORS, type DashLightRow } from "@/data/dash-lights";
 import { SYMPTOMS, SYMPTOM_GROUPS, SYMPTOM_URGENCY_LINES, type SymptomRow } from "@/data/symptoms";
 import type { ServiceSpecialty } from "@/data/services";
+import { bookingHref } from "@/lib/booking-link";
 import { defineReader } from "./define";
 import { TAGS } from "./tags";
 
@@ -32,7 +33,7 @@ export function groupSymptoms(symptoms: readonly SymptomRow[]): SymptomGroup[] {
 
 /** رابط حجز الخدمة المقترحة والعرَض مكتوب في الملاحظات */
 export function symptomBookingHref(symptom: Pick<SymptomRow, "service_slug" | "text">): string {
-  return `/booking?service=${encodeURIComponent(symptom.service_slug)}&note=${encodeURIComponent(symptom.text)}`;
+  return bookingHref(symptom.service_slug, symptom.text);
 }
 
 /** ملاحظة الحجز من لمبة طبلون: «لمبة <الاسم> ولّعت» */

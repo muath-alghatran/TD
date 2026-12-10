@@ -10,6 +10,8 @@ const baseURL = external ?? "http://localhost:3100";
 export default defineConfig({
   testDir: "e2e",
   testMatch: "**/*.e2e.ts",
+  // يسخّن صور الخادم المحلي قبل أول اختبار (السبب في e2e/global-setup.ts)، ولا يفعل شيئاً على رابط معاينة
+  globalSetup: "./e2e/global-setup.ts",
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,

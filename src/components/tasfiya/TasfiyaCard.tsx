@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import type { TasfiyaOffer } from "@/lib/data/tasfiya";
-import { formatYearRange } from "@/lib/format";
+import { formatYearRange, vehicleName } from "@/lib/format";
 import { TasfiyaCardPrice } from "./TasfiyaPrice";
 
 /**
@@ -16,7 +16,7 @@ export function TasfiyaCard({ offer, photo, includesLine }: { offer: TasfiyaOffe
         {photo ? (
           <Image
             src={photo}
-            alt={`${offer.brand_ar} ${offer.model_ar}`}
+            alt={vehicleName(offer.brand_ar, offer.model_ar)}
             fill
             sizes="(max-width: 1023px) 236px, 290px"
             style={{ objectFit: "cover" }}

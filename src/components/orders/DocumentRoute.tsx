@@ -4,20 +4,38 @@ import Link from "next/link";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { CertificateDocument } from "@/components/certificate/CertificateDocument";
 import { ActionBar } from "@/components/shell/ActionBar";
-import { AppBar } from "@/components/shell/AppBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
+import { BackRow } from "@/components/shell/PageHead";
+import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
 import { toDocumentView, todayIso, verifyPath } from "@/lib/certificate-schema";
 import type { DocumentContext } from "@/lib/data/documents";
 import { ensureDocument, findDocumentByRequest, hasDocument } from "@/lib/demo/documents";
-import { useDemoDocuments, useDemoRequests, useDemoUser } from "@/lib/demo/hooks";
+import { useDemoDocuments } from "@/lib/demo/document-hooks";
+import { useDemoRequests, useDemoUser } from "@/lib/demo/hooks";
 import { useHydrated } from "@/lib/local-store";
+
+/**
+ * إطار كل حالات الصفحة: سهم الرجوع يتبع الحالة، فالشريط العلوي يُرسم هنا لا في الصفحة — وهو
+ * خارج PageTransition، فلا يتحرك مع محتواها.
+ */
+function DocumentFrame({ back, meta, children }: { back: string; meta?: string; children: ReactNode }) {
+  return (
+    <>
+      <TopBar back={back} />
+      <PageTransition>
+        <BackRow label="وثيقة الصيانة" back={back} meta={meta} />
+        {children}
+      </PageTransition>
+    </>
+  );
+}
 
 /** حالة بلا وثيقة: رسالة واضحة وطريق رجوع */
 function DocumentNotice({ title, backHref, action, children }: { title: string; backHref: string; action: ReactNode; children: ReactNode }) {
   return (
-    <>
-      <AppBar title="وثيقة الصيانة" backHref={backHref} titleAs="div" />
+    <DocumentFrame back={backHref}>
       <main id="main" className="screen">
         <div className="page narrow">
           <div className="card empty doc-notice">
@@ -30,7 +48,7 @@ function DocumentNotice({ title, backHref, action, children }: { title: string; 
           </div>
         </div>
       </main>
-    </>
+    </DocumentFrame>
   );
 }
 
@@ -46,6 +64,7 @@ function BackLink({ href, children }: { href: string; children: ReactNode }) {
  * /orders/[id]/document: وثيقة صيانة الطلب المسلَّم بمقاس A4 وتنسيق طباعة. يراها صاحب الطلب الداخل
  * فقط (ومن لوحة التحكم التجريبية بعرض المشرف)، وكل حالة أخرى رسالة واضحة وطريق رجوع. الوثيقة من
  * المخزن التجريبي: تتولد عند «تم التسليم»، وتُستكمل هنا احتياطاً لما سُلّم قبل هذه النسخة.
+ * كل حالة فيها main واحد وعنوان h1 واحد.
  */
 export function DocumentRoute({ id, context, adminView = false }: { id: string; context: DocumentContext; adminView?: boolean }) {
   const hydrated = useHydrated();
@@ -123,9 +142,9 @@ export function DocumentRoute({ id, context, adminView = false }: { id: string; 
     );
   }
 
+  // رقم الوثيقة مطبوع بجانب عنوانها داخل الوثيقة نفسها، فلا يُكرر فوقها تحت 1024
   return (
-    <>
-      <AppBar title="وثيقة الصيانة" backHref={requestHref} titleAs="div" trailing={<span className="appbar-meta">{row.number}</span>} />
+    <DocumentFrame back={requestHref} meta={row.number}>
       <DemoBanner>{adminView ? "عرض المشرف من لوحة التحكم. الوثيقة ببيانات مثال" : "الوثيقة ببيانات مثال حتى تُربط لوحة التحكم"}</DemoBanner>
       <main id="main" className="screen has-actionbar">
         <div className="page cert-page">
@@ -145,6 +164,6 @@ export function DocumentRoute({ id, context, adminView = false }: { id: string; 
           صفحة التحقق
         </Link>
       </ActionBar>
-    </>
+    </DocumentFrame>
   );
 }

@@ -1,34 +1,42 @@
 "use client";
 
-import { useMemo } from "react";
-import { VehicleDiagram, type DiagramPart } from "@/components/diagram/VehicleDiagram";
+import { useMemo, type ReactNode } from "react";
+import { LazyDiagram } from "@/components/diagram/LazyDiagram";
 import type { PartTypeRow } from "@/lib/data/parts";
 import { bodyName, imageOfGeneration, type VehicleImageRow } from "@/lib/data/vehicles";
-import { bodyOfChosen, type ChosenVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
+import { placedParts } from "@/lib/diagram/zone-parts";
+import { DEFAULT_BODY, bodyOfChosen, type ChosenVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
 
 /**
  * مخطط السيارة في صفحة القطع (برومت v2.0، القسم 5): طريق ثانٍ لنفس قطع الكتالوج. الرسم بهيكل سيارة
  * العميل (من جيلها ثم موديلها)، وبلا سيارة مختارة يظهر الهيكل الافتراضي باسمه. القطع من الكتالوج
  * المنشور فقط، وتبديل «صورة / مخطط» يظهر حين توجد صورة لجيل السيارة في vehicle_images.
+ *
+ * shell نسخة الخادم بالهيكل الافتراضي (DiagramShell، ترسمها الصفحة)، وهيكل سيارة العميل يدخل مع
+ * المخطط التفاعلي حين يُحمَّل منطقه (LazyDiagram).
  */
 export function PartsDiagram({
   types,
   vehicleCatalog,
   vehicleImages,
-  chosen = null,
+  chosen,
+  shell,
 }: {
   types: readonly PartTypeRow[];
   vehicleCatalog: VehicleCatalog;
   vehicleImages: readonly VehicleImageRow[];
-  /** سيارة العميل، أو null قبل الاختيار وفي نسخة الخادم */
-  chosen?: ChosenVehicle | null;
+  /** سيارة العميل، أو null قبل الاختيار */
+  chosen: ChosenVehicle | null;
+  shell: ReactNode;
 }) {
-  const parts = useMemo<DiagramPart[]>(() => types.flatMap((t) => (t.zone_id ? [{ key: t.key, name: t.name, zone_id: t.zone_id }] : [])), [types]);
+  const parts = useMemo(() => placedParts(types), [types]);
   const body = bodyOfChosen(chosen, vehicleCatalog);
   const photo = imageOfGeneration(vehicleImages, chosen?.generation_id);
   return (
     <div className="parts-sec parts-dg">
-      <VehicleDiagram
+      <LazyDiagram
+        shell={shell}
+        shellBody={DEFAULT_BODY}
         body={body}
         bodyLabel={bodyName(body)}
         carLabel={chosen?.vehicle_label ?? null}

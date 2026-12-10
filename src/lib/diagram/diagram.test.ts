@@ -109,7 +109,8 @@ describe("مطابقة النموذج المرجعي", () => {
 
   it("النقاط العشر والطبقات الخمس تطابق المرجع", () => {
     expect(DIAGRAM_ZONES).toHaveLength(10);
-    expect(DIAGRAM_ZONES).toEqual(TDD.ZONES);
+    // خدمة الحجز (booking_service) عمود من v2.1 ليس في النموذج المرجعي: يُقارن ما عداه
+    expect(DIAGRAM_ZONES.map(({ booking_service, ...drawn }) => (void booking_service, drawn))).toEqual(TDD.ZONES);
     expect(DIAGRAM_LAYERS).toHaveLength(5);
     expect(DIAGRAM_LAYERS).toEqual(TDD.LAYERS);
   });

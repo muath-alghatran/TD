@@ -10,6 +10,7 @@ import { PART_CATEGORIES } from "@/data/part-categories";
 import { PART_OFFERS } from "@/data/part-offers";
 import { PART_SYSTEMS } from "@/data/part-systems";
 import { BORDERLINE_PART_KEYS, PART_TYPES } from "@/data/part-types";
+import { SEARCH_ALIASES } from "@/data/search-aliases";
 import { SERVICES } from "@/data/services";
 import { SITE } from "@/data/site";
 import { SYMPTOMS } from "@/data/symptoms";
@@ -39,6 +40,7 @@ import {
   listServices,
   listTasfiyaOffers,
   symptomBookingHref,
+  towScopeLine,
   warrantyLabel,
   warrantyMonthsFor,
 } from "./index";
@@ -60,6 +62,17 @@ describe("src/data — شكل الجداول", () => {
     expect(JSON.stringify(SITE)).not.toContain("مؤسسة");
     expect(SITE.tow_policy).toBe("نصف قيمة السطحة علينا بعد قبولك عرض السعر، والنصف الثاني يُضاف لفاتورتك");
     expect(SITE.unified_number).toBe("7050743280");
+  });
+
+  it("نطاق السطحة يذكر التخصصين وما لا تشمله، ويُقرأ من جدول site في الأسئلة (v2.1)", async () => {
+    expect(SITE.tow_scope).toContain("الكهرباء");
+    expect(SITE.tow_scope).toContain("عضلات السيارة");
+    expect(SITE.tow_scope).toContain("الدركسون");
+    expect(towScopeLine(SITE)).toBe(`${SITE.tow_scope}، ${SITE.tow_excludes}`);
+    const tow = (await listFaq("support")).find((f) => f.id === "tow");
+    expect(tow?.a).toContain(`السطحة ${towScopeLine(SITE)}.`);
+    expect(tow?.a).toContain(SITE.tow_policy);
+    expect(tow?.a).not.toMatch(/\{\w+\}/);
   });
 
   it("الخدمات: ثلاث للميزان ثم سبع للكهرباء، وكلها بتخصص", () => {
@@ -117,8 +130,8 @@ describe("src/data — شكل الجداول", () => {
     for (const key of ["body", "mirrors", "wheels", "transmission"]) expect(PART_CATEGORIES.find((c) => c.key === key)?.published, key).toBe(false);
   });
 
-  it("أنواع القطع: كل القاموس ومعه أنواع الموقع الأربعة، بمفاتيح فريدة وأعمدة لوحة التحكم", () => {
-    expect(PART_TYPES).toHaveLength(DICTIONARY.length + 4);
+  it("أنواع القطع: كل القاموس ومعه أنواع الموقع السبعة، بمفاتيح فريدة وأعمدة لوحة التحكم", () => {
+    expect(PART_TYPES).toHaveLength(DICTIONARY.length + 7);
     expect(new Set(PART_TYPES.map((t) => t.key)).size).toBe(PART_TYPES.length);
     const categories = new Set<string>(PART_CATEGORIES.map((c) => c.key));
     expect(PART_TYPES.every((t) => categories.has(t.category_key))).toBe(true);
@@ -138,7 +151,7 @@ describe("src/data — شكل الجداول", () => {
         expect(t.common, t.key).toBe(false);
       }
     }
-    expect(PART_TYPES.filter((t) => t.published)).toHaveLength(80);
+    expect(PART_TYPES.filter((t) => t.published)).toHaveLength(83);
   });
 
   it("قاعدة النطاق: خارجه داخل المكينة وداخل القير والبدي، وداخله الكراسي والسيور والتبريد والفرامل والوقود والعادم", () => {
@@ -186,7 +199,7 @@ describe("src/data — شكل الجداول", () => {
   });
 
   it("عروض القطع: كل قطعة منشورة بالجودتين، والسعر والضمان فارغان", () => {
-    expect(PART_OFFERS).toHaveLength(80 * 2);
+    expect(PART_OFFERS).toHaveLength(83 * 2);
     expect(PART_OFFERS.every((o) => o.price === null && o.warranty_months === null)).toBe(true);
     expect(availabilityLine(PART_OFFERS[0])).toBe("متوفرة بالطلب");
     expect(availabilityLine(null)).toBe("التوفر بعد التأكيد");
@@ -260,7 +273,9 @@ describe("src/data — شكل الجداول", () => {
     expect(JSON.stringify(view)).not.toContain(row.customer_phone);
     expect(view.verifyUrl).toBe("https://example.test/verify/sample");
     expect(view.warrantyItems.every((w) => w.months === null && w.endsAt === null)).toBe(true);
-    expect(view.warranty?.status).toBe("ساري");
+    // بلا مدة محددة لا حالة «ساري»: يُعرض السطر البديل مكانها
+    expect(view.warranty).not.toBeNull();
+    expect(view.warranty?.status).toBeNull();
     expect(view.alignment).toHaveLength(4);
     expect(view.photos.map((p) => [p.label, p.imageUrl])).toEqual([
       ["قبل", null],
@@ -290,7 +305,10 @@ describe("src/data — شكل الجداول", () => {
 
   it("لا أثر للكلمات الممنوعة ولا لأرقام مشرقية في نصوص الجداول", () => {
     const text = JSON.stringify([FAQ, SERVICES, SITE, SYMPTOMS, DASH_LIGHTS, PART_SYSTEMS, PART_CATEGORIES, PART_TYPES, KEY_SETS, KEY_SET_NAMES, KEY_SET_ALSO, KEY_SET_UNKNOWN, KEY_SET_FULFILLMENT, VEHICLE_GENERATIONS, MAINTENANCE_DOCUMENTS]);
-    for (const word of ["مؤسسة", "عفشة", "مجاني", "تجاري", "أصلي", "باقة", "مفتاحين"]) expect(text, word).not.toContain(word);
+    // الكلمة التي لا تُكتب في الواجهة تُقرأ من جدول مرادفات البحث (hidden)، ولا تُكتب هنا
+    const hiddenTerms = SEARCH_ALIASES.filter((alias) => alias.hidden).map((alias) => alias.term);
+    expect(hiddenTerms.length).toBeGreaterThan(0);
+    for (const word of ["مؤسسة", ...hiddenTerms, "مجاني", "تجاري", "أصلي", "باقة", "مفتاحين"]) expect(text, word).not.toContain(word);
     expect(/[\u0660-\u0669]/.test(text)).toBe(false);
   });
 });
@@ -309,7 +327,7 @@ describe("src/lib/data — دوال القراءة", () => {
     expect(await listKeySets()).toHaveLength(KEY_SETS.length);
     const catalog = await getPartsCatalog();
     expect(catalog.systems).toHaveLength(4);
-    expect(catalog.types).toHaveLength(80);
+    expect(catalog.types).toHaveLength(83);
     expect(catalog.types.every((t) => t.published)).toBe(true);
     expect(catalog.outOfScopeTerms).toContain("بساتم");
     expect(await listEnabledVehicles()).toHaveLength(20);

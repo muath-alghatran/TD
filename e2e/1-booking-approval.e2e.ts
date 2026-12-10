@@ -12,6 +12,9 @@ test("دخول تجريبي، ثم حجز على التقويم، ثم اعتم�
   // الحجز على التقويم
   await customer.goto("/booking?service=battery");
   await expect(customer.getByRole("grid")).toBeVisible();
+  // الرابط اختار «بطارية»: خانة اختيار مؤشَّرة، وشريحتها في سطر «اخترت»
+  await expect(customer.getByRole("checkbox", { name: /^بطارية/ })).toBeChecked();
+  await expect(customer.locator(".svc-chip")).toHaveText(["بطارية"]);
   // كل جمعة معطّلة (مغلقة أو ماضية) في الشهر الحالي والقادم، والأيام الماضية معطّلة
   for (let month = 0; month < 2; month++) {
     const fridays = customer.locator('.cal-day[aria-label^="الجمعة"]');

@@ -5,7 +5,8 @@ import { PartLocation } from "@/components/diagram/PartLocation";
 import { PartOrder, type GradeOption } from "@/components/parts/PartOrder";
 import { PartPlace } from "@/components/parts/PartPlace";
 import { PartShape } from "@/components/parts/PartShape";
-import { AppBar } from "@/components/shell/AppBar";
+import { BackRow } from "@/components/shell/PageHead";
+import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
@@ -87,38 +88,41 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
   });
 
   return (
-    <PageTransition>
-      <AppBar title="قطع الغيار" titleAs="div" backHref="/parts" />
-      <main id="main" className="screen has-actionbar">
-        <div className="page narrow parts-page">
-          <Link href={system ? `/parts?system=${system.key}` : "/parts"} className="retreat">
-            <Icon name="chevronRight" size={16} />
-            {system ? system.name : "كل القطع"}
-          </Link>
-          <header className="part-head">
-            <span className="tile-ic part-head-shape">
-              <PartShape glyph={type.glyph} system={type.system} size={68} />
-            </span>
-            <div className="part-head-text">
-              {category && <p className="part-head-cat">{category.name}</p>}
-              <h1 className="part-title">{type.name}</h1>
-              {type.synonyms.length > 0 && <p className="part-head-also">يعرفها السوق أيضاً: {type.synonyms.slice(0, 3).join("، ")}</p>}
-            </div>
-          </header>
-          {place && (
-            <div className="card part-where">
-              <PartPlace zoneId={place.id} partKey={placeKey} catalog={vehicleCatalog}>
-                <PartLocation body={DEFAULT_BODY} zoneId={place.id} partKey={placeKey} />
-              </PartPlace>
-              <dl className="part-where-text">
-                <dt>مكانها في السيارة</dt>
-                <dd>{place.name}</dd>
-              </dl>
-            </div>
-          )}
-          <PartOrder part={{ key: type.key, name: type.name }} options={options} catalog={vehicleCatalog} />
-        </div>
-      </main>
-    </PageTransition>
+    <>
+      <TopBar back="/parts" />
+      <PageTransition>
+        <BackRow label="قطع الغيار" back="/parts" />
+        <main id="main" className="screen has-actionbar">
+          <div className="page narrow parts-page">
+            <Link href={system ? `/parts?system=${system.key}` : "/parts"} className="retreat">
+              <Icon name="chevronRight" size={16} />
+              {system ? system.name : "كل القطع"}
+            </Link>
+            <header className="part-head">
+              <span className="tile-ic part-head-shape">
+                <PartShape glyph={type.glyph} system={type.system} size={68} />
+              </span>
+              <div className="part-head-text">
+                {category && <p className="part-head-cat">{category.name}</p>}
+                <h1 className="part-title">{type.name}</h1>
+                {type.synonyms.length > 0 && <p className="part-head-also">يعرفها السوق أيضاً: {type.synonyms.slice(0, 3).join("، ")}</p>}
+              </div>
+            </header>
+            {place && (
+              <div className="card part-where">
+                <PartPlace zoneId={place.id} partKey={placeKey} catalog={vehicleCatalog}>
+                  <PartLocation body={DEFAULT_BODY} zoneId={place.id} partKey={placeKey} />
+                </PartPlace>
+                <dl className="part-where-text">
+                  <dt>مكانها في السيارة</dt>
+                  <dd>{place.name}</dd>
+                </dl>
+              </div>
+            )}
+            <PartOrder part={{ key: type.key, name: type.name }} options={options} catalog={vehicleCatalog} />
+          </div>
+        </main>
+      </PageTransition>
+    </>
   );
 }

@@ -76,17 +76,21 @@ export function VerifyView({ data, status, today }: { data: CertificateData; sta
         </div>
         {data.warrantyItems.length > 0 ? (
           <ul className="verify-works verify-items">
-            {data.warrantyItems.map((w) => (
-              <li key={w.item}>
-                <b>{w.item}</b>
-                <span className="verify-parts">
-                  {w.months === null
-                    ? data.warrantyPendingLine
-                    : `${monthsWord(w.months)}، ينتهي ${w.endsAt ? formatFullDate(new Date(w.endsAt)) : ""}`}
-                </span>
-                <span className="verify-item-status">{warrantyItemStatus(w, today, overall)}</span>
-              </li>
-            ))}
+            {data.warrantyItems.map((w) => {
+              // البند بلا مدة محددة بلا حالة: سطره يعرض السطر البديل للمدة فقط
+              const itemStatus = warrantyItemStatus(w, today, overall);
+              return (
+                <li key={w.item}>
+                  <b>{w.item}</b>
+                  <span className="verify-parts">
+                    {w.months === null
+                      ? data.warrantyPendingLine
+                      : `${monthsWord(w.months)}، ينتهي ${w.endsAt ? formatFullDate(new Date(w.endsAt)) : ""}`}
+                  </span>
+                  {itemStatus && <span className="verify-item-status">{itemStatus}</span>}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="verify-none">ما في هذا الطلب قطع مركبة عليها ضمان.</p>

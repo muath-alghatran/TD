@@ -3,7 +3,7 @@
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { toDocumentView, todayIso } from "@/lib/certificate-schema";
 import { findDocumentByToken } from "@/lib/demo/documents";
-import { useDemoDocuments } from "@/lib/demo/hooks";
+import { useDemoDocuments } from "@/lib/demo/document-hooks";
 import { VerifyNotFound, VerifyView } from "./VerifyView";
 
 /**

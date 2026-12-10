@@ -4,7 +4,7 @@
  * ← ثلاثيات الأحرف (للكلمات الملتصقة «فيبرصدام») ← مسافة تحرير (للأخطاء الإملائية).
  * ويفهم لهجة السوق: «قماش قدام» = قماش أمامي، و«ورا» = خلفي.
  */
-import { normalizeArabic } from "./arabic-text";
+import { searchableArabic, stripDefiniteArticle, stripFinalHaa } from "./arabic-text";
 import { PART_TYPES } from "./parts-dictionary";
 import type { PartType } from "./parts-schema";
 
@@ -24,26 +24,20 @@ const MODIFIER_WORDS = new Set(["امامي", "خلفي", "يمين", "يسار"
 export const MIN_SCORE = 45;
 /** «أفضل تطابق» يحتاج ثقة أعلى من «قريب مما تبحث عنه» */
 export const BEST_SCORE = 70;
+/** درجة التطابق التام: البحث هو الاسم أو المرادف نفسه بعد توحيد الكتابة */
+const EXACT_SCORE = 100;
 
-/** تطبيع للمقارنة: normalizeArabic + حذف الرموز (يبقى الحروف والأرقام والمسافات) */
-function clean(text: string): string {
-  return normalizeArabic(text)
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** صيغة الكلمة للمقارنة: بلا «ال» في أولها ولا هاء في آخرها («المكيف» = «مكيف»، «شمعه» = «شمعة»)، واللهجة ← القاموس */
+/**
+ * صيغة الكلمة للمقارنة: بلا «ال» في أولها ولا هاء في آخرها («المكيف» = «مكيف»، «شمعه» = «شمعة») —
+ * من src/lib/arabic-text.ts — واللهجة ← القاموس قبل حذف «ال» وبعده («القدام» = «أمامي»).
+ */
 function canonicalWord(word: string): string {
-  let w = DIALECT[word] ?? word;
-  if (w.length > 3 && w.startsWith("ال")) w = w.slice(2);
-  w = DIALECT[w] ?? w;
-  if (w.length > 3 && w.endsWith("ه")) w = w.slice(0, -1);
-  return w;
+  const bare = stripDefiniteArticle(DIALECT[word] ?? word);
+  return stripFinalHaa(DIALECT[bare] ?? bare);
 }
 
 export function searchTokens(text: string): string[] {
-  return clean(text).split(" ").filter(Boolean).map(canonicalWord);
+  return searchableArabic(text).split(" ").filter(Boolean).map(canonicalWord);
 }
 
 /** Damerau-Levenshtein (المحاذاة المثلى) — يلتقط الحرف الناقص والزائد والمبدّل والمتبادل */
@@ -132,7 +126,7 @@ const INDEX: PartIndex = buildPartIndex(PART_TYPES);
 function scoreEntry(q: { words: string[]; joined: string; compact: string; core: string }, e: IndexEntry): number {
   if (!e.joined) return 0;
   if (q.words.some((w) => OPPOSITE[w] && e.words.includes(OPPOSITE[w]))) return 0;
-  if (e.joined === q.joined) return 100;
+  if (e.joined === q.joined) return EXACT_SCORE;
   if (e.compact === q.compact) return 95;
   if (e.joined.startsWith(q.joined) && q.joined.length >= 2) return 88 + 2 * (q.joined.length / e.joined.length);
   if (q.joined.startsWith(`${e.joined} `)) return 80;
@@ -169,6 +163,14 @@ export interface PartMatch {
   /** النص الذي طابق: الاسم نفسه أو مرادف («فحمات أمامية») أو الاسم الإنجليزي */
   matchedText: string;
   matchedIsName: boolean;
+  /** البحث هو الاسم أو المرادف نفسه بعد توحيد الكتابة — يسبق أي تطابق جزئي مهما كانت درجته */
+  exact: boolean;
+}
+
+/** ترتيب النتائج: الاسم نفسه، ثم المرادف نفسه، ثم البقية بدرجاتها */
+function matchTier(m: PartMatch): number {
+  if (!m.exact) return 0;
+  return m.matchedIsName ? 2 : 1;
 }
 
 export interface PartSearchResult {
@@ -190,9 +192,17 @@ export function rankParts(query: string, index: PartIndex = INDEX): PartMatch[] 
       const score = scoreEntry(q, e);
       if (score > 0 && (!best || score > best.score || (score === best.score && e.isName))) best = { score, e };
     }
-    if (best) matches.push({ type: item.type, score: best.score + item.popularity, matchedText: best.e.text, matchedIsName: best.e.isName });
+    if (best) {
+      matches.push({
+        type: item.type,
+        score: best.score + item.popularity,
+        matchedText: best.e.text,
+        matchedIsName: best.e.isName,
+        exact: best.score === EXACT_SCORE,
+      });
+    }
   }
-  return matches.sort((a, b) => b.score - a.score);
+  return matches.sort((a, b) => matchTier(b) - matchTier(a) || b.score - a.score);
 }
 
 /** «أفضل تطابق» ثم «قريب مما تبحث عنه» (حتى 7) */
@@ -213,7 +223,7 @@ export function highlightRanges(display: string, query: string): [number, number
   const ranges: [number, number][] = [];
   const wordPattern = /[\p{L}\p{N}ً-ْٰـ]+/gu;
   for (const m of display.matchAll(wordPattern)) {
-    const word = canonicalWord(clean(m[0]));
+    const word = canonicalWord(searchableArabic(m[0]));
     if (word && queryWords.some((q) => wordMatch(q, word) > 0)) ranges.push([m.index, m.index + m[0].length]);
   }
   return ranges;

@@ -16,6 +16,7 @@ import { getSite, getTasfiyaContent, listFaq, listTasfiyaOffers } from "@/lib/da
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { OG_IMAGE_URL } from "@/lib/seo";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { TopBar } from "@/components/shell/TopBar";
 
 /** ترقيم getDay: 0 = الأحد */
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -23,7 +24,10 @@ const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 export const metadata: Metadata = {
   title: { absolute: `${CENTER.tagline} — ${CENTER.nameAr}` },
   description: CENTER.summary,
+  // الرئيسية لا تمر على pageMetadata، فرابطها الأساسي هنا
+  alternates: { canonical: "/" },
   openGraph: {
+    url: "/",
     title: `${CENTER.tagline} — ${CENTER.nameAr}`,
     description: CENTER.summary,
     images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: `${CENTER.nameAr}: ${CENTER.tagline}` }],
@@ -65,6 +69,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <TopBar hero />
       <PageTransition>
         <main id="main" className="screen has-tabbar home">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

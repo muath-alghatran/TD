@@ -3,6 +3,8 @@ import { expect, test, type BrowserContext, type Locator, type Page } from "@pla
 /**
  * مخطط السيارة في صفحة القطع (برومت v2.0، القسم 5): الرسم بهيكل سيارة العميل، والنقطة المفتوحة في
  * الرابط (#dg-z7) فيرجع لها العميل من صفحة القطعة. تفاصيل المخطط نفسه في 15-vehicle-diagram.
+ * من v2.1 (القسم 7) المخطط أعلى الصفحة بعد البحث، ونسخته من الخادم ثابتة حتى يُحمَّل منطقه حين يقترب
+ * من الشاشة (ترتيب الصفحة وزر الحجز والتحميل المؤجل في 24-diagram-booking).
  */
 
 const HOME = "0 0 640 384";
@@ -20,19 +22,32 @@ function watchConsole(page: Page): string[] {
   return issues;
 }
 
-/** سيارة العميل الحالية في الجلسة قبل تحميل أي صفحة */
+/**
+ * سيارة العميل الحالية في الجلسة قبل تحميل أي صفحة، ومعها علامة شكلها كما يكتبهما التطبيق
+ * (src/lib/vehicle-shape.ts): الصفحة تبدأ بشريحة السيارة لا بالمنتقي المفتوح.
+ */
 async function seedVehicle(context: BrowserContext, draft: unknown): Promise<void> {
   await context.addInitScript((raw) => {
     // الصفحة الفارغة (about:blank) بلا تخزين للموقع
     if (window.location.protocol === "about:") return;
-    if (!window.sessionStorage.getItem("td-current-vehicle")) window.sessionStorage.setItem("td-current-vehicle", raw);
+    if (!window.sessionStorage.getItem("td-current-vehicle")) {
+      window.sessionStorage.setItem("td-current-vehicle", raw);
+      window.sessionStorage.setItem("td-vehicle-shape", "chip");
+    }
   }, JSON.stringify(draft));
 }
 
-/** المخطط بعد اكتمال الترطيب: نسخة واحدة وأزرار نقاطه أزرار حقيقية */
+/**
+ * المخطط التفاعلي بعد أن حلّ مكان نسخة الخادم: نسخة واحدة وأزرار نقاطه أزرار حقيقية. منطقه يُحمَّل حين
+ * يقترب من الشاشة، فيُقرَّب أولاً (تمرير من الصفحة نفسها: نسخة الخادم تُستبدل في أي لحظة).
+ */
 async function hydratedDiagram(page: Page): Promise<Locator> {
+  if ((await page.locator('.dg-lazy[data-diagram="live"]').count()) === 0) {
+    await page.evaluate(() => document.querySelector("section.tdd")?.scrollIntoView({ block: "nearest" }));
+  }
+  await expect(page.locator('.parts-dg .dg-lazy[data-diagram="live"]')).toHaveCount(1, { timeout: 60_000 });
   const dg = page.locator(".parts-dg section.tdd");
-  await expect(dg.locator("button.zone-tab")).toHaveCount(10, { timeout: 60_000 });
+  await expect(dg.locator("button.zone-tab")).toHaveCount(10);
   await expect(page.locator("section.tdd")).toHaveCount(1);
   return dg;
 }
@@ -61,6 +76,10 @@ test("صفحة القطع بلا سيارة مختارة: المخطط بعشر 
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
   expect(new URL(page.url()).hash).toBe("");
+  // المخطط بعد البحث وقبل الأنظمة (برومت v2.1، القسم 7)
+  const tops = await page.evaluate(() => [".parts-search", ".parts-dg", "#systems-title"].map((s) => document.querySelector(s)!.getBoundingClientRect().top));
+  expect(tops[0]).toBeLessThan(tops[1]);
+  expect(tops[1]).toBeLessThan(tops[2]);
   await noHorizontalOverflow(page);
   expect(issues).toEqual([]);
   await context.close();
@@ -83,6 +102,9 @@ for (const width of [390, 1280]) {
     expect(pickupDrawing).not.toBe(sedanDrawing);
 
     await page.goto("/parts");
+    // الصفحة تبدأ بشريحة السيارة (علامة الشكل)، لا بالمنتقي المفتوح
+    await expect(page.locator(".parts-vehicle .vehicle-field:not([data-pending]) .vchip")).toBeVisible();
+    await expect(page.locator(".parts-vehicle .vpanel")).toHaveCount(0);
     const dg = await hydratedDiagram(page);
     // رأس المخطط باسم سيارة العميل لا باسم الهيكل، والرسم رسم البيك أب
     await expect(dg.locator(".dg-car")).toContainText("هايلكس");
@@ -268,7 +290,7 @@ test("العميل يغيّر سيارته والنقطة مفتوحة: الرس
   await context.close();
 });
 
-test("صفحة القطع بدون JavaScript: نسخة ظاهرة واحدة من المخطط، وروابط نقاطها تصل قوائم قطعها", async ({ browser, baseURL }) => {
+test("صفحة القطع بدون JavaScript: نسخة ظاهرة واحدة من المخطط فوق الأنظمة، وروابط نقاطها تصل قوائم قطعها", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, locale: "ar-SA" });
   const page = await context.newPage();
   await page.goto((baseURL ?? "") + "/parts");
@@ -276,6 +298,8 @@ test("صفحة القطع بدون JavaScript: نسخة ظاهرة واحدة م
   await expect(dg).toHaveCount(1);
   expect(await dg.locator("svg.car").evaluate((svg) => svg.querySelectorAll("path, rect, circle, line, ellipse, polyline").length)).toBeGreaterThan(50);
   await expect(dg.locator(".zone-tabs a.zone-tab")).toHaveCount(10);
+  const [dgBox, systemsBox] = await Promise.all([dg.boundingBox(), page.locator("#systems-title").boundingBox()]);
+  expect(dgBox!.y + dgBox!.height).toBeLessThanOrEqual(systemsBox!.y);
 
   for (const zone of ["z7", "z1", "z10"]) {
     await dg.locator('.zone-tabs a.zone-tab[data-zone="' + zone + '"]').click();

@@ -38,6 +38,8 @@ export const CENTER = {
   towOffer: TOW_OFFER,
   /** سياسة السطحة بنصها الموحد (site.tow_policy) — لا تُكتب في أي شاشة بغير هذا النص */
   towPolicy: SITE.tow_policy,
+  /** نطاق السطحة (site.tow_scope): الأعطال التي نرسل لها سطحة — وصف الصفحة وسطر الدعم */
+  towScope: SITE.tow_scope,
   whatsappNumber: SITE.whatsapp,
   /** رقم التواصل المباشر — نفس رقم واتساب الأعمال */
   phoneDisplay: SITE.phone_display,

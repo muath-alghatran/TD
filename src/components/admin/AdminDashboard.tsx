@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RequestServices } from "@/components/requests/RequestServices";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import type { BookingRulesRow } from "@/lib/data/booking";
@@ -245,6 +246,7 @@ export function AdminDashboard({
                             <button type="button" className="adm-row-btn" onClick={() => select(r.id)} aria-pressed={r.id === selectedId}>
                               <b>{KIND_LABEL[r.kind]}</b>
                               <span className="adm-cell-sub">{r.service_label}</span>
+                              <RequestServices request={r} variant="lines" />
                             </button>
                           </td>
                           <td>
@@ -282,6 +284,7 @@ export function AdminDashboard({
                               {ADMIN_STAGE_LABEL[r.stage]}
                             </span>
                           </span>
+                          <RequestServices request={r} variant="lines" />
                           <span className="adm-card-line">
                             {r.customer_name}، {r.vehicle_label}
                           </span>

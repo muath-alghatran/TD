@@ -7,23 +7,18 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "catalog:vehicles": "tsx scripts/build-vehicle-catalog.ts",
     "catalog:parts": "tsx scripts/build-parts-data.ts",
     "catalog:honda": "tsx scripts/build-honda-inventory.ts",
     "certificate:sample": "node scripts/build-certificate-pdf.mjs",
     "share:image": "node scripts/build-share-image.mjs",
-    "postinstall": "prisma generate",
-    "test:e2e": "playwright test"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "test:e2e": "playwright test",
+    "check": "npm run lint -- --max-warnings 0 && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.9.1",
-    "@prisma/client": "^7.9.1",
     "next": "16.3.0",
-    "pg": "^8.23.0",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8"
@@ -32,14 +27,12 @@
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/pg": "^8.21.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "csv-parse": "^7.0.2",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
-    "prisma": "^7.9.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
     "typescript": "^5",

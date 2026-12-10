@@ -1,7 +1,7 @@
 /**
  * سجل الطلبات المحلي — بنفس نهج garage.ts/demand-gap.ts. الحقول تطابق
- * أسماء نموذج Order في prisma/schema.prisma حرفياً، ليكون الاستبدال
- * بكتابة Prisma فعلية عبر Server Action لاحقاً تغييراً في ملف واحد.
+ * أسماء نموذج Order في docs/data/schema.prisma حرفياً، ليكون الاستبدال
+ * بكتابة فعلية عبر Server Action لاحقاً تغييراً في ملف واحد.
  *
  * قاعدة حرجة (docs/CLAUDE.md، docs/payment-spec.md §4): عدّاد الوعد
  * يبدأ من paidAt لا من requestedAt. كل الطلبات تُنشأ بحالة "requested" وتُسلَّم
@@ -37,7 +37,7 @@ export interface LocalOrder {
 
   /* — تفصيل السعر لعرضه في «تتبع الطلب». اختيارية لأن الطلبات المحفوظة قبل
        إضافتها لا تحملها. الأسماء تطابق OrderItem (unitPrice/laborCost/discount)
-       وCity.shipCost وPart (warrantyMonths/qualityTier) في prisma/schema.prisma. — */
+       وCity.shipCost وPart (warrantyMonths/qualityTier) في docs/data/schema.prisma. — */
   unitPrice?: number;
   laborCost?: number;
   discount?: number;
@@ -76,27 +76,6 @@ export function listLocalOrders(): LocalOrder[] {
   } catch {
     return [];
   }
-}
-
-export function getLocalOrder(id: string): LocalOrder | null {
-  return listLocalOrders().find((o) => o.id === id) ?? null;
-}
-
-export function createLocalOrder(
-  order: Omit<LocalOrder, "id" | "requestedAt" | "confirmedAt" | "paymentLinkExpiresAt" | "actualDays">,
-): LocalOrder {
-  const record: LocalOrder = {
-    ...order,
-    id: crypto.randomUUID(),
-    requestedAt: new Date().toISOString(),
-    confirmedAt: null,
-    paymentLinkExpiresAt: null,
-    actualDays: null,
-  };
-  const existing = listLocalOrders();
-  window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([...existing, record]));
-  notifyLocalChange();
-  return record;
 }
 
 export function updateLocalOrder(id: string, patch: Partial<LocalOrder>): LocalOrder | null {

@@ -9,7 +9,7 @@ import {
   ensureDocument,
   findDocumentByToken,
   hasDocument,
-  kashfiyaKind,
+  kashfiyaParts,
   newDocumentToken,
   readDocuments,
 } from "./documents";
@@ -90,7 +90,7 @@ describe("توليد وثيقة الصيانة للطلب المسلَّم", () 
 
   it("فحص وتبديل عضلات السيارة من تخصص الميزان: كشفية الميزان", () => {
     for (const key of ["suspension-check", "suspension-replace"]) {
-      expect(kashfiyaKind({ kind: "booking", service_key: key }, context), key).toBe("alignment");
+      expect(kashfiyaParts({ kind: "booking", service_key: key }, context), key).toEqual({ electrical: false, alignment: true });
     }
   });
 
@@ -99,6 +99,75 @@ describe("توليد وثيقة الصيانة للطلب المسلَّم", () 
     expect(doc.electrical_readings.length).toBeGreaterThan(3);
     expect(doc.alignment_readings).toEqual([]);
     expect(doc.parts).toEqual([]);
+  });
+
+  it("حجز بأكثر من خدمة: «الخدمات المنفذة» تسرد الكل، والكشفية بجزأيها إذا اجتمع الكهرباء والميزان", () => {
+    const request = delivered({
+      kind: "booking",
+      service_key: "battery",
+      service_label: "بطارية و2 غيرها",
+      services: [
+        { service_slug: "battery", label: "بطارية", sort: 1 },
+        { service_slug: "alignment", label: "ميزان أذرعة بالكمبيوتر", sort: 2 },
+        { service_slug: null, label: "أخرى", sort: 3 },
+      ],
+      problem_text: "صوت طقطقة من قدام مع المطبات",
+    });
+    expect(kashfiyaParts(request, context)).toEqual({ electrical: true, alignment: true });
+    const doc = buildDocumentRow(request, context, NOW, { token: "both" })!;
+    expect(doc.services).toEqual(["بطارية", "ميزان أذرعة بالكمبيوتر", "خدمة أخرى: صوت طقطقة من قدام مع المطبات"]);
+    expect(doc.electrical_readings.length).toBeGreaterThan(3);
+    expect(doc.alignment_readings).toHaveLength(4);
+    expect(doc.parts).toEqual([]);
+    const view = toDocumentView(doc, "2026-12-06", { siteUrl: "https://example.test", pendingLine: context.pendingLine });
+    expect(view.services).toEqual(doc.services);
+    expect(view.readings.length).toBe(doc.electrical_readings.length);
+    expect(view.alignment).toHaveLength(4);
+  });
+
+  it("حجز بخدمتين من تخصص واحد: جزء واحد من الكشفية", () => {
+    const electrical = delivered({
+      kind: "booking",
+      service_key: "battery",
+      service_label: "بطارية ودينمو وسلف",
+      services: [
+        { service_slug: "battery", label: "بطارية", sort: 1 },
+        { service_slug: "alternator-starter", label: "دينمو وسلف", sort: 2 },
+      ],
+    });
+    expect(kashfiyaParts(electrical, context)).toEqual({ electrical: true, alignment: false });
+    const alignment = delivered({
+      kind: "booking",
+      service_key: "alignment",
+      service_label: "ميزان أذرعة بالكمبيوتر وفحص عضلات السيارة",
+      services: [
+        { service_slug: "alignment", label: "ميزان أذرعة بالكمبيوتر", sort: 1 },
+        { service_slug: "suspension-check", label: "فحص عضلات السيارة", sort: 2 },
+      ],
+    });
+    expect(kashfiyaParts(alignment, context)).toEqual({ electrical: false, alignment: true });
+    expect(buildDocumentRow(alignment, context, NOW)!.electrical_readings).toEqual([]);
+  });
+
+  it("«أخرى» وحدها: بلا كشفية، والمشكلة في «الخدمات المنفذة»", () => {
+    const request = delivered({
+      kind: "booking",
+      service_key: "other",
+      service_label: "خدمة أخرى",
+      services: [{ service_slug: null, label: "أخرى", sort: 1 }],
+      problem_text: "ريحة بنزين داخل السيارة",
+    });
+    expect(kashfiyaParts(request, context)).toEqual({ electrical: false, alignment: false });
+    const doc = buildDocumentRow(request, context, NOW)!;
+    expect(doc.services).toEqual(["خدمة أخرى: ريحة بنزين داخل السيارة"]);
+    expect(doc.electrical_readings).toEqual([]);
+    expect(doc.alignment_readings).toEqual([]);
+  });
+
+  it("المفاتيح والتصفية كهرباء، والسطحة بلا كشفية", () => {
+    expect(kashfiyaParts({ kind: "keys", service_key: "k" }, context)).toEqual({ electrical: true, alignment: false });
+    expect(kashfiyaParts({ kind: "tasfiya", service_key: "t" }, context)).toEqual({ electrical: true, alignment: false });
+    expect(kashfiyaParts({ kind: "tow", service_key: "tow" }, context)).toEqual({ electrical: false, alignment: false });
   });
 
   it("طلب قطعة: القطعة بجودتها المختارة، وبند ضمان واحد يبدأ يوم التسليم بلا مدة مخترعة", () => {
@@ -121,8 +190,8 @@ describe("توليد وثيقة الصيانة للطلب المسلَّم", () 
   it("قطعة من عضلات السيارة: كشفية الميزان، وقطعة ميكانيكا عامة: بلا كشفية", () => {
     const chassis = Object.entries(context.partTypes).find(([, t]) => t.system === "chassis")![0];
     const mechanics = Object.entries(context.partTypes).find(([, t]) => t.system === "mechanics")![0];
-    expect(kashfiyaKind({ kind: "part", service_key: chassis }, context)).toBe("alignment");
-    expect(kashfiyaKind({ kind: "part", service_key: mechanics }, context)).toBeNull();
+    expect(kashfiyaParts({ kind: "part", service_key: chassis }, context)).toEqual({ electrical: false, alignment: true });
+    expect(kashfiyaParts({ kind: "part", service_key: mechanics }, context)).toEqual({ electrical: false, alignment: false });
     const doc = buildDocumentRow(delivered({ kind: "part", service_key: mechanics, service_label: "قطعة" }), context, NOW)!;
     expect(doc.electrical_readings).toEqual([]);
     expect(doc.alignment_readings).toEqual([]);

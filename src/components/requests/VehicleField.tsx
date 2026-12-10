@@ -17,6 +17,7 @@ import {
   type VehicleCatalog,
   type VehicleDraft,
 } from "@/lib/vehicle-choice";
+import { recordDraftShape } from "@/lib/vehicle-shape";
 
 export interface VehicleChoice {
   hydrated: boolean;
@@ -55,6 +56,14 @@ export function useVehicleChoice(catalog: VehicleCatalog, options: { preferredId
     if (preferredId) writeCurrentVehicle(garageDraft(preferredId));
   }, [preferredId]);
 
+  // شكل البداية للتحميل القادم (src/lib/vehicle-shape.ts): مسودة القائمة أو الكتابة تُسجَّل
+  // شريحةً أو منتقياً، ومسودة كراجي وغياب المسودة يُعرف شكلهما من كراجي نفسه
+  useEffect(() => {
+    if (!hydrated) return;
+    const own = stored && stored.mode.kind !== "garage" ? stored : null;
+    recordDraftShape(own ? (resolveVehicle(own, garage, catalog) ? "chip" : "open") : null);
+  }, [hydrated, stored, garage, catalog]);
+
   const chosen = hydrated ? resolveVehicle(draft, garage, catalog) : null;
 
   return {
@@ -76,8 +85,35 @@ export function useVehicleChoice(catalog: VehicleCatalog, options: { preferredId
 }
 
 /**
+ * هيكل الشريحة قبل الترطيب: مربع الأيقونة وزر «تغيير» بأبعادهما، وسطر مكان اسم السيارة، وسطر
+ * التلميح بنصه إن عُرف. يظهر للزائر الذي له سيارة فقط (data-vehicle="chip" من سكربت ما قبل
+ * الرسم)، ويُستبدل بالشريحة الحقيقية مع الترطيب بلا حركة لما تحته.
+ */
+function VehicleChipWait({ hint }: { hint?: string }) {
+  return (
+    <div className="card vchip vchip-wait" aria-hidden="true">
+      <span className="tile-ic">
+        <Icon name="car" size={22} strokeWidth={1.75} />
+      </span>
+      <div className="vchip-text">
+        <div className="vchip-label">
+          <span className="vchip-bone" />
+        </div>
+        <div className="vchip-hint">{hint ?? <span className="vchip-bone vchip-bone-hint" />}</div>
+      </div>
+      <span className="chg">تغيير</span>
+    </div>
+  );
+}
+
+/**
  * السيارة في كل طلب: شريحة بالسيارة المختارة وزر «تغيير»، وتغييرها يفتح منتقي السيارة الموحد —
  * سيارات كراجي أولاً، ثم ماركة وموديل وجيل كأزرار كبيرة، و«سيارتك مو في القائمة؟» بكتابة حرة.
+ *
+ * يُعرض من الخادم أيضاً (بلا شرط الترطيب في الصفحات): قبل الترطيب لا سيارة ولا كراجي، فيخرج
+ * المنتقي المفتوح «اختر الماركة» نفسه الذي يراه الزائر الجديد بعده، وعليه data-pending ومعه هيكل
+ * الشريحة. أيهما يظهر يحدده CSS من سمة data-vehicle (src/lib/vehicle-shape.ts)، وبلا JavaScript
+ * لا يظهر الحقل. بعد الترطيب يزول الهيكل والسمة ويبقى الحقل كما كان.
  */
 export function VehicleField({
   catalog,
@@ -98,7 +134,7 @@ export function VehicleField({
   startOpen?: boolean;
 }) {
   const id = useId();
-  const { garage, draft, chosen, setDraft } = choice;
+  const { hydrated, garage, draft, chosen, setDraft } = choice;
   const [editing, setEditing] = useState(startOpen);
   const changeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -170,10 +206,11 @@ export function VehicleField({
   const listValue = draft.mode.kind === "list" ? draft : EMPTY_VEHICLE;
 
   return (
-    <div className="vehicle-field" role="group" aria-label={legend}>
+    <div className="vehicle-field" role="group" aria-label={legend} data-pending={hydrated ? undefined : ""}>
       <div className="label" aria-hidden="true">
         {legend}
       </div>
+      {!hydrated && <VehicleChipWait key="wait" hint={chipHint} />}
       <div ref={panelRef} tabIndex={-1} className="card vpanel">
         {garage.length > 0 && (
           <div className="vpanel-sec">

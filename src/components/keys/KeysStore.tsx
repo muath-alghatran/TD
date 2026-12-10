@@ -131,7 +131,7 @@ export function KeysStore({
   children?: ReactNode;
 }) {
   const choice = useVehicleChoice(catalog);
-  const { hydrated, garage, draft, chosen } = choice;
+  const { garage, draft, chosen } = choice;
   const { requireLogin, dialog } = useLoginGate();
 
   const [genPick, setGenPick] = useState<{
@@ -224,17 +224,15 @@ export function KeysStore({
     <>
       <form id="keys-form" className="page narrow" onSubmit={submit} noValidate aria-label="طلب طقم مفاتيح">
         <div className="form-block">
-          {hydrated && (
-            <VehicleField
-              key={round}
-              catalog={catalog}
-              choice={choice}
-              legend="سيارتك"
-              startOpen={round > 0}
-              chipHint="نعرض لك أطقم مفاتيحها تحت"
-              notListedNote="اطلب ونحدد طقم سيارتك ونأكده لك خلال 12 ساعة"
-            />
-          )}
+          <VehicleField
+            key={round}
+            catalog={catalog}
+            choice={choice}
+            legend="سيارتك"
+            startOpen={round > 0}
+            chipHint="نعرض لك أطقم مفاتيحها تحت"
+            notListedNote="اطلب ونحدد طقم سيارتك ونأكده لك خلال 12 ساعة"
+          />
           {tried && !chosen && (
             <p className="form-error" role="alert">
               اختر سيارتك أو اكتبها.

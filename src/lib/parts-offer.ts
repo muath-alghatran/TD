@@ -5,14 +5,12 @@
  */
 import { PART_TYPES } from "./parts-dictionary";
 import { PART_PRICES } from "./parts-prices";
-import { PART_CATEGORIES, QUALITY_TIERS, UNSPECIFIED_TIER, type PartType, type QualityTier } from "./parts-schema";
+import { QUALITY_TIERS, UNSPECIFIED_TIER, type PartType, type QualityTier } from "./parts-schema";
 import { PRICING_SETTINGS } from "./pricing-settings";
 
 export * from "./parts-schema";
 export { PART_TYPES };
 
-/** كم خياراً يظهر جنباً إلى جنب قبل «المزيد» */
-export const VISIBLE_TIERS = 3;
 
 export interface QualityOption {
   tier: QualityTier;
@@ -32,9 +30,6 @@ export function findPartType(key: string): PartType | undefined {
   return byKey.get(key);
 }
 
-export function categoryName(key: PartType["category"]): string {
-  return PART_CATEGORIES.find((c) => c.key === key)?.name ?? key;
-}
 
 /**
  * السعر كما يُعرض للمستهلك: شامل الضريبة إلزاماً. أسعار القائمة غير شاملة حتى يؤكد

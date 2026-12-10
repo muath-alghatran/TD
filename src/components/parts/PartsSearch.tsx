@@ -4,23 +4,26 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { OUT_OF_SCOPE_MESSAGE, type PartCategoryRow, type PartSystemRow, type PartTypeRow } from "@/lib/data/parts";
+import { OUT_OF_SCOPE_MESSAGE, type PartCategoryRow, type PartSystemRow, type PartTypeRow, type SearchAliasRow } from "@/lib/data/parts";
 import { logDemandGap } from "@/lib/demand-gap";
 import { createSearchGapTracker } from "@/lib/part-search-gap";
-import { buildScopeIndex, matchSections, searchInScope, sectionHref } from "@/lib/parts-scope";
+import { buildScopeIndex, destinationTag, searchStore, sectionHref } from "@/lib/parts-scope";
 import { buildPartNotFoundMessage, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { partHref, revealSection } from "./PartsCatalog";
 
 /**
  * البحث الواحد في صفحة القطع، بأسماء السوق: أفضل تطابق والقريب منه، ورسالة خارج النطاق،
  * و«ما لقيتها؟ اسألنا» — والبحث الفاشل يُسجَّل. اختيار نتيجة يفتح صفحة القطعة، واسم نظام أو فئة
- * («عضلات»، «فرامل») يعطي قسمه أول النتائج ويفتحه في الصفحة.
+ * («عضلات»، «فرامل») يعطي قسمه أول النتائج ويفتحه في الصفحة، وكلمة مكانها متجر المفاتيح أو الحجز
+ * («ريموت»، «كمبيوتر») تعطي وجهتها رابطاً باسم الوجهة نفسها. الوجهة والقسم ورسالة خارج النطاق جواب،
+ * فلا تُسجَّل بحثاً فاشلاً.
  */
 export function PartsSearch({
   systems,
   categories,
   types,
   outOfScopeTerms,
+  searchAliases,
   vehicleLabel,
   initialQuery,
   openSystem,
@@ -30,6 +33,8 @@ export function PartsSearch({
   categories: PartCategoryRow[];
   types: PartTypeRow[];
   outOfScopeTerms: string[];
+  /** كلمات توصل لقسم أو وجهة — للمطابقة فقط، ولا تُعرض */
+  searchAliases: SearchAliasRow[];
   vehicleLabel: string | null;
   initialQuery: string;
   /** النظام والفئة المفتوحان الآن من الرابط */
@@ -40,8 +45,8 @@ export function PartsSearch({
   const router = useRouter();
   const index = useMemo(() => buildScopeIndex(types), [types]);
   const [query, setQuery] = useState(initialQuery.slice(0, 80));
-  const result = query.trim() ? searchInScope(query, index, outOfScopeTerms) : null;
-  const sections = result && !result.outOfScope ? matchSections(query, systems, categories) : [];
+  const source = useMemo(() => ({ systems, categories, outOfScopeTerms, searchAliases }), [systems, categories, outOfScopeTerms, searchAliases]);
+  const result = query.trim() ? searchStore(query, index, source) : null;
   const tracker = useRef<ReturnType<typeof createSearchGapTracker> | null>(null);
 
   useEffect(() => {
@@ -51,9 +56,6 @@ export function PartsSearch({
     });
     return () => tracker.current?.leave();
   }, []);
-
-  // مع اسم قسم لا تُعرض القطع القريبة بالتشابه وحده: القسم هو الجواب
-  const matches = result && (result.best || sections.length === 0) ? [...(result.best ? [result.best] : []), ...result.near] : [];
 
   function pick(key: string) {
     tracker.current?.pick();
@@ -79,9 +81,7 @@ export function PartsSearch({
           onChange={(e) => {
             const next = e.target.value;
             setQuery(next);
-            const r = next.trim() ? searchInScope(next, index, outOfScopeTerms) : null;
-            const named = r && !r.outOfScope ? matchSections(next, systems, categories).length > 0 : false;
-            tracker.current?.input(next, Boolean(r?.failed) && !named);
+            tracker.current?.input(next, next.trim() ? searchStore(next, index, source).gap : false);
           }}
           onBlur={() => tracker.current?.leave()}
         />
@@ -94,9 +94,21 @@ export function PartsSearch({
             <span>{OUT_OF_SCOPE_MESSAGE}</span>
           </div>
         )}
-        {result && !result.outOfScope && matches.length + sections.length > 0 && (
+        {result && !result.outOfScope && !result.failed && (
           <ul className="search-results" aria-label="نتائج البحث">
-            {sections.map((hit) => (
+            {result.destinations.map((go) => (
+              <li key={go.href}>
+                <Link className="search-hit" href={go.href} onClick={() => tracker.current?.pick()}>
+                  <span>
+                    <span className="search-hit-name">{go.label}</span>
+                    {go.hint && <span className="search-hit-also"> {go.hint}</span>}
+                  </span>
+                  <span className="tag">{destinationTag(go.href)}</span>
+                  <Icon name="chevronLeft" size={16} />
+                </Link>
+              </li>
+            ))}
+            {result.sections.map((hit) => (
               <li key={`${hit.system}-${hit.category ?? ""}`}>
                 <Link
                   className="search-hit"
@@ -117,21 +129,21 @@ export function PartsSearch({
                 </Link>
               </li>
             ))}
-            {matches.map((m, i) => (
+            {result.parts.map((m, i) => (
               <li key={m.type.key}>
                 <button type="button" className="search-hit" onClick={() => pick(m.type.key)}>
                   <span>
                     <span className="search-hit-name">{m.type.name}</span>
                     {!m.matchedIsName && m.matchedText && <span className="search-hit-also"> «{m.matchedText}»</span>}
                   </span>
-                  {i === 0 && result.best && <span className="tag tag-accent">أفضل تطابق</span>}
+                  {i === 0 && result.hasBest && <span className="tag tag-accent">أفضل تطابق</span>}
                   <Icon name="chevronLeft" size={16} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {result && !result.outOfScope && matches.length + sections.length === 0 && (
+        {result?.failed && (
           <div className="scope-note" role="status">
             <Icon name="search" size={18} />
             <span>

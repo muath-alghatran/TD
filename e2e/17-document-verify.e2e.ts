@@ -98,7 +98,7 @@ test("وثيقة ثم تحقق: حجز ميزان يُسلَّم، فتصدر و
   // تنسيق الطباعة: الوثيقة وحدها بلا أشرطة
   await customer.emulateMedia({ media: "print" });
   await expect(doc).toBeVisible();
-  for (const chrome of [".appbar", ".actionbar", ".site-header", ".demo-wrap", ".doc-hint"]) await expect(customer.locator(chrome).first()).toBeHidden();
+  for (const chrome of [".topbar", ".back-row", ".actionbar", ".site-header", ".demo-wrap", ".doc-hint"]) await expect(customer.locator(chrome).first()).toBeHidden();
   await customer.emulateMedia({ media: "screen" });
 
   // رابط التحقق في نفس المتصفح: «صحيحة» بنفس الرقم، بلا صور ولا رقم كامل

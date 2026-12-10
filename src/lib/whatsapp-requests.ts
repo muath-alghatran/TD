@@ -1,57 +1,12 @@
 /**
- * رسائل واتساب لطلبات الحجز والسطحة والمتابعة — نفس نهج whatsapp-checkout.ts:
+ * رسائل واتساب للقطعة غير الموجودة والسيارة خارج القائمة ومتابعة الطلب — نفس نهج whatsapp-checkout.ts:
  * رابط wa.me مُعبّأ مسبقاً يراجعه العميل ويرسله بنفسه، ثم يؤكَّد الطلب بشرياً.
  */
-import { SITE } from "@/data/site";
 import { orderCode, type LocalOrder } from "./orders";
 import { buildWhatsAppLink, generationLine } from "./whatsapp-checkout";
 
 export { buildWhatsAppLink };
 
-export function buildBookingMessage(input: {
-  vehicle: string;
-  dayLabel: string;
-  time: string;
-  notes: string;
-  /** مثل «تصفية كهرباء أكورد 2013-2017» — حين يأتي الحجز من صفحة عرض */
-  service?: string;
-}): string {
-  return [
-    input.service ? "طلب عرض — Trust Drive" : "طلب حجز موعد فحص — Trust Drive",
-    "",
-    input.service ? `الخدمة: ${input.service}` : null,
-    `السيارة: ${input.vehicle || "—"}`,
-    `اليوم: ${input.dayLabel}`,
-    `الساعة المقترحة: ${input.time}`,
-    input.notes ? `الملاحظات: ${input.notes}` : null,
-    "",
-    "أرجو تأكيد الموعد.",
-  ]
-    .filter((line): line is string => line !== null)
-    .join("\n");
-}
-
-export function buildTowMessage(input: {
-  vehicle: string;
-  locationText: string;
-  mapLink: string | null;
-  notes: string;
-}): string {
-  return [
-    "طلب سطحة — Trust Drive",
-    "",
-    `السيارة: ${input.vehicle || "—"}`,
-    `الموقع: ${input.locationText || "—"}`,
-    input.mapLink ? `الموقع على الخريطة: ${input.mapLink}` : null,
-    input.notes ? `المشكلة: ${input.notes}` : null,
-    "",
-    `سياسة السطحة كما في الموقع: ${SITE.tow_policy}.`,
-  ]
-    .filter((line): line is string => line !== null)
-    .join("\n");
-}
-
-/** سيارة ليست في قائمة الموقع — يكمل العميل طلبه على واتساب ويكتب القطعة بنفسه */
 /** السيارة كما تصل المركز في رسائل القطع */
 export interface PartRequestVehicle {
   label: string;
@@ -78,6 +33,7 @@ export function buildPartNotFoundMessage(input: { vehicle: PartRequestVehicle | 
     .join("\n");
 }
 
+/** سيارة ليست في قائمة الموقع — يكمل العميل طلبه على واتساب ويكتب القطعة بنفسه */
 export function buildVehicleNotListedMessage(vehicleText: string): string {
   return [
     "طلب قطعة غيار — Trust Drive",

@@ -70,10 +70,6 @@ export async function listRequests(filter: RequestFilter = {}): Promise<RequestR
   return filterRequests(readAll(), filter);
 }
 
-export async function getRequest(id: string): Promise<RequestRow | null> {
-  return readAll().find((r) => r.id === id) ?? null;
-}
-
 /**
  * يحدّث طلباً. تغيير المرحلة يُسجَّل في السجل مع الدور الذي غيّرها، وتواريخ المراحل
  * (الاعتماد، الدفع، التسليم، الإلغاء) تُملأ تلقائياً أول مرة.

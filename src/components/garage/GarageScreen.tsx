@@ -8,7 +8,8 @@ import { VehiclePicker, type PickerValue } from "@/components/vehicle/VehiclePic
 import type { DocumentContext, MaintenanceDocumentRow } from "@/lib/data/documents";
 import type { BodyType, VehicleRow } from "@/lib/data/vehicles";
 import { documentPath, ensureDocument, hasDocument } from "@/lib/demo/documents";
-import { useDemoDocuments, useMyRequests } from "@/lib/demo/hooks";
+import { useDemoDocuments } from "@/lib/demo/document-hooks";
+import { useMyRequests } from "@/lib/demo/hooks";
 import { formatFullDate, toLatinDigits } from "@/lib/format";
 import { displayTrim, saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "@/lib/garage";
 import { useGaragedVehicles } from "@/lib/local-store";

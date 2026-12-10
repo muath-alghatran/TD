@@ -3,7 +3,7 @@
  * (النطاق home) مع رابط للباقي، وسؤالا متجر المفاتيح، وأسئلة عروض التصفية.
  * الإجابات لا تعد بما لم يحدده المركز: مدة الضمان من src/data/warranty-rules.ts، والمبلغ يصل
  * في رسالة التأكيد.
- * المتغيرات: {tow_policy} سياسة السطحة من جدول site (يعبّيها listFaq)، و{vehicle} {years} في أسئلة التصفية.
+ * المتغيرات: {tow_policy} سياسة السطحة و{tow_scope} نطاقها كاملاً من جدول site (يعبّيهما listFaq)، و{vehicle} {years} في أسئلة التصفية.
  */
 
 export type FaqScope = "home" | "support" | "keys" | "tasfiya";
@@ -77,7 +77,7 @@ export const FAQ: readonly FaqRow[] = [
     id: "tow",
     scopes: ["support"],
     q: "سيارتي ما تشتغل، كيف أوصلها لكم؟",
-    a: "إن تعذّر عليك الحضور نرسل لك سطحة. {tow_policy}. السطحة لتعطل التشغيل والأعطال الكهربائية، لا للحوادث.",
+    a: "إن تعذّر عليك الحضور نرسل لك سطحة. {tow_policy}. السطحة {tow_scope}.",
     sort: 9,
   },
   {

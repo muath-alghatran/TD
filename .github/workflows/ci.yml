@@ -1,0 +1,51 @@
+# الفحص الآلي (docs/brief-v2.1.md §8ج): على كل دفع وكل طلب دمج.
+# التثبيت، ثم `npm run check` (lint بلا تحذيرات، الأنواع، اختبارات الوحدة، البناء)،
+# ثم اختبارات Playwright على النسخة المبنية نفسها. بلا أسرار وبلا أي خدمة مدفوعة.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# دفع جديد على الفرع نفسه يلغي الفحص الأقدم
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check + e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: التثبيت
+        run: npm ci
+
+      - name: lint والأنواع واختبارات الوحدة والبناء
+        run: npm run check
+
+      - name: متصفح Playwright
+        run: npx playwright install --with-deps chromium
+
+      # playwright.config.ts يشغّل `next start` على البناء الذي أنتجه `check`
+      - name: اختبارات المتصفح على النسخة المبنية
+        run: npm run test:e2e
+
+      - name: تقرير الفشل
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

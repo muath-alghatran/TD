@@ -62,7 +62,7 @@ test("عرَض ينتهي بحجز: من بلاطة الرئيسية إلى طل
   // زر الحجز: الخدمة مختارة والعرَض مكتوب في الملاحظات
   await book.click();
   await expect(page).toHaveURL(/\/booking\?service=alignment&note=/);
-  await expect(page.locator(".svc-group").first().getByRole("radio", { name: new RegExp(SERVICE) })).toBeChecked();
+  await expect(page.locator(".svc-group").first().getByRole("checkbox", { name: new RegExp(SERVICE) })).toBeChecked();
   await expect(page.getByLabel(/ملاحظات/)).toHaveValue(SYMPTOM);
 
   // إكمال الحجز كما في حجز الميزان
@@ -115,7 +115,7 @@ test("لمبات الطبلون: الحمراء تروح للسطحة والصف
   // رابط اللمبة يفتح الحجز على خدمتها واللمبة في الملاحظات
   await battery.click();
   await expect(page).toHaveURL(/\/booking\?service=alternator-starter&note=/);
-  await expect(page.getByRole("radio", { name: /دينمو وسلف/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /دينمو وسلف/ })).toBeChecked();
   await expect(page.getByLabel(/ملاحظات/)).toHaveValue("لمبة البطارية ولّعت");
 
   // الحمراء تفتح طلب السطحة
