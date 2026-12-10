@@ -39,6 +39,7 @@ import {
   listServices,
   listTasfiyaOffers,
   symptomBookingHref,
+  towScopeLine,
   warrantyLabel,
   warrantyMonthsFor,
 } from "./index";
@@ -60,6 +61,17 @@ describe("src/data — شكل الجداول", () => {
     expect(JSON.stringify(SITE)).not.toContain("مؤسسة");
     expect(SITE.tow_policy).toBe("نصف قيمة السطحة علينا بعد قبولك عرض السعر، والنصف الثاني يُضاف لفاتورتك");
     expect(SITE.unified_number).toBe("7050743280");
+  });
+
+  it("نطاق السطحة يذكر التخصصين وما لا تشمله، ويُقرأ من جدول site في الأسئلة (v2.1)", async () => {
+    expect(SITE.tow_scope).toContain("الكهرباء");
+    expect(SITE.tow_scope).toContain("عضلات السيارة");
+    expect(SITE.tow_scope).toContain("الدركسون");
+    expect(towScopeLine(SITE)).toBe(`${SITE.tow_scope}، ${SITE.tow_excludes}`);
+    const tow = (await listFaq("support")).find((f) => f.id === "tow");
+    expect(tow?.a).toContain(`السطحة ${towScopeLine(SITE)}.`);
+    expect(tow?.a).toContain(SITE.tow_policy);
+    expect(tow?.a).not.toMatch(/\{\w+\}/);
   });
 
   it("الخدمات: ثلاث للميزان ثم سبع للكهرباء، وكلها بتخصص", () => {

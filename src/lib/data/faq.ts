@@ -1,12 +1,13 @@
 import { FAQ, type FaqRow, type FaqScope } from "@/data/faq";
 import { SITE } from "@/data/site";
 import { defineReader } from "./define";
+import { towScopeLine } from "./site";
 import { TAGS } from "./tags";
 
 export type { FaqRow, FaqScope } from "@/data/faq";
 
-/** متغيرات الموقع في الإجابات: سياسة السطحة من جدول site، فلا تُكتب مرتين */
-const SITE_VALUES: Record<string, string> = { tow_policy: SITE.tow_policy };
+/** متغيرات الموقع في الإجابات: سياسة السطحة ونطاقها من جدول site، فلا تُكتب مرتين */
+const SITE_VALUES: Record<string, string> = { tow_policy: SITE.tow_policy, tow_scope: towScopeLine(SITE) };
 
 /** أسئلة نطاق معيّن بترتيبها. النطاق home أهم ثلاثة (الرئيسية والهوية)، وsupport القائمة الكاملة */
 export const listFaq = defineReader("listFaq", TAGS.content, (scope: FaqScope): FaqRow[] =>

@@ -22,7 +22,7 @@ const QUICK: { href: string; label: string; hint: string; icon: IconName }[] = [
   { href: "/orders", label: "طلباتي", hint: "مراحل طلبك وموعده", icon: "route" },
   { href: "/booking", label: "حجز موعد", hint: "ميزان أو كهرباء، واختر اليوم والوقت", icon: "calendarCheck" },
   { href: "/keys", label: "متجر المفاتيح", hint: "طقم مفاتيح مع البرمجة", icon: "key" },
-  { href: "/tow", label: "طلب سطحة", hint: "لتعطل التشغيل والأعطال الكهربائية", icon: "truck" },
+  { href: "/tow", label: "طلب سطحة", hint: CENTER.towScope, icon: "truck" },
   { href: "/about", label: "هوية ترست درايف", hint: "من نحن والتزاماتنا", icon: "shield" },
 ];
 

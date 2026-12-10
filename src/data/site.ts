@@ -45,6 +45,10 @@ export interface SiteRow {
   reply_within_hours: number;
   /** سياسة السطحة بنصها الموحد — المصدر الوحيد لكل صفحة تذكرها (القرار 8) */
   tow_policy: string;
+  /** نطاق السطحة: الأعطال التي نرسل لها سطحة، بالتخصصين — المصدر الوحيد لصفحة السطحة والدعم والأسئلة (v2.1) */
+  tow_scope: string;
+  /** ما لا نرسل له سطحة — يُكتب بعد النطاق حيث يُذكر كاملاً */
+  tow_excludes: string;
 }
 
 export const SITE: SiteRow = {
@@ -69,4 +73,6 @@ export const SITE: SiteRow = {
   ],
   reply_within_hours: 12,
   tow_policy: "نصف قيمة السطحة علينا بعد قبولك عرض السعر، والنصف الثاني يُضاف لفاتورتك",
+  tow_scope: "لتعطل التشغيل وأعطال الكهرباء وعضلات السيارة والدركسون",
+  tow_excludes: "لا للحوادث",
 };

@@ -11,7 +11,7 @@ import { BodyArt } from "@/components/vehicle/BodyArt";
 import { CENTER } from "@/lib/center-info";
 import { allTasfiyaSlugs, fillFaq, getTasfiyaContent, getTasfiyaOffer, listFaq, listGrades, listWarrantyRules } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
-import { formatYearRange } from "@/lib/format";
+import { formatYearRange, vehicleName } from "@/lib/format";
 import { OG_IMAGE_URL } from "@/lib/seo";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { PageTransition } from "@/components/shell/PageTransition";
@@ -66,7 +66,8 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
   const [content, grades, rules, faqRows] = await Promise.all([getTasfiyaContent(), listGrades(), listWarrantyRules(), listFaq("tasfiya")]);
   const years = formatYearRange(offer.year_from, offer.year_to);
   const photo = tasfiyaPhoto(offer.slug);
-  const faq = faqRows.map((row) => fillFaq(row, { vehicle: `${offer.brand_ar} ${offer.model_ar}`, years }));
+  const car = vehicleName(offer.brand_ar, offer.model_ar);
+  const faq = faqRows.map((row) => fillFaq(row, { vehicle: car, years }));
   const whatsapp = buildWhatsAppLink(
     [`استفسار عن عرض — ${CENTER.nameAr}`, "", `العرض: ${offer.title} ${years}`, "سنة سيارتي: "].join("\n"),
   );
@@ -94,7 +95,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
                 <figure className="pkg-hero-photo">
                   <Image
                     src={photo}
-                    alt={`${offer.brand_ar} ${offer.model_ar}`}
+                    alt={car}
                     fill
                     sizes="(max-width: 767px) 100vw, 720px"
                     loading="eager"
@@ -109,7 +110,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
                 {offer.title}
               </h1>
               <p className="pkg-hero-sub">
-                {offer.brand_ar} {offer.model_ar}، موديلات {years}
+                {car}، موديلات {years}
               </p>
               <p className="pkg-hero-incl">{content.includesLine}</p>
             </section>

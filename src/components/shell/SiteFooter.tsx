@@ -75,7 +75,8 @@ export function SiteFooter({ site }: { site: SiteRow }) {
             <ul className="foot-links">
               {POLICIES.map((p) => (
                 <li key={p.href}>
-                  <Link href={p.href}>
+                  {/* آخر الصفحة ونادرة الزيارة: بلا جلب مسبق، فلا تزاحم صورة الواجهة (v2.1 §8أ) */}
+                  <Link href={p.href} prefetch={false}>
                     <Icon name="fileText" size={16} />
                     {p.label}
                   </Link>

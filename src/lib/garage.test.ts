@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_OCR_VIN, cleanupGarage, findOrderVehicle, mergeIntoGarage, type GaragedVehicle } from "./garage";
+import { VEHICLES } from "@/data/vehicles";
+import { vehicleName } from "./format";
+import { DEMO_OCR_VIN, cleanupGarage, findOrderVehicle, mergeIntoGarage, vehicleLabel, type GaragedVehicle } from "./garage";
 
 function car(id: string, vin: string, overrides: Partial<GaragedVehicle> = {}): GaragedVehicle {
   return {
@@ -93,5 +95,39 @@ describe("رمز الجيل في كراجي (المرحلة 4)", () => {
     expect(changed).toBe(false);
     expect(vehicles[0].generationCode).toBeUndefined();
     expect(vehicles[1].generationCode).toBe("CV");
+  });
+});
+
+describe("اسم السيارة المعروض لا يكرر الماركة (v2.1)", () => {
+  it("الموديل الذي يبدأ بالماركة يُكتب وحده", () => {
+    expect(vehicleName("مازدا", "مازدا 6")).toBe("مازدا 6");
+    expect(vehicleName("مازدا", "CX-5")).toBe("مازدا CX-5");
+    expect(vehicleName("تويوتا", "كامري")).toBe("تويوتا كامري");
+  });
+
+  it("المطابقة على كلمة الماركة كاملة لا على بدايتها", () => {
+    // «كيا» ليست بداية كلمة «كيان»، فالماركة تبقى
+    expect(vehicleName("كيا", "كيان")).toBe("كيا كيان");
+    expect(vehicleName("مازدا", "مازدا")).toBe("مازدا");
+  });
+
+  it("الفراغات والقيم الناقصة لا تترك مسافة زائدة", () => {
+    expect(vehicleName(" مازدا ", " مازدا 6 ")).toBe("مازدا 6");
+    expect(vehicleName("", "كامري")).toBe("كامري");
+    expect(vehicleName("تويوتا", "")).toBe("تويوتا");
+  });
+
+  it("vehicleLabel يطبّق القاعدة مع السنة ومع الجيل", () => {
+    expect(vehicleLabel({ make: "مازدا", model: "مازدا 6", year: 2019 })).toBe("مازدا 6 2019");
+    expect(vehicleLabel({ make: "مازدا", model: "مازدا 6", year: 0, generationLabel: "2013-2021" })).toBe("مازدا 6 2013-2021");
+    expect(vehicleLabel({ make: "تويوتا", model: "كامري", year: 2022 })).toBe("تويوتا كامري 2022");
+  });
+
+  it("لا صف في جدول السيارات يطلع اسمه بالماركة مرتين", () => {
+    for (const row of VEHICLES) {
+      const name = vehicleName(row.brand_ar, row.model_ar);
+      expect(name, row.slug).not.toContain(`${row.brand_ar} ${row.brand_ar}`);
+      expect(name.endsWith(row.model_ar), row.slug).toBe(true);
+    }
   });
 });

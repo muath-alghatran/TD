@@ -28,6 +28,18 @@ export function formatYearRange(from: number, to: number): string {
   return `${from}-${to}`;
 }
 
+/**
+ * اسم السيارة من الماركة والموديل: «تويوتا كامري». إذا بدأ اسم الموديل بالماركة نفسها
+ * («مازدا 6» من «مازدا») يُكتب الموديل وحده، فلا يطلع «مازدا مازدا 6».
+ * كل موضع يعرض الماركة والموديل معاً يمر من هنا.
+ */
+export function vehicleName(make: string, model: string): string {
+  const brand = make.trim();
+  const name = model.trim();
+  if (!brand || !name) return brand || name;
+  return name === brand || name.startsWith(`${brand} `) ? name : `${brand} ${name}`;
+}
+
 /** عدد أنواع القطع سرداً: «نوع واحد»، «نوعان»، «9 أنواع»، «42 نوعاً» */
 export function typesWord(n: number): string {
   if (n === 1) return "نوع واحد";
