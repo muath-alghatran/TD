@@ -5106,12 +5106,255 @@ a.order-row:active {
   وثيقة صيانة السيارة — قالب واحد للشاشة والطباعة والـPDF (برومت v2.0، القسم 8)
   الجديد من أقسامها (الميزان، الصور، الضمان لكل بند، الطباعة) في قسم v2-p4-document آخر الملف
 ═══════════════════════════════════════════════════════════════*/
+.cert {
+  position: relative;
+  max-width: 794px;
+  margin-inline: auto;
+  padding: 20px 16px 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: var(--fg);
+  /* علامة «خارج المدى» وخلفيات الجداول تُطبع كما هي */
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+@media (min-width: 700px) {
+  /* بنسبة A4 على الشاشات العريضة، ويطول إن طال المحتوى */
+  .cert {
+    padding: 40px 44px 32px;
+    min-height: calc(794px * 297 / 210);
+  }
+}
+/* العلامة تُقصّ داخل حدود الوثيقة، والوثيقة نفسها تطول مع محتواها */
+.cert-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* علامة مائية واحدة مرسومة بـ CSS — لا تدخل نص الصفحة، فـ«نموذج» يُقرأ مرة واحدة من اللافتة */
+.cert-watermark::before {
+  content: "نموذج";
+  transform: rotate(-24deg);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(72px, 22vw, 168px);
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--head) 6%, transparent);
+}
+.cert > :not(.cert-watermark) {
+  position: relative;
+  z-index: 1;
+}
+.cert-banner {
+  padding: 10px 12px;
+  border: 1px dashed var(--dash);
+  border-radius: var(--r-cell);
+  background: var(--inset);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--fg);
+}
+.cert-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 18px;
+  margin-top: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--head);
+}
+.cert > .cert-head:first-child {
+  margin-top: 0;
+}
+.cert-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cert-wm-light,
+.cert-wm-dark {
+  display: flex;
+}
+.cert-wm-dark {
+  display: none;
+}
+@media screen {
+  :root[data-theme="dark"] .cert-wm-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .cert-wm-dark {
+    display: flex;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cert-wm-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .cert-wm-dark {
+    display: flex;
+  }
+}
 .cert-title {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: clamp(22px, 5.6vw, 30px);
   line-height: 1.25;
   color: var(--head);
+}
+.cert-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: 8px;
+}
+.cert-meta dt,
+.cert-grid dt {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.cert-meta dd {
+  font-size: 14px;
+  font-weight: 600;
+}
+.cert-sec {
+  margin-top: 22px;
+}
+.cert-h {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--head);
+}
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin-top: 10px;
+}
+.cert-grid dd {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cert-grid-wide,
+.cert-grid-vin {
+  grid-column: 1 / -1;
+}
+.cert-example {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border: 1px dashed var(--dash);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+.cert-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.cert-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 20px;
+}
+.cert-table thead th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: bottom;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cert-table td,
+.cert-table tbody th {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--hair);
+  text-align: start;
+  vertical-align: top;
+}
+/* عنوان الصف: اسم الفحص أو القطعة بخط النص لا بشكل رأس العمود */
+.cert-table tbody th {
+  font-weight: 600;
+  color: var(--fg);
+}
+.cert-val {
+  font-family: var(--font-data);
+  unicode-bidi: plaintext;
+}
+@media (max-width: 480px) {
+  .cert-table thead th,
+  .cert-table td,
+  .cert-table tbody th {
+    padding-inline: 5px;
+  }
+}
+.cert-note {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.cert-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.cert-foot .qr {
+  flex: none;
+  border-radius: 6px;
+}
+.cert-link {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 700px) {
+  .cert-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cert-grid-vin {
+    grid-column: auto;
+  }
+}
+
+/* الطباعة إلى PDF: A4 فاتح، والعلامة المائية على كل صفحة، ولا تنقسم الكتل بين صفحتين.
+   صفحة مسمّاة: مقاس A4 وهوامشه للوثيقة وحدها لا لطباعة بقية الموقع */
+.cert-print,
+.cert-page {
+  page: cert;
+}
+@page cert {
+  size: A4;
+  margin: 12mm;
 }
 @media print {
   /* طباعة صفحة الوثيقة نفسها (Ctrl+P أو «حمّل PDF»): الوثيقة وحدها، بلا الأشرطة ولا المقدمة */
@@ -5125,17 +5368,128 @@ a.order-row:active {
   .has-actionbar {
     padding-bottom: 0 !important;
   }
+  .cert-page {
+    padding: 0;
+  }
   /* الورق نفسه خلفية الصفحة — هوامش @page لا تُطلى، فلو لُوّن الجسم ظهر مستطيلاً رمادياً داخل ورقة بيضاء */
   html,
   body {
     background: transparent !important;
   }
+  .cert {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+  }
+  .cert-watermark {
+    position: fixed;
+  }
+  .cert-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cert-grid-vin {
+    grid-column: auto;
+  }
+  .cert-foot,
+  .cert-table tr {
+    break-inside: avoid;
+  }
+}
+
+/* صفحة التحقق: ما يفتحه رمز QR */
+.verify-page {
+  padding-top: 20px;
+  padding-bottom: 40px;
+  max-width: 640px;
+}
+.verify-banner,
+.verify-demo {
+  margin-bottom: 14px;
+}
+.verify-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 16px;
 }
 .verify-title {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: var(--h1-size);
   line-height: var(--h1-lh);
+  color: var(--head);
+}
+.verify-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--muted);
+}
+.verify-home {
+  margin-top: 10px;
+}
+.verify-sec {
+  margin-top: 12px;
+  padding: 16px;
+}
+.verify-h {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--head);
+}
+.verify-warranty-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.verify-works {
+  margin-top: 6px;
+}
+.verify-works li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 24px;
+}
+.verify-works li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.verify-works b {
+  font-weight: 600;
+}
+.verify-parts {
+  flex: 1 1 12ch;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* بنود الضمان: البند ومدته عمود، وحالته في طرف الصف */
+.verify-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+}
+.verify-items b,
+.verify-items .verify-parts {
+  grid-column: 1;
+}
+.verify-item-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--head);
 }
 .verify-none,
@@ -5149,6 +5503,9 @@ a.order-row:active {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+.verify-cta {
+  margin-top: 20px;
 }
 
 /* «قريباً» في طلباتي */
@@ -5746,17 +6103,46 @@ a.copy-btn {
   line-height: 20px;
   color: var(--muted);
 }
+
+/*── متجر المفاتيح ──*/
+/* تحت الشريط العلوي (وله خط سفلي) يبعد البلوك الأول 16؛ على الكمبيوتر كما كان تحت صف الرجوع */
+.keys-hero {
+  margin-top: 16px;
+  padding: 22px 20px 20px;
+}
+@media (min-width: 1024px) {
+  .keys-hero {
+    margin-top: 8px;
+  }
+}
 .keys-title {
   font-size: var(--h1-size);
   line-height: var(--h1-lh);
   font-weight: 700;
   text-wrap: balance;
 }
+.keys-pkg {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+.keys-pkg > svg {
+  flex: none;
+  color: var(--ink-accent);
+}
 .keys-pkg-name {
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 19px;
   line-height: 30px;
+}
+.keys-pkg-type {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
 }
 /* اختيار السيارة: الماركة والموديل والسنة */
 .vehicle-selects {
@@ -7635,6 +8021,33 @@ html:not([data-vehicle]) .parts-search {
 .choice-opt input:checked + .kset .kset-media {
   background: var(--card);
 }
+.kset-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kset-art .o {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+.kset-art .t {
+  fill: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kset-art .d {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  opacity: 0.75;
+}
+.kset-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .kset-cap {
   position: absolute;
   inset-block-end: 6px;
@@ -7676,13 +8089,968 @@ html:not([data-vehicle]) .parts-search {
   font-weight: 600;
   color: var(--head);
 }
+/* تكبير الصورة: زر فوق زاوية الصورة، خارج بطاقة الاختيار */
+.kset-zoom {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--head);
+  cursor: pointer;
+}
+.kset-unknown {
+  margin-top: 10px;
+}
+/* جيل بلا أطقم: بطاقة واحدة */
+.kset-pending {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 14px;
+}
+.kset-dialog {
+  width: min(560px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}
+.kset-dialog::backdrop {
+  background: color-mix(in srgb, var(--n-900) 55%, transparent);
+}
+.kset-dialog-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
 .kset-dialog-title {
   font-size: 18px;
   line-height: 28px;
 }
+.kset-dialog-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-cell);
+}
 /* v2-p2-stores:end */
 
-/* مخطط السيارة (v2-p3-diagram): قواعده في src/components/diagram/diagram.css، يستورده المكوّن نفسه. */
+/* v2-p3-diagram:start — مخطط السيارة التفاعلي (برومت v2.0، القسم 5؛ المرجع docs/design/v2/vehicle-diagram.html) */
+/* — البلوك: ألوان الرسم من منحدر --a-*، وكل ما بداخله يقرأ أدوار البلوك الكحلي (.steel). كل القواعد
+   تحت .dg لأن أسماء أصنافها قصيرة وبعضها مستخدم في الموقع بمعنى آخر (.chip و.glass و.axis و.zone-tab
+   من المخطط القديم). قواعد الحالة (data-layer و data-zone و data-part) يولّدها
+   src/lib/diagram/state-css.ts ويضعها المكوّن، وهنا ما لا يتغير منها. — */
+.dg {
+  --dg-out: var(--n-100);
+  --dg-ln: var(--a-500);
+  --dg-part: var(--a-400);
+  --dg-ghost: var(--a-600);
+  --dg-ctx: var(--a-700);
+  --dg-glass: color-mix(in srgb, var(--a-300) 10%, transparent);
+  --dg-body: rgb(255 255 255 / 0.035);
+  --dg-tire: rgb(8 14 20 / 0.5);
+  --dg-shadow: rgb(4 9 14 / 0.42);
+  /* ما يُكتب فوق --live داخل البلوك: غامق في الوضعين، لأن --live هنا أزرق فاتح أو كهرماني */
+  --dg-on-live: #0f1822;
+  padding: 18px 0 6px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 24px;
+}
+.dg .num {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: 1.12em;
+  font-variant-numeric: normal;
+}
+.dg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+}
+.dg-head h2 {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 32px;
+  color: var(--head);
+}
+/* اسم السيارة: يقصر بنقاط إذا طال، والعنوان لا ينضغط */
+.dg-car {
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 12px;
+  border-radius: var(--r-tag);
+  background: var(--tile);
+  color: var(--tile-fg);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dg-layers {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 16px 14px;
+  /* الشريحة التي تدخل الشاشة بالتركيز تقف عند هامش الصف، فتظهر حلقتها كاملة */
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+.dg-layers::-webkit-scrollbar,
+.dg .tray::-webkit-scrollbar {
+  display: none;
+}
+/* أزرار المخطط تأخذ خط البلوك ولونه كما تظهر في النموذج المرجعي: 15px بوزن عادي */
+.dg .chip {
+  flex: none;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-tag);
+  background: transparent;
+  color: inherit;
+  font-weight: 400;
+  font-size: 15px;
+  font-variant-numeric: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+.dg .chip:hover {
+  border-color: var(--head);
+}
+.dg .chip[aria-pressed="true"] {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.dg-main {
+  padding: 0 12px;
+  min-width: 0;
+}
+.dg-stage {
+  position: relative;
+  aspect-ratio: 640 / 384;
+  border-radius: var(--r-inner);
+  background: var(--inset);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  /* قبل تشغيل JavaScript: مستوى التفصيل من عرض مربع الرسم نفسه (انظر آخر القسم) */
+  container: dg-stage / inline-size;
+}
+.dg-stage[data-zoomed] {
+  touch-action: none;
+  cursor: grab;
+}
+.dg-stage[data-drag] {
+  cursor: grabbing;
+}
+.dg-stage svg.car {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dg-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* — الرسم: السماكات بالبكسل وثابتة مع التكبير — */
+.dg .car {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dg .car * {
+  vector-effect: non-scaling-stroke;
+}
+.dg .b-fill {
+  fill: var(--dg-body);
+}
+.dg .b-out {
+  stroke: var(--dg-out);
+  stroke-width: 1.75px;
+}
+.dg .b-ln {
+  stroke: var(--dg-ln);
+  stroke-width: 1px;
+  opacity: 0.85;
+}
+.dg .b-th {
+  stroke: var(--dg-ln);
+  stroke-width: 2.25px;
+}
+.dg .b-lip {
+  opacity: 0.32;
+}
+.dg .glass {
+  fill: var(--dg-glass);
+  stroke: var(--dg-ln);
+  stroke-width: 1px;
+}
+.dg .tire {
+  fill: var(--dg-tire);
+  stroke: var(--dg-out);
+  stroke-width: 1.5px;
+}
+.dg .tire-in,
+.dg .rim {
+  stroke: var(--dg-ln);
+  stroke-width: 1px;
+}
+.dg .ctx {
+  stroke: var(--dg-ctx);
+  stroke-width: 1px;
+}
+.dg .ctx.f {
+  fill: color-mix(in srgb, var(--dg-ctx) 14%, transparent);
+}
+.dg .car .tube {
+  vector-effect: none;
+}
+.dg .ctx-tube {
+  stroke: color-mix(in srgb, var(--dg-ctx) 45%, transparent);
+}
+.dg .ground,
+.dg .ticks {
+  stroke: var(--steel-track);
+  stroke-width: 1px;
+}
+.dg .scale {
+  stroke: var(--dg-ln);
+  stroke-width: 1px;
+}
+.dg .shadow {
+  fill: var(--dg-shadow);
+  /* اسم الصنف من مولّد الرسم، ويطابق أداة Tailwind «shadow»: ظلها لا معنى له على شكل SVG */
+  box-shadow: none;
+}
+.dg .g-body,
+.dg .g-out,
+.dg .g-ctx,
+.dg .g-wheels {
+  transition: opacity 0.3s var(--ease);
+}
+
+/* القطعة: لونها دور --c، وسماكتها --w، وتعبئتها --f */
+.dg .cmp {
+  --c: var(--dg-part);
+  --w: 1px;
+  --f: 9%;
+  opacity: 0.78;
+  transition: opacity 0.3s var(--ease);
+}
+.dg .cmp .o,
+.dg .cmp .route {
+  stroke: var(--c);
+  stroke-width: var(--w);
+}
+.dg .cmp .t {
+  fill: color-mix(in srgb, var(--c) var(--f), transparent);
+}
+.dg .cmp .d {
+  stroke: var(--c);
+  stroke-width: 1px;
+  opacity: 0.72;
+}
+.dg .cmp .route.thin {
+  stroke-width: 1px;
+  opacity: 0.7;
+}
+.dg .cmp .tube {
+  stroke: color-mix(in srgb, var(--c) 24%, transparent);
+}
+/* شيء محدد (طبقة أو نقطة): الباقي يخفت */
+.tdd[data-focus] .cmp {
+  --c: var(--dg-ghost);
+  --f: 0%;
+  opacity: 0.42;
+}
+.tdd[data-focus] .g-ctx {
+  opacity: 0.55;
+}
+.tdd[data-focus] .g-wheels {
+  opacity: 0.6;
+}
+.tdd[data-focus] .g-body {
+  opacity: 0.6;
+}
+.tdd[data-focus] .g-out {
+  opacity: 0.78;
+}
+/* تبسيط الشاشات الصغيرة: التفاصيل تظهر حين يكبر الرسم */
+.tdd[data-lod="1"] .l2,
+.tdd[data-lod="1"] .m2 {
+  display: none;
+}
+.tdd[data-lod="1"]:not([data-focus]) .cmp {
+  opacity: 0.62;
+}
+
+/* الجريان في النظام المحدد، ومحور الميزان */
+.dg .flow {
+  display: none;
+}
+.dg .fl {
+  stroke: var(--dg-out);
+  stroke-width: 2px;
+  stroke-dasharray: 3 13;
+  animation: tdd-flow 1.15s linear infinite;
+}
+@keyframes tdd-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.dg .axis {
+  display: none;
+  stroke: var(--live);
+  stroke-width: 1px;
+  stroke-dasharray: 8 3 1.5 3;
+  opacity: 0.75;
+}
+.tdd[data-layer="chassis"] .axis {
+  display: block;
+}
+
+/* خطوط الدليل */
+.dg .lead {
+  transition: opacity 0.25s var(--ease);
+}
+.dg .lead path {
+  stroke: var(--dg-ghost);
+  stroke-width: 1px;
+}
+.dg .lead circle {
+  fill: var(--inset);
+  stroke: var(--dg-part);
+  stroke-width: 1.25px;
+}
+.dg .g-lead {
+  transition: opacity 0.2s var(--ease);
+}
+.tdd[data-zone] .g-lead {
+  opacity: 0;
+}
+
+/* دخول الرسم مرة واحدة */
+.dg .car.is-in .g-body,
+.dg .car.is-in .g-out,
+.dg .car.is-in .g-wheels {
+  animation: tdd-in 0.45s var(--ease) backwards;
+}
+.dg .car.is-in .g-ctx,
+.dg .car.is-in .g-sys {
+  animation: tdd-in 0.6s 0.14s var(--ease) backwards;
+}
+.dg .car.is-in .g-lead {
+  animation: tdd-in 0.4s 0.34s var(--ease) backwards;
+}
+@keyframes tdd-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* — ما فوق الرسم: بالونات النقاط ودبابيس القطع. زخرفية، وموضعها يكتبه محرّك الرسم — */
+.dg .bal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.2s var(--ease);
+}
+.dg .bal i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--head);
+  font: 600 16px/1 var(--font-num);
+  font-style: normal;
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+.dg .bal:hover i {
+  border-color: var(--head);
+}
+.dg .bal[data-s="on"] i {
+  border-color: var(--live);
+  color: var(--live);
+}
+.dg .bal[data-s="off"] {
+  opacity: 0.26;
+  pointer-events: none;
+}
+.tdd[data-zone] .bal {
+  opacity: 0;
+  pointer-events: none;
+}
+.dg .pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--live);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 30%, transparent);
+  transition: box-shadow 0.2s var(--ease);
+}
+.dg .pin[data-s="sel"] {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--live) 38%, transparent),
+    0 0 0 10px color-mix(in srgb, var(--live) 15%, transparent);
+}
+.dg .plabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.dg .plabel span {
+  display: block;
+  width: max-content;
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 3px 10px;
+  border-radius: var(--r-tag);
+  background: var(--live);
+  color: var(--dg-on-live);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 20px;
+}
+.dg .plabel[data-below] span {
+  transform: translate(-50%, 14px);
+}
+.dg .scale-lb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.dg .scale-lb > span {
+  display: block;
+  width: max-content;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.tdd[data-zone] .scale-lb,
+.dg-stage[data-zoomed] .scale-lb {
+  opacity: 0;
+}
+
+/* — شريط الأدوات تحت الرسم — */
+.dg-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 2px;
+}
+.dg-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.dg .zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.dg .zbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.dg .zbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dg .zbtn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.dg .zreset {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+@media (max-width: 479px) {
+  /* مع التكبير على الجوال: الأزرار تأخذ السطر، والتلميح يبقى لقارئ الشاشة */
+  .dg-stage[data-zoomed] + .dg-tools .dg-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dg-stage[data-zoomed] + .dg-tools {
+    justify-content: flex-end;
+  }
+}
+
+/* — أزرار النقاط: هي عناصر التحكم لقارئ الشاشة ولوحة المفاتيح — */
+.dg-side {
+  min-width: 0;
+  padding-bottom: 8px;
+}
+.dg .zone-tabs {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.dg .zone-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  box-shadow: none;
+  background: var(--card);
+  color: var(--fg);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+.dg .zone-tab:hover {
+  border-color: var(--line-strong);
+}
+.dg .zone-tab:disabled,
+.dg span.zone-tab {
+  opacity: 0.45;
+  cursor: default;
+}
+.dg .zone-tab-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: none;
+  font: 600 15px/1 var(--font-num);
+  color: var(--head);
+}
+.dg .zone-tab-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dg .zone-tab-name {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--head);
+}
+.dg .zone-tab-count {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+@media (min-width: 480px) {
+  .dg .zone-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* — قطع النقطة — */
+.dg .parts-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 10px;
+}
+.dg .parts-head h3 {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--head);
+}
+.dg .back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dg .back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dg .tray {
+  list-style: none;
+  /* هامش علوي داخل الدرج يكفي حلقة التركيز (4px)، والبطاقات في مكانها */
+  margin: -2px 0 0;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 12px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.dg .pcard {
+  flex: 0 0 138px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+.dg .pcard[data-s="sel"] {
+  border-color: var(--live);
+  box-shadow: inset 0 0 0 1px var(--live);
+}
+.dg .psel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 12px 4px;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--r-inner);
+}
+.dg .tile-ic {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-tile);
+  background: var(--tile);
+  color: var(--tile-fg);
+}
+/* شكل القطعة داخل المربع بخط يصغر مع الرسم كما في النموذج المرجعي */
+.dg .tile-ic .part-shape * {
+  vector-effect: none;
+}
+.dg .pname {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--head);
+}
+.dg .pgo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dg .pgo:hover {
+  color: var(--head);
+}
+/* — زر «احجز فحص لهذي المنطقة» تحت قطع النقطة (برومت v2.1، القسم 7): الزر الثانوي (.btn) بأدوار
+   البلوك، في لوحة النقطة وفي قائمة نسخة الخادم. بعرض العمود على الجوال وبجانب الرسم على الكمبيوتر،
+   وبعرض نصه بينهما — */
+.dg .dg-book {
+  display: flex;
+  padding: 4px 12px 12px;
+}
+.dg .dg-book .btn {
+  flex: 1 1 auto;
+}
+@media (min-width: 480px) and (max-width: 1023.98px) {
+  .dg .dg-book .btn {
+    flex: 0 1 auto;
+    min-width: 240px;
+  }
+}
+
+@media (max-width: 479px) {
+  /* الجوال: الرسم بعرض البلوك كاملاً */
+  .dg-main {
+    padding: 0;
+  }
+  .dg-stage {
+    border-radius: 0;
+  }
+  .dg-tools {
+    padding-inline: 12px;
+  }
+}
+/* — الكمبيوتر: الرسم يمين والنقاط يسار — */
+@media (min-width: 1024px) {
+  .dg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+    padding-inline: 4px;
+  }
+  .dg-side {
+    padding-top: 0;
+  }
+  .dg .tray {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .dg .pcard {
+    flex: none;
+  }
+  .dg-head,
+  .dg-layers {
+    padding-inline: 16px;
+  }
+}
+
+/* — تبديل «صورة / مخطط» فوق الرسم: يظهر حين توجد صورة حقيقية للجيل — */
+.dg-view {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  margin-bottom: 10px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-btn);
+  background: var(--card);
+}
+.dg-view button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: calc(var(--r-btn) - 4px);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dg-view button[aria-pressed="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.dg-stage[data-view="photo"] > svg.car,
+.dg-stage[data-view="photo"] > .dg-over,
+.dg-stage[data-view="photo"] + .dg-tools .zoom {
+  visibility: hidden;
+}
+.dg-stage .dg-photo {
+  object-fit: contain;
+}
+@media (max-width: 479px) {
+  .dg-view {
+    margin-inline-start: 12px;
+  }
+}
+
+/* — حاوية التحميل المؤجل (LazyDiagram): بلا صندوق، فنسخة الخادم والمخطط التفاعلي في المكان نفسه — */
+.dg-lazy {
+  display: contents;
+}
+/* — نسخة الخادم (DiagramShell)، وهي ما يبقى بدون JavaScript: أزرار النقاط روابط، وكل رابط يُظهر
+   قائمة قطع نقطته مكانها — */
+.dg-static-zone {
+  display: none;
+}
+.dg-static-zone:target {
+  display: block;
+}
+.dg-side:has(.dg-static-zone:target) .zone-tabs {
+  display: none;
+}
+/* حين يعمل JavaScript (السمة data-vehicle على <html> من سكربت ما قبل الرسم) ومنطق المخطط في الطريق:
+   رابط النقطة لا يفتح قائمة نسخة الخادم، فالمخطط التفاعلي يفتح النقطة نفسها حين يصل ولا يتبدل ارتفاع
+   البلوك مرتين. وإن تعذّر تحميله (data-diagram="failed") ترجع القوائم كما هي بدون JavaScript. */
+html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-static-zone:target {
+  display: none;
+}
+html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-side:has(.dg-static-zone:target) .zone-tabs {
+  display: grid;
+}
+.dg-static-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
+}
+.dg-static-list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
+  color: var(--head);
+  font-weight: 600;
+}
+.dg-static-list a:hover {
+  border-color: var(--line-strong);
+}
+@media (min-width: 480px) {
+  .dg-static-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ما لا يعمل بلا JavaScript لا يظهر: الطبقات والتكبير وتبديل الصورة */
+@media (scripting: none) {
+  .dg-layers,
+  .dg .zoom,
+  .dg-view {
+    display: none;
+  }
+  .dg-head {
+    padding-bottom: 12px;
+  }
+}
+/* قبل أن يكتب محرّك الرسم data-lod: التفاصيل الدقيقة تظهر حين تكون وحدة الرسم بكسلاً على الأقل */
+@container dg-stage (max-width: 639.98px) {
+  .tdd:not([data-lod]) .l2,
+  .tdd:not([data-lod]) .m2 {
+    display: none;
+  }
+  .tdd:not([data-lod]):not([data-focus]) .cmp {
+    opacity: 0.62;
+  }
+}
+
+/* — «مكانها في السيارة»: رسم صغير زخرفي على سطح مربع الرسم، والقطعة مضاءة — */
+.dg.dg-loc {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--steel-border);
+  border-radius: var(--r-inner);
+  background: var(--inset);
+}
+.dg-loc svg.car {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dg-loc .g-lead,
+.dg-loc .scale {
+  display: none;
+}
+.dg-loc .pin {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+}
+.dg-loc .pin[data-s="sel"] {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--live) 38%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--live) 15%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* الجريان يثبت، ودخول الرسم يبقى تلاشياً قصيراً */
+  .dg .fl {
+    stroke-dasharray: 2 8;
+  }
+  .dg .car.is-in .g-body,
+  .dg .car.is-in .g-out,
+  .dg .car.is-in .g-wheels,
+  .dg .car.is-in .g-ctx,
+  .dg .car.is-in .g-sys,
+  .dg .car.is-in .g-lead {
+    animation: tdd-in 0.2s var(--ease) backwards !important;
+  }
+}
+/* v2-p3-diagram:end */
 
 /* v2-p4-symptoms:start — «وش تحس في سيارتك؟»: الأعراض ولمبات الطبلون (برومت v2.0، القسم 7) */
 /* اللمبة رسم للمبة الطبلون الحقيقية: أحمرها وكهرمانيها على بلاطة عدّاد غامقة، بنفس القيم في
@@ -7693,6 +9061,48 @@ html:not([data-vehicle]) .parts-search {
   --lamp-red: #ff5245;
   --lamp-amber: #ffb224;
 }
+.sym-page {
+  padding-bottom: 32px;
+}
+.sym-lead {
+  margin-top: 16px;
+  max-width: 52ch;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.sym-groups {
+  display: grid;
+  gap: 28px;
+  margin-top: 24px;
+}
+/* الشكاوى هي البطل: بطاقة واحدة لكل مجموعة بفواصل، وسطر الشكوى هدف لمس كامل */
+.sym-list {
+  margin-top: 12px;
+  padding: 0 16px;
+}
+.sym-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.sym-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 8px;
+}
+.sym-item > summary::-webkit-details-marker {
+  display: none;
+}
+.sym-item > summary:hover .sym-chev,
+.sym-item[open] .sym-chev {
+  color: var(--head);
+}
 .sym-q {
   min-width: 0;
   font-weight: 600;
@@ -7700,11 +9110,87 @@ html:not([data-vehicle]) .parts-search {
   line-height: 26px;
   color: var(--head);
 }
+.sym-chev {
+  flex: none;
+  color: var(--muted);
+}
+.sym-item[open] .sym-chev {
+  transform: rotate(180deg);
+}
+.sym-a {
+  padding-bottom: 18px;
+}
+.sym-near {
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--fg);
+}
+.sym-svc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px;
+}
+.sym-svc-ic {
+  width: 44px;
+  height: 44px;
+  background: var(--card);
+}
+.sym-svc-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sym-svc-k {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
 .sym-svc-name {
   font-weight: 600;
   font-size: 16px;
   line-height: 24px;
   color: var(--head);
+}
+.sym-svc-hint {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
+}
+.sym-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.sym-acts > .btn {
+  flex: 1 1 100%;
+}
+@media (min-width: 640px) {
+  .sym-acts > .btn {
+    flex: 0 1 auto;
+  }
+}
+@media (min-width: 1024px) {
+  .sym-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+  }
+}
+
+/* لمبات الطبلون: اللمسة الجريئة الوحيدة في الصفحة — بلاطة عدّاد غامقة واللمبة مولّعة بلونها */
+.lamp-sec {
+  margin-top: 36px;
+}
+.lamp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px;
 }
 .lamp {
   display: flex;
@@ -7713,11 +9199,223 @@ html:not([data-vehicle]) .parts-search {
   padding: 16px;
   scroll-margin-top: 12px;
 }
+.lamp-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lamp-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--r-tile);
+  background: var(--lamp-tile);
+  box-shadow: inset 0 0 0 1px var(--lamp-ring);
+  color: var(--lamp-amber);
+}
+.lamp[data-color="red"] .lamp-tile {
+  color: var(--lamp-red);
+}
+.lamp-tile svg {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 50%, transparent));
+}
+.lamp-id {
+  min-width: 0;
+}
 .lamp-name {
   font-weight: 700;
   font-size: 18px;
   line-height: 28px;
   color: var(--head);
+}
+.lamp-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
+.lamp-drive {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--fg);
+}
+.lamp-meaning {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-2);
+}
+.lamp-act {
+  width: 100%;
+  margin-top: auto;
+}
+@media (min-width: 640px) {
+  .lamp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .lamp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* v2-p4-symptoms:end */
+
+/* v2-p4-document:start — وثيقة الصيانة: الكشفية بقسميها، الصور، الضمان لكل بند، الطباعة A4 (برومت v2.0، القسم 8) */
+/* رقم لاتيني معزول الاتجاه (bdi dir=ltr): السالب وعلامة الدرجة والمدى في مكانها داخل السطر العربي */
+.cert-num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cert-link .cert-num {
+  white-space: normal;
+}
+.cert-code {
+  font-family: var(--font-data);
+  font-weight: 500;
+  color: var(--muted);
+}
+.cert-absent {
+  font-weight: 400;
+  color: var(--muted);
+}
+.cert-head-main {
+  min-width: 0;
+}
+.cert-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+.cert-services li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.cert-parts th:last-child,
+.cert-parts td:last-child {
+  width: 4.5em;
+  text-align: center;
+}
+.cert-sub {
+  margin-top: 14px;
+}
+.cert-h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--fg);
+}
+.cert-readings th:first-child {
+  width: 40%;
+}
+/* الميزان: جدول لكل عجلة — على الشاشة العريضة والورق عجلتا اليسار يسار الصفحة كما في السيارة */
+.cert-wheels {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+.cert-wheel {
+  padding: 10px 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell);
+  break-inside: avoid;
+}
+.cert-angles caption {
+  padding: 0 4px 4px;
+  text-align: start;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--head);
+}
+.cert-angles tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.cert-table.cert-angles thead th,
+.cert-table.cert-angles td,
+.cert-table.cert-angles tbody th {
+  padding-inline: 4px;
+}
+.cert-range {
+  color: var(--muted);
+}
+/* خارج المدى: بالنص («خارج المدى») وباللون معاً — لون التنبيه نفسه في أخطاء النماذج.
+   العلامة تحت القيمة في كل المقاسات، فلا تزاحم عمود «بعد» في الجدول الضيق */
+.cert-out {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: var(--demo-fg);
+  font-weight: 700;
+}
+.cert-flag {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: var(--demo-bg);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* صور قبل وبعد: خانتان باسميهما — الفارغة إطار متقطع يقول من أين تُرفع الصورة */
+.cert-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.cert-photo figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--head);
+}
+.cert-photo img,
+.cert-photo-empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-cell);
+}
+.cert-photo img {
+  height: auto;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+.cert-photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed var(--dash);
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.cert-warranty-facts {
+  margin-top: 12px;
+}
+.cert-warranty-facts .tag {
+  vertical-align: middle;
+}
+.cert-keep {
+  break-inside: avoid;
 }
 .doc-hint {
   margin: 20px auto 16px;
@@ -7729,7 +9427,44 @@ html:not([data-vehicle]) .parts-search {
 .doc-notice-title {
   font-size: 19px;
 }
+@media (min-width: 700px) {
+  .cert-wheels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    direction: ltr;
+  }
+  .cert-wheel {
+    direction: rtl;
+  }
+  .cert-photos {
+    max-width: 520px;
+  }
+  /* أعمدة جداول العجلات الأربع بعرض واحد، فتصطف القراءات تحت بعضها */
+  .cert-angles {
+    table-layout: fixed;
+  }
+  .cert-angles th:nth-child(1) {
+    width: 15%;
+  }
+  .cert-angles th:nth-child(2) {
+    width: 37%;
+  }
+  .cert-angles th:nth-child(3) {
+    width: 31%;
+  }
+}
 @media print {
+  .cert-angles {
+    table-layout: fixed;
+  }
+  .cert-angles th:nth-child(1) {
+    width: 15%;
+  }
+  .cert-angles th:nth-child(2) {
+    width: 37%;
+  }
+  .cert-angles th:nth-child(3) {
+    width: 31%;
+  }
   /* صفحة الوثيقة تُطبع وحدها: بلا رأس الموقع ولا شريط التبويبات ولا شريط «عرض تجريبي» ولا الفوتر */
   body:has(.cert-page) .site-header,
   body:has(.cert-page) .site-footer,
@@ -7737,6 +9472,37 @@ html:not([data-vehicle]) .parts-search {
   body:has(.cert-page) .demo-wrap,
   body:has(.cert-page) .demo-bar {
     display: none !important;
+  }
+  .cert-wheels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    direction: ltr;
+  }
+  .cert-wheel {
+    padding: 8px 10px 2px;
+    direction: rtl;
+  }
+  /* الوثيقة الكاملة (كهرباء وميزان وقطع) في ورقتين، ورمز التحقق لا ينفرد بورقة ثالثة:
+     مسافات أضيق قليلاً وصور أصغر، ورمز QR بعرض 24mm (يُقرأ بالجوال) */
+  .cert-sec {
+    margin-top: 14px;
+  }
+  .cert-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .cert-foot .qr {
+    width: 92px;
+    height: 92px;
+  }
+  .cert-photos {
+    max-width: 84mm;
+  }
+  /* العنوان لا ينفصل عن أول ما تحته */
+  .cert-h,
+  .cert-h3,
+  .cert-sub > .cert-note {
+    break-after: avoid;
   }
 }
 

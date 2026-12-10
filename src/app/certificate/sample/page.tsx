@@ -8,7 +8,6 @@ import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
 import { SAMPLE_CERTIFICATE, SAMPLE_PDF_PATH, SITE_URL } from "@/lib/certificate-sample";
 import { PageTransition } from "@/components/shell/PageTransition";
-import "@/components/certificate/document.css";
 
 export async function generateMetadata({ searchParams }: PageProps<"/certificate/sample">): Promise<Metadata> {
   const { print } = await searchParams;

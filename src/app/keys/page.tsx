@@ -20,7 +20,6 @@ import {
 import { monthsWord } from "@/lib/format";
 import { formatSar } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
-import "@/components/keys/keys.css";
 
 const TITLE = `أطقم مفاتيح السيارات مع البرمجة في ${CENTER.city}`;
 const DESCRIPTION = `طقم مفاتيح لسيارتك: مفتاحان مع البرمجة في ${CENTER.legalName}، والنوع حسب سيارتك: بصمة أو عادي. اختر سيارتك وشوف أطقمها، والسعر بعد التأكيد.`;

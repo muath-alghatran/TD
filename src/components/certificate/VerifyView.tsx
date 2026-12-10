@@ -3,7 +3,6 @@ import { Icon } from "@/components/ui/Icon";
 import { warrantyItemStatus, type CertificateData } from "@/lib/certificate-schema";
 import { formatFullDate, monthsWord } from "@/lib/format";
 import { Num, VehicleFacts } from "./VehicleFacts";
-import "./document.css";
 
 /** حالات الوثيقة في الجدول */
 export type CertificateStatus = "valid" | "superseded" | "revoked";

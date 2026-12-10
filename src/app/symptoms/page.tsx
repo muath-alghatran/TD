@@ -8,7 +8,6 @@ import { SymptomList } from "@/components/symptoms/SymptomList";
 import { CENTER } from "@/lib/center-info";
 import { groupSymptoms, listDashLights, listServices, listSymptoms } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
-import "./symptoms.css";
 
 const TITLE = "وش تحس في سيارتك؟";
 

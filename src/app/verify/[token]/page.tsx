@@ -6,7 +6,6 @@ import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { WARRANTY_PENDING_LINE, documentView, getMaintenanceDocument, todayIso } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
-import "@/components/certificate/document.css";
 
 /** حالة الضمان تُحسب بتاريخ اليوم عند كل طلب — لا تُجمَّد وقت البناء */
 export const dynamic = "force-dynamic";

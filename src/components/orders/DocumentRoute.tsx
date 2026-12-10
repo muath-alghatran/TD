@@ -15,7 +15,6 @@ import { ensureDocument, findDocumentByRequest, hasDocument } from "@/lib/demo/d
 import { useDemoDocuments } from "@/lib/demo/document-hooks";
 import { useDemoRequests, useDemoUser } from "@/lib/demo/hooks";
 import { useHydrated } from "@/lib/local-store";
-import "@/components/certificate/document.css";
 
 /**
  * إطار كل حالات الصفحة: سهم الرجوع يتبع الحالة، فالشريط العلوي يُرسم هنا لا في الصفحة — وهو

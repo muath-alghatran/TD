@@ -12,7 +12,6 @@ import { createRequest } from "@/lib/demo/requests";
 import type { RequestRow } from "@/lib/demo/types";
 import { garagedGeneration, requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
 import { KeySetArt } from "./KeySetArt";
-import "./keys.css";
 
 /** طقم في بطاقته — يُجهَّز على الخادم من key_sets (السعر والضمان نصاً) */
 export interface KeySetOption {

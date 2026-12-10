@@ -1,6 +1,5 @@
 import type { CertificateData } from "@/lib/certificate-schema";
 import { groupVin, isCompleteVin } from "@/lib/vin";
-import "./document.css";
 
 export function Example({ children = "مثال" }: { children?: string }) {
   return <span className="cert-example">{children}</span>;
