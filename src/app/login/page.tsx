@@ -5,8 +5,10 @@ import { BackRow } from "@/components/shell/PageHead";
 import { TopBar } from "@/components/shell/TopBar";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { TabBar } from "@/components/shell/TabBar";
-import { DEMO_CODE } from "@/lib/demo/auth";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { loginHint } from "@/lib/actions/auth";
+import { toClientCustomer } from "@/lib/db/auth/customer-flow";
+import { getSession } from "@/lib/db/session";
 
 export const metadata: Metadata = pageMetadata({
   title: "الدخول",
@@ -16,11 +18,13 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * قالب الدخول (docs/brief-v1.2.md §4.15): رأس «الدخول» · شريط العرض التجريبي · مؤشر الخطوتين ·
- * البطاقة. عنوان الصفحة h1 داخل البطاقة، فعنوان الرأس نص عادي.
+ * قالب الدخول (docs/brief-v1.2.md §4.15): رأس «الدخول» · شريط البيئة · مؤشر الخطوتين · البطاقة. عنوان
+ * الصفحة h1 داخل البطاقة، فعنوان الرأس نص عادي. الصفحة ديناميكية (‎?next=‎ والجلسة)، وproxy يجدّد
+ * جلسة Supabase قبلها.
  */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next } = await searchParams;
+  const [{ next }, session, hint] = await Promise.all([searchParams, getSession(), loginHint()]);
+  const initialUser = session.kind === "customer" ? toClientCustomer(session.customer) : null;
   return (
     <>
       <TopBar back="/" />
@@ -28,8 +32,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <BackRow label="الدخول" />
         <main id="main" className="screen has-tabbar">
           <div className="page login-col">
-            <DemoBanner bare code={DEMO_CODE} />
-            <LoginScreen next={typeof next === "string" ? next : undefined} />
+            <DemoBanner bare />
+            <LoginScreen next={typeof next === "string" ? next : undefined} initialUser={initialUser} hint={hint} />
           </div>
         </main>
       </PageTransition>

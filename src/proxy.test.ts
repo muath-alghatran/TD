@@ -1,0 +1,131 @@
+/**
+ * proxy على الطلب نفسه (NextRequest) بسطوح مختلفة: إعادة الكتابة والحجب وrobots، وترويسة المسار لصفحات
+ * الجلسة، وتحديث جلسة Supabase لصفحات الجلسة وحدها، وأن matcher لا يشغّل proxy على الملفات الثابتة.
+ */
+import { NextRequest, NextResponse } from "next/server";
+import { getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/db/auth/proxy-session", () => ({ refreshSupabaseSession: refresh }));
+
+import { config, proxy } from "./proxy";
+
+const BASE = "https://td.test";
+
+function request(path: string): NextRequest {
+  return new NextRequest(new URL(path, BASE));
+}
+
+/** ترويسة طلب مرّرها proxy للصفحة (NextResponse.next({ request: { headers } })) */
+function forwarded(response: NextResponse, name: string): string | null {
+  return response.headers.get(`x-middleware-request-${name}`);
+}
+
+beforeEach(() => {
+  refresh.mockReset();
+  refresh.mockImplementation(async (_req: NextRequest, headers: Headers, make: (h: Headers) => NextResponse) => {
+    const res = make(headers);
+    res.headers.set("x-test-refreshed", "1");
+    return res;
+  });
+  vi.stubEnv("DB_DRIVER", "local");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("سطح اللوحة", () => {
+  beforeEach(() => vi.stubEnv("APP_SURFACE", "admin"));
+
+  it("الجذر يعرض اللوحة، وصفحة بمسارها واستعلامها، وnoindex", async () => {
+    const root = await proxy(request("/"));
+    expect(isRewrite(root)).toBe(true);
+    expect(getRewrittenUrl(root)).toBe(`${BASE}/admin`);
+    expect(root.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+
+    const orders = await proxy(request("/orders?stage=new"));
+    expect(getRewrittenUrl(orders)).toBe(`${BASE}/admin/orders?stage=new`);
+    expect(forwarded(orders, "x-td-path")).toBe("/orders?stage=new");
+  });
+
+  it("ما تحت /admin يمر بلا إعادة كتابة، وrobots.txt يمنع كل شيء", async () => {
+    const login = await proxy(request("/admin/login"));
+    expect(isRewrite(login)).toBe(false);
+    expect(login.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+
+    const robots = await proxy(request("/robots.txt"));
+    expect(await robots.text()).toBe("User-agent: *\nDisallow: /\n");
+  });
+});
+
+describe("سطح الموقع", () => {
+  beforeEach(() => vi.stubEnv("APP_SURFACE", "site"));
+
+  it("/admin وما تحته 404 (صفحة «غير موجودة» للتطبيق)", async () => {
+    for (const path of ["/admin", "/admin/login", "/admin/orders/1"]) {
+      const res = await proxy(request(path));
+      expect(isRewrite(res)).toBe(true);
+      expect(getRewrittenUrl(res)).toBe(`${BASE}/_td/not-found`);
+    }
+  });
+
+  it("الصفحة الثابتة تمر بلا ترويسة مسار، وصفحة الجلسة بترويستها", async () => {
+    const parts = await proxy(request("/parts/alternator"));
+    expect(isRewrite(parts)).toBe(false);
+    expect(forwarded(parts, "x-td-path")).toBeNull();
+    expect(parts.headers.get("x-robots-tag")).toBeNull();
+
+    const orders = await proxy(request("/orders/abc"));
+    expect(forwarded(orders, "x-td-path")).toBe("/orders/abc");
+  });
+});
+
+describe("السطحان معاً", () => {
+  it("لا توجيه للوحة ولا للموقع", async () => {
+    vi.stubEnv("APP_SURFACE", "both");
+    expect(isRewrite(await proxy(request("/admin")))).toBe(false);
+    expect(isRewrite(await proxy(request("/")))).toBe(false);
+  });
+
+  it("بلا متغير خارج Vercel: السطحان معاً", async () => {
+    vi.stubEnv("APP_SURFACE", "");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("VERCEL_ENV", "");
+    expect(isRewrite(await proxy(request("/admin/mfa")))).toBe(false);
+  });
+});
+
+describe("تحديث جلسة Supabase", () => {
+  it("لصفحات الجلسة وحدها، وحين المشغّل supabase فقط", async () => {
+    vi.stubEnv("APP_SURFACE", "site");
+    vi.stubEnv("DB_DRIVER", "supabase");
+    const orders = await proxy(request("/orders"));
+    expect(orders.headers.get("x-test-refreshed")).toBe("1");
+    const home = await proxy(request("/"));
+    expect(home.headers.get("x-test-refreshed")).toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    vi.stubEnv("APP_SURFACE", "admin");
+    const admin = await proxy(request("/"));
+    expect(admin.headers.get("x-test-refreshed")).toBe("1");
+    expect(getRewrittenUrl(admin)).toBe(`${BASE}/admin`);
+
+    vi.stubEnv("DB_DRIVER", "local");
+    await proxy(request("/admin"));
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("matcher", () => {
+  it("يشغّل proxy على الصفحات وrobots.txt، لا على ملفات Next والصور والملفات الثابتة وAPI", () => {
+    const matches = (url: string) => unstable_doesMiddlewareMatch({ config, url });
+    for (const url of ["/", "/admin", "/admin/login", "/orders/1", "/parts/alternator", "/robots.txt"]) {
+      expect(matches(url), url).toBe(true);
+    }
+    for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=x", "/favicon.ico", "/icon.png", "/opengraph-image.jpg", "/api/revalidate"]) {
+      expect(matches(url), url).toBe(false);
+    }
+  });
+});

@@ -1,14 +1,13 @@
+/**
+ * الضمان: الأنواع والدوال الصافية (آمنة لمكوّنات العميل). القراءة في warranty.server.ts.
+ */
 import type { GradeKey } from "@/data/grades";
 import type { PartCategoryKey } from "@/data/part-categories";
-import { WARRANTY_PENDING_LINE, WARRANTY_RULES, type WarrantyRuleRow } from "@/data/warranty-rules";
+import { WARRANTY_PENDING_LINE, type WarrantyRuleRow } from "@/data/warranty-rules";
 import { monthsWord } from "@/lib/format";
-import { defineReader } from "./define";
-import { TAGS } from "./tags";
 
 export type { WarrantyRuleRow } from "@/data/warranty-rules";
 export { WARRANTY_PENDING_LINE } from "@/data/warranty-rules";
-
-export const listWarrantyRules = defineReader("listWarrantyRules", TAGS.content, (): WarrantyRuleRow[] => [...WARRANTY_RULES]);
 
 /** مدة الضمان بالأشهر لفئة وجودة، أو null إن لم تُحدَّد في الجدول (فلا تُكتب مدة) */
 export function warrantyMonthsFor(rules: readonly WarrantyRuleRow[], category: PartCategoryKey, grade: GradeKey): number | null {

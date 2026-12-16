@@ -2,7 +2,7 @@ import type { DataTag } from "./tags";
 
 export interface Reader<A extends unknown[], R> {
   (...args: A): Promise<R>;
-  /** وسوم القراءة — لـ revalidateTag حين تصير المصادر جداول Supabase */
+  /** وسوم القراءة — ما يحدّثها revalidateTag بعد تعديل اللوحة */
   readonly tags: readonly DataTag[];
 }
 
@@ -10,10 +10,10 @@ export interface Reader<A extends unknown[], R> {
 export const READERS: { name: string; tags: readonly DataTag[] }[] = [];
 
 /**
- * يعرّف دالة قراءة موسومة. الآن البيانات ملفات ثابتة في src/data/ والصفحات تُبنى ثابتة،
- * فلا تخزين مؤقت هنا. عند ربط Supabase يتغير هذا الجسم وحده إلى:
- *   async (...args) => { 'use cache'; cacheTag(...tags); return fn(...args) }
- * (بعد تفعيل cacheComponents) — والصفحات كما هي (docs/decisions.md، القرار 4).
+ * يعرّف دالة قراءة موسومة. الجسم يقرأ من src/lib/db/content، والتخزين المؤقت هناك: قراءات Supabase
+ * العامة fetch موسوم بوسوم كل جدول (next: { tags, revalidate: 60 })، فتعديل اللوحة يحدّث الصفحات بـ
+ * revalidateTag (src/lib/db/revalidate.ts). لا 'use cache' هنا لأن cacheComponents غير مفعّل في هذه الجولة
+ * (الخطة §1). الوسوم المعلنة هنا للسجل والاختبار (READERS).
  */
 export function defineReader<A extends unknown[], R>(
   name: string,

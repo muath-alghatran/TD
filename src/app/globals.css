@@ -734,7 +734,8 @@
    بها. بدون JavaScript وعلى الجهاز السليم لا يُكتب الرمز، فالقيمة صفر ولا يتغير شيء. */
 .tabbar,
 .actionbar,
-.topbar {
+.topbar,
+.adm-tabbar {
   translate: 0 var(--vv-shift, 0px);
 }
 
