@@ -19,7 +19,7 @@ import "./globals.css";
    الفاتح «أ» وChanga في الليلي «ب»، بالوزنين 600 و700 فقط. الترتيب في مجموعات globals.css.
 
    الملفات داخل المشروع في src/app/fonts (برومت v3.0 §4.7، القرار 309): البناء لا يعتمد على
-   Google Fonts. نفس المجموعات الفرعية التي كانت تُطلب من Google (latin لـBarlow، وarabic للعربي)
+   Google Fonts، والملفات نفسها التي خدمها v2.1 (القرار 321). نفس المجموعات الفرعية التي كانت تُطلب من Google (latin لـBarlow، وarabic للعربي)
    بنفس unicode-range. اسم العائلة صريح في declarations (Barlow، IBM Plex Sans Arabic …) فتتوحد
    أوزان النداءين في عائلة واحدة كما كانت، ومجموعات globals.css تبدأ بالأسماء نفسها. متغيرات
    next/font هنا (--nf-*) تحمل اسماً مولّداً غير اسم العائلة فلا تستعملها globals.css: متغيرات
