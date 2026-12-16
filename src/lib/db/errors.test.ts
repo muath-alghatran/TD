@@ -29,8 +29,8 @@ describe("خريطة الأخطاء العربية", () => {
     const internal = new Set(["unknown_rate_scope", "invalid_subject", "unknown_condition"]);
     const missing = raisedMessages().filter((m) => !internal.has(m) && dbErrorText(new DbError(m)) === GENERIC_ERROR_TEXT);
     expect(missing).toEqual([]);
-    // ليست في DbErrorMessage بعد (types.ts) ولها نص احتياطي
-    expect(isDbErrorMessage("invalid_entry")).toBe(false);
+    // invalid_entry ترفعها log_demand_gap وصارت في DbErrorMessage
+    expect(isDbErrorMessage("invalid_entry")).toBe(true);
     expect(dbErrorText(new DbError("invalid_entry", "22023"))).toBe("البيانات غير صحيحة");
   });
 

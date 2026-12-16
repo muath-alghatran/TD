@@ -27,11 +27,20 @@ language sql stable as $$
 $$;
 
 -- وقت إصدار الجلسة (iat) — لإخراج الموظف من كل الأجهزة
+-- وقت الدخول الأصلي للجلسة: أقدم طابع في amr (يبقى كما هو مع تجديد الرمز)، وإلا iat. فالرمز المجدَّد
+-- لجلسة قديمة لا يتجاوز «أخرجه من كل الأجهزة» (sessions_revoked_at) حتى لو بقيت جلستها.
 create or replace function public.jwt_issued_at() returns timestamptz
 language sql stable as $$
-  select case
-    when (auth.jwt() ->> 'iat') ~ '^[0-9]+(\.[0-9]+)?$' then to_timestamp((auth.jwt() ->> 'iat')::double precision)
-  end
+  select coalesce(
+    (select to_timestamp(min((a ->> 'timestamp')::double precision))
+       from jsonb_array_elements(
+         case when jsonb_typeof(auth.jwt() -> 'amr') = 'array' then auth.jwt() -> 'amr' else '[]'::jsonb end
+       ) as a
+      where (a ->> 'timestamp') ~ '^[0-9]+(\.[0-9]+)?$'),
+    case
+      when (auth.jwt() ->> 'iat') ~ '^[0-9]+(\.[0-9]+)?$' then to_timestamp((auth.jwt() ->> 'iat')::double precision)
+    end
+  )
 $$;
 
 -- التاريخ والوقت بتوقيت الرياض

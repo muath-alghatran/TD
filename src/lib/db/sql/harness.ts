@@ -127,6 +127,8 @@ export type Actor =
       aal?: Aal;
       /** وقت إصدار الجلسة بالثواني (iat) — الافتراضي الآن */
       iat?: number;
+      /** وقت الدخول الأصلي بالثواني (طابع amr) — الافتراضي iat؛ يختلف عنه في الرمز المجدَّد */
+      auth_time?: number;
       phone?: string;
       email?: string;
       session_id?: string;
@@ -167,7 +169,7 @@ export function claimsFor(actor: Actor, nowSeconds: number = Math.floor(Date.now
     role: "authenticated",
     aud: "authenticated",
     aal: actor.aal ?? "aal1",
-    amr: [{ method: actor.aal === "aal2" ? "totp" : "password", timestamp: iat }],
+    amr: [{ method: actor.aal === "aal2" ? "totp" : "password", timestamp: actor.auth_time ?? iat }],
     iat,
     exp: iat + 3600,
     session_id: actor.session_id ?? null,

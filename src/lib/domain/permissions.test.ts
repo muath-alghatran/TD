@@ -74,7 +74,9 @@ describe("hasPermission — مثل has_permission() في القاعدة", () => 
   it("«أخرجه من كل الأجهزة»: الجلسة الأقدم من الإخراج مرفوضة", () => {
     const revoked = { ...SUPERVISOR, sessions_revoked_at: "2026-12-16T12:00:00Z" };
     expect(hasPermission(revoked, "approve", { aal: "aal1", issued_at: "2026-12-16T11:59:59Z" })).toBe(false);
-    expect(hasPermission(revoked, "approve", { aal: "aal1", issued_at: "2026-12-16T12:00:00Z" })).toBe(true);
+    // مطابق لـ SQL (jwt_issued_at() > sessions_revoked_at): لحظة الإخراج نفسها مرفوضة، وما بعدها مقبول
+    expect(hasPermission(revoked, "approve", { aal: "aal1", issued_at: "2026-12-16T12:00:00Z" })).toBe(false);
+    expect(hasPermission(revoked, "approve", { aal: "aal1", issued_at: "2026-12-16T12:00:01Z" })).toBe(true);
     expect(hasPermission(revoked, "approve", { aal: "aal1" })).toBe(false);
   });
 

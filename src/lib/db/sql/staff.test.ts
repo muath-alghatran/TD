@@ -57,6 +57,9 @@ describe("المستخدمون", () => {
     await t.run(team.leader.actor, "select public.staff_revoke_sessions($1)", [team.viewer.id]);
     expect((await t.run<{ ok: boolean }>(old, "select public.is_staff() as ok"))[0].ok).toBe(false);
     expect(await t.query("select id from auth.sessions where user_id = $1", [team.viewer.id])).toHaveLength(0);
+    // الرمز المجدَّد لجلسة قديمة: iat جديد لكن طابع amr قبل الإخراج، فيبقى مرفوضاً
+    const refreshed: Actor = { role: "authenticated", sub: team.viewer.id, aal: "aal1", iat: Math.floor(Date.now() / 1000) + 2, auth_time: before };
+    expect((await t.run<{ ok: boolean }>(refreshed, "select public.is_staff() as ok"))[0].ok).toBe(false);
     const fresh: Actor = { role: "authenticated", sub: team.viewer.id, aal: "aal1", iat: Math.floor(Date.now() / 1000) + 2 };
     expect((await t.run<{ ok: boolean }>(fresh, "select public.is_staff() as ok"))[0].ok).toBe(true);
     const sessions = await t.run<{ s: { logins: unknown[]; sessions: unknown[] } }>(team.leader.actor, "select public.staff_sessions($1) as s", [team.viewer.id]);

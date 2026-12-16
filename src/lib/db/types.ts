@@ -1801,6 +1801,7 @@ export type RpcReturns<N extends RpcName> = RpcFunctions[N]["Returns"];
  */
 export type DbErrorMessage =
   | "forbidden"
+  | "invalid_entry"
   | "not_authenticated"
   | "not_found"
   | "rate_limited"

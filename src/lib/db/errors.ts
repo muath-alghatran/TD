@@ -118,13 +118,6 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   permission_not_grantable: "هذي الصلاحية للقائد وحده ولا تُمنح",
   grantee_not_supervisor: "الصلاحيات تُمنح للمشرف فقط",
   city_not_ready: "المدينة تحتاج منطقة رسوم ورمز ناقل وموعد استلام قبل تفعيلها",
-};
-
-/**
- * رسائل ترفعها دوال القاعدة وليست في DbErrorMessage بعد (src/lib/db/types.ts): invalid_entry من
- * log_demand_gap. تُنقل إلى النوع حين يُحدَّث.
- */
-const EXTRA_MESSAGE_TEXT: Readonly<Record<string, string>> = {
   invalid_entry: "البيانات غير صحيحة",
 };
 
@@ -176,5 +169,5 @@ export function dbErrorText(error: unknown): string {
   const e = toDbError(error);
   const message = String(e.dbMessage);
   if (isDbErrorMessage(message)) return DB_ERROR_TEXT[message];
-  return EXTRA_MESSAGE_TEXT[message] ?? CODE_TEXT[e.code] ?? GENERIC_ERROR_TEXT;
+  return CODE_TEXT[e.code] ?? GENERIC_ERROR_TEXT;
 }

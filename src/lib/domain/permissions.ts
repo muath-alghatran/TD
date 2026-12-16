@@ -101,7 +101,8 @@ export function isSessionValid(staff: StaffPrincipal | null | undefined, session
   if (!staff || !staff.active) return false;
   if (session == null) return true;
   if (staff.sessions_revoked_at != null) {
-    if (session.issued_at == null || toMs(session.issued_at) < toMs(staff.sessions_revoked_at)) return false;
+    // مطابق لـ SQL (jwt_issued_at() > sessions_revoked_at): الجلسة الصادرة في لحظة الإخراج نفسها مرفوضة
+    if (session.issued_at == null || toMs(session.issued_at) <= toMs(staff.sessions_revoked_at)) return false;
   }
   if ((staff.role === "leader" || staff.mfa_required) && session.aal !== "aal2") return false;
   return true;
