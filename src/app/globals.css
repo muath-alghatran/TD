@@ -264,11 +264,14 @@
   --road-label: var(--muted);
   --road-surface: var(--card);
 
-  /* — الخطوط (next/font يحمّلها في layout.tsx) —
-     متغير next/font يحمل مع كل خط وجهاً بديلاً («… Fallback» = Arial المحلي) يغطي كل الحروف،
-     فلو جاء أولاً رسم العربي بـArial قبل أن يصل إلى خطه. لذلك تُكتب الأسماء صريحة أولاً
-     (Barlow لاتيني فقط، وReadex Pro وChanga عربيان فقط)، ثم IBM Plex Sans Arabic، ثم متغيرات
-     next/font احتياطاً. Turbopack يُبقي أسماء الخطوط كما هي. */
+  /* — الخطوط (ملفات المشروع عبر next/font/local في layout.tsx) —
+     كل متغير هنا = اسم العائلة الصريح ثم وجهه البديل الذي يولّده next/font («<اسم المتغير في
+     layout.tsx> Fallback» = Arial المحلي بمقاييس الخط)، والبديل يغطي كل الحروف: فلو جاء أولاً رسم
+     العربي بـArial قبل أن يصل إلى خطه. لذلك تُكتب الأسماء صريحة أولاً (Barlow لاتيني فقط، وReadex Pro
+     وChanga عربيان فقط)، ثم IBM Plex Sans Arabic، ثم هذه المتغيرات احتياطاً. */
+  --font-barlow: "Barlow", "barlow Fallback";
+  --font-barlow-condensed: "Barlow Condensed", "barlowCondensed Fallback";
+  --font-ibm-plex-sans-arabic: "IBM Plex Sans Arabic", "ibmPlexSansArabic Fallback";
   --font-head-ar: "Readex Pro";
   --font-heading:
     "Barlow Condensed", var(--font-head-ar), var(--font-ibm-plex-sans-arabic), var(--font-barlow-condensed),

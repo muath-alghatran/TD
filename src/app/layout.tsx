@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, Changa, IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
+import localFont from "next/font/local";
 import { ChromeGate } from "@/components/shell/ChromeGate";
 import { FocusReveal } from "@/components/shell/FocusReveal";
 import { LocalDataCleanup } from "@/components/shell/LocalDataCleanup";
@@ -18,55 +18,105 @@ import "./globals.css";
    والأرقام اللاتينية، وIBM Plex Sans Arabic خط النص العربي. عناوين العربي: Readex Pro في
    الفاتح «أ» وChanga في الليلي «ب»، بالوزنين 600 و700 فقط. الترتيب في مجموعات globals.css.
 
+   الملفات داخل المشروع في src/app/fonts (برومت v3.0 §4.7، القرار 309): البناء لا يعتمد على
+   Google Fonts. نفس المجموعات الفرعية التي كانت تُطلب من Google (latin لـBarlow، وarabic للعربي)
+   بنفس unicode-range. اسم العائلة صريح في declarations (Barlow، IBM Plex Sans Arabic …) فتتوحد
+   أوزان النداءين في عائلة واحدة كما كانت، ومجموعات globals.css تبدأ بالأسماء نفسها. متغيرات
+   next/font هنا (--nf-*) تحمل اسماً مولّداً غير اسم العائلة فلا تستعملها globals.css: متغيرات
+   --font-* معرّفة فيها بالأسماء الصريحة ووجه Arial البديل المولّد. خيارات next/font تُقرأ وقت
+   البناء فتُكتب قيماً حرفية لا ثوابت.
+
    التحميل المسبق (docs/brief-v2.1.md §8أ): ثمانية ملفات فقط، هي ما ترسمه الشاشة الأولى في كل
    الصفحات: نص عربي 400 و500 و600، وعنوان عربي (ملف واحد للوزنين)، ولاتيني النص 400 و600،
    وأرقام العناوين 600 و700. الأوزان الأقل ظهوراً (عربي 700، ولاتيني 500 و700) تُعرَّف في نداء
-   ثانٍ بالاسم نفسه وبلا تحميل مسبق، فيطلبها المتصفح حين تُرسم فقط. والمجموعة اللاتينية من
-   IBM Plex لا تُحمَّل مسبقاً: اللاتيني يرسمه Barlow أولاً حسب ترتيب ‎--font-body. */
-const barlow = Barlow({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["400", "600"],
+   ثانٍ بالاسم نفسه وبلا تحميل مسبق، فيطلبها المتصفح حين تُرسم فقط. وChanga للوضع الليلي بلا
+   تحميل مسبق. */
+
+const barlow = localFont({
+  src: [
+    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--nf-barlow",
+  display: "swap",
+  declarations: [
+    { prop: "font-family", value: "Barlow" },
+    { prop: "unicode-range", value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" },
+  ],
 });
 
-const barlowRest = Barlow({
-  variable: "--font-barlow-rest",
-  subsets: ["latin"],
-  weight: ["500", "700"],
+const barlowRest = localFont({
+  src: [
+    { path: "./fonts/barlow-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/barlow-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--nf-barlow-rest",
+  display: "swap",
   preload: false,
+  declarations: [
+    { prop: "font-family", value: "Barlow" },
+    { prop: "unicode-range", value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" },
+  ],
 });
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const barlowCondensed = localFont({
+  src: [
+    { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--nf-barlow-condensed",
+  display: "swap",
+  declarations: [
+    { prop: "font-family", value: "Barlow Condensed" },
+    { prop: "unicode-range", value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" },
+  ],
 });
 
-const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-ibm-plex-sans-arabic",
-  subsets: ["arabic"],
-  weight: ["400", "500", "600"],
+const ibmPlexSansArabic = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--nf-ibm-plex-sans-arabic",
+  display: "swap",
+  declarations: [
+    { prop: "font-family", value: "IBM Plex Sans Arabic" },
+    { prop: "unicode-range", value: "U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1" },
+  ],
 });
 
-const ibmPlexSansArabicBold = IBM_Plex_Sans_Arabic({
-  variable: "--font-ibm-plex-sans-arabic-bold",
-  subsets: ["arabic"],
-  weight: ["700"],
+const ibmPlexSansArabicBold = localFont({
+  src: [{ path: "./fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2", weight: "700", style: "normal" }],
+  variable: "--nf-ibm-plex-sans-arabic-bold",
+  display: "swap",
   preload: false,
+  declarations: [
+    { prop: "font-family", value: "IBM Plex Sans Arabic" },
+    { prop: "unicode-range", value: "U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1" },
+  ],
 });
 
-const readexPro = Readex_Pro({
-  variable: "--font-readex-pro",
-  subsets: ["arabic"],
-  weight: ["600", "700"],
+const readexPro = localFont({
+  src: [{ path: "./fonts/readex-pro-arabic-wght-normal.woff2", weight: "600 700", style: "normal" }],
+  variable: "--nf-readex-pro",
+  display: "swap",
+  declarations: [
+    { prop: "font-family", value: "Readex Pro" },
+    { prop: "unicode-range", value: "U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1" },
+  ],
 });
 
-const changa = Changa({
-  variable: "--font-changa",
-  subsets: ["arabic"],
-  weight: ["600", "700"],
+const changa = localFont({
+  src: [{ path: "./fonts/changa-arabic-wght-normal.woff2", weight: "600 700", style: "normal" }],
+  variable: "--nf-changa",
+  display: "swap",
   // يُحمَّل حين يُستعمل فقط (الوضع الليلي)، فلا يزاحم خطوط الفاتح في أول تحميل
   preload: false,
+  declarations: [
+    { prop: "font-family", value: "Changa" },
+    { prop: "unicode-range", value: "U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1" },
+  ],
 });
 
 /** «ميزان وكهرباء سيارات في حائل — ترست درايف» — عنوان الرئيسية، وقالب بقية الصفحات */
