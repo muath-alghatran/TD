@@ -134,10 +134,14 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
   }
 }
 
+/** كل إدخال بقيمته ووقته والعناصر التي تحركت — يُكتب في رسالة الفشل فيظهر سببه في سجل CI */
+function detail(m: Measured): string {
+  return m.shifts.map((s) => `${s.value.toFixed(4)}@${s.at}ms[${s.nodes.join(",")}]`).join(" ");
+}
+
 function report(path: string, visitor: string, m: Measured): void {
   if (!process.env.CLS_REPORT) return;
-  const detail = m.shifts.map((s) => `${s.value.toFixed(4)}@${s.at}ms[${s.nodes.join(",")}]`).join(" ");
-  console.log(`CLS ${path} ${visitor}: ${m.cls.toFixed(4)} ${detail}`);
+  console.log(`CLS ${path} ${visitor}: ${m.cls.toFixed(4)} ${detail(m)}`);
 }
 
 for (const path of PAGES) {
@@ -149,8 +153,8 @@ for (const path of PAGES) {
 
     expect(first.issues, "لا أخطاء ولا تحذيرات ترطيب (زائر جديد)").toEqual([]);
     expect(returning.issues, "لا أخطاء ولا تحذيرات ترطيب (زائر عائد)").toEqual([]);
-    expect(first.cls, `CLS للزائر الجديد في ${path}`).toBeLessThanOrEqual(LIMIT);
-    expect(returning.cls, `CLS للزائر العائد في ${path}`).toBeLessThanOrEqual(LIMIT);
+    expect(first.cls, `CLS للزائر الجديد في ${path}: ${detail(first)}`).toBeLessThanOrEqual(LIMIT);
+    expect(returning.cls, `CLS للزائر العائد في ${path}: ${detail(returning)}`).toBeLessThanOrEqual(LIMIT);
   });
 }
 
@@ -166,7 +170,7 @@ test("بلا قفزة تخطيط مع سيارة الجلسة، وهيكل غي�
   results.forEach((m, i) => {
     report(cases[i][1], cases[i][0], m);
     expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
-    expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}`).toBeLessThanOrEqual(LIMIT);
+    expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}: ${detail(m)}`).toBeLessThanOrEqual(LIMIT);
   });
 });
 
@@ -183,7 +187,7 @@ test("بلا قفزة تخطيط في /parts والمخطط أعلاها: هيك
   results.forEach((m, i) => {
     report(cases[i][1], cases[i][0], m);
     expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
-    expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}`).toBeLessThanOrEqual(LIMIT);
+    expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}: ${detail(m)}`).toBeLessThanOrEqual(LIMIT);
   });
 });
 
