@@ -18,12 +18,20 @@
     "check": "npm run lint -- --max-warnings 0 && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "next": "16.3.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "@vercel/analytics": "2.0.1",
+    "@vercel/speed-insights": "2.1.1",
+    "fflate": "0.8.3",
+    "next": "16.5.2",
+    "otpauth": "9.6.0",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -32,7 +40,7 @@
     "@types/react-dom": "^19",
     "csv-parse": "^7.0.2",
     "eslint": "^9",
-    "eslint-config-next": "16.3.0",
+    "eslint-config-next": "16.5.2",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
     "typescript": "^5",
