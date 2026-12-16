@@ -2332,3 +2332,25 @@ a.adm-kpi:hover {
   min-width: 0;
   min-height: 44px;
 }
+
+/* أقسام اللوحة (الموجة 4ب): كل وكيل يكتب قواعده بين علامتيه فقط */
+/* <admin:orders> */
+/* </admin:orders> */
+/* <admin:today> */
+/* </admin:today> */
+/* <admin:prices> */
+/* </admin:prices> */
+/* <admin:excel> */
+/* </admin:excel> */
+/* <admin:shipping> */
+/* </admin:shipping> */
+/* <admin:catalog> */
+/* </admin:catalog> */
+/* <admin:content> */
+/* </admin:content> */
+/* <admin:people> */
+/* </admin:people> */
+/* <admin:accounting> */
+/* </admin:accounting> */
+/* <admin:reports> */
+/* </admin:reports> */

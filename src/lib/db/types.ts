@@ -1733,6 +1733,28 @@ export interface RpcFunctions {
   is_leader: { Args: Record<string, never>; Returns: boolean };
   has_permission: { Args: { p: PermissionKey }; Returns: boolean };
   show_prices: { Args: Record<string, never>; Returns: boolean };
+
+  // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
+  // <admin:orders>
+  // </admin:orders>
+  // <admin:today>
+  // </admin:today>
+  // <admin:prices>
+  // </admin:prices>
+  // <admin:excel>
+  // </admin:excel>
+  // <admin:shipping>
+  // </admin:shipping>
+  // <admin:catalog>
+  // </admin:catalog>
+  // <admin:content>
+  // </admin:content>
+  // <admin:people>
+  // </admin:people>
+  // <admin:accounting>
+  // </admin:accounting>
+  // <admin:reports>
+  // </admin:reports>
 }
 
 export type RpcName = keyof RpcFunctions;
@@ -1791,6 +1813,27 @@ export const RPC_ARGS = {
   is_leader: [],
   has_permission: ["p"],
   show_prices: [],
+  // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
+  // <admin:orders>
+  // </admin:orders>
+  // <admin:today>
+  // </admin:today>
+  // <admin:prices>
+  // </admin:prices>
+  // <admin:excel>
+  // </admin:excel>
+  // <admin:shipping>
+  // </admin:shipping>
+  // <admin:catalog>
+  // </admin:catalog>
+  // <admin:content>
+  // </admin:content>
+  // <admin:people>
+  // </admin:people>
+  // <admin:accounting>
+  // </admin:accounting>
+  // <admin:reports>
+  // </admin:reports>
 } as const satisfies { readonly [K in RpcName]: readonly (keyof RpcFunctions[K]["Args"] & string)[] };
 export type RpcArgs<N extends RpcName> = RpcFunctions[N]["Args"];
 export type RpcReturns<N extends RpcName> = RpcFunctions[N]["Returns"];
@@ -1911,4 +1954,26 @@ export type DbErrorMessage =
   | "last_leader"
   | "permission_not_grantable"
   | "grantee_not_supervisor"
-  | "city_not_ready";
+  | "city_not_ready"
+  // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
+  // <admin:orders>
+  // </admin:orders>
+  // <admin:today>
+  // </admin:today>
+  // <admin:prices>
+  // </admin:prices>
+  // <admin:excel>
+  // </admin:excel>
+  // <admin:shipping>
+  // </admin:shipping>
+  // <admin:catalog>
+  // </admin:catalog>
+  // <admin:content>
+  // </admin:content>
+  // <admin:people>
+  // </admin:people>
+  // <admin:accounting>
+  // </admin:accounting>
+  // <admin:reports>
+  // </admin:reports>
+  ;

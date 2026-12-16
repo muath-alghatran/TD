@@ -119,6 +119,27 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   grantee_not_supervisor: "الصلاحيات تُمنح للمشرف فقط",
   city_not_ready: "المدينة تحتاج منطقة رسوم ورمز ناقل وموعد استلام قبل تفعيلها",
   invalid_entry: "البيانات غير صحيحة",
+  // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
+  // <admin:orders>
+  // </admin:orders>
+  // <admin:today>
+  // </admin:today>
+  // <admin:prices>
+  // </admin:prices>
+  // <admin:excel>
+  // </admin:excel>
+  // <admin:shipping>
+  // </admin:shipping>
+  // <admin:catalog>
+  // </admin:catalog>
+  // <admin:content>
+  // </admin:content>
+  // <admin:people>
+  // </admin:people>
+  // <admin:accounting>
+  // </admin:accounting>
+  // <admin:reports>
+  // </admin:reports>
 };
 
 /** نصوص رموز SQLSTATE وPostgREST العامة، حين لا تكون الرسالة من القائمة */
