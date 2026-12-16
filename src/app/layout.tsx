@@ -9,6 +9,7 @@ import { ViewportGuard } from "@/components/shell/ViewportGuard";
 import { CENTER } from "@/lib/center-info";
 import { SITE_URL } from "@/lib/certificate-sample";
 import { getSite } from "@/lib/data/site";
+import { appSurface } from "@/lib/db/driver";
 import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import { VEHICLE_SHAPE_INIT_SCRIPT } from "@/lib/vehicle-shape";
@@ -159,6 +160,9 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const site = await getSite();
+  // سطح اللوحة وحده (APP_SURFACE=admin): روابطها بلا بادئة (/orders) فلا يعرفها ChromeGate من العنوان،
+  // فرأس الموقع وفوتره لا يُرسمان أصلاً. في السطحين معاً (محلياً) يكفي ChromeGate بالبادئة /admin.
+  const siteChrome = appSurface() !== "admin";
   return (
     <html
       lang="ar"
@@ -182,13 +186,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <LocalDataCleanup />
         <FocusReveal />
         <ViewportGuard />
-        <ChromeGate>
-          <SiteHeader />
-        </ChromeGate>
+        {siteChrome && (
+          <ChromeGate>
+            <SiteHeader />
+          </ChromeGate>
+        )}
         {children}
-        <ChromeGate>
-          <SiteFooter site={site} />
-        </ChromeGate>
+        {siteChrome && (
+          <ChromeGate>
+            <SiteFooter site={site} />
+          </ChromeGate>
+        )}
       </body>
     </html>
   );

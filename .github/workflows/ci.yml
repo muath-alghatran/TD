@@ -31,8 +31,12 @@ jobs:
       - name: التثبيت
         run: npm ci
 
+      # البناء بالقاعدة المحلية (PGlite) وبيانات الاختبار فيها (القرار 324)، فتظهر في الصفحات الثابتة
+      # الأسعار والمدن المفعلة التي تتحقق منها اختبارات المتصفح
       - name: lint والأنواع واختبارات الوحدة والبناء
         run: npm run check
+        env:
+          LOCAL_DB_AT_BUILD: "1"
 
       - name: متصفح Playwright
         run: npx playwright install --with-deps chromium
