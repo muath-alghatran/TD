@@ -1,0 +1,54 @@
+# إعداد Supabase CLI لمشروع التجربة td-test (docs/brief-v3.0.md §3 و§7). لا أسرار هنا: كلمة مرور القاعدة
+# ورمز الوصول ومرجع المشروع أسرار GitHub يقرؤها .github/workflows/db-trial.yml وقت التشغيل.
+# الترحيلات في supabase/migrations تعمل على PostgreSQL 15 فأحدث، والبذرة supabase/seed.sql مولّدة بالأمر
+# npx tsx scripts/db/build-seed.ts وتُعاد بلا تكرار.
+project_id = "td-test"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+# الموظفون لا يسجّلون أنفسهم: القائد ينشئ الحسابات بالمفتاح السري من خادم اللوحة
+enable_signup = false
+
+[auth.email]
+# بريد الموظفين اصطناعي (@staff.trustdrive.invalid) لا يستقبل رسائل
+enable_signup = false
+enable_confirmations = false
+
+[auth.sms]
+# العميل يدخل بالجوال وكود. مزود الرسائل وأرقام الاختبار يُضبطان في لوحة Supabase للمشروع البعيد
+enable_signup = true
+enable_confirmations = true
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
