@@ -15,6 +15,35 @@
   الثيم (--svc-cols، --wire…) لا محددات مكررة.
 ═══════════════════════════════════════════════════════════════*/
 
+/* الوجه البديل لكل خط وقت تحميله: Arial المحلي بمقاييس الخط نفسه، فلا يقفز النص حين يصل الخط.
+   القيم هي نفسها التي ولّدها next/font/google في v2.1 من مقاييس Google للخط كاملاً. next/font/local
+   يحسبها من ملف المجموعة الفرعية فتخرج مختلفة (Barlow Condensed مثلاً 80.75% بدل 76.49%)، فارتفعت
+   قفزة التخطيط في /tow إلى 0.084 في CI. لذلك adjustFontFallback مطفأ في layout.tsx والوجوه هنا. */
+@font-face {
+  font-family: "Barlow Fallback";
+  src: local("Arial");
+  ascent-override: 103.43%;
+  descent-override: 20.69%;
+  line-gap-override: 0%;
+  size-adjust: 96.68%;
+}
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  src: local("Arial");
+  ascent-override: 130.73%;
+  descent-override: 26.15%;
+  line-gap-override: 0%;
+  size-adjust: 76.49%;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic Fallback";
+  src: local("Arial");
+  ascent-override: 107.25%;
+  descent-override: 41.02%;
+  line-gap-override: 0%;
+  size-adjust: 101.17%;
+}
+
 :root {
   /* — المنحدرات: محايد وفولاذي على سلّم إضاءة واحد — */
   --n-100: #f5f5f8;
@@ -265,13 +294,13 @@
   --road-surface: var(--card);
 
   /* — الخطوط (ملفات المشروع عبر next/font/local في layout.tsx) —
-     كل متغير هنا = اسم العائلة الصريح ثم وجهه البديل الذي يولّده next/font («<اسم المتغير في
-     layout.tsx> Fallback» = Arial المحلي بمقاييس الخط)، والبديل يغطي كل الحروف: فلو جاء أولاً رسم
-     العربي بـArial قبل أن يصل إلى خطه. لذلك تُكتب الأسماء صريحة أولاً (Barlow لاتيني فقط، وReadex Pro
-     وChanga عربيان فقط)، ثم IBM Plex Sans Arabic، ثم هذه المتغيرات احتياطاً. */
-  --font-barlow: "Barlow", "barlow Fallback";
-  --font-barlow-condensed: "Barlow Condensed", "barlowCondensed Fallback";
-  --font-ibm-plex-sans-arabic: "IBM Plex Sans Arabic", "ibmPlexSansArabic Fallback";
+     كل متغير هنا = اسم العائلة الصريح ثم وجهه البديل («… Fallback» = Arial المحلي بمقاييس الخط، أعلى
+     الملف)، والبديل يغطي كل الحروف: فلو جاء أولاً رسم العربي بـArial قبل أن يصل إلى خطه. لذلك تُكتب
+     الأسماء صريحة أولاً (Barlow لاتيني فقط، وReadex Pro وChanga عربيان فقط)، ثم IBM Plex Sans Arabic،
+     ثم هذه المتغيرات احتياطاً. */
+  --font-barlow: "Barlow", "Barlow Fallback";
+  --font-barlow-condensed: "Barlow Condensed", "Barlow Condensed Fallback";
+  --font-ibm-plex-sans-arabic: "IBM Plex Sans Arabic", "IBM Plex Sans Arabic Fallback";
   --font-head-ar: "Readex Pro";
   --font-heading:
     "Barlow Condensed", var(--font-head-ar), var(--font-ibm-plex-sans-arabic), var(--font-barlow-condensed),
