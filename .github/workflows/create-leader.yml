@@ -3,9 +3,19 @@
 # المبرمج ولا تظهر في السجل. أول دخول يفرض تغييرها ثم تفعيل تطبيق التحقق.
 # إعادة التشغيل لنفس الاسم ترجع كلمة المرور الأولى وتطلب تغييرها (استعادة)، وخيار reset_mfa يحذف
 # عوامل تطبيق التحقق إن ضاع الجهاز.
+#
+# طريقتان للتشغيل (القرار 327):
+# - قبل الدمج في الفرع الافتراضي: عدّل scripts/ops/leader-account.json على الفرع feat/v3.0 (اسم
+#   المستخدم، و"run": true) واحفظه؛ الحفظ نفسه يشغّل هذا الملف. زر «Run workflow» لا يظهر في GitHub
+#   إلا لملف موجود على الفرع الافتراضي.
+# - بعد الدمج: من تبويب Actions بزر «Run workflow» وحقوله.
 name: Create leader
 
 on:
+  push:
+    branches: [feat/v3.0]
+    paths:
+      - "scripts/ops/leader-account.json"
   workflow_dispatch:
     inputs:
       username:

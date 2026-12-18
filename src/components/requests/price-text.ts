@@ -84,3 +84,14 @@ export function laborSummary(lines: readonly LaborLine[], hasVehicle: boolean): 
   if (priced.length === lines.length) return { state: "priced", text: sarText(total), total };
   return { state: "partial", text: `${sarText(total)}، والباقي بعد التأكيد`, total };
 }
+
+/**
+ * سطر السعر تحت عنوان «الخدمة» في الحجز: بلا أسعار في جدول القائد «السعر بعد التأكيد» كما كان، ومعها
+ * «اختر سيارتك لعرض السعر» قبل السيارة، ثم شغل اليد للخدمات المختارة بسيارة العميل.
+ */
+export function laborPriceLine(summary: LaborSummary, options: { hasPrices: boolean; hasVehicle: boolean }): string {
+  if (!options.hasPrices) return PRICE_PENDING_TEXT;
+  if (!options.hasVehicle) return CHOOSE_VEHICLE_TEXT;
+  if (summary.state === "empty") return "اختر الخدمة ويظهر سعر شغل اليد لسيارتك";
+  return `شغل اليد: ${summary.text}`;
+}

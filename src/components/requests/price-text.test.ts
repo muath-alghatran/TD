@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PublicPrice } from "@/lib/db/prices/resolve";
-import { laborLines, laborLineText, laborSummary, priceOrPending, sarText, vatNote } from "./price-text";
+import { laborLines, laborLineText, laborPriceLine, laborSummary, priceOrPending, sarText, vatNote } from "./price-text";
 
 const ROWS: PublicPrice[] = [
   { item_type: "labor", item_ref: "alignment", grade: null, generation_id: null, price: 15000, warranty_months: null, available: true },
@@ -52,5 +52,16 @@ describe("شغل اليد في الحجز", () => {
     expect(laborSummary(laborLines(services.slice(0, 2), ROWS, "toyota-land-cruiser-j200"), true)).toEqual({ state: "priced", text: "270 ر.س", total: 27000 });
     expect(laborSummary(laborLines(services, ROWS, null), true)).toEqual({ state: "partial", text: "150 ر.س، والباقي بعد التأكيد", total: 15000 });
     expect(laborSummary(laborLines(services.slice(1), ROWS, null), true)).toEqual({ state: "pending", text: "السعر بعد التأكيد", total: null });
+  });
+
+  it("سطر السعر تحت عنوان «الخدمة»: بلا أسعار كما كان، ثم السيارة، ثم الخدمة، ثم شغل اليد", () => {
+    const empty = laborSummary([], true);
+    expect(laborPriceLine(empty, { hasPrices: false, hasVehicle: false })).toBe("السعر بعد التأكيد");
+    expect(laborPriceLine(empty, { hasPrices: true, hasVehicle: false })).toBe("اختر سيارتك لعرض السعر");
+    expect(laborPriceLine(empty, { hasPrices: true, hasVehicle: true })).toBe("اختر الخدمة ويظهر سعر شغل اليد لسيارتك");
+    const priced = laborSummary(laborLines(services.slice(0, 1), ROWS, null), true);
+    expect(laborPriceLine(priced, { hasPrices: true, hasVehicle: true })).toBe("شغل اليد: 150 ر.س");
+    const partial = laborSummary(laborLines(services, ROWS, null), true);
+    expect(laborPriceLine(partial, { hasPrices: true, hasVehicle: true })).toBe("شغل اليد: 150 ر.س، والباقي بعد التأكيد");
   });
 });

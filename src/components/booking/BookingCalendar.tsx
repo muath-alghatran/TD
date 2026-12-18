@@ -15,19 +15,24 @@ const MONTH = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "lo
 
 /**
  * تقويم شهري يفتح على الشهر الحالي واليوم مميز، والتنقل بين الشهر الحالي والثلاثة القادمة فقط.
- * الأعمدة من السبت إلى الجمعة وكل أسبوع صف. الجمعة والماضي وما بعد النافذة معطّلة، ويوم
- * اليوم كذلك لأن الحجز يبدأ من الغد (وتحت التقويم رابط واتساب لموعد اليوم). الأسهم
+ * الأعمدة من السبت إلى الجمعة وكل أسبوع صف. الجمعة والعطل (من الإعدادات) والماضي وما بعد النافذة
+ * معطّلة، ويوم اليوم كذلك لأن الحجز يبدأ من الغد (وتحت التقويم رابط واتساب لموعد اليوم). الأسهم
  * تنقل بين الأيام (شبكة بتركيز متنقل)، وكل يوم يُقرأ بتاريخه الكامل.
  */
+const NO_HOLIDAYS: readonly string[] = [];
+
 export function BookingCalendar({
   rules,
   now,
+  holidays = NO_HOLIDAYS,
   value,
   onChange,
 }: {
   rules: BookingRulesRow;
-  /** الوقت الحالي (من المتصفح) */
+  /** الوقت الحالي بساعة الحائط في الرياض (riyadhWallClock) */
   now: Date;
+  /** أيام العطل «YYYY-MM-DD»: مغلقة مثل الجمعة، والقاعدة ترفض الحجز فيها */
+  holidays?: readonly string[];
   /** «2026-12-01» */
   value: string | null;
   onChange: (day: string) => void;
@@ -45,7 +50,8 @@ export function BookingCalendar({
   const weeks = monthGrid(shown.year, shown.month, rules.week_starts_on);
   const headers = weekdayHeaders(rules.week_starts_on);
 
-  const selectable = (d: Date) => dayHasSlots(d, rules, win, now);
+  const isHoliday = (d: Date) => holidays.includes(dayKey(d));
+  const selectable = (d: Date) => !isHoliday(d) && dayHasSlots(d, rules, win, now);
   const days = weeks.flat().filter((d): d is Date => d !== null);
   // يوم واحد في ترتيب Tab: المختار، أو اليوم، أو أول يوم متاح في الشهر
   const tabDay =
@@ -119,6 +125,7 @@ export function BookingCalendar({
               {week.map((d, i) => {
                 if (!d) return <td key={i} />;
                 const state = dayState(d, rules, win);
+                const holiday = state === "open" && isHoliday(d);
                 const open = selectable(d);
                 const key = dayKey(d);
                 const isToday = sameDay(d, now);
@@ -131,7 +138,9 @@ export function BookingCalendar({
                         ? "، الحجز يبدأ من الغد"
                         : state === "beyond"
                           ? "، بعد فترة الحجز"
-                          : !open
+                          : holiday
+                            ? "، عطلة"
+                            : !open
                             ? "، ما فيه مواعيد متبقية"
                             : ""
                 }`;
@@ -140,7 +149,7 @@ export function BookingCalendar({
                     <button
                       type="button"
                       data-day={key}
-                      className={`cal-day${isToday ? " is-today" : ""}${state === "closed" ? " is-closed" : ""}`}
+                      className={`cal-day${isToday ? " is-today" : ""}${state === "closed" || holiday ? " is-closed" : ""}`}
                       aria-label={label}
                       aria-pressed={value === key}
                       aria-current={isToday ? "date" : undefined}

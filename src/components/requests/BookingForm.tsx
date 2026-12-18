@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BookingCalendar } from "@/components/booking/BookingCalendar";
+import { riyadhWallClock } from "@/components/booking/slots";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
@@ -17,7 +18,7 @@ import { parseDay, slotLabel } from "@/lib/request-format";
 import { OTHER_SERVICE_KEY, PROBLEM_MAX, problemValid, selectionToRequest } from "@/lib/request-services";
 import type { RequestDraft, SentRequest } from "@/lib/validation/requests";
 import type { ChosenVehicle, VehicleCatalog } from "@/lib/vehicle-choice";
-import { laborLines, laborLineText, laborSummary, priceOrPending } from "./price-text";
+import { laborLines, laborLineText, laborPriceLine, laborSummary, priceOrPending } from "./price-text";
 import { RequestSent } from "./RequestSent";
 import { ServicePicker } from "./ServicePicker";
 import { ConsentNote, SubmitLabel, SubmitMessage } from "./SubmitParts";
@@ -66,7 +67,6 @@ export function requestVehicleDraft(vehicle: ChosenVehicle): Pick<RequestDraft, 
  */
 export function BookingForm({
   groups,
-  priceLine,
   rules,
   catalog,
   deadlines,
@@ -82,8 +82,6 @@ export function BookingForm({
 }: {
   /** خدمات الحجز مجموعتين: الميزان ثم الكهرباء */
   groups: ServiceGroup[];
-  /** سطر السعر تحت عنوان «الخدمة» */
-  priceLine: string;
   rules: BookingRulesRow;
   /** قائمة منتقي السيارة الموحد */
   catalog: VehicleCatalog;
@@ -122,7 +120,8 @@ export function BookingForm({
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState<SentRequest | null>(null);
 
-  const now = nowMs > 0 ? new Date(nowMs) : null;
+  // التقويم بساعة الحائط في الرياض: «اليوم» و«الغد» كما تتحقق منهما القاعدة، مهما كان توقيت الجهاز
+  const now = nowMs > 0 ? riyadhWallClock(nowMs) : null;
   const selection = offer ? null : selectionToRequest(picked, services, problem);
   const otherPicked = picked.includes(OTHER_SERVICE_KEY);
   const problemBad = otherPicked && !problemValid(problem);
@@ -135,6 +134,7 @@ export function BookingForm({
   // شغل اليد بسيارة العميل: بلا أسعار في الجدول أصلاً لا داعي لطلب السيارة قبل «السعر بعد التأكيد»
   const lines = laborLines(selection?.services ?? [], laborPrices, chosen?.generation_id ?? null);
   const labor = laborSummary(lines, Boolean(chosen) || laborPrices.length === 0);
+  const priceLine = laborPriceLine(labor, { hasPrices: laborPrices.length > 0, hasVehicle: Boolean(chosen) });
   const breakdown = labor.state === "priced" || labor.state === "partial" ? lines.length > 1 : false;
   const offerPrice = offer
     ? resolvePublicPrice(offerPrices, { item_type: "tasfiya", item_ref: offer.slug, grade: offer.grade, generation_id: chosen?.generation_id ?? null }).price

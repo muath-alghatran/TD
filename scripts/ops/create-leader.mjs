@@ -2,13 +2,34 @@
 // كلمة المرور الأولى من سرّ المالك LEADER_INITIAL_PASSWORD، والمفتاح السري يُجلب وقت التشغيل من
 // واجهة إدارة Supabase بالرمز SUPABASE_ACCESS_TOKEN. لا يُطبع أي سرّ، ويُخفى في سجل GitHub احتياطاً.
 
+import { readFileSync } from "node:fs";
+
 const env = process.env;
 const ref = env.SUPABASE_PROJECT_REF;
 const accessToken = env.SUPABASE_ACCESS_TOKEN;
 const password = env.LEADER_INITIAL_PASSWORD;
-const username = (env.LEADER_USERNAME ?? "").trim().toLowerCase();
-const displayName = (env.LEADER_DISPLAY_NAME ?? "").trim() || "القائد";
-const resetMfa = env.LEADER_RESET_MFA === "true";
+
+/**
+ * مصدر الطلب: حقول التشغيل اليدوي (workflow_dispatch)، أو ملف الطلب scripts/ops/leader-account.json
+ * حين يُشغَّل بالدفع على الفرع. زر «Run workflow» لا يظهر في GitHub إلا لملف على الفرع الافتراضي،
+ * فالتشغيل قبل الدمج يكون بتعديل ملف الطلب (القرار 327). الملف بلا أسرار: كلمة المرور من السرّ وحده.
+ */
+function readRequest() {
+  if (env.GITHUB_EVENT_NAME !== "push") {
+    return { username: env.LEADER_USERNAME, displayName: env.LEADER_DISPLAY_NAME, resetMfa: env.LEADER_RESET_MFA === "true" };
+  }
+  const file = JSON.parse(readFileSync(new URL("./leader-account.json", import.meta.url), "utf8"));
+  if (file.run !== true) {
+    console.log("::notice::ملف الطلب فيه run=false: لم يُطلب إنشاء الحساب، ولم يتغير شيء.");
+    process.exit(0);
+  }
+  return { username: file.username, displayName: file.display_name, resetMfa: file.reset_mfa === true };
+}
+
+const request = readRequest();
+const username = String(request.username ?? "").trim().toLowerCase();
+const displayName = String(request.displayName ?? "").trim().slice(0, 60) || "القائد";
+const resetMfa = request.resetMfa;
 
 /** نطاق محجوز لا يستقبل بريداً (RFC 2606)، فلا رابط استعادة يذهب لأحد */
 const STAFF_EMAIL_DOMAIN = "staff.trustdrive.invalid";
@@ -98,6 +119,7 @@ if (resetMfa) {
   console.log(`حُذف ${Array.isArray(factors) ? factors.length : 0} من عوامل تطبيق التحقق.`);
 }
 
+// جدول staff يأتي من الترحيلات: شغّل «DB trial» أولاً إن رجع هنا 404
 const now = new Date().toISOString();
 await call(`${base}/rest/v1/staff?on_conflict=id`, {
   method: "POST",

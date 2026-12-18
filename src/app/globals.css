@@ -7009,6 +7009,11 @@ a.copy-btn {
 .booking-main {
   min-width: 0;
 }
+/* «الخدمة» و«اليوم» fieldset بصنفي form-block وchoice-set معاً، و‎.choice-set‎ يصفّر الهامش: يرجع هنا إيقاع
+   النموذج (24px)، وبه المسافة بين فقرة المقدمة وعنوان «الخدمة» (برومت v3.0 §4.6.4) */
+.booking-main > .form-block {
+  margin-top: 24px;
+}
 .booking-summary {
   padding: 16px;
 }
@@ -7047,6 +7052,35 @@ a.copy-btn {
   flex: none;
   margin-top: 2px;
   color: var(--ink-accent);
+}
+/* السعر في الملخص: المجموع، وتحته سطر لكل خدمة حين تتعدد، و«شامل الضريبة» ما دام التسجيل سارياً */
+.booking-summary-lines {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+.booking-summary-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.booking-summary-amount {
+  flex: none;
+  color: var(--head);
+  font-variant-numeric: tabular-nums;
+}
+.booking-summary-vat {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .choice-seg .choice-row {
   display: grid;
