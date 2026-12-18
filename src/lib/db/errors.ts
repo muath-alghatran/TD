@@ -125,6 +125,10 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   // <admin:today>
   // </admin:today>
   // <admin:prices>
+  unknown_vehicle: "الموديل غير موجود",
+  no_generations: "الموديل بلا أجيال مسجّلة: أضف جيله من الكتالوج أول",
+  invalid_tow_bands: "شرائح السطحة غير صحيحة: راجع المفتاح والاسم والكيلومترات",
+  tow_bands_overlap: "شرائح السطحة متداخلة: كل شريحة تبدأ من نهاية اللي قبلها",
   // </admin:prices>
   // <admin:excel>
   // </admin:excel>

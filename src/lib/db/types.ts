@@ -1740,6 +1740,15 @@ export interface RpcFunctions {
   // <admin:today>
   // </admin:today>
   // <admin:prices>
+  /** «طبّق على كل أجيال الموديل»: السعر نفسه لكل أجيال موديل واحد دفعة واحدة، ويرجع عدد الأجيال */
+  set_model_price: {
+    Args: { p_item_type: "part" | "labor"; p_item_ref: string; p_grade: string | null; p_vehicle_slug: string; p_values: PriceValues };
+    Returns: number;
+  };
+  /** شرائح السطحة (الإعداد tow_bands) كلها مرة واحدة، وترجع المحفوظ. الشريحة المحذوفة يُمسح سعرها */
+  set_tow_bands: { Args: { p_bands: TowBand[] }; Returns: TowBand[] };
+  /** تنبيه الهامش للمشرف (القرار 13): معرّفات بنود الطلب التي قل هامشها عن حد القائد، بلا تكلفة ولا هامش */
+  request_margin_alerts: { Args: { p_request: string }; Returns: string[] };
   // </admin:prices>
   // <admin:excel>
   // </admin:excel>
@@ -1819,6 +1828,9 @@ export const RPC_ARGS = {
   // <admin:today>
   // </admin:today>
   // <admin:prices>
+  set_model_price: ["p_item_type", "p_item_ref", "p_grade", "p_vehicle_slug", "p_values"],
+  set_tow_bands: ["p_bands"],
+  request_margin_alerts: ["p_request"],
   // </admin:prices>
   // <admin:excel>
   // </admin:excel>
@@ -1961,6 +1973,10 @@ export type DbErrorMessage =
   // <admin:today>
   // </admin:today>
   // <admin:prices>
+  | "unknown_vehicle"
+  | "no_generations"
+  | "invalid_tow_bands"
+  | "tow_bands_overlap"
   // </admin:prices>
   // <admin:excel>
   // </admin:excel>
