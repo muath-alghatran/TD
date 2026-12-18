@@ -1,0 +1,87 @@
+/**
+ * قرار proxy لكل مسار حسب السطح (برومت v3.0 §3، وخطة v3.0 §1): دالة صافية بلا next ولا قاعدة،
+ * يستعملها src/proxy.ts وتختبرها routes.test.ts.
+ *
+ * - admin: كل مسار ليس /admin ولا /_next ولا /api ولا ملفاً ثابتاً يُعاد كتابته إلى /admin<المسار>
+ *   (الجذر / ← /admin، وصفحات العميل 404 لأنها تصير /admin/<صفحة> غير موجودة).
+ * - site: كل /admin… يرجع 404.
+ * - both (محلياً وفي الاختبارات): لا توجيه.
+ *
+ * وتحديث جلسة Supabase للمسارات التي تحتاج دخولاً فقط، فالصفحات الثابتة تبقى ثابتة بلا كوكي ولا
+ * نداء شبكة.
+ */
+import type { AppSurface } from "../driver";
+import { ADMIN_HOME } from "./constants";
+
+export type Surface = AppSurface;
+
+export type ProxyDecision =
+  /** يمر كما هو. session: حدّث جلسة Supabase قبل العرض */
+  | { type: "next"; session: boolean }
+  /** إعادة كتابة داخلية (عنوان المتصفح لا يتغير) */
+  | { type: "rewrite"; pathname: string; session: boolean }
+  /** 404 بصفحة «غير موجودة» */
+  | { type: "not_found" }
+  /** robots.txt في سطح اللوحة: لا فهرسة لشيء */
+  | { type: "robots_disallow" };
+
+/** مسار يُعاد كتابته إليه فيعرض صفحة 404 للتطبيق: المجلدات التي تبدأ بـ _ لا تصير مسارات أبداً */
+export const NOT_FOUND_REWRITE = "/_td/not-found";
+
+/** صفحات العميل التي تقرأ الجلسة في الخادم: proxy يحدّث جلسة Supabase قبلها */
+export const CUSTOMER_SESSION_PATHS = ["/login", "/orders", "/garage", "/cart", "/checkout", "/account"] as const;
+
+function underPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+export function isAdminPath(pathname: string): boolean {
+  return underPrefix(pathname, ADMIN_HOME);
+}
+
+/** داخلي في Next أو مسار API: لا يُعاد كتابته ولا يُحجب */
+export function isInternalPath(pathname: string): boolean {
+  return underPrefix(pathname, "/_next") || underPrefix(pathname, "/api") || pathname.startsWith("/__");
+}
+
+/** ملف ثابت: آخر جزء في المسار فيه امتداد (favicon.ico، icon.png، robots.txt، .well-known/…) */
+export function isStaticFile(pathname: string): boolean {
+  const last = pathname.slice(pathname.lastIndexOf("/") + 1);
+  return /\.[A-Za-z0-9]+$/.test(last);
+}
+
+/** هل يحتاج المسار جلسة محدّثة قبل العرض؟ اللوحة كلها، وصفحات العميل التي تقرأ الجلسة */
+export function needsSession(pathname: string): boolean {
+  return isAdminPath(pathname) || CUSTOMER_SESSION_PATHS.some((p) => underPrefix(pathname, p));
+}
+
+/** «/» ← «/admin»، و«/orders/x» ← «/admin/orders/x»، وما تحت /admin كما هو */
+export function toAdminPath(pathname: string): string {
+  if (isAdminPath(pathname)) return pathname;
+  const clean = pathname === "/" ? "" : pathname.replace(/\/+$/, "");
+  return `${ADMIN_HOME}${clean}`;
+}
+
+/**
+ * مسار الصفحة في اللوحة من عنوان المتصفح. usePathname يقرأ عنوان المتصفح لا وجهة إعادة الكتابة، ففي
+ * سطح اللوحة «/orders» هي الصفحة «/admin/orders». لمكونات اللوحة التي تقارن المسار (التنقل النشط).
+ */
+export function adminRoutePath(browserPath: string): string {
+  return toAdminPath(browserPath || "/");
+}
+
+export function routeRequest(pathname: string, surface: Surface): ProxyDecision {
+  if (pathname === "/robots.txt" && surface === "admin") return { type: "robots_disallow" };
+  if (isInternalPath(pathname) || isStaticFile(pathname)) return { type: "next", session: false };
+
+  if (surface === "admin") {
+    if (isAdminPath(pathname)) return { type: "next", session: true };
+    return { type: "rewrite", pathname: toAdminPath(pathname), session: true };
+  }
+  if (surface === "site" && isAdminPath(pathname)) return { type: "not_found" };
+  // site وboth: اللوحة في both تحت /admin بجلستها، وصفحات العميل حسب حاجتها
+  return { type: "next", session: needsSession(pathname) };
+}
+
+/** نص robots.txt لسطح اللوحة */
+export const ADMIN_ROBOTS_TXT = "User-agent: *\nDisallow: /\n";

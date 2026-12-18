@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { signOutCustomer, useCustomer } from "@/components/auth/session-client";
 import { Icon } from "@/components/ui/Icon";
-import { signOut } from "@/lib/demo/auth";
-import { useDemoUser } from "@/lib/demo/hooks";
 
 /** رابط الدخول مع الرجوع لنفس الصفحة بعده */
 export function loginHref(next: string): string {
@@ -14,11 +13,13 @@ export function loginHref(next: string): string {
 
 /**
  * «دخول» أو اسم العميل، ومنه «طلباتي» و«خروج». قائمة details/summary تعمل بلوحة المفاتيح،
- * وتنغلق بالضغط خارجها أو بـ Escape أو بالانتقال لصفحة ثانية.
+ * وتنغلق بالضغط خارجها أو بـ Escape أو بالانتقال لصفحة ثانية. العميل من مخزن الجلسة
+ * (src/components/auth/session-client.ts): الزائر لا يسأل الخادم، والداخل يُسأل عنه مرة لكل تحميل.
  */
 export function UserMenu({ compact = false }: { compact?: boolean }) {
-  const user = useDemoUser();
+  const user = useCustomer();
   const pathname = usePathname();
+  const router = useRouter();
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -67,7 +68,14 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           <Icon name="route" size={18} />
           طلباتي
         </Link>
-        <button type="button" className="user-pop-item" onClick={() => void signOut()}>
+        <button
+          type="button"
+          className="user-pop-item"
+          onClick={async () => {
+            await signOutCustomer();
+            router.refresh();
+          }}
+        >
           <Icon name="logOut" size={18} />
           خروج
         </button>

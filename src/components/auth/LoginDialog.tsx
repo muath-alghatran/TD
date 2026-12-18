@@ -3,29 +3,39 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { Icon } from "@/components/ui/Icon";
-import { useDemoUser } from "@/lib/demo/hooks";
-import { DEMO_CODE, readUser } from "@/lib/demo/auth";
-import type { DemoUser } from "@/lib/demo/types";
+import type { ClientCustomer } from "@/lib/db/auth/types";
 import { LoginPanel } from "./LoginPanel";
+import { refreshCustomer, setCustomer, useCustomer } from "./session-client";
 
 /**
- * بوابة الدخول للنماذج: «أرسل الطلب» بدون دخول يفتح الدخول في نافذة فوق النموذج نفسه، وبعد
- * التحقق يكمل الإرسال — فيرجع العميل لنفس الخطوة ببياناته كما هي. نافذة dialog أصلية:
- * التركيز يبقى داخلها، وEscape يغلقها. بنفس قالب صفحة الدخول: الشريط التجريبي ومؤشر الخطوتين.
+ * بوابة الدخول للنماذج: «أرسل الطلب» يسأل الخادم عن الجلسة (Server Action)، فالداخل يكمل الإرسال
+ * مباشرة، وغير الداخل تفتح له نافذة الدخول فوق النموذج نفسه وبعد التحقق يكمل الإرسال — فيرجع العميل
+ * لنفس الخطوة ببياناته كما هي. نافذة dialog أصلية: التركيز يبقى داخلها، وEscape يغلقها. بنفس قالب صفحة
+ * الدخول: شريط البيئة ومؤشر الخطوتين.
+ *
+ * then يستلم العميل الداخل ({ id, name, phone })، والضغطة الثانية أثناء سؤال الخادم لا تُحسب.
  */
 export function useLoginGate() {
-  const user = useDemoUser();
-  const [pending, setPending] = useState<((user: DemoUser) => void) | null>(null);
+  const user = useCustomer();
+  const [pending, setPending] = useState<((user: ClientCustomer) => void) | null>(null);
   // يُعاد تركيب لوحة الدخول مع كل فتح فتبدأ من خطوة الرقم
   const [round, setRound] = useState(0);
+  const checking = useRef(false);
 
-  const requireLogin = useCallback((then: (user: DemoUser) => void) => {
-    const current = readUser();
-    if (current) then(current);
-    else {
-      setRound((n) => n + 1);
-      setPending(() => then);
-    }
+  const requireLogin = useCallback((then: (user: ClientCustomer) => void) => {
+    if (checking.current) return;
+    checking.current = true;
+    void refreshCustomer()
+      .then((current) => {
+        if (current) then(current);
+        else {
+          setRound((n) => n + 1);
+          setPending(() => then);
+        }
+      })
+      .finally(() => {
+        checking.current = false;
+      });
   }, []);
 
   const dialog = (
@@ -36,6 +46,7 @@ export function useLoginGate() {
       onDone={(u) => {
         const then = pending;
         setPending(null);
+        setCustomer(u);
         then?.(u);
       }}
     />
@@ -53,7 +64,7 @@ export function LoginDialog({
   open: boolean;
   round?: number;
   onClose: () => void;
-  onDone: (user: DemoUser) => void;
+  onDone: (user: ClientCustomer) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -74,7 +85,7 @@ export function LoginDialog({
           <Icon name="x" size={18} />
         </button>
       </div>
-      <DemoBanner bare code={DEMO_CODE} />
+      <DemoBanner bare />
       {open && <LoginPanel key={round} heading="h3" onDone={onDone} intro="طلبك محفوظ كما هو، وبعد الدخول نرسله مباشرة." />}
     </dialog>
   );

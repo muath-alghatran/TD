@@ -17,6 +17,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // القاعدة المحلية (PGlite: wasm وملف بيانات) تُحمَّل من node_modules كما هي في الخادم، لا تُحزم
+  serverExternalPackages: ["@electric-sql/pglite"],
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

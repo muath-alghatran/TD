@@ -1,17 +1,12 @@
-import {
-  OUT_OF_SCOPE_MESSAGE,
-  OUT_OF_SCOPE_TERMS,
-  PART_CATEGORIES,
-  type PartCategoryRow,
-} from "@/data/part-categories";
-import { DIAGRAM_ZONE_ROWS, type DiagramZoneRow } from "@/data/diagram-zones";
-import { AVAILABILITY_LINES, PART_OFFERS, type PartOfferRow } from "@/data/part-offers";
-import { PART_SYSTEMS, type PartSystemKey, type PartSystemRow } from "@/data/part-systems";
-import { BORDERLINE_PART_KEYS, PART_TYPES, type PartTypeRow } from "@/data/part-types";
-import { SEARCH_ALIASES, type SearchAliasRow } from "@/data/search-aliases";
+/**
+ * متجر القطع: الأنواع والثوابت والدوال الصافية (آمنة لمكوّنات العميل). القراءة في parts.server.ts.
+ */
 import type { GradeKey } from "@/data/grades";
-import { defineReader } from "./define";
-import { TAGS } from "./tags";
+import { OUT_OF_SCOPE_MESSAGE, type PartCategoryRow } from "@/data/part-categories";
+import { AVAILABILITY_LINES, type PartOfferRow } from "@/data/part-offers";
+import type { PartSystemKey, PartSystemRow } from "@/data/part-systems";
+import { BORDERLINE_PART_KEYS, type PartTypeRow } from "@/data/part-types";
+import type { SearchAliasRow } from "@/data/search-aliases";
 
 export type { DiagramZoneRow } from "@/data/diagram-zones";
 export type { PartCategoryKey, PartCategoryRow } from "@/data/part-categories";
@@ -33,41 +28,6 @@ export interface PartsCatalog {
   /** كلمات بحث توصل لقسم أو وجهة (متجر المفاتيح، الحجز) لا لقطعة — للبحث فقط، وعمودها `term` لا يُعرض */
   searchAliases: SearchAliasRow[];
 }
-
-function buildCatalog(): PartsCatalog {
-  const categories = PART_CATEGORIES.filter((c) => c.published).sort((a, b) => a.sort - b.sort);
-  const order = new Map(categories.map((c, i) => [c.key, i]));
-  const types = PART_TYPES.filter((t) => t.published && order.has(t.category_key)).sort(
-    (a, b) => order.get(a.category_key)! - order.get(b.category_key)! || a.sort - b.sort,
-  );
-  const hidden = PART_TYPES.filter((t) => !t.published).flatMap((t) => [t.name, ...t.synonyms]);
-  return {
-    systems: [...PART_SYSTEMS].sort((a, b) => a.sort - b.sort),
-    categories,
-    types,
-    outOfScopeTerms: [...new Set([...OUT_OF_SCOPE_TERMS, ...hidden])],
-    searchAliases: [...SEARCH_ALIASES].sort((a, b) => a.sort - b.sort),
-  };
-}
-
-/** أنظمة المتجر الأربعة وفئاتها وقطعها المنشورة، وكلمات خارج النطاق — بترتيب العرض */
-export const getPartsCatalog = defineReader("getPartsCatalog", TAGS.content, buildCatalog);
-
-/** نوع قطعة منشور بمفتاحه، أو null */
-export const getPartType = defineReader("getPartType", TAGS.content, (key: string): PartTypeRow | null =>
-  PART_TYPES.find((t) => t.key === key && t.published) ?? null,
-);
-
-/** نقاط مخطط السيارة العشر بترتيبها */
-export const listDiagramZones = defineReader("listDiagramZones", TAGS.content, (): DiagramZoneRow[] =>
-  [...DIAGRAM_ZONE_ROWS].sort((a, b) => a.n - b.n),
-);
-
-/** كل الأنواع بما فيها غير المنشور — للتقرير ولوحة التحكم القادمة */
-export const listAllPartTypes = defineReader("listAllPartTypes", TAGS.content, (): PartTypeRow[] => [...PART_TYPES]);
-
-/** عروض القطع المنشورة بالجودتين (السعر والضمان فارغان حتى يعبّيهما المالك) */
-export const listPartOffers = defineReader("listPartOffers", [TAGS.content, TAGS.prices], (): PartOfferRow[] => [...PART_OFFERS]);
 
 export function offerFor(offers: readonly PartOfferRow[], partKey: string, grade: GradeKey): PartOfferRow | null {
   return offers.find((o) => o.part_key === partKey && o.grade === grade) ?? null;

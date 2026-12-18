@@ -1,7 +1,11 @@
-import { DASH_LIGHTS, DASH_LIGHT_COLORS, type DashLightRow } from "@/data/dash-lights";
-import { SYMPTOMS, SYMPTOM_GROUPS, SYMPTOM_URGENCY_LINES, type SymptomRow } from "@/data/symptoms";
+import "server-only";
+import type { DashLightRow } from "@/data/dash-lights";
+import { DASH_LIGHT_COLORS } from "@/data/dash-lights";
 import type { ServiceSpecialty } from "@/data/services";
+import { SYMPTOM_GROUPS, SYMPTOM_URGENCY_LINES, type SymptomRow } from "@/data/symptoms";
 import { bookingHref } from "@/lib/booking-link";
+import { readTable } from "@/lib/db/content";
+import { eq } from "@/lib/db/exec/types";
 import { defineReader } from "./define";
 import { TAGS } from "./tags";
 
@@ -9,13 +13,25 @@ export type { DashLightColor, DashLightRow, DashLightSymbol } from "@/data/dash-
 export type { SymptomRow, SymptomUrgency } from "@/data/symptoms";
 export { DASH_LIGHT_COLORS, SYMPTOM_URGENCY_LINES };
 
-/** أعراض «وش تحس في سيارتك؟» بترتيبها */
-export const listSymptoms = defineReader("listSymptoms", TAGS.content, (): SymptomRow[] => [...SYMPTOMS].sort((a, b) => a.sort - b.sort));
+const SYMPTOM_COLUMNS = ["id", "text", "specialty", "service_slug", "urgency", "note", "sort"] as const satisfies readonly (keyof SymptomRow)[];
 
-export const getSymptom = defineReader("getSymptom", TAGS.content, (id: string): SymptomRow | null => SYMPTOMS.find((s) => s.id === id) ?? null);
+/** أعراض «وش تحس في سيارتك؟» بترتيبها */
+export const listSymptoms = defineReader("listSymptoms", TAGS.content, async (): Promise<SymptomRow[]> =>
+  (await readTable("symptoms", { columns: SYMPTOM_COLUMNS, order: [{ column: "sort" }, { column: "id" }] })) as unknown as SymptomRow[],
+);
+
+export const getSymptom = defineReader("getSymptom", TAGS.content, async (id: string): Promise<SymptomRow | null> => {
+  const [row] = await readTable("symptoms", { columns: SYMPTOM_COLUMNS, filters: [eq("id", id)], limit: 1 });
+  return (row as unknown as SymptomRow | undefined) ?? null;
+});
 
 /** لمبات الطبلون بترتيبها */
-export const listDashLights = defineReader("listDashLights", TAGS.content, (): DashLightRow[] => [...DASH_LIGHTS].sort((a, b) => a.sort - b.sort));
+export const listDashLights = defineReader("listDashLights", TAGS.content, async (): Promise<DashLightRow[]> =>
+  (await readTable("dash_lights", {
+    columns: ["id", "name", "color", "meaning", "action", "service_slug", "sort"],
+    order: [{ column: "sort" }, { column: "id" }],
+  })) as unknown as DashLightRow[],
+);
 
 export interface SymptomGroup {
   key: ServiceSpecialty;

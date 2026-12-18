@@ -1,0 +1,60 @@
+# إنشاء حساب القائد الأول في قاعدة التجربة (docs/brief-v3.0.md §3 «الدخول» و§7 الخطوة 5).
+# كلمة المرور الأولى سرّ يضيفه المالك بنفسه في GitHub باسم LEADER_INITIAL_PASSWORD، فلا تمر على
+# المبرمج ولا تظهر في السجل. أول دخول يفرض تغييرها ثم تفعيل تطبيق التحقق.
+# إعادة التشغيل لنفس الاسم ترجع كلمة المرور الأولى وتطلب تغييرها (استعادة)، وخيار reset_mfa يحذف
+# عوامل تطبيق التحقق إن ضاع الجهاز.
+#
+# طريقتان للتشغيل (القرار 327):
+# - قبل الدمج في الفرع الافتراضي: عدّل scripts/ops/leader-account.json على الفرع feat/v3.0 (اسم
+#   المستخدم، و"run": true) واحفظه؛ الحفظ نفسه يشغّل هذا الملف. زر «Run workflow» لا يظهر في GitHub
+#   إلا لملف موجود على الفرع الافتراضي.
+# - بعد الدمج: من تبويب Actions بزر «Run workflow» وحقوله.
+name: Create leader
+
+on:
+  push:
+    branches: [feat/v3.0]
+    paths:
+      - "scripts/ops/leader-account.json"
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "اسم مستخدم القائد (حروف لاتينية صغيرة وأرقام و . _ -)"
+        required: true
+      display_name:
+        description: "الاسم الظاهر في اللوحة"
+        required: true
+        default: "القائد"
+      reset_mfa:
+        description: "حذف تطبيق التحقق المسجّل (لو ضاع الجهاز)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: create-leader
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    name: حساب القائد
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      LEADER_INITIAL_PASSWORD: ${{ secrets.LEADER_INITIAL_PASSWORD }}
+      LEADER_USERNAME: ${{ inputs.username }}
+      LEADER_DISPLAY_NAME: ${{ inputs.display_name }}
+      LEADER_RESET_MFA: ${{ inputs.reset_mfa }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: إنشاء الحساب أو استعادته
+        run: node scripts/ops/create-leader.mjs
