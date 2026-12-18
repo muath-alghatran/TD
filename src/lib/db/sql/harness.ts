@@ -191,12 +191,33 @@ export interface CreateTestDbOptions {
   seed?: boolean;
   /** مجلد الترحيلات — للاختبار */
   migrationsDir?: string;
+  /**
+   * الصلاحيات الافتراضية للجداول والدوال الجديدة قبل الترحيلات:
+   * - legacy (الافتراضي): كل جديد في public مفتوح للأدوار الثلاثة، كما في مشاريع Supabase القديمة.
+   * - strict: بلا منح تلقائي للأدوار الثلاثة، كما في المشاريع الجديدة منذ 30 مايو 2026 (إعداد
+   *   «Automatically expose new tables» مطفأ).
+   * - strict_no_public: مثل strict، ومعه سحب تنفيذ الدوال الجديدة من PUBLIC.
+   * الترحيلات تمنح وتسحب صراحةً، فالنتيجة واحدة في الأوضاع الثلاثة (src/lib/db/sql/grants.test.ts).
+   */
+  defaults?: "legacy" | "strict" | "strict_no_public";
+}
+
+const DEFAULT_PRIVILEGES_SQL = /^alter default privileges in schema public grant all on (tables|functions|sequences) to anon, authenticated, service_role;\n/gm;
+
+/** نص الإقلاع حسب وضع الصلاحيات الافتراضية */
+export function bootstrapSql(defaults: CreateTestDbOptions["defaults"] = "legacy"): string {
+  if (defaults === "legacy") return SUPABASE_BOOTSTRAP_SQL;
+  const stripped = SUPABASE_BOOTSTRAP_SQL.replace(DEFAULT_PRIVILEGES_SQL, "");
+  if (stripped === SUPABASE_BOOTSTRAP_SQL) throw new Error("سطور الصلاحيات الافتراضية لم توجد في نص الإقلاع");
+  return defaults === "strict_no_public"
+    ? `${stripped}\nalter default privileges in schema public revoke execute on functions from public;\n`
+    : stripped;
 }
 
 /** قاعدة جديدة فارغة، ثم ما يوفره Supabase، ثم الترحيلات بترتيبها، ثم البذرة */
 export async function createTestDb(options: CreateTestDbOptions = {}): Promise<TestDb> {
   const db = await PGlite.create();
-  await db.exec(SUPABASE_BOOTSTRAP_SQL);
+  await db.exec(bootstrapSql(options.defaults));
   const dir = options.migrationsDir ?? MIGRATIONS_DIR;
   for (const file of migrationFiles(dir)) {
     try {
