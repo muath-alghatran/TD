@@ -108,6 +108,9 @@ export const submitRequestSchema = z.discriminatedUnion(
 export type SubmitRequestInput = z.input<typeof submitRequestSchema>;
 export type ParsedRequest = z.output<typeof submitRequestSchema>;
 
+/** المدخل كما تبنيه الصفحة قبل الإرسال: كل الحقول إلا معرّف الإرسال (يضيفه خطاف الإرسال) */
+export type RequestDraft = SubmitRequestInput extends infer T ? (T extends unknown ? Omit<T, "idempotency_key"> : never) : never;
+
 /** ما تحتاجه الصفحة بعد الإرسال (RequestSent): الرمز وموعد الرد الفعلي يُحسب من وقت الإرسال */
 export interface SentRequest {
   id: string;

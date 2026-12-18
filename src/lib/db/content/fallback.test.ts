@@ -19,6 +19,8 @@ beforeEach(() => {
   vi.resetModules();
   select.mockReset();
   rpc.mockReset();
+  // CI يبني بـLOCAL_DB_AT_BUILD=1 (القرار 324) في الخطوة نفسها التي تشغّل الاختبارات: يُعزل هنا
+  vi.stubEnv("LOCAL_DB_AT_BUILD", "");
 });
 
 afterEach(() => {

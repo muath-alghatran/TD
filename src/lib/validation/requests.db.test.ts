@@ -11,7 +11,7 @@ import { eq, type Actor } from "@/lib/db/exec/types";
 import { LOCAL_TEST_PHONES, authPhone, localTestUserId } from "@/lib/db/local/fixtures";
 import { bootLocalDb, type LocalDb } from "@/lib/db/local/instance";
 import { addCalendarDays, riyadhDate, weekdayOf } from "@/lib/domain/working-hours";
-import { buildSubmitPayload, submitRequestSchema, type RequestCatalog, type SubmitRequestInput } from "./requests";
+import { buildSubmitPayload, submitRequestSchema, type RequestCatalog, type RequestDraft } from "./requests";
 
 const CATALOG: RequestCatalog = {
   services: SERVICES.map((s) => ({ slug: s.slug, name: s.name })),
@@ -40,7 +40,7 @@ describe("مسارات الطلب على submit_order", () => {
   const exec = () => createLocalExecutor(customer, { db });
   let n = 0;
 
-  async function submit(input: Omit<SubmitRequestInput, "idempotency_key">, key = `flow-${Date.now()}-${n++}`) {
+  async function submit(input: RequestDraft, key = `flow-${Date.now()}-${n++}`) {
     const parsed = submitRequestSchema.parse({ ...input, idempotency_key: key });
     const built = buildSubmitPayload(parsed, CATALOG);
     if (!built.ok) throw new Error(built.error);

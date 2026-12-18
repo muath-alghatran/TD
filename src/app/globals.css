@@ -6625,6 +6625,57 @@ a.copy-btn {
 .sent-actions .btn {
   flex: 1 1 200px;
 }
+/* موعد الرد الفعلي (القرار 10): خانة بأيقونة الساعة، والموعد بخط أثقل */
+.sent-due {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-2);
+}
+.sent-due svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ink-accent);
+}
+.sent-due-when {
+  font-weight: 700;
+  color: var(--head);
+}
+.sent-rule {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+/*── مسارات الطلب: موافقة رسائل الطلب فوق الإرسال، وخطأ الإرسال داخل شريط الإجراء ──*/
+.consent-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-2);
+  max-width: 62ch;
+}
+.consent-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-accent);
+}
+/* الرسالة فوق الزر بعرض الشريط كله: الالتفاف فقط حين توجد رسالة، فلا يتغير شريط بلا رسالة */
+.actionbar-in:has(> .actionbar-msg) {
+  flex-wrap: wrap;
+}
+.actionbar-msg {
+  flex: 1 0 100%;
+  margin-top: 0;
+}
 
 /*── طلباتي وتتبع الطلب (المخزن التجريبي) ──*/
 .orders-user {

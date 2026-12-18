@@ -157,6 +157,31 @@ export function orderVehicle(items: readonly CartItem[]): ItemVehicle | null {
   return vehicles[0] ?? null;
 }
 
+/** مدى الوعد بأيام العمل من الدفع (القرار 10: أيام التجهيز والتوصيل أيام عمل) */
+export interface PromiseRange {
+  min: number;
+  max: number;
+}
+
+/** مدى يغطي كل المصادر: أصغر الأدنى وأكبر الأعلى، أو null بلا أيام معروفة */
+export function coverRange(ranges: readonly { min: number | null; max: number | null }[]): PromiseRange | null {
+  const mins = ranges.map((r) => r.min).filter((n): n is number => n !== null && Number.isFinite(n));
+  const maxs = ranges.map((r) => r.max ?? r.min).filter((n): n is number => n !== null && Number.isFinite(n));
+  if (mins.length === 0 || maxs.length === 0) return null;
+  const min = Math.max(0, Math.min(...mins));
+  return { min, max: Math.max(min, ...maxs) };
+}
+
+/** «2-5 أيام عمل»، «يومَي عمل»، «يوم عمل واحد» */
+export function workDaysText(range: PromiseRange): string {
+  if (range.min >= range.max) {
+    if (range.max <= 1) return "يوم عمل واحد";
+    if (range.max === 2) return "يومَي عمل";
+    return `${range.max} أيام عمل`;
+  }
+  return `${range.min}-${range.max} أيام عمل`;
+}
+
 /** «قطعة واحدة»، «قطعتان»، «3 قطع»، «11 قطعة» — لعدّاد السلة وأسماء الأزرار */
 export function piecesWord(count: number): string {
   if (count === 1) return "قطعة واحدة";
