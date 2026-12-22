@@ -101,6 +101,10 @@ describe("ترجمة المواصفات إلى SQL", () => {
     expect(two.sql).toContain('insert into public."faq" ("id") select "id"');
     const [up] = buildInsert("faq", [{ id: "a", q: "س", sort: 1 }], CATALOG, ["id"]);
     expect(up.sql).toContain('on conflict ("id") do update set "q" = excluded."q", "sort" = excluded."sort" returning *');
+    // حمولة بأعمدة القيد وحدها: do update (كما يكتب PostgREST) لا do nothing، فيرجع الصف الموجود
+    const keysOnly = buildInsert("faq", [{ id: "a" }], CATALOG, ["id"]);
+    expect(keysOnly[0].sql).toContain('on conflict ("id") do update set "id" = excluded."id" returning *');
+    expect(keysOnly[0].sql).not.toContain("do nothing");
   });
 
   it("update وdelete: المرشحات على الجدول الهدف بعد معامل القيم، وبلا مرشح يُرفضان", () => {

@@ -10,7 +10,7 @@ import { WebMetrics } from "@/components/shell/WebMetrics";
 import { CENTER } from "@/lib/center-info";
 import { SITE_URL } from "@/lib/certificate-sample";
 import { getSite } from "@/lib/data/site";
-import { appSurface } from "@/lib/db/driver";
+import { appSurface, onVercel } from "@/lib/db/driver";
 import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import { VEHICLE_SHAPE_INIT_SCRIPT } from "@/lib/vehicle-shape";
@@ -187,7 +187,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <LocalDataCleanup />
         <FocusReveal />
         <ViewportGuard />
-        {siteChrome && <WebMetrics />}
+        {/* سكربتا القياس يخدمهما مسار /_vercel على Vercel وحده؛ محلياً يعطيان 404 وأخطاء في الطرفية */}
+        {siteChrome && onVercel() && <WebMetrics />}
         {siteChrome && (
           <ChromeGate>
             <SiteHeader />

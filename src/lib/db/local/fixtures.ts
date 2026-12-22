@@ -14,7 +14,7 @@ import "server-only";
  */
 import type { Actor } from "../exec/types";
 import type { GrantablePermission, PriceItemType, StaffRole } from "../types";
-import type { LocalDb } from "./instance";
+import type { LocalQuery } from "./instance";
 import { hashLocalPassword } from "./password";
 
 /** كود التحقق الثابت لأرقام الاختبار */
@@ -222,7 +222,14 @@ on conflict do nothing;
 select set_config('td.seeding', '', false);
 `;
 
-export async function applyLocalFixtures(db: LocalDb): Promise<void> {
+/** ما تحتاجه بيانات الاختبار من القاعدة: LocalDb، أو مهايئ psql لعنقود Postgres حقيقي (src/lib/db/compat/psql-db.ts) */
+export interface FixtureDb {
+  query: LocalQuery;
+  exec(sql: string): Promise<void>;
+  as<T>(actor: Actor, fn: (q: LocalQuery) => Promise<T>): Promise<T>;
+}
+
+export async function applyLocalFixtures(db: FixtureDb): Promise<void> {
   await db.exec("select set_config('td.seeding', 'on', false)");
   try {
     for (const phone of LOCAL_TEST_PHONES) {

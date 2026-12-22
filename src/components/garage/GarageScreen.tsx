@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import { VehiclePicker, type PickerValue } from "@/components/vehicle/VehiclePicker";
 import type { BodyType, VehicleRow } from "@/lib/data/vehicles";
-import { loadGarageData, type GarageData, type GarageDocument } from "@/lib/actions/garage";
+import type { GarageData, GarageDocument } from "@/lib/actions/garage";
 import { formatFullDate, toLatinDigits } from "@/lib/format";
+import { mergeAccountGarage } from "@/lib/garage-account";
 import { displayTrim, saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "@/lib/garage";
 import { useGaragedVehicles } from "@/lib/local-store";
 import { parseSaudiPlate } from "@/lib/saudi-plate";
@@ -163,25 +164,13 @@ function VehicleDocuments({ documents, labelledBy }: { documents: GarageDocument
  * كراجي — سياراتك المحفوظة برسمة نوع هيكلها ولوحتها، ومنها تبدأ أي طلب أو حجز. الحالة الفاضية
  * تُعرض من الخادم: «ما أضفت سيارة بعد» وزر «أضف سيارتك».
  */
-export function GarageScreen({ catalog }: { catalog: VehicleCatalog }) {
+export function GarageScreen({ catalog, data }: { catalog: VehicleCatalog; data: GarageData | null }) {
   const vehicles = catalog.vehicles;
-  const garage = useGaragedVehicles();
+  const local = useGaragedVehicles();
   const [adding, setAdding] = useState(false);
-  // طلبات العميل الداخل ووثائقه من القاعدة. الزائر null: سياراته على جهازه بلا طلبات
-  const [data, setData] = useState<GarageData | null>(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    void loadGarageData().then((d) => {
-      if (!live) return;
-      setData(d);
-      setLoaded(true);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
+  // data من الخادم مع الصفحة (بلا قفزة): سيارات حساب العميل الداخل وطلباته ووثائقه. الزائر null: سياراته على جهازه.
+  // سيارات الحساب تأتي مع الصفحة، وسيارات الجهاز تنضم بعد الترطيب (وهي عادةً نفسها بعد الرفع للحساب)
+  const garage = useMemo(() => mergeAccountGarage(local, data?.vehicles ?? [], catalog), [local, data, catalog]);
 
   if (garage.length === 0 && !adding) {
     return (
@@ -228,8 +217,7 @@ export function GarageScreen({ catalog }: { catalog: VehicleCatalog }) {
                 </div>
                 <div className="garage-meta">
                   {hasVin ? <span className="t-data">VIN {groupVin(v.vin)}</span> : <span>بلا رقم هيكل</span>}
-                  {/* العدّاد يحجز مكانه حتى تصل الطلبات، فلا يقفز السطر */}
-                  <span>{loaded ? requestsWord(count) : "\u00A0"}</span>
+                  <span>{requestsWord(count)}</span>
                 </div>
                 <div className="garage-actions">
                   <Link href={`/parts?vehicle=${v.id}`} className="btn btn-secondary">

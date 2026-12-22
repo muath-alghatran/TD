@@ -1,5 +1,6 @@
 "use client";
 
+import { attentionText } from "@/components/admin/shipping/labels";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { Chip, type ChipTone } from "@/components/admin/kit/Chip";
@@ -207,7 +208,7 @@ export function OrdersTable({
                 : STAFF_STAGE_LABELS[r.stage]}
             </Chip>
             {r.needs_attention ? (
-              <span className="muted">{r.needs_attention}</span>
+              <span className="muted">{attentionText(r.needs_attention)}</span>
             ) : null}
           </span>
         ),

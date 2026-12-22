@@ -202,8 +202,11 @@ export function toDbError(error: unknown): DbError {
   if (error && typeof error === "object") {
     const e = error as ErrorLike;
     const message = typeof e.message === "string" && e.message ? e.message : "unknown_error";
-    const code = typeof e.code === "string" && e.code ? e.code : error instanceof TypeError ? "NETWORK" : "P0001";
-    const details = typeof e.details === "string" ? e.details : typeof e.detail === "string" ? e.detail : null;
+    // postgrest-js لا يرمي عند فشل الاتصال: يرجع خطأ بـcode فارغ ("") ورسالة «TypeError: fetch failed» وتفاصيل
+    // هي المكدّس. PostgREST نفسه يرجع دائماً رمزاً (SQLSTATE أو PGRSTxxx)، فالرمز الفارغ فشل نقل لا قاعدة.
+    const transport = e.code === "";
+    const code = typeof e.code === "string" && e.code ? e.code : error instanceof TypeError || transport ? "NETWORK" : "P0001";
+    const details = transport ? null : typeof e.details === "string" ? e.details : typeof e.detail === "string" ? e.detail : null;
     return new DbError(message, code, details);
   }
   return new DbError(typeof error === "string" && error ? error : "unknown_error");

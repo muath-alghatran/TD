@@ -8,7 +8,7 @@ import { BackRow } from "@/components/shell/PageHead";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { TopBar } from "@/components/shell/TopBar";
 import { Icon } from "@/components/ui/Icon";
-import { documentView, todayIso, verifyPath } from "@/lib/data";
+import { documentView, linkDocumentPhotos, todayIso, verifyPath } from "@/lib/data";
 import { isTrial } from "@/lib/db/driver";
 import { toDbError } from "@/lib/db/errors";
 import { sessionExecutor } from "@/lib/db/exec";
@@ -109,7 +109,7 @@ export default async function OrderDocumentPage({ params }: PageProps<"/orders/[
     );
   }
 
-  const row = documentRowOf(found.row, isTrial());
+  const row = await linkDocumentPhotos(documentRowOf(found.row, isTrial()));
   const data = documentView(row, todayIso());
   // رقم الوثيقة مطبوع بجانب عنوانها داخل الوثيقة نفسها، فلا يُكرر فوقها تحت 1024
   return (

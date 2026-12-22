@@ -35,6 +35,8 @@ export interface FieldDef {
   max?: number;
   pattern?: RegExp;
   patternMessage?: string;
+  /** حقل صورة: يُختار من مكتبة الصور أو يُرفع (قيمته «/media/<معرّف>» أو مسار أو رابط) */
+  image?: boolean;
   /** لا يتغير بعد الإنشاء (المفتاح أو الصلة البنيوية): يظهر للقراءة في التعديل */
   lock?: boolean;
   /** يُعرض ولا يُكتب أبداً (من القائد أو من الكود) */
@@ -142,8 +144,9 @@ const url = (k: string, label: string): FieldDef => ({
   nullable: true,
   ltr: true,
   max: 500,
-  placeholder: "/images/…",
-  hint: "مسار الصورة على الموقع أو رابطها. رفع الصور من مكتبة الصور في قسم المحتوى",
+  image: true,
+  placeholder: "/media/…",
+  hint: "اختر من مكتبة الصور أو ارفع صورة جديدة بنص بديل، أو اكتب مساراً أو رابطاً",
   pattern: /^(\/|https:\/\/)\S+$/,
   patternMessage: "لازم يبدأ بـ / أو https:// بلا مسافات",
 });

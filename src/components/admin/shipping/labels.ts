@@ -53,6 +53,11 @@ export function attentionReason(reason: string): { title: string; next: string }
   }
 }
 
+/** نص علامة «تحتاج تدخل» للعرض: الرمز الإنجليزي من دوال القاعدة يُترجم، والنص العربي الحر يبقى كما كُتب */
+export function attentionText(reason: string): string {
+  return /^[a-z][a-z_]*$/.test(reason.trim()) ? attentionReason(reason.trim()).title : reason;
+}
+
 export const RETURN_TYPE_LABELS: Readonly<Record<ReturnsRow["type"], string>> = {
   withdrawal: "عدول",
   our_error: "خطأ منا",

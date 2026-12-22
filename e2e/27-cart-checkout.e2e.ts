@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { pickListVehicle, typeCode } from "./helpers";
+import { chooseOption, pickListVehicle, typeCode } from "./helpers";
 
 /**
  * السلة وإتمام الطلب على القاعدة المحلية وبياناتها (برومت v3.0 §4.2 إلى §4.4): الدينمو بسعر عام وسعر
@@ -32,8 +32,8 @@ async function loginInCheckout(page: Page): Promise<void> {
 }
 
 async function fillJazanDelivery(page: Page): Promise<void> {
-  await page.getByRole("radio", { name: /توصيل لمدينتك/ }).check({ force: true });
-  await page.getByLabel("مدينتك").fill("جازان");
+  await chooseOption(page, "توصيل لمدينتك");
+  await page.getByRole("textbox", { name: "مدينتك" }).fill("جازان");
   await page.getByRole("button", { name: /^جازان/ }).click();
   await page.getByLabel("اسم المستلم").fill("سعد الجازاني");
   await page.getByLabel("جوال المستلم").fill("0551234567");
@@ -89,8 +89,8 @@ test("شمعة لجازان: الرسوم من حجم الكرتون (شريحة
   await seedCart(context, [{ item_ref: "headlamp", name: "شمعة أمامية", vehicle: CAMRY }]);
   const page = await context.newPage();
   await page.goto("/checkout");
-  await page.getByRole("radio", { name: /توصيل لمدينتك/ }).check({ force: true });
-  await page.getByLabel("مدينتك").fill("جازان");
+  await chooseOption(page, "توصيل لمدينتك");
+  await page.getByRole("textbox", { name: "مدينتك" }).fill("جازان");
   await page.getByRole("button", { name: /^جازان/ }).click();
   const summary = page.locator(".co-summary");
   // 450 + 60 = 510
@@ -111,7 +111,7 @@ test("بطارية مع التوصيل: التوصيل معطّل بسببه، �
   await expect(ship).toBeDisabled();
   await expect(page.locator(".choice-opt.is-disabled")).toContainText("تُسلَّم في المركز فقط");
   await expect(page.getByRole("radio", { name: /تركيب في المركز بموعد/ })).toBeEnabled();
-  await expect(page.getByRole("radio", { name: /استلام من المركز/ })).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /^استلام من المركز/ })).toBeEnabled();
   await context.close();
 });
 
@@ -120,7 +120,7 @@ test("إرسال مكرر: ضغطتان سريعتان على «أرسل الط�
   await seedCart(context, [{ item_ref: "headlamp", name: "شمعة أمامية", vehicle: CAMRY }]);
   const page = await context.newPage();
   await page.goto("/checkout");
-  await page.getByRole("radio", { name: /استلام من المركز/ }).check({ force: true });
+  await chooseOption(page, "استلام من المركز");
   await page.getByLabel(/أوافق توصلني رسائل طلبي/).check();
   const send = page.getByRole("button", { name: "أرسل الطلب" });
   await send.dblclick();
@@ -145,5 +145,25 @@ test("صفحة القطعة: قبل اختيار السيارة «اختر سي�
   await page.getByRole("button", { name: "أضف للسلة" }).click();
   await expect(page.getByRole("link", { name: "افتح السلة" })).toBeVisible();
   await expect(page.getByRole("link", { name: /^السلة، فيها قطعتان/ }).first()).toBeVisible();
+  await context.close();
+});
+
+test("التسعير لجهة العميل: دينمو الوكالة سعره العام 850 لكامري، وتخصيص جيل لاندكروزر J200 1,200، والرجوع للعام", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/parts/alternator");
+  const price = page.locator(".grade-price").first();
+  await expect(price).toContainText("اختر سيارتك لعرض السعر");
+  await pickListVehicle(page, "تويوتا", "كامري", "2017-2024");
+  await expect(price).toContainText("850");
+  await expect(price).not.toContainText("1,200");
+  await page.getByRole("button", { name: /^تغيير السيارة/ }).click();
+  // يفتح المنتقي على الجيل، ومنه «غيّر الموديل» ثم الموديل الجديد وجيله
+  const field = page.locator(".vehicle-field");
+  await field.getByRole("button", { name: "غيّر الموديل: كامري" }).click();
+  await field.getByRole("button", { name: "لاندكروزر", exact: true }).click();
+  await field.getByRole("button", { name: "حتى 2021", exact: true }).click();
+  await expect(price).toContainText("1,200");
+  await expect(price).not.toContainText("850");
   await context.close();
 });

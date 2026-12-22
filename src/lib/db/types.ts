@@ -1609,6 +1609,14 @@ export interface CreateShipmentInput {
   items?: { request_item_id: string; quantity?: number; package_index?: number }[];
 }
 
+/** صورة كشفية في وثيقة الرمز: مسارها في حاويتها الخاصة (token_document_photos) */
+export interface TokenDocumentPhoto {
+  key: "before" | "after";
+  id: string;
+  bucket: string;
+  path: string;
+}
+
 export interface TokenDocument {
   id: string;
   token: string;
@@ -1796,6 +1804,7 @@ export interface RpcFunctions {
     Returns: null;
   };
   token_document: { Args: { p_token: string }; Returns: TokenDocument | null };
+  token_document_photos: { Args: { p_token: string }; Returns: TokenDocumentPhoto[] };
   token_invoice: { Args: { p_token: string }; Returns: TokenInvoice | null };
   token_review: { Args: { p_token: string }; Returns: TokenReview | null };
   submit_review: { Args: { p_token: string; p_review: ReviewInput }; Returns: { ok: true } };
@@ -2006,6 +2015,7 @@ export const RPC_ARGS = {
   check_rate_limit: ["p_scope", "p_subject"],
   log_demand_gap: ["p_entry"],
   token_document: ["p_token"],
+  token_document_photos: ["p_token"],
   token_invoice: ["p_token"],
   token_review: ["p_token"],
   submit_review: ["p_token", "p_review"],

@@ -17,11 +17,32 @@ export interface GarageDocument {
   services: string[];
 }
 
+/** سيارة الحساب (customer_vehicles) كما يعرضها كراجي: بيانات العرض تُشتق من كتالوج السيارات بـ vehicle_slug وgeneration_id */
+export interface AccountVehicle {
+  id: string;
+  vehicle_slug: string | null;
+  generation_id: string | null;
+  year: number | null;
+  label: string;
+  vin: string | null;
+  /** نص اللوحة المحفوظ، أو null */
+  plate: string | null;
+  created_at: string;
+}
+
 export interface GarageData {
+  /** سيارات حسابه (كراجي الضيف ينضم لحسابه عند الدخول)، الأقدم أولاً */
+  vehicles: AccountVehicle[];
   /** معرّف سيارة كراجي ← عدد طلباتها */
   counts: Record<string, number>;
   /** معرّف سيارة كراجي ← وثائقها، الأحدث أولاً */
   documents: Record<string, GarageDocument[]>;
+}
+
+/** نص اللوحة من عمود plate (json: {text}) */
+function plateText(plate: unknown): string | null {
+  if (plate && typeof plate === "object" && "text" in plate && typeof plate.text === "string" && plate.text.trim()) return plate.text.trim();
+  return null;
 }
 
 export async function loadGarageData(): Promise<GarageData | null> {
@@ -29,6 +50,22 @@ export async function loadGarageData(): Promise<GarageData | null> {
   if (session.kind !== "customer") return null;
   try {
     const db = await sessionExecutor();
+    const vehicleRows = await db.select("customer_vehicles", {
+      columns: ["id", "vehicle_slug", "generation_id", "year", "label", "vin", "plate", "created_at"],
+      filters: [eq("customer_id", session.customer.id)],
+      order: [{ column: "created_at", ascending: true }],
+      limit: 50,
+    });
+    const vehicles: AccountVehicle[] = vehicleRows.map((v) => ({
+      id: v.id,
+      vehicle_slug: v.vehicle_slug,
+      generation_id: v.generation_id,
+      year: v.year,
+      label: v.label,
+      vin: v.vin,
+      plate: plateText(v.plate),
+      created_at: v.created_at,
+    }));
     const requests = await db.select("requests", {
       columns: ["id", "vehicle_id"],
       filters: [eq("customer_id", session.customer.id)],
@@ -55,7 +92,7 @@ export async function loadGarageData(): Promise<GarageData | null> {
         (documents[vehicle] ??= []).push({ id: d.id, request_id: d.request_id, number: d.number, issued_at: riyadhDate(d.issued_at), services: d.services });
       }
     }
-    return { counts, documents };
+    return { vehicles, counts, documents };
   } catch (error) {
     console.error("[garage] تعذّرت قراءة طلبات كراجي", error);
     return null;

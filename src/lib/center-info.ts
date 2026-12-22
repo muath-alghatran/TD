@@ -64,7 +64,7 @@ export const COMMITMENTS: { text: string; icon: IconName }[] = [
 
 /**
  * محطات الطريق الست في أول الرئيسية — مسار الطلب الجديد (v1.1) بجمل قصيرة لا تكرر
- * «وعودنا على الطريق» ولا الأسئلة. المفاتيح تطابق مراحل الطلب في src/lib/demo/stages.ts.
+ * «وعودنا على الطريق» ولا الأسئلة. المفاتيح تطابق مراحل الطلب (RequestStage في src/lib/domain/types.ts).
  */
 export const JOURNEY_STOPS: { key: string; short: string; promise: string }[] = [
   { key: "requested", short: "الطلب", promise: "ترسل طلبك من الموقع، ويوصلنا «تحت المراجعة»" },

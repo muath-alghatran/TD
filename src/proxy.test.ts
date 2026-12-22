@@ -50,6 +50,15 @@ describe("سطح اللوحة", () => {
     expect(forwarded(orders, "x-td-path")).toBe("/orders?stage=new");
   });
 
+  it("صفحات العميل لا تُخدم: كل مسار ليس للوحة يُعاد كتابته تحت /admin (حيث لا صفحة له فـ404) وبـnoindex", async () => {
+    for (const path of ["/parts", "/parts/alternator", "/keys", "/booking", "/cart", "/checkout", "/shipping-policy", "/verify/abc", "/invoice/abc", "/review/abc"]) {
+      const res = await proxy(request(path));
+      expect(isRewrite(res), path).toBe(true);
+      expect(getRewrittenUrl(res), path).toBe(`${BASE}/admin${path}`);
+      expect(res.headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
+    }
+  });
+
   it("ما تحت /admin يمر بلا إعادة كتابة، وrobots.txt يمنع كل شيء", async () => {
     const login = await proxy(request("/admin/login"));
     expect(isRewrite(login)).toBe(false);
@@ -57,6 +66,8 @@ describe("سطح اللوحة", () => {
 
     const robots = await proxy(request("/robots.txt"));
     expect(await robots.text()).toBe("User-agent: *\nDisallow: /\n");
+    // خريطة الموقع لا تُعرض على نطاق اللوحة
+    expect(getRewrittenUrl(await proxy(request("/sitemap.xml")))).toBe(`${BASE}/_td/not-found`);
   });
 });
 
@@ -69,6 +80,17 @@ describe("سطح الموقع", () => {
       expect(isRewrite(res)).toBe(true);
       expect(getRewrittenUrl(res)).toBe(`${BASE}/_td/not-found`);
     }
+  });
+
+  it("كل مسار تحت /admin ← 404 بـnoindex، وصفحات العميل لا تتأثر ولا تحمل noindex", async () => {
+    for (const path of ["/admin/orders", "/admin/shipping/new", "/admin/prices/parts/alternator", "/admin/settings?tab=tax"]) {
+      const res = await proxy(request(path));
+      expect(getRewrittenUrl(res), path).toBe(`${BASE}/_td/not-found`);
+      expect(res.headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
+    }
+    const home = await proxy(request("/"));
+    expect(isRewrite(home)).toBe(false);
+    expect(home.headers.get("x-robots-tag")).toBeNull();
   });
 
   it("الصفحة الثابتة تمر بلا ترويسة مسار، وصفحة الجلسة بترويستها", async () => {
@@ -121,7 +143,7 @@ describe("تحديث جلسة Supabase", () => {
 describe("matcher", () => {
   it("يشغّل proxy على الصفحات وrobots.txt، لا على ملفات Next والصور والملفات الثابتة وAPI", () => {
     const matches = (url: string) => unstable_doesMiddlewareMatch({ config, url });
-    for (const url of ["/", "/admin", "/admin/login", "/orders/1", "/parts/alternator", "/robots.txt"]) {
+    for (const url of ["/", "/admin", "/admin/login", "/orders/1", "/parts/alternator", "/robots.txt", "/sitemap.xml"]) {
       expect(matches(url), url).toBe(true);
     }
     for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=x", "/favicon.ico", "/icon.png", "/opengraph-image.jpg", "/api/revalidate"]) {

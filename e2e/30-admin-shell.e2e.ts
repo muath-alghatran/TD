@@ -116,13 +116,16 @@ test.describe("الآيباد بالعرض 1180: القائمة الجانبية
   test("البحث الشامل: Ctrl+K و«/» يفتحانه، والأسهم وEnter تنقل، وEscape يغلق", async ({ page }) => {
     await loginStaff(page);
 
-    await page.keyboard.press("Control+k");
     const dialog = palette(page);
-    await expect(dialog).toBeVisible();
+    // الاختصار قبل ترطيب الصفحة يضيع: يُعاد حتى تفتح النافذة
+    await expect(async () => {
+      await page.keyboard.press("Control+k");
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
     const box = dialog.getByRole("combobox");
     await expect(box).toBeFocused();
     // بلا نص: الأقسام للتنقل السريع
-    await expect(dialog.getByRole("option")).toHaveCount(SUPERVISOR_SECTIONS.length + 1);
+    await expect(dialog.getByRole("option")).toHaveCount(SUPERVISOR_SECTIONS.length);
 
     await box.fill("مواعيد");
     await expect(dialog.getByRole("option", { name: /المواعيد/ })).toHaveAttribute("aria-selected", "true");
@@ -191,8 +194,8 @@ test.describe("الجوال 390: الشريط السفلي", () => {
     await bar.getByRole("button", { name: /المزيد/ }).click();
     const sheet = page.getByRole("dialog", { name: "المزيد" });
     await expect(sheet).toBeVisible();
-    for (const name of ["الشحن", "العملاء", "الكتالوج", "المحتوى", "التقارير"]) await expect(sheet.getByRole("link", { name: new RegExp(name) })).toBeVisible();
-    for (const name of LEADER_ONLY) await expect(sheet.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
+    for (const name of ["الشحن", "العملاء", "الكتالوج", "المحتوى", "التقارير"]) await expect(sheet.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
+    for (const name of LEADER_ONLY) await expect(sheet.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveCount(0);
     await sheet.getByRole("link", { name: /العملاء/ }).click();
     await page.waitForURL((url) => url.pathname === "/admin/customers");
     await expect(sheet).toBeHidden();

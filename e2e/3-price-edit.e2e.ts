@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
  * التسجيل مفعّلاً، أو «السعر بعد التأكيد» إن لم يضعه القائد. تعديلها من اللوحة تغطيه اختبارات اللوحة.
  */
 const PRICE = /ر\.س|السعر بعد التأكيد/;
+/** لأطقم المفاتيح أسعار في بيانات الاختبار (جيل لاندكروزر): البطاقة العامة تطلب السيارة قبل أي مبلغ */
+const CHOOSE_VEHICLE = "اختر سيارتك لعرض السعر";
 
 test("سعر كل جودة في عرض التصفية ومتجر المفاتيح مبلغ أو «السعر بعد التأكيد»، ولا سعر بلا نص", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -19,9 +21,9 @@ test("سعر كل جودة في عرض التصفية ومتجر المفاتي�
   await grades.nth(1).click();
   await expect(price).toContainText(PRICE);
 
-  // متجر المفاتيح: كل بطاقة عامة بمبلغ أو «السعر بعد التأكيد»
+  // متجر المفاتيح: كل بطاقة عامة بلا مبلغ قبل اختيار السيارة (السعر يتبع الجيل)
   await page.goto("/keys");
   const prices = page.locator(".kset-static .kset-price");
   await expect(prices).toHaveCount(2);
-  for (const p of await prices.all()) await expect(p).toHaveText(PRICE);
+  for (const p of await prices.all()) await expect(p).toHaveText(CHOOSE_VEHICLE);
 });

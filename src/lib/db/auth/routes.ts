@@ -72,6 +72,8 @@ export function adminRoutePath(browserPath: string): string {
 
 export function routeRequest(pathname: string, surface: Surface): ProxyDecision {
   if (pathname === "/robots.txt" && surface === "admin") return { type: "robots_disallow" };
+  // خريطة الموقع تُبنى وقت البناء بلا سطح، فنطاق اللوحة لا يعرضها
+  if (pathname === "/sitemap.xml" && surface === "admin") return { type: "not_found" };
   if (isInternalPath(pathname) || isStaticFile(pathname)) return { type: "next", session: false };
 
   if (surface === "admin") {

@@ -26,14 +26,14 @@ test("الليلي «ب» في الرئيسية: الأرضية والسلك و�
   expect(Math.round(390 - (box!.x + box!.width / 2))).toBe(23);
   await expect(page.locator(".site-footer .wire-ground")).toBeVisible();
 
-  // الطلب النشط: حد كهرماني، وعدّاد كهرماني 44px، والدائرة المطبوعة بدل المسار المستقيم
+  // الطلب النشط: الحالة الحية كهرمانية، وموعد الرد الفعلي في خانته (لا عدّاد: v3 يكتب «نرد قبل …»)، والدائرة المطبوعة
+  // بدل المسار المستقيم
   const run = page.locator(".run.is-live");
   await expect(run).toBeVisible();
-  await expect(run.locator(".cd-digits")).toHaveCSS("color", "rgb(242, 179, 60)");
-  await expect(run.locator(".cd-digits")).toHaveCSS("font-size", "44px");
+  await expect(run.locator(".live-dot")).toHaveCSS("background-color", "rgb(242, 179, 60)");
+  await expect(run.locator(".run-when")).toContainText("نرد");
   await expect(run.locator(".circuit")).toBeVisible();
   await expect(run.locator(".road")).toBeHidden();
-  await expect(run.locator(".cd-bar")).toBeHidden();
 
   // الخدمات عمود واحد بصفوف
   const xs = await page.locator(".svc-board > li").evaluateAll((items) => [...new Set(items.map((li) => Math.round(li.getBoundingClientRect().x)))]);
@@ -68,7 +68,8 @@ test("الدخول الليلي: خط الدائرة يتلوّن مع كل رق
   const empty = await widthAt();
   await page.getByRole("textbox", { name: "الرقم الأول" }).click();
   await page.keyboard.type("12");
-  await expect.poll(widthAt).toBeGreaterThan(empty + 100);
+  // رقمان من ستة: الخط يمتد بقدر خانتين على الأقل (نحو 97px على 390 بعد ما صارت الخانات ستاً)
+  await expect.poll(widthAt).toBeGreaterThan(empty + 80);
   const cell = page.getByRole("textbox", { name: "الرقم الأول" });
   await expect(cell).toHaveCSS("color", "rgb(242, 179, 60)");
 

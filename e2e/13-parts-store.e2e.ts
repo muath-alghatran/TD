@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { digitsLeftToRight, loginInDialog, pickListVehicle, stubWhatsApp } from "./helpers";
+import { chooseOption, digitsLeftToRight, loginInDialog, pickListVehicle, stubWhatsApp } from "./helpers";
 
 test("طلب قطعة من نظام جديد: سيارتك، ثم النظام وفئته وقطعته، ثم صفحة القطعة بالجودتين، وطلب «تحت المراجعة»", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -56,7 +56,7 @@ test("طلب قطعة من نظام جديد: سيارتك، ثم النظام �
   await expect(page).toHaveURL(/\/cart$/);
   await page.getByRole("link", { name: "أتمم الطلب" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "إتمام الطلب" })).toBeVisible();
-  await page.getByRole("radio", { name: /استلام من المركز/ }).check({ force: true });
+  await chooseOption(page, "استلام من المركز");
   await page.getByLabel(/أوافق توصلني رسائل طلبي/).check();
   await page.getByRole("button", { name: "أرسل الطلب" }).click();
   await loginInDialog(page);

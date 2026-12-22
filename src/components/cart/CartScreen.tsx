@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type CSSProperties } from "react";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Icon } from "@/components/ui/Icon";
 import { piecesWord } from "@/lib/db/orders/cart";
@@ -52,8 +52,9 @@ function LineCard({ line, onChange, onRemove }: { line: OrderLine; onChange: (qu
 }
 
 /** السلة قبل الترطيب: مكانها محجوز بارتفاع بطاقة */
-function CartSkeleton() {
-  return <div className="card cart-skeleton" aria-hidden="true" />;
+/** هيكل بطول السلة النهائي (بطاقة لكل بند ثم الملخص): الأسعار تصل من الخادم بعد الرسم فلا يقفز ما تحتها */
+function CartSkeleton({ lines = 2 }: { lines?: number }) {
+  return <div className="card cart-skeleton" style={{ "--lines": Math.min(Math.max(lines, 1), 12) } as CSSProperties} aria-hidden="true" />;
 }
 
 function Empty() {
@@ -112,7 +113,7 @@ export function CartScreen() {
             </button>
           </div>
         ) : !preview ? (
-          <CartSkeleton />
+          <CartSkeleton lines={cart.items.length} />
         ) : (
           <>
             <ul className="cart-lines">

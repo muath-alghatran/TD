@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { loginLocal } from "./flows-helpers";
 import { typeCode } from "./helpers";
-import { loginStaff } from "./admin-helpers";
+import { approvePayMatchPrepare, chooseShipDelivery, loginStaff } from "./admin-helpers";
 
 /**
  * الشحن في لوحة التحكم (docs/brief-v3.0.md §5.5، ومعايير القبول «الشحنة اليدوية» و«تعذّر ثم إعادة» و«كرتونان»
@@ -44,8 +45,8 @@ async function submitJazanOrder(browser: Browser): Promise<string> {
   }, JSON.stringify(cart));
   const page = await context.newPage();
   await page.goto("/checkout");
-  await page.getByRole("radio", { name: /توصيل لمدينتك/ }).check({ force: true });
-  await page.getByLabel("مدينتك").fill("جازان");
+  await chooseShipDelivery(page);
+  await page.getByRole("textbox", { name: "مدينتك" }).fill("جازان");
   await page.getByRole("button", { name: /^جازان/ }).click();
   await page.getByLabel("اسم المستلم").fill("سعد الجازاني");
   await page.getByLabel("جوال المستلم").fill("0551234567");
@@ -66,17 +67,9 @@ async function submitJazanOrder(browser: Browser): Promise<string> {
   return code;
 }
 
-/** اعتماد الطلب ودفعه ومطابقة قطعته وتحويله إلى «قيد التجهيز» من صفحة الطلب (قسم الطلبات) */
+/** اعتماد الطلب ودفعه ومطابقة قطعه وبدء تجهيزه من صفحة الطلب (قسم الطلبات) */
 async function prepareShippedOrder(admin: Page, code: string): Promise<void> {
-  await admin.goto(`/admin/orders/${code}`);
-  await admin.getByRole("button", { name: /^اعتمد/ }).first().click();
-  await admin.getByRole("button", { name: /تأكيد|اعتمد الطلب/ }).last().click();
-  await admin.getByRole("button", { name: /أكّد الدفع/ }).first().click();
-  await admin.getByLabel(/رقم العملية|المرجع/).fill(`E2E-${code}`);
-  await admin.getByRole("button", { name: /أكّد الدفع|سجّل الدفع/ }).last().click();
-  await admin.getByLabel(/رقم القطعة/).first().fill("P-1");
-  await admin.getByRole("button", { name: /طابقت|احفظ المطابقة/ }).first().click();
-  await admin.getByRole("button", { name: /ابدأ التجهيز|قيد التجهيز/ }).first().click();
+  await approvePayMatchPrepare(admin, code, `E2E-${code}`);
 }
 
 async function fillBox(page: Page, box: number, weight: string): Promise<void> {
@@ -132,12 +125,10 @@ test.describe("الشحن في لوحة التحكم", () => {
     // رقم التتبع في «طلباتي» للعميل
     const customerCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const customer = await customerCtx.newPage();
-    await customer.goto("/login");
-    await customer.getByLabel("رقم الجوال").fill(PHONE);
-    await customer.getByRole("button", { name: "أرسل كود التحقق" }).click();
-    await typeCode(customer, customer, CODE);
+    await loginLocal(customer, PHONE, "سعد الجازاني");
     await customer.goto("/orders");
-    await expect(customer.locator("body")).toContainText(TRACKING);
+    await customer.getByRole("link", { name: new RegExp(code) }).first().click();
+    await expect(customer.locator("main")).toContainText(TRACKING);
     await customerCtx.close();
   });
 

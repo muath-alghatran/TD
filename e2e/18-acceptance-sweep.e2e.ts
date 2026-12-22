@@ -109,14 +109,15 @@ for (const javaScriptEnabled of [true, false]) {
   });
 }
 
-test("ما بلا سعر يعرض «السعر بعد التأكيد» وما له سعر يعرضه بأرقام لاتينية", async ({ page }) => {
+test("ما بلا سعر يعرض «السعر بعد التأكيد» وما سعره يتبع السيارة يطلبها، وما سُعّر عاماً يظهر بأرقام لاتينية", async ({ page }) => {
+  // /keys: أسعار الأطقم لجيل محدد فتطلب «اختر سيارتك لعرض السعر». /parts/alternator: دينمو وكالة بسعر عام (850 ر.س)
   for (const path of ["/keys", "/parts/alternator"]) {
     await page.goto(path);
     await page.waitForLoadState("load");
     const text = await pageText(page);
     const priced = /\d[\d,.]*\s*(?:ر\.\s?س|ريال)/.test(text);
-    const pending = text.includes("السعر بعد التأكيد");
-    expect(priced || pending, `${path}: سعر لاتيني أو «السعر بعد التأكيد»`).toBe(true);
+    const pending = text.includes("السعر بعد التأكيد") || text.includes("اختر سيارتك لعرض السعر");
+    expect(priced || pending, `${path}: سعر لاتيني أو «السعر بعد التأكيد» أو «اختر سيارتك لعرض السعر»`).toBe(true);
     expect(text, path).not.toMatch(/[٠-٩۰-۹]/);
   }
 });

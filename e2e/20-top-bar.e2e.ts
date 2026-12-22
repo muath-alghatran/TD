@@ -285,29 +285,32 @@ test("الشريط العلوي على 320: العناصر الأربعة في �
   await context.close();
 });
 
-test("لوحة التحكم: شريط «بيئة تجربة» لاصق تحت الشريط العلوي، وقائمة الحساب فوقه", async ({ browser }) => {
+test("لوحة التحكم: شريطها العلوي الخاص (لا شريط الموقع)، و«بيئة تجربة» أول المحتوى، وقائمة الحساب فوق المحتوى", async ({ browser }) => {
+  // اللوحة لها شريط علوي وقائمة حساب مستقلان (src/components/admin/shell) وتفاصيلهما في e2e/30-admin-shell؛ هنا ما يخص
+  // تكامل الشريطين: لا ‎header.topbar‎ الخاص بالموقع، ولا سهم رجوع، وشريط التجربة مرة واحدة، والقائمة تظهر فوق ما تحتها
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await loginStaff(page, "supervisor");
   await page.waitForLoadState("load");
-  await expect(bar(page)).toHaveCount(1);
+  await expect(page.locator("header.topbar")).toHaveCount(0);
+  await expect(page.locator("header.adm-bar")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "رجوع", exact: true })).toHaveCount(0);
-  const demo = page.locator(".demo-bar");
-  expect((await demo.boundingBox())?.y).toBe(BAR_H);
-  await page.evaluate(() => window.scrollTo(0, 600));
-  expect(Math.round((await demo.boundingBox())?.y ?? -1), "يبقى تحت الشريط مع التمرير").toBe(BAR_H);
-  const account = bar(page).locator("summary");
-  await expectInBar(page, account, "/admin زر الحساب");
+  await expect(page.locator(".demo-bar")).toHaveCount(1);
+  await expect(page.locator(".demo-bar")).toContainText("بيئة تجربة");
+  const account = page.locator(".adm-bar .adm-user-btn");
+  await expect(account).toBeVisible();
+  const box = (await account.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
   await account.click();
-  await expect(bar(page).locator(".user-pop")).toBeVisible();
-  // القائمة تنزل فوق شريط «بيئة تجربة»: هي الظاهرة في مكانها
-  const onTop = await bar(page)
-    .locator(".user-pop")
-    .evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return hit !== null && el.contains(hit);
-    });
+  const panel = page.locator(".adm-user-panel");
+  await expect(panel).toBeVisible();
+  // القائمة الظاهرة في مكانها: ما تحت مركزها هي أو من داخلها
+  const onTop = await panel.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return hit !== null && el.contains(hit);
+  });
   expect(onTop).toBe(true);
   await context.close();
 });

@@ -16,6 +16,7 @@ import { toDocumentView, type CertificateData, type KashfiyaReading, type WheelA
 import { readTable, readWithSeedFallback } from "@/lib/db/content";
 import { publicExecutor } from "@/lib/db/exec";
 import { eq } from "@/lib/db/exec/types";
+import { documentPhotoPath } from "@/lib/media/document-photos";
 import type { TokenDocument } from "@/lib/db/types";
 import { defineReader } from "./define";
 import { TAGS } from "./tags";
@@ -72,13 +73,31 @@ export const listMaintenanceDocuments = defineReader("listMaintenanceDocuments",
   MAINTENANCE_DOCUMENTS.filter((d) => d.sample).map((d) => structuredClone(d)),
 );
 
+/**
+ * صور الكشفية محفوظة «media:<id>» بحاوية خاصة: تظهر برابط مسار صور الوثيقة (يتحقق من الرمز ويوقّع الخادم رابطاً
+ * قصيراً)، والصورة التي لا تتحقق منها القاعدة (ليست document_photo لهذه الوثيقة) تبقى فارغة. تُستعمل لصفحة
+ * التحقق العامة ولوثيقة صاحب الطلب معاً.
+ */
+export async function linkDocumentPhotos(row: MaintenanceDocumentRow): Promise<MaintenanceDocumentRow> {
+  if (!row.photos.some((p) => p.image_url?.startsWith("media:"))) return row;
+  const shown = new Set(((await publicExecutor().rpc("token_document_photos", { p_token: row.token })) ?? []).map((p) => p.key));
+  return {
+    ...row,
+    photos: row.photos.map((p) => ({
+      ...p,
+      image_url: p.image_url?.startsWith("media:") ? (shown.has(p.key) ? documentPhotoPath(row.token, p.key) : null) : p.image_url,
+    })),
+  };
+}
+
 /** الوثيقة برمزها من القاعدة (token_document للزائر، بلا تخزين مؤقت)، أو null */
 export const getMaintenanceDocument = defineReader("getMaintenanceDocument", TAGS.content, (token: string): Promise<MaintenanceDocumentRow | null> =>
   readWithSeedFallback(
     "token_document",
     async () => {
       const doc = await publicExecutor().rpc("token_document", { p_token: token });
-      return doc ? documentFromToken(doc) : null;
+      if (!doc) return null;
+      return linkDocumentPhotos(documentFromToken(doc));
     },
     () => seedDocument(token),
   ),
@@ -93,7 +112,7 @@ export function documentView(row: MaintenanceDocumentRow, today: string, siteUrl
 }
 
 /**
- * ما يحتاجه توليد وثيقة الطلب في العرض التجريبي (src/lib/demo/documents.ts) من جداول المحتوى، كائناً
+ * ما يحتاجه توليد وثيقة الطلب في اللوحة (src/lib/kashfiya-parts.ts) من جداول المحتوى، كائناً
  * قابلاً للتسلسل تقرؤه صفحة الخادم وتمرره خاصيةً — فكود المتصفح لا يستورد src/data.
  * حين تتولد الوثائق في القاعدة (_issue_maintenance_document) يُحذف هذا السياق.
  */

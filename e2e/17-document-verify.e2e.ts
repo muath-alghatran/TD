@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { loginLocal } from "./flows-helpers";
 import { seedOrder } from "./orders-helpers";
+import type { Locator } from "@playwright/test";
+
+/** صور تُحمَّل فعلاً (لا أيقونة مكسورة): الصور lazy فتُمرَّر لمجال الرؤية أولاً */
+async function expectLoaded(images: Locator): Promise<void> {
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+}
 
 const PHONE = "0500000006";
 
@@ -41,6 +50,9 @@ test("وثيقة ثم تحقق: حجز يُسلَّم في المركز فتصد
   await expect(doc.getByRole("img", { name: "رمز QR للتحقق من الوثيقة" })).toBeVisible();
   await expect(doc.locator(".cert-link")).toContainText("/verify/");
   await expect(doc).not.toContainText("ر.س");
+  // صورتا قبل وبعد من الكشفية (media:<id> في الجدول) تظهران في وثيقة صاحب الطلب
+  await expect(doc.locator(".cert-photo img")).toHaveCount(2);
+  await expectLoaded(doc.locator(".cert-photo img"));
 
   // تنسيق الطباعة: الوثيقة وحدها بلا أشرطة
   await customer.emulateMedia({ media: "print" });
@@ -48,7 +60,7 @@ test("وثيقة ثم تحقق: حجز يُسلَّم في المركز فتصد
   for (const chrome of [".topbar", ".back-row", ".actionbar", ".site-header", ".doc-hint"]) await expect(customer.locator(chrome).first()).toBeHidden();
   await customer.emulateMedia({ media: "screen" });
 
-  // صفحة التحقق برمز الوثيقة: «صحيحة» بنفس الرقم، بلا صور ولا رقم كامل
+  // صفحة التحقق برمز الوثيقة: «صحيحة» بنفس الرقم، بصورتَي قبل وبعد وبلا رقم كامل
   await expect(customer.getByRole("button", { name: "اطبع A4" })).toBeVisible();
   await customer.getByRole("link", { name: "صفحة التحقق" }).click();
   await customer.waitForURL(/\/verify\/[^/]+$/);
@@ -58,16 +70,35 @@ test("وثيقة ثم تحقق: حجز يُسلَّم في المركز فتصد
   await expect(verify).toContainText("نموذج");
   await expect(verify).toContainText("كامري");
   await expect(verify).toContainText("•••••••006");
+  await expect(verify.getByRole("heading", { name: "صور قبل وبعد" })).toBeVisible();
+  await expect(verify.locator(".cert-photo img")).toHaveCount(2);
+  await expectLoaded(verify.locator(".cert-photo img"));
   await expect(verify.getByRole("heading", { name: "حالة الضمان اليوم" })).toBeVisible();
   await expect(verify.locator("table")).toHaveCount(0);
   expect(await verify.innerHTML()).not.toContain(PHONE);
 
-  // الزائر برمز الوثيقة بلا دخول (ما يفتحه QR): نفس الصفحة من الخادم
+  // الزائر برمز الوثيقة بلا دخول (ما يفتحه QR): نفس الصفحة من الخادم، وصورتاها تُخدمان له من مسار الوثيقة
   const url = new URL(customer.url());
-  const visitor = await (await browser.newContext()).newPage();
+  const visitorContext = await browser.newContext();
+  const visitor = await visitorContext.newPage();
   await visitor.goto(url.pathname);
   await expect(visitor.getByRole("heading", { level: 1, name: "وثيقة صحيحة" })).toBeVisible();
-  await visitor.close();
+  await expectLoaded(visitor.locator(".cert-photo img"));
+  const token = url.pathname.split("/").pop()!;
+  for (const key of ["before", "after"]) {
+    const res = await visitorContext.request.get(`/verify/${token}/photo/${key}`, { maxRedirects: 0 });
+    expect(res.status(), key).toBe(200);
+    expect(res.headers()["content-type"]).toBe("image/png");
+    expect(res.headers()["x-robots-tag"]).toContain("noindex");
+  }
+  // لا كشف لغير صور الوثيقة: مفتاح غريب، ورمز غريب، ومعرّف ملف بدل المفتاح
+  for (const bad of [`/verify/${token}/photo/other`, `/verify/${token}/photo/..%2Fx`, "/verify/not-a-real-token/photo/before", "/verify/sample/photo/before"]) {
+    expect((await visitorContext.request.get(bad)).status(), bad).toBe(404);
+  }
+  // وثيقة بلا صور لا تعرض قسمها
+  await visitor.goto("/verify/sample");
+  await expect(visitor.getByRole("heading", { name: "صور قبل وبعد" })).toHaveCount(0);
+  await visitorContext.close();
 
   // رمز غير موجود: «غير موجودة» — ومن الخادم نفسه، فيقرؤها الزائر بلا JavaScript
   await customer.goto("/verify/not-a-real-token");

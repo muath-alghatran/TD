@@ -335,3 +335,38 @@ export function firstShippingIssue(error: z.ZodError): { message: string; field:
   const issue = error.issues[0];
   return { message: issue?.message && issue.message !== "Invalid input" ? issue.message : SHIPPING_MESSAGES.invalid, field: issue?.path.length ? issue.path.join(".") : null };
 }
+
+/* ───────────── قراءة البطاقة (تُستعمل في المتصفح والخادم) ───────────── */
+
+/** حقول البطاقة كما تُقرأ: غير المعبّأ null */
+export interface CarrierCard {
+  liability_limit: number | null;
+  insurance_percent: number | null;
+  claim_days_damage: number | null;
+  claim_days_loss: number | null;
+  delivery_attempts: number | null;
+  hold_days: number | null;
+  return_fee: number | null;
+  max_weight_kg: number | null;
+  max_side_cm: number | null;
+  rounding_step_kg: number | null;
+  ground_service: boolean | null;
+}
+
+export function readCard(card: unknown): CarrierCard {
+  const c = (card && typeof card === "object" ? card : {}) as Record<string, unknown>;
+  const n = (k: string) => (typeof c[k] === "number" && Number.isFinite(c[k]) ? (c[k] as number) : null);
+  return {
+    liability_limit: n("liability_limit"),
+    insurance_percent: n("insurance_percent"),
+    claim_days_damage: n("claim_days_damage"),
+    claim_days_loss: n("claim_days_loss"),
+    delivery_attempts: n("delivery_attempts"),
+    hold_days: n("hold_days"),
+    return_fee: n("return_fee"),
+    max_weight_kg: n("max_weight_kg"),
+    max_side_cm: n("max_side_cm"),
+    rounding_step_kg: n("rounding_step_kg"),
+    ground_service: typeof c.ground_service === "boolean" ? c.ground_service : null,
+  };
+}

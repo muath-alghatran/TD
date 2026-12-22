@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { loginStaff } from "./admin-helpers";
+import { loginStaff, expectUnavailable } from "./admin-helpers";
 
 /**
  * الكتالوج في لوحة التحكم (docs/brief-v3.0.md §5.6، صلاحية edit_catalog بلا أسعار):
@@ -98,9 +98,7 @@ test("كلمة بحث مخفية: تُضاف من الكتالوج ولا تُك
 test("المشرف بلا الكتالوج (supervisor2) لا يفتح القسم", async ({ page }) => {
   await loginStaff(page, "supervisor2");
   await expect(page.getByRole("link", { name: "الكتالوج" })).toHaveCount(0);
-  const response = await page.goto("/admin/catalog");
-  expect(response?.status()).toBe(404);
+  await expectUnavailable(page, "/admin/catalog");
   await expect(page.getByRole("navigation", { name: "أقسام الكتالوج" })).toHaveCount(0);
-  const row = await page.goto("/admin/catalog/types/alternator");
-  expect(row?.status()).toBe(404);
+  await expectUnavailable(page, "/admin/catalog/types/alternator");
 });

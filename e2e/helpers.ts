@@ -78,3 +78,11 @@ export async function sendOnWhatsApp(admin: Page): Promise<string> {
   await popup.close();
   return url;
 }
+
+/**
+ * يختار بطاقة خيار (طريقة الاستلام وغيرها) بالضغط على بطاقتها كما يفعل العميل: الراديو نفسه sr-only فالضغط
+ * على موضعه لا يصيب البطاقة. الاسم بنص البطاقة (يبدأ بعنوانها) فلا يلتبس بسبب خيار آخر معطّل في وصفه.
+ */
+export async function chooseOption(page: Page, title: string): Promise<void> {
+  await page.locator(".choice-opt").filter({ has: page.locator(".choice-label", { hasText: title }) }).first().click();
+}

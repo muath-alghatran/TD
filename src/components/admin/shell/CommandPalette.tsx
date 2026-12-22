@@ -122,7 +122,11 @@ function PaletteBody({
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.nativeEvent.isComposing) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (e.key === "Escape") {
+      // خانة type=search في كروم تمسح نصها بأول Escape ولا تغلق النافذة: نغلق من أول ضغطة كما يعد التوثيق
+      e.preventDefault();
+      onClose();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (options.length === 0) return;
       const step = e.key === "ArrowDown" ? 1 : -1;

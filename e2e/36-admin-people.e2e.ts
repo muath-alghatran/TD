@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { loginStaff } from "./admin-helpers";
+import { loginStaff, expectUnavailable } from "./admin-helpers";
 import { loginLocal } from "./flows-helpers";
 
 /**
@@ -59,8 +59,7 @@ test("القائد ينشئ مشرفاً: كلمة مؤقتة تظهر مرة و
   await sup.waitForURL((url) => url.pathname === "/admin");
   await expect(sup.getByRole("navigation", { name: "أقسام لوحة التحكم" }).getByRole("link", { name: "العملاء" })).toBeVisible();
   await expect(sup.getByRole("navigation", { name: "أقسام لوحة التحكم" }).getByRole("link", { name: "المستخدمون" })).toHaveCount(0);
-  const denied = await sup.goto("/admin/users");
-  expect(denied?.status()).toBe(404);
+  await expectUnavailable(sup, "/admin/users");
 
   // صفحة الموظف: المصفوفة بالقابل للمنح، وغير القابل مقفل «للقائد وحده»
   await leader.getByRole("link", { name: /مشرف اختبار الأشخاص/ }).click();
@@ -122,7 +121,7 @@ test("القائد ينشئ مشرفاً: كلمة مؤقتة تظهر مرة و
 
 test("لا يفتح غير القائد سجل النشاط ولا تصديره", async ({ page }) => {
   await loginStaff(page, "supervisor");
-  expect((await page.goto("/admin/users/activity"))?.status()).toBe(404);
+  await expectUnavailable(page, "/admin/users/activity");
   const exported = await page.request.get("/admin/users/activity/export");
   expect(exported.status()).toBe(404);
 });
@@ -138,7 +137,7 @@ test("جوال العميل: كامل لـsupervisor، ومخفي جزئياً �
   const full = await fullCtx.newPage();
   await loginStaff(full, "supervisor", { next: "/admin/customers" });
   await full.getByRole("searchbox", { name: "ابحث عن عميل" }).fill("0500000002");
-  await full.getByRole("button", { name: "ابحث" }).click();
+  await full.getByRole("button", { name: "ابحث", exact: true }).click();
   await expect(full.getByRole("table", { name: "العملاء" })).toContainText("0500000002");
   await full.getByRole("link", { name: /عميل اختبار الأشخاص/ }).first().click();
   await expect(full.locator("main#main h1")).toContainText("عميل اختبار الأشخاص");

@@ -9,8 +9,9 @@ import { checkoutSchema } from "@/lib/validation/order";
 import { dbDriver, onVercel } from "@/lib/db/driver";
 import { localExecutorFor, sessionExecutor, type Executor } from "@/lib/db/exec";
 import { eq } from "@/lib/db/exec/types";
-import { LOCAL_TEST_PHONES, localLeaderActor } from "@/lib/db/local/fixtures";
+import { LOCAL_STAFF, LOCAL_TEST_PHONES, localLeaderActor } from "@/lib/db/local/fixtures";
 import { localDb } from "@/lib/db/local/instance";
+import { storeMedia } from "@/lib/media/store";
 import type { CartItem } from "./cart";
 import { placeOrder } from "./submit";
 
@@ -19,6 +20,9 @@ export type SeedScenario = "delivered_booking" | "delivered_pickup" | "shipped_t
 const CAMRY = { vehicle_slug: "toyota-camry", generation_id: "toyota-camry-xv70", label: "تويوتا كامري 2017-2024" };
 const ADDRESS = { recipient_name: "سعد الجازاني", recipient_phone: "0551234567", district: "الصفا", short_address: "JZNA1234" };
 const VIN = "JTMHV05J604123456";
+
+/** صورة PNG بنقطة واحدة لصور الكشفية في الاختبار */
+const PNG_1X1 = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
 
 export function devSeedAllowed(phone: string | null | undefined): boolean {
   return dbDriver() === "local" && !onVercel() && !!phone && (LOCAL_TEST_PHONES as readonly string[]).includes(phone);
@@ -71,6 +75,14 @@ export async function seedOrder(scenario: SeedScenario, customer: { id: string; 
       },
     });
     await leader.rpc("approve_request", { p_request: row.id, p_payment_type: "cash", p_approved_date: day, p_approved_time: "17:00" });
+    // الكشفية بقراءات الميزان وصورتَي قبل وبعد (media:<id> كما يحفظها المشرف من اللوحة) قبل التسليم، فتنسخها الوثيقة
+    const photos = await Promise.all(
+      (["before", "after"] as const).map(async (key) => {
+        const saved = await storeMedia({ db: leader, uploaderId: LOCAL_STAFF[0].id, kind: "document_photo", alt: key === "before" ? "قبل" : "بعد", bytes: PNG_1X1, type: "image/png", width: 1, height: 1 });
+        return { key, label: key === "before" ? "قبل" : "بعد", image_url: `media:${saved.id}` };
+      }),
+    );
+    await leader.update("requests", { kashfiya: { photos } }, [eq("id", row.id)]);
     for (const [from, to] of [["confirmed", "prep"], ["prep", "install"], ["install", "ready"], ["ready", "delivered"]] as const) {
       await leader.rpc("transition_request", { p_request: row.id, p_expected: from, p_to: to });
     }

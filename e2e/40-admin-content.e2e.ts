@@ -140,7 +140,7 @@ test("مكتبة الصور: الرفع بلا نص بديل يُرفض، ومع
   await expect(sup.getByText("انرفعت الصورة وانضافت للمكتبة")).toBeVisible();
 
   await sup.getByRole("search", { name: "بحث في الصور" }).getByLabel("ابحث في النص البديل").fill(stamp);
-  await sup.getByRole("button", { name: "ابحث" }).click();
+  await sup.getByRole("button", { name: "ابحث", exact: true }).click();
   const card = sup.getByRole("listitem").filter({ has: sup.locator(`input[value="${alt}"]`) });
   await expect(card).toHaveCount(1);
   // المشرف لا يرى الحذف
@@ -151,7 +151,7 @@ test("مكتبة الصور: الرفع بلا نص بديل يُرفض، ومع
   const leader = await leaderCtx.newPage();
   await open(leader, "leader", "/content/media", "المحتوى");
   await leader.getByRole("search", { name: "بحث في الصور" }).getByLabel("ابحث في النص البديل").fill(stamp);
-  await leader.getByRole("button", { name: "ابحث" }).click();
+  await leader.getByRole("button", { name: "ابحث", exact: true }).click();
   const leaderCard = leader.getByRole("listitem").filter({ has: leader.locator(`input[value="${alt}"]`) });
   await expect(leaderCard).toHaveCount(1);
   await leaderCard.getByRole("button", { name: "احذف" }).click();
@@ -164,5 +164,5 @@ test("مكتبة الصور: الرفع بلا نص بديل يُرفض، ومع
 
 test("المشرف بلا صلاحية المحتوى لا يفتح القسم، ويظهر القسم لمن عنده الصلاحية", async ({ page }) => {
   await loginStaff(page, "supervisor2", { next: "/admin/content" });
-  await expect(page.getByText("الصفحة غير متاحة")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "الصفحة غير متاحة" })).toBeVisible();
 });

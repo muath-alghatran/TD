@@ -1763,12 +1763,20 @@ body:has(.actionbar) {
 .topbar .topbar-wm > .wm-on-dark {
   opacity: calc(1 - var(--wm-ink));
 }
-/* أقل من 360: العناصر الأربعة في صف واحد — يصغر الفراغ لا الأهداف */
+/* أقل من 360: العناصر في صف واحد — يصغر الفراغ لا الأهداف. السلة (v3) خامس عنصر، فمع سهم الرجوع يبقى
+   الشعار حبته وحدها بعرض هدف اللمس، والكلمة تعود من 360 (الاسم في aria-label، والرئيسية تبقى بالكلمة) */
 @media (max-width: 359.98px) {
   .topbar-in,
   .topbar-start,
   .topbar-tools {
     gap: 4px;
+  }
+  .topbar-start:has(.topbar-back) .topbar-wm {
+    display: none;
+  }
+  .topbar-start:has(.topbar-back) .topbar-logo {
+    min-width: 44px;
+    justify-content: center;
   }
 }
 @media (min-width: 768px) {
@@ -9882,9 +9890,21 @@ html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-side:has(.dg-static
   gap: 14px;
   padding-block: 16px;
 }
+/* بطول السلة المرسومة: بطاقة البند 132px بينها 12px، ثم فاصل الصفحة 14px والملخص (112px على الجوال و92px من 640) */
+/* السلة والإتمام يحجزان ارتفاع الشاشة: الفوتر تحت الطي في الحالات كلها (فاضية أو ببنود)، فلا يقفز حين تصل الأسعار */
+.cart-page,
+.co-page {
+  min-height: 100svh;
+  align-content: start;
+}
 .cart-skeleton {
-  min-height: 220px;
+  height: calc(var(--lines, 2) * 144px + 114px);
   background: var(--tint);
+}
+@media (min-width: 640px) {
+  .cart-skeleton {
+    height: calc(var(--lines, 2) * 144px + 94px);
+  }
 }
 .cart-empty {
   display: grid;

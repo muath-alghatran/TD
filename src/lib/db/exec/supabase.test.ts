@@ -132,6 +132,23 @@ describe("ترجمة المواصفات إلى PostgREST", () => {
     ]);
   });
 
+  it("limit أكبر من حد الصفحة يُكمل الصفحات حتى الحد (PostgREST يقتطع عند db-max-rows) ويتوقف عند صفحة ناقصة", async () => {
+    const answers = [PAGE_SIZE, 500];
+    let page = 0;
+    const { client, log } = mockClient(() => ({ data: Array.from({ length: answers[page++] }, (_, i) => ({ i })), error: null }));
+    const rows = await createSupabaseExecutor(client, { role: "anon" }).select("part_types", { limit: 1500, offset: 10 });
+    expect(rows).toHaveLength(PAGE_SIZE + 500);
+    expect(log.map((calls) => calls.at(-1))).toEqual([
+      ["range", 10, PAGE_SIZE + 9],
+      ["range", PAGE_SIZE + 10, PAGE_SIZE + 509],
+    ]);
+    // صفحة ناقصة قبل الحد توقف القراءة
+    let shortPage = 0;
+    const short = mockClient(() => ({ data: shortPage++ === 0 ? Array.from({ length: PAGE_SIZE }, (_, i) => ({ i })) : [{ i: 0 }], error: null }));
+    expect(await createSupabaseExecutor(short.client, { role: "anon" }).select("part_types", { limit: 5000 })).toHaveLength(PAGE_SIZE + 1);
+    expect(short.log).toHaveLength(2);
+  });
+
   it("الأسماء: الجدول والعمود معرّفات بسيطة فلا تدخل صيغة PostgREST، والدالة ومعاملاتها من RPC_ARGS", async () => {
     const { client, log } = mockClient();
     const exec = createSupabaseExecutor(client, { role: "anon" });

@@ -38,6 +38,12 @@ describe("خريطة الأخطاء العربية", () => {
     expect(toDbError({ message: "forbidden", code: "42501", detail: "prices" })).toMatchObject({ dbMessage: "forbidden", code: "42501", details: "prices" });
     expect(toDbError({ message: "stage_mismatch", code: "P0001", details: "x", hint: null })).toMatchObject({ dbMessage: "stage_mismatch", details: "x" });
     expect(toDbError(new TypeError("fetch failed"))).toMatchObject({ code: "NETWORK" });
+    // postgrest-js يرجع فشل الاتصال كخطأ بـcode فارغ وتفاصيل هي المكدّس (فلا يصل TypeError حقيقي)
+    const offline = toDbError({ message: "TypeError: fetch failed", details: "TypeError: fetch failed\n    at fetch", hint: "", code: "" });
+    expect(offline).toMatchObject({ code: "NETWORK", details: null });
+    expect(dbErrorText(offline)).toBe("تعذّر الاتصال، جرّب مرة ثانية");
+    // رمز غائب (لا فارغ) يبقى P0001 كما كان
+    expect(toDbError({ message: "boom" })).toMatchObject({ code: "P0001" });
     const same = new DbError("not_found", "PT404");
     expect(toDbError(same)).toBe(same);
     expect(toDbError("oops")).toMatchObject({ dbMessage: "oops" });

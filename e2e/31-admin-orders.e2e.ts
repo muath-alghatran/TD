@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { loginStaff } from "./admin-helpers";
+import { chooseShipDelivery, loginStaff } from "./admin-helpers";
 import { loginLocal } from "./flows-helpers";
 import { pickListVehicle, typeCode } from "./helpers";
 
@@ -53,10 +53,8 @@ async function submitJazanOrder(
   }, JSON.stringify(cart));
   const page = await context.newPage();
   await page.goto("/checkout");
-  await page
-    .getByRole("radio", { name: /توصيل لمدينتك/ })
-    .check({ force: true });
-  await page.getByLabel("مدينتك").fill("جازان");
+  await chooseShipDelivery(page);
+  await page.getByRole("textbox", { name: "مدينتك" }).fill("جازان");
   await page.getByRole("button", { name: /^جازان/ }).click();
   await page.getByLabel("اسم المستلم").fill("سعد الجازاني");
   await page.getByLabel("جوال المستلم").fill("0551234567");
@@ -113,7 +111,7 @@ test.describe("معالجة الطلبات: اعتماد طلب قطع لجاز�
     await expect(
       page
         .getByRole("region", { name: "البنود" })
-        .getByText("ثابت من القائد")
+        .getByLabel("ثابت من القائد")
         .first(),
     ).toBeAttached();
 
@@ -293,6 +291,8 @@ test("تسليم حجز ميزان بالكشفية يصدر وثيقة الصي
       .getByRole("button", { name: confirm })
       .click();
     await expect(page.getByRole("dialog")).toBeHidden();
+    // الصفحة تتحدث بعد إغلاق النافذة: التالي بمرحلة قديمة يُرفض (stage_mismatch)، فننتظر اختفاء زر المرحلة
+    await expect(page.getByRole("button", { name: button, exact: true })).toHaveCount(0);
   }
 
   // التسليم بالكشفية: زوايا الميزان لعجلة واحدة قبل وبعد

@@ -55,8 +55,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
 /**
  * كل الصفحات ما عدا ملفات Next الثابتة والصور وAPI والملفات بامتداد (سطح اللوحة يعيد كتابة أي صفحة
- * فلا يُحصر بقائمة)، وrobots.txt وحده من الملفات لسطح اللوحة. القيم حرفية لأن Next يقرؤها وقت البناء.
+ * فلا يُحصر بقائمة)، وrobots.txt وsitemap.xml وحدهما من الملفات لسطح اللوحة (الأول يمنع، والثاني 404). القيم حرفية لأن Next يقرؤها وقت البناء.
  */
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico|.*\\.[A-Za-z0-9]+$).*)", "/robots.txt"],
+  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico|.*\\.[A-Za-z0-9]+$).*)", "/robots.txt", "/sitemap.xml"],
 };

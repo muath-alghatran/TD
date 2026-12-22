@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { loginStaff } from "./admin-helpers";
+import { loginStaff, expectUnavailable } from "./admin-helpers";
 import { loginLocal } from "./flows-helpers";
 import { seedAvailable, seedOrder } from "./orders-helpers";
 
@@ -56,7 +56,7 @@ test.describe("الإعدادات للقائد", () => {
     const card = page.getByRole("region", { name: "سعة المواعيد والمهل" });
     await card.getByLabel("مهلة الرد (ساعات)").fill("0");
     await card.getByRole("button", { name: "احفظ السعة والمهل" }).click();
-    await expect(card.getByText("مهلة الرد من 1 إلى 72 ساعة")).toBeVisible();
+    await expect(card.getByText("مهلة الرد من 1 إلى 72 ساعة").first()).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
@@ -65,16 +65,17 @@ test.describe("الإعدادات للقائد", () => {
     const card = page.getByRole("region", { name: "التسجيل الضريبي ونوع الفاتورة" });
     await card.getByLabel("وضع التسجيل").selectOption("registered");
     await card.getByRole("button", { name: "احفظ الإعداد الضريبي" }).click();
-    await expect(card.getByText("المنشأة «مسجّلة»: اكتب الرقم الضريبي")).toBeVisible();
+    await expect(card.getByText("المنشأة «مسجّلة»: اكتب الرقم الضريبي").first()).toBeVisible();
     await expect(card).toContainText("فاتورة مبيعات");
   });
 });
 
-test("نسبة العربون الفارغة تخفي خيار العربون عند الاعتماد، وبنسبة يظهر", async ({ browser, page }) => {
-  test.skip(!(await seedAvailable(page)), "البذر متاح على القاعدة المحلية فقط");
+test("نسبة العربون الفارغة تخفي خيار العربون عند الاعتماد، وبنسبة يظهر", async ({ browser }) => {
   const customer = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const cp = await customer.newPage();
   await loginLocal(cp, "0500000004");
+  // البذر يلزمه عميل داخل برقم اختبار: يُفحص بعد الدخول لا قبله
+  test.skip(!(await seedAvailable(cp)), "البذر متاح على القاعدة المحلية فقط");
   const seeded = await seedOrder(cp, "requested_pickup");
   await customer.close();
 
@@ -111,8 +112,7 @@ test("نسبة العربون الفارغة تخفي خيار العربون ع
 test("المشرف لا يفتح الإعدادات ويفتح التقارير", async ({ page }) => {
   await loginStaff(page, "supervisor", { next: "/admin" });
   await expect(page.getByRole("link", { name: /^الإعدادات/ })).toHaveCount(0);
-  const response = await page.goto("/admin/settings");
-  expect(response?.status()).toBe(404);
+  await expectUnavailable(page, "/admin/settings");
   await page.goto("/admin/reports");
   await expect(page.locator("main#main h1")).toContainText("التقارير");
   await expect(page.getByRole("navigation", { name: "أقسام التقارير" })).toBeVisible();

@@ -279,9 +279,11 @@ export function buildInsert(table: string, rows: readonly Record<string, unknown
     const list = group.keys.map(ident).join(", ");
     let body = `insert into ${target} (${list}) select ${list} from json_populate_recordset(null::${target}, $1::json)`;
     if (conflict) {
+      // PostgREST (resolution=merge-duplicates) يكتب do update دائماً، فحمولة بأعمدة القيد وحدها تعيد الصف
+      // الموجود أيضاً وتحتاج صلاحية UPDATE وسياسته، لا do nothing الذي يخفي الصف ويتجاوز الصلاحية
       const updatable = group.keys.filter((k) => !conflict.includes(k));
-      body += ` on conflict (${conflict.map(ident).join(", ")}) `;
-      body += updatable.length > 0 ? `do update set ${updatable.map((k) => `${ident(k)} = excluded.${ident(k)}`).join(", ")}` : "do nothing";
+      const assigned = updatable.length > 0 ? updatable : group.keys.filter((k) => conflict.includes(k));
+      body += ` on conflict (${conflict.map(ident).join(", ")}) do update set ${assigned.map((k) => `${ident(k)} = excluded.${ident(k)}`).join(", ")}`;
     }
     queries.push({
       sql: `with _w as (${body} returning *) select row_to_json(_w)::text as j from _w`,

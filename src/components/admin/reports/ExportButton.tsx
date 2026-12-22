@@ -24,7 +24,8 @@ export function ExportButton({ report, range, from, to, label = "نزّل CSV" }
       document.body.append(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      // الإبطال الفوري يقطع التنزيل في كروم قبل أن يبدأ
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.show({ message: `نزل الملف ${result.filename}`, tone: "success" });
     } catch {
       toast.show({ message: "تعذّر التصدير، جرّب مرة ثانية", tone: "error" });

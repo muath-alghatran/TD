@@ -3,6 +3,7 @@
  * كل الطوابير تُحسب وقت القراءة من أعمدة الطلب (لا مهام مجدولة)، والمهل من src/lib/domain/deadlines.ts
  * والعدّادات بتعريف الطوابير نفسه في src/lib/admin/orders/views.ts، فلا يختلف رقم هنا عن القائمة.
  */
+import { attentionText } from "@/components/admin/shipping/labels";
 import { countViews, type OrderClock, type QueueFacts } from "@/lib/admin/orders/views";
 import {
   isShipmentStale,
@@ -280,7 +281,7 @@ export function attentionAlerts(rows: readonly TodayRequestInput[]): TodayAlert[
       id: `attention:${r.id}`,
       kind: "needs_attention" as const,
       title: `تحتاج تدخل: ${r.code}`,
-      detail: (r.needs_attention ?? "").trim(),
+      detail: attentionText((r.needs_attention ?? "").trim()),
       href: `/orders/${encodeURIComponent(r.code)}`,
       hot: true,
     }));

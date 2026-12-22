@@ -2094,6 +2094,10 @@ a.adm-kpi:hover {
   gap: 2px;
   min-width: 0;
 }
+/* الجوال سطر واحد: لا ينكسر رقمه على ثلاثة أسطر في الأعمدة الضيقة */
+.adm-ord-cust .t-data {
+  white-space: nowrap;
+}
 .adm-ord-stage {
   display: grid;
   gap: 4px;
@@ -5064,3 +5068,84 @@ ul.adm-fe-grid {
   margin-inline-start: auto;
 }
 /* </admin:reports> */
+
+/*── حقل صورة الكتالوج ومنتقي المكتبة (components/admin/catalog/ImageField.tsx) ──*/
+.adm-imgf {
+  display: grid;
+  gap: 8px;
+}
+.adm-imgf-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.adm-imgf-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.adm-imgf-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell, 8px);
+  background: var(--inset);
+}
+.adm-imgf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-imgp {
+  display: grid;
+  gap: 14px;
+  width: min(640px, calc(100vw - 2 * var(--gutter)));
+}
+.adm-imgp-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.adm-imgp-search {
+  display: flex;
+  gap: 8px;
+}
+.adm-imgp-search .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.adm-imgp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.adm-imgp-item {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-cell, 8px);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.adm-imgp-item img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+.adm-imgp-item:hover {
+  border-color: var(--live);
+}
+.adm-imgp-upload {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, useTransition, type ComponentProps } from "react";
+import Image from "next/image";
+import { useEffect, useId, useRef, useState, useTransition, type ComponentProps } from "react";
 import { listLibraryAction, uploadLibraryImageAction } from "@/lib/actions/admin/media";
 import type { LibraryImage } from "@/lib/db/admin/media";
 import { MediaError, prepareImage } from "@/lib/media";
@@ -36,9 +37,7 @@ export function ImageField({
     <div className="adm-imgf">
       <div className="adm-imgf-row">
         {value ? (
-          // معاينة بالمصدر نفسه: /media أو /images أو رابط خارجي، فلا يمر عبر next/image
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="adm-imgf-thumb" src={value} alt="" width={64} height={64} />
+          <Image className="adm-imgf-thumb" src={value} alt="" width={64} height={64} unoptimized />
         ) : (
           <span className="adm-imgf-thumb is-empty" aria-hidden="true" />
         )}
@@ -101,7 +100,6 @@ function ImagePicker({ onClose, onPick }: { onClose: () => void; onPick: (id: st
   const [alt, setAlt] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploading, startUpload] = useTransition();
-  const loaded = useRef(false);
 
   function load(query: string) {
     startSearch(async () => {
@@ -115,10 +113,17 @@ function ImagePicker({ onClose, onPick }: { onClose: () => void; onPick: (id: st
     });
   }
   // أول فتح: أحدث الصور
-  if (!loaded.current) {
-    loaded.current = true;
-    queueMicrotask(() => load(""));
-  }
+  useEffect(() => {
+    let live = true;
+    listLibraryAction({ q: "", kind: "all", page: 1 }).then((res) => {
+      if (!live) return;
+      if (res.ok) setImages(res.page.rows);
+      else setError(res.error);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   function upload(e: React.FormEvent) {
     e.preventDefault();
@@ -185,8 +190,7 @@ function ImagePicker({ onClose, onPick }: { onClose: () => void; onPick: (id: st
         {images?.map((img) => (
           <button key={img.id} type="button" className="adm-imgp-item" onClick={() => onPick(img.id)}>
             {img.url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={img.url} alt="" width={96} height={96} />
+              <Image src={img.url} alt="" width={96} height={96} unoptimized />
             ) : (
               <span className="adm-imgf-thumb is-empty" aria-hidden="true" />
             )}

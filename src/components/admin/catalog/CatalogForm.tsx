@@ -18,6 +18,7 @@ import { useConfirm } from "../kit/ConfirmDialog";
 import { Field } from "../kit/Field";
 import { useToast } from "../kit/Toast";
 import { useAdminHref } from "../shell/AdminHref";
+import { ImageField } from "./ImageField";
 import { displayValue, optionsOf, rowTitle, type OptionsBySource } from "./format";
 
 type FormState = Record<string, string | boolean>;
@@ -184,6 +185,9 @@ export function CatalogForm({
                   ) : (
                     <input {...p} className="input" readOnly dir={f.ltr ? "ltr" : undefined} value={text} />
                   );
+                }
+                if (f.image) {
+                  return <ImageField controlProps={p} value={String(value)} onChange={(v) => set(f.key, v)} placeholder={f.placeholder} max={f.max} />;
                 }
                 if (f.kind === "textarea" || f.kind === "tags") {
                   return (

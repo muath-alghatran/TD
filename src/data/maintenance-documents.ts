@@ -4,7 +4,7 @@
  * والحالة، ورقم جوال العميل كاملاً (لا يخرج من الجدول إلا مموّهاً).
  *
  * الآن صف واحد: وثيقة المثال التي تعرضها /certificate/sample و/verify/sample. وثائق الطلبات
- * تتولد في العرض التجريبي عند «تم التسليم» ببيانات مثال (src/lib/demo/documents.ts).
+ * تُصدرها القاعدة عند «تم التسليم».
  * لا مدد ضمان مخترعة: months فارغة حتى يحددها المالك في جدول الضمان.
  */
 import type { InstalledPart, KashfiyaReading, WheelAlignment } from "@/lib/certificate-schema";

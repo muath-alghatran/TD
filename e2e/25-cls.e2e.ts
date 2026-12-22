@@ -2,6 +2,8 @@ import { expect, test, type Browser } from "@playwright/test";
 import { CURRENT_VEHICLE_KEY } from "../src/lib/current-vehicle";
 import { GARAGE_STORAGE_KEY } from "../src/lib/garage";
 import { VEHICLE_SHAPE_ATTR, VEHICLE_SHAPE_KEY } from "../src/lib/vehicle-shape";
+import { loginLocal } from "./flows-helpers";
+import { seedOrder } from "./orders-helpers";
 
 /**
  * قفزة التخطيط (برومت v2.1، القسم 7): منتقي السيارة كان يُركَّب بعد الترطيب فيدفع باقي النموذج
@@ -24,6 +26,10 @@ interface Seed {
   garage?: unknown[];
   draft?: unknown;
   flag?: "chip" | "open";
+  /** سلة ضيف مزروعة على الجهاز (td-cart) */
+  cart?: unknown;
+  /** عميل داخل برقم اختبار قبل القياس (بلا خنق)، ومعه طلب «تحت المراجعة» مبذور إن طُلب */
+  login?: { phone: string; order?: boolean };
 }
 
 /** سيارة في كراجي بجيل معروف: الزائر العائد يبدأ بشريحة سيارته في كل نموذج */
@@ -62,9 +68,16 @@ interface Measured {
   issues: string[];
 }
 
-async function measure(browser: Browser, path: string, seed: Seed, shape: "chip" | "open"): Promise<Measured> {
+async function measure(browser: Browser, path: string, seed: Seed, shape: "chip" | "open" | "none"): Promise<Measured> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   try {
+    if (seed.login) {
+      // الدخول وبذر الطلب قبل القياس وبلا خنق: المقاس حالة الصفحة بعد أن صار العميل داخلاً
+      const setup = await context.newPage();
+      await loginLocal(setup, seed.login.phone);
+      if (seed.login.order) await seedOrder(setup, "requested_pickup");
+      await setup.close();
+    }
     await context.addInitScript(
       ({ local, session }) => {
         if (window.location.protocol === "about:") return;
@@ -90,7 +103,7 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
         }).observe({ type: "layout-shift", buffered: true });
       },
       {
-        local: seed.garage ? [[GARAGE_STORAGE_KEY, JSON.stringify(seed.garage)]] : [],
+        local: [...(seed.garage ? [[GARAGE_STORAGE_KEY, JSON.stringify(seed.garage)]] : []), ...(seed.cart ? [["td-cart", JSON.stringify(seed.cart)]] : [])],
         session: [...(seed.draft ? [[CURRENT_VEHICLE_KEY, JSON.stringify(seed.draft)]] : []), ...(seed.flag ? [[VEHICLE_SHAPE_KEY, seed.flag]] : [])],
       },
     );
@@ -115,7 +128,8 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
     await page.goto(path, { waitUntil: "load" });
     // بعد الترطيب: حقل السيارة بحالته الحقيقية — الشريحة للعائد والمنتقي المفتوح للجديد
     const field = page.locator(".vehicle-field:not([data-pending])");
-    if (shape === "chip") await expect(field.locator(".vchip .chg")).toBeVisible({ timeout: 30_000 });
+    if (shape === "none") await expect(page.locator("main#main")).toBeVisible({ timeout: 30_000 });
+    else if (shape === "chip") await expect(field.locator(".vchip .chg")).toBeVisible({ timeout: 30_000 });
     else await expect(field.locator(".vpanel .vbtn").first()).toBeVisible({ timeout: 30_000 });
 
     // تهدأ الصفحة: لا إدخال جديد لثانيتين
@@ -184,6 +198,37 @@ test("بلا قفزة تخطيط في /parts والمخطط أعلاها: هيك
     ["نظام في الرابط", "/parts?system=chassis", FIRST, "open"],
   ];
   const results = await Promise.all(cases.map(([, path, seed, shape]) => measure(browser, path, seed, shape)));
+  results.forEach((m, i) => {
+    report(cases[i][1], cases[i][0], m);
+    expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
+    expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}: ${detail(m)}`).toBeLessThanOrEqual(LIMIT);
+  });
+});
+
+/** سلة ضيف بقطعتين لجازان: السعر والرسوم يصلان بعد الترطيب بحجز مكانهما */
+const J200 = { vehicle_slug: "toyota-land-cruiser", generation_id: "toyota-land-cruiser-j200", label: "تويوتا لاندكروزر 2008-2021" };
+const GUEST_CART = {
+  owner: null,
+  dirty: false,
+  items: [
+    { item_type: "part", item_ref: "alternator", grade: "agency", quantity: 1, vehicle: J200, name: "دينمو", grade_name: "وكالة" },
+    { item_type: "part", item_ref: "headlamp", grade: "agency", quantity: 2, vehicle: J200, name: "شمعة أمامية", grade_name: "وكالة" },
+  ],
+};
+
+test("بلا قفزة تخطيط في /cart و/checkout و/orders و/garage: سلة ضيف مزروعة، وزائر، وعميل داخل بطلب", async ({ browser }) => {
+  // السلة تُقرأ من الجهاز والأسعار من الخادم، وطلباتي وكراجي من الحساب: كلها تحجز مكانها قبل وصول بياناتها
+  const cases: [string, string, Seed][] = [
+    ["سلة ضيف مزروعة", "/cart", { cart: GUEST_CART }],
+    ["زائر بسلة فاضية", "/cart", {}],
+    ["إتمام بسلة ضيف", "/checkout", { cart: GUEST_CART }],
+    ["إتمام بسلة فاضية", "/checkout", {}],
+    ["طلباتي لزائر", "/orders", {}],
+    ["طلباتي لعميل بطلب", "/orders", { login: { phone: "0500000004", order: true } }],
+    ["كراجي لزائر بسيارة", "/garage", { garage: [CAMRY] }],
+    ["كراجي لعميل داخل", "/garage", { login: { phone: "0500000004" } }],
+  ];
+  const results = await Promise.all(cases.map(([, path, seed]) => measure(browser, path, seed, "none")));
   results.forEach((m, i) => {
     report(cases[i][1], cases[i][0], m);
     expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/admin/kit/PageHeader";
 import { AdminIcon, type AdminIconName } from "@/components/admin/kit/AdminIcon";
 import { requireSection } from "@/components/admin/shell/guard";
@@ -15,8 +16,11 @@ export const metadata: Metadata = { title: SECTION.label };
 const GROUP_ICON: Record<string, AdminIconName> = { parts: "cog", vehicles: "car", keys: "key", booking: "calendarCheck", offers: "tag" };
 
 /** الكتالوج (برومت v3.0 §5.6): كل ما في src/data قابل للتعديل بلا أسعار، بصلاحية edit_catalog */
-export default async function CatalogPage() {
+export default async function CatalogPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { db } = await requireSection("catalog");
+  // البحث الشامل يرسل /catalog?part=<مفتاح القطعة> لمن لا يرى الأسعار: يفتح صف نوع القطعة نفسه
+  const part = (await searchParams).part;
+  if (typeof part === "string" && /^[a-z0-9_]{1,60}$/.test(part)) redirect(adminHref(`/catalog/types/${part}`));
   const counts = new Map((await loadCounts(db)).map((c) => [c.key, c]));
   return (
     <>

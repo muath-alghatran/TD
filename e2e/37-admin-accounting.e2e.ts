@@ -1,5 +1,5 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { loginStaff, type LocalStaffUser } from "./admin-helpers";
+import { loginStaff, type LocalStaffUser, expectUnavailable } from "./admin-helpers";
 import { loginLocal } from "./flows-helpers";
 import { seedOrder } from "./orders-helpers";
 
@@ -95,9 +95,7 @@ test("الربح التقديري وإغلاق الكاش للقائد وحده�
 
   const sup = await staffPage(browser, "supervisor", "/admin/reports/payments");
   await expect(sup.page.getByRole("heading", { level: 1, name: "سجل المدفوعات" })).toBeVisible();
-  const profit = await sup.page.goto("/admin/reports/profit");
-  expect(profit?.status()).toBe(404);
-  const cash = await sup.page.goto("/admin/reports/cash");
-  expect(cash?.status()).toBe(404);
+  await expectUnavailable(sup.page, "/admin/reports/profit");
+  await expectUnavailable(sup.page, "/admin/reports/cash");
   await sup.close();
 });

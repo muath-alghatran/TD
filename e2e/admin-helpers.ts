@@ -48,6 +48,68 @@ export async function loginStaff(page: Page, user: LocalStaffUser, opts: { next?
     await page.getByLabel("أكّد كلمة المرور").fill(opts.newPassword);
     await page.getByRole("button", { name: /احفظ كلمة المرور وكمّل/ }).click();
   }
-  await page.waitForURL((url) => url.pathname === next);
+  await page.waitForURL((url) => `${url.pathname}${url.search}` === next || url.pathname === next.split("?")[0]);
   await expect(page.locator("main#main h1")).toBeVisible();
+}
+
+/**
+ * يختار «توصيل لمدينتك» في الدفع بالنقر على بطاقته: الراديو نفسه مخفي بصرياً (sr-only) والنقر القسري عليه
+ * لا يغيّر حالته، فالنقر على النص هو ما يفعله العميل.
+ */
+export async function chooseShipDelivery(page: Page): Promise<void> {
+  const radio = page.getByRole("radio", { name: /توصيل لمدينتك/ });
+  await expect(async () => {
+    await page.getByText("توصيل لمدينتك", { exact: true }).first().click();
+    await expect(radio).toBeChecked({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+}
+
+/** صورة PNG صغيرة صالحة للرفع */
+export const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+export const JAZAN_VIN = "JTMHV05J604123456";
+
+/**
+ * يعتمد الطلب (توصيل: المبلغ كامل بخانة محسوبة) ثم يؤكد دفعه برقم مرجع ثم يطابق كل قطعة ثم يبدأ التجهيز،
+ * من صفحة الطلب في اللوحة. يرجع المبلغ المعروض في نافذة الاعتماد.
+ */
+export async function approvePayMatchPrepare(admin: Page, code: string, reference: string): Promise<void> {
+  await admin.goto(`/admin/orders/${code}`);
+  await admin.getByRole("button", { name: "اعتمد الطلب", exact: true }).click();
+  const approve = admin.getByRole("dialog", { name: new RegExp(`اعتمد الطلب ${code}`) });
+  await approve.getByRole("button", { name: /^اعتمد الطلب بمبلغ/ }).click();
+  await expect(approve).toBeHidden();
+  await expect(admin.getByRole("button", { name: "اعتمد الطلب", exact: true })).toHaveCount(0);
+
+  await admin.getByRole("button", { name: "أكّد الدفع", exact: true }).click();
+  const pay = admin.getByRole("dialog", { name: new RegExp(`أكّد دفع الطلب ${code}`) });
+  await pay.getByLabel("رقم المرجع").fill(reference);
+  await pay.getByRole("button", { name: "أكّد الدفع", exact: true }).click();
+  await expect(pay).toBeHidden();
+  await expect(admin.getByRole("button", { name: "أكّد الدفع", exact: true })).toHaveCount(0);
+
+  // مطابقة كل قطعة برقمها
+  const forms = admin.getByRole("button", { name: "احفظ المطابقة" });
+  const count = await forms.count();
+  for (let i = 0; i < count; i++) {
+    const row = admin.locator("tr", { has: admin.getByRole("button", { name: "احفظ المطابقة" }) }).first();
+    await row.getByLabel("رقم القطعة المعتمد").fill(`PN-${reference}-${i + 1}`);
+    await row.getByRole("button", { name: "احفظ المطابقة" }).click();
+    await expect(forms).toHaveCount(count - i - 1);
+  }
+
+  await admin.getByRole("button", { name: "جهّز الطلب", exact: true }).click();
+  const prep = admin.getByRole("dialog", { name: new RegExp(`جهّز الطلب ${code}`) });
+  await prep.getByRole("button", { name: "ابدأ التجهيز" }).click();
+  await expect(prep).toBeHidden();
+  await expect(admin.getByRole("button", { name: "جهّز الطلب", exact: true })).toHaveCount(0);
+}
+
+/**
+ * الصفحة التي ليست لصلاحية الحساب: صفحة «الصفحة غير متاحة» بلا محتوى القسم. الحالة قد تكون 200 لأن صفحات
+ * لها loading.tsx يبدأ بثها قبل notFound() (لا يتسرب منها شيء)، فيُفحص المحتوى لا الحالة.
+ */
+export async function expectUnavailable(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1, name: "الصفحة غير متاحة" }), path).toBeVisible();
 }

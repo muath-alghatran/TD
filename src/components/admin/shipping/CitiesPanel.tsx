@@ -11,10 +11,10 @@ import {
   saveSupplierAction,
   setCityActiveAction,
 } from "@/lib/actions/admin/shipping";
-import { readCard, type CitiesPageData, type CityView } from "@/lib/db/admin/shipping";
+import type { CitiesPageData, CityView } from "@/lib/db/admin/shipping";
 import type { CarriersRow } from "@/lib/db/types";
 import { halalasToInput, parseSarInput } from "@/lib/validation/admin/prices";
-import { CARRIER_CARD_FIELDS } from "@/lib/validation/admin/shipping";
+import { CARRIER_CARD_FIELDS, readCard } from "@/lib/validation/admin/shipping";
 import { Chip } from "../kit/Chip";
 import { useConfirm } from "../kit/ConfirmDialog";
 import { DataTable, type DataTableColumn } from "../kit/DataTable";

@@ -2,7 +2,8 @@
  * السجل الزمني للطلب (برومت v3.0 §5.3: «سجل زمني لكل حدث بفاعله»): يحوّل صفوف request_events
  * وrequest_notes وnotifications إلى أحداث بصيغة فعل وفاعل. دوال صافية.
  */
-import { STAFF_STAGE_LABELS } from "@/lib/domain/transitions";
+import { isShipmentStatus, SHIPMENT_STATUS_LABELS, STAFF_STAGE_LABELS } from "@/lib/domain/transitions";
+import { ORDER_MESSAGE_NAMES, type OrderMessageKey } from "./templates";
 import type { RequestStage } from "@/lib/domain/types";
 import { formatSar } from "@/lib/money";
 
@@ -128,13 +129,13 @@ export function describeEvent(
     case "notification":
       return {
         title: "فُتحت رسالة واتساب للعميل",
-        detail: typeof d.template_key === "string" ? d.template_key : null,
+        detail: typeof d.template_key === "string" ? (ORDER_MESSAGE_NAMES[d.template_key as OrderMessageKey] ?? d.template_key) : null,
         tone: "muted",
       };
     case "shipment":
       return {
         title: "تحديث شحنة",
-        detail: typeof d.status === "string" ? d.status : null,
+        detail: typeof d.status === "string" ? (isShipmentStatus(d.status) ? SHIPMENT_STATUS_LABELS[d.status] : d.status) : null,
         tone: "default",
       };
     case "price":

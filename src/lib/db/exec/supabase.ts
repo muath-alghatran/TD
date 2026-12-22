@@ -7,8 +7,8 @@ import "server-only";
  *
  * نفس قواعد المنفّذ المحلي: eq/neq بقيمة null ← is null/is not null، وin بلا null، وcontains: مصفوفة
  * لعمود مصفوفة (حرفية Postgres مقتبسة) وكائن لعمود jsonb، وupdate/delete بلا مرشح يُرفضان، والعمود الغائب
- * في الإدراج يأخذ قيمته الافتراضية (defaultToNull: false). وselect بلا limit يقرأ كل الصفوف صفحات بحد
- * PostgREST (db-max-rows الافتراضي 1000).
+ * في الإدراج يأخذ قيمته الافتراضية (defaultToNull: false). وselect بلا limit (أو بlimit أكبر من حد PostgREST) يقرأ
+ * الصفوف صفحات بحد PostgREST (db-max-rows الافتراضي 1000).
  */
 import { toDbError } from "../errors";
 import { RPC_ARGS, type RpcArgs, type RpcName, type RpcReturns, type TableName, type Tables } from "../types";
@@ -182,17 +182,17 @@ export function createSupabaseExecutor(client: SupabaseLike, actor: Actor): Exec
       return q;
     };
     const offset = spec.offset === undefined ? 0 : nonNegativeInt(spec.offset, "offset");
-    if (spec.limit !== undefined) {
-      const limit = nonNegativeInt(spec.limit, "limit");
-      if (limit === 0) return [];
-      return ((await result(build().range(offset, offset + limit - 1))).data as unknown[]) ?? [];
-    }
+    const limit = spec.limit === undefined ? Number.POSITIVE_INFINITY : nonNegativeInt(spec.limit, "limit");
+    if (limit === 0) return [];
+    // صفحات بحد PostgREST (db-max-rows): limit أكبر منه يُكمل بصفحات بدل أن يُقتطع صامتاً عند 1000
     const rows: unknown[] = [];
-    for (let from = offset; ; from += PAGE_SIZE) {
-      const page = ((await result(build().range(from, from + PAGE_SIZE - 1))).data as unknown[]) ?? [];
+    for (let from = offset; rows.length < limit; from += PAGE_SIZE) {
+      const size = Math.min(PAGE_SIZE, limit - rows.length);
+      const page = ((await result(build().range(from, from + size - 1))).data as unknown[]) ?? [];
       rows.push(...page);
-      if (page.length < PAGE_SIZE) return rows;
+      if (page.length < size) break;
     }
+    return rows;
   }
 
   const executor: Executor = {

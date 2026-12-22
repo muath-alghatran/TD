@@ -1,4 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { readXlsx, writeXlsx, type XlsxCell } from "../src/lib/xlsx";
 import { loginStaff } from "./admin-helpers";
@@ -10,6 +12,10 @@ import { loginStaff } from "./admin-helpers";
  * بمعامل 5000 يقرّب إلى 20 كجم). والمشرف لا يفتح الصفحتين.
  */
 const HEADERS = ["نوع البند", "المرجع", "الاسم", "الجودة", "الجيل", "السعر (ريال)", "الضمان (أشهر)", "التوفر"];
+/** مجلد بمسار لاتيني: مسار مخرجات Playwright يحمل عنوان الاختبار العربي، ولا يرفع المتصفح ملفاً منه */
+function asciiFile(name: string): string {
+  return join(mkdtempSync(join(tmpdir(), "td-xlsx-")), name);
+}
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i])) as Record<string, number>;
 
 test("Excel: تصدير، تعديل 10 صفوف، استيراد، معاينة الفروقات، اعتماد، والتغييرات في السجل", async ({ page }, testInfo) => {
@@ -35,7 +41,7 @@ test("Excel: تصدير، تعديل 10 صفوف، استيراد، معاينة
     row[COL["السعر (ريال)"]] = 1001 + n;
     row[COL["الضمان (أشهر)"]] = 6;
   });
-  const edited = testInfo.outputPath("edited.xlsx");
+  const edited = asciiFile("edited.xlsx");
   writeFileSync(edited, writeXlsx([{ name: "الأسعار", rows }]));
   const firstRef = String(targets[0].row[COL["المرجع"]]);
 
@@ -54,7 +60,7 @@ test("Excel: تصدير، تعديل 10 صفوف، استيراد، معاينة
   await expect(dialog).toContainText("دفعة واحدة");
   await expect(dialog).toContainText("الطلبات المعتمدة ما تتغير");
   await dialog.getByRole("button", { name: "اعتمد 10 تغييراً" }).click();
-  await expect(page.getByText("انعتمدت الدفعة")).toBeVisible();
+  await expect(page.getByText("انعتمدت الدفعة").first()).toBeVisible();
 
   // 5. التغيير في سجل القطعة بمصدر Excel
   await page.goto(`/admin/prices/parts/${encodeURIComponent(firstRef)}`);
@@ -69,9 +75,9 @@ test("Excel: تصدير، تعديل 10 صفوف، استيراد، معاينة
   await expect(page.getByRole("button", { name: /اعتمد 0 تغييراً/ })).toBeDisabled();
 });
 
-test("Excel: ملف فيه أخطاء يُعرض بصفوفه ولا يُعتمد", async ({ page }, testInfo) => {
+test("Excel: ملف فيه أخطاء يُعرض بصفوفه ولا يُعتمد", async ({ page }) => {
   await loginStaff(page, "leader", { next: "/admin/prices/excel" });
-  const bad = testInfo.outputPath("bad.xlsx");
+  const bad = asciiFile("bad.xlsx");
   writeFileSync(
     bad,
     writeXlsx([
@@ -140,8 +146,9 @@ test("رسوم الشحن: شريحة وزن جديدة لمنطقة تظهر ف
 test("المشرف لا يفتح صفحتي Excel والشحن", async ({ page }) => {
   await loginStaff(page, "supervisor");
   for (const path of ["/admin/prices/excel", "/admin/prices/fees"]) {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(404);
+    // الصفحة بـloading.tsx فتبدأ البث قبل notFound: المهم صفحة «غير متاحة» بلا محتوى القسم
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "الصفحة غير متاحة" })).toBeVisible();
     await expect(page.getByRole("button", { name: /نزّل ملف الأسعار/ })).toHaveCount(0);
   }
 });

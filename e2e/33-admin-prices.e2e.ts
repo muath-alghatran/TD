@@ -13,7 +13,7 @@ test("القائد: صفحة الدينمو بسعرها العام وتخصيص
   await loginStaff(page, "leader", { next: "/admin/prices" });
   await expect(page.getByRole("navigation", { name: "أقسام الأسعار" })).toBeVisible();
   for (const tab of ["القطع", "شغل اليد", "المفاتيح والتصفية", "السطحة", "الشحن", "طلبات التسعير", "Excel", "التكلفة والهامش", "الضمان"]) {
-    await expect(page.getByRole("link", { name: new RegExp(`^${tab}`) })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "أقسام الأسعار" }).getByRole("link", { name: new RegExp(`^${tab}`) })).toBeVisible();
   }
 
   await page.getByRole("link", { name: "دينمو", exact: true }).first().click();
@@ -24,7 +24,7 @@ test("القائد: صفحة الدينمو بسعرها العام وتخصيص
 
   // تعديل السعر العام: التأكيد يعرض القديم والجديد
   await page.getByRole("button", { name: "عدّل سعر دينمو · وكالة" }).click();
-  await page.getByLabel("السعر بالريال").fill("860");
+  await page.getByLabel("السعر بالريال").first().fill("860");
   await page.getByRole("button", { name: "راجع التغيير" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("850 ر.س");
@@ -59,11 +59,14 @@ test("السعر العام والتخصيص عند العميل: جيل J200 ي
 
 test("المشرف لا يفتح قسم الأسعار", async ({ page }) => {
   await loginStaff(page, "supervisor");
-  const response = await page.goto("/admin/prices");
-  expect(response?.status()).toBe(404);
+  // الصفحة لها loading.tsx فيبدأ البث قبل notFound: الحالة قد تكون 200 والمحتوى «غير موجودة»، والمهم ألا يصل شيء من القسم
+  await page.goto("/admin/prices");
   await expect(page.getByRole("navigation", { name: "أقسام الأسعار" })).toHaveCount(0);
-  const costs = await page.goto("/admin/prices/costs");
-  expect(costs?.status()).toBe(404);
+  await expect(page.locator("body")).toContainText(/الصفحة غير متاحة/);
+  await expect(page.locator("body")).not.toContainText("أسعار القطع");
+  await page.goto("/admin/prices/costs");
+  await expect(page.locator("body")).toContainText(/الصفحة غير متاحة/);
+  await expect(page.locator("body")).not.toContainText("سعر الشراء");
 });
 
 test("القائد: السطحة تبدأ بلا شرائح، والتكلفة والضمان وطلبات التسعير تفتح", async ({ page }) => {

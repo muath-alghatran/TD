@@ -1,3 +1,4 @@
+import { attentionText } from "@/components/admin/shipping/labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -305,7 +306,7 @@ export default async function OrderPage({
         ) : null}
         {detail.needs_attention ? (
           <p className="adm-ord-alert" role="status">
-            {detail.needs_attention}
+            {attentionText(detail.needs_attention)}
           </p>
         ) : null}
         {detail.stage === "awaiting_data" ? (
