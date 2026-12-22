@@ -11,6 +11,7 @@
 import { z } from "zod";
 import { CART_MAX_LINES, CART_MAX_QUANTITY, normalizeCart, toCartItem, type CartItem } from "@/lib/db/orders/cart";
 import { isSaudiMobile, isShortAddress, normalizePhone, normalizeShortAddress } from "@/lib/domain/address";
+import type { Fulfillment, RequestStage } from "@/lib/domain/types";
 import { isCompleteVin } from "@/lib/vin";
 
 /** نص موافقة رسائل الطلب كما يظهر للعميل ويُحفظ في حسابه (customers.order_messages_consent_text) */
@@ -36,6 +37,7 @@ export const ORDER_MESSAGES = {
   postal_code: "الرمز البريدي 5 أرقام",
   notes: "الوصف أطول من 300 حرف",
   vin: "رقم الهيكل 17 خانة: حروف إنجليزية وأرقام بلا I وO وQ",
+  slot: "اختر يوم التركيب ووقته",
   consent: "وافق على رسائل الطلب على واتساب عشان نقدر نأكد طلبك",
   key: "تعذّر الإرسال، حدّث الصفحة وجرّب مرة ثانية",
 } as const;
@@ -170,6 +172,19 @@ export const checkoutSchema = z
       .transform((v) => (v ? v : null))
       .refine((v) => v === null || SLUG.test(v), { error: ORDER_MESSAGES.city }),
     address: addressSchema.nullish(),
+    /** موعد التركيب المفضل (fit): «YYYY-MM-DD» و«HH:MM»، والقاعدة تتحقق من الدوام والعطل */
+    slot_date: z
+      .string()
+      .trim()
+      .nullish()
+      .transform((v) => (v ? v : null))
+      .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), { error: ORDER_MESSAGES.slot }),
+    slot_time: z
+      .string()
+      .trim()
+      .nullish()
+      .transform((v) => (v ? v : null))
+      .refine((v) => v === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(v), { error: ORDER_MESSAGES.slot }),
     vin: vinSchema,
     istimara_media_id: z.uuid({ error: "الصورة ما وصلت، ارفعها مرة ثانية" }).nullish(),
     notes: optionalText(300, "الملاحظات أطول من 300 حرف"),
@@ -181,10 +196,69 @@ export const checkoutSchema = z
     if ((v.fulfillment === "ship" || v.fulfillment === "local") && !v.address) {
       ctx.addIssue({ code: "custom", path: ["address"], message: ORDER_MESSAGES.address });
     }
+    if (v.fulfillment === "fit" && (!v.slot_date || !v.slot_time)) {
+      ctx.addIssue({ code: "custom", path: ["slot_date"], message: ORDER_MESSAGES.slot });
+    }
   })
-  .transform((v) => ({ ...v, items: normalizeCart(v.items) }));
+  .transform((v) => {
+    const delivery = v.fulfillment === "ship" || v.fulfillment === "local";
+    return {
+      ...v,
+      items: normalizeCart(v.items),
+      // ما لا يخص طريقة الاستلام يسقط: المدينة للتوصيل للمدن، والعنوان ورقم الهيكل للتوصيل، والموعد للتركيب
+      city_id: v.fulfillment === "ship" ? v.city_id : null,
+      address: delivery ? (v.address ?? null) : null,
+      vin: delivery ? v.vin : null,
+      istimara_media_id: delivery ? (v.istimara_media_id ?? null) : null,
+      slot_date: v.fulfillment === "fit" ? v.slot_date : null,
+      slot_time: v.fulfillment === "fit" ? v.slot_time : null,
+    };
+  });
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 export type CheckoutValues = z.output<typeof checkoutSchema>;
+
+/** ما تحتاجه صفحة الإتمام بعد الإرسال: الطلب كما حُفظ (الرمز وموعد الرد، والمبالغ التي يلتزم بها المركز) */
+export interface SentOrder {
+  id: string;
+  code: string;
+  kind: "part";
+  stage: RequestStage;
+  submitted_at: string;
+  paused_ms: number;
+  awaiting_since: string | null;
+  awaiting_fields: string[] | null;
+  fulfillment: Fulfillment | null;
+  /** بالهللة، وnull = «بعد التأكيد» */
+  items_subtotal: number | null;
+  shipping_fee: number | null;
+  total: number | null;
+}
+
+export type SubmitCheckoutResult =
+  | { ok: true; request: SentOrder }
+  | {
+      ok: false;
+      error: string;
+      /** رسالة القاعدة (DbErrorMessage) أو not_authenticated — الواجهة تفتح الدخول من جديد بها */
+      code: string | null;
+      field?: string | null;
+    };
+
+/** عنوان محفوظ في الحساب («عناويني») كما يملأ نموذج الإتمام */
+export interface SavedAddress {
+  id: string;
+  city_id: string;
+  recipient_name: string;
+  recipient_phone: string;
+  district: string;
+  short_address: string;
+  street: string;
+  building_number: string;
+  additional_number: string;
+  postal_code: string;
+  notes: string;
+  is_default: boolean;
+}
 
 export interface OrderIssue {
   /** مسار الحقل: «address.short_address» أو «vin» أو «consent» … */

@@ -11,11 +11,11 @@ import type { TasfiyaOffer, TasfiyaPartRow } from "@/lib/data/tasfiya";
 import type { WarrantyRuleRow } from "@/lib/data/warranty";
 import { WARRANTY_PENDING_LINE, warrantyLabel, warrantyMonthsFor } from "@/lib/data/warranty";
 import { formatSar } from "@/lib/money";
-import { useTasfiyaPrices } from "./TasfiyaPrice";
 
 /**
- * مفتاح الجودة في صفحة العرض: يغيّر السعر، وجودة القطع الجديدة ومدة ضمانها (من جدول الضمان
- * فقط)، ويحمل الجودة إلى طلب العرض في /booking.
+ * مفتاح الجودة في صفحة العرض: يغيّر السعر (سعر العرض لكل جودة من جدول الأسعار الذي يضعه القائد، وما
+ * لا سعر له «السعر بعد التأكيد»)، وجودة القطع الجديدة ومدة ضمانها (من جدول الضمان فقط)، ويحمل الجودة
+ * إلى طلب العرض في /booking. السعر نهائي للعميل، ومعه «شامل الضريبة» ما دام التسجيل سارياً.
  */
 export function TasfiyaGradeSection({
   offer,
@@ -23,16 +23,18 @@ export function TasfiyaGradeSection({
   parts,
   rules,
   whatsappHref,
+  vatNote = null,
 }: {
   offer: TasfiyaOffer;
   grades: GradeRow[];
   parts: TasfiyaPartRow[];
   rules: WarrantyRuleRow[];
   whatsappHref: string;
+  /** «شامل الضريبة» ما دام التسجيل سارياً، وإلا null */
+  vatNote?: string | null;
 }) {
   const [grade, setGrade] = useState<GradeKey>(grades[0]?.key ?? "agency");
-  const prices = useTasfiyaPrices(offer.slug, offer.prices);
-  const price = prices[grade];
+  const price = offer.prices[grade] ?? null;
   const gradeName = grades.find((g) => g.key === grade)?.name ?? "";
 
   return (
@@ -40,7 +42,7 @@ export function TasfiyaGradeSection({
       <section className="card grade-box" aria-label="الجودة والسعر">
         <Choice
           legend="الجودة"
-            name="grade"
+          name="grade"
           options={grades.map((g) => ({ value: g.key, label: g.name }))}
           value={grade}
           onChange={setGrade}
@@ -57,6 +59,7 @@ export function TasfiyaGradeSection({
                 <b className="t-data">{formatSar(price)}</b> ر.س
               </span>{" "}
               <span className="tag tag-outline">سعر شامل ثابت</span>
+              {vatNote && <span className="pkg-vat">{vatNote}</span>}
             </div>
           )}
         </div>

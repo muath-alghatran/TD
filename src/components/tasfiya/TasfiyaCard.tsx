@@ -7,7 +7,7 @@ import { TasfiyaCardPrice } from "./TasfiyaPrice";
 
 /**
  * بطاقة عرض تصفية: صورة السيارة الحقيقية إن وُجدت، وإلا رسمة نوع الهيكل · العنوان والسنوات ·
- * سطر الشمول · السعر أو شارة «السعر بعد التأكيد». البطاقة كلها رابط واحد لصفحة العرض.
+ * سطر الشمول · السعر من جدول الأسعار أو شارة «السعر بعد التأكيد». البطاقة كلها رابط واحد لصفحة العرض.
  */
 export function TasfiyaCard({ offer, photo, includesLine }: { offer: TasfiyaOffer; photo: string | null; includesLine: string }) {
   return (
@@ -31,7 +31,7 @@ export function TasfiyaCard({ offer, photo, includesLine }: { offer: TasfiyaOffe
           <span className="pkg-years">{formatYearRange(offer.year_from, offer.year_to)}</span>
         </span>{" "}
         <span className="pkg-incl">{includesLine}</span>{" "}
-        <TasfiyaCardPrice slug={offer.slug} base={offer.prices} />
+        <TasfiyaCardPrice prices={offer.prices} />
       </span>
     </Link>
   );

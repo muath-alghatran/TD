@@ -1736,6 +1736,31 @@ export interface RpcFunctions {
 
   // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
   // <admin:orders>
+  /** «اعتمد» للوحة: يرفض الطلب بلا بنود، وما يُعمل في المركز بموعد صالح وسعته، ثم approve_request نفسها */
+  order_approve: {
+    Args: {
+      p_request: string;
+      p_payment_type: PaymentType;
+      p_origin_id?: string | null;
+      p_approved_date?: string | null;
+      p_approved_time?: string | null;
+      p_reservations?: { request_item_id: string; inventory_id: string; quantity: number }[];
+      p_expected?: RequestStage;
+    };
+    Returns: RequestsRow;
+  };
+  /** «لم تتوفر» لبند قبل الاعتماد: يخرج من المجموع ويُسجَّل في الطلب المفقود، ورسم الشحن يُعاد حسابه */
+  order_item_unavailable: { Args: { p_item: string; p_expected?: RequestStage }; Returns: RequestsRow };
+  order_item_restore: { Args: { p_item: string; p_expected?: RequestStage }; Returns: RequestsRow };
+  /** «بانتظار بيانات منك» بالحقول الناقصة، فيتوقف عدّاد الرد */
+  order_request_data: { Args: { p_request: string; p_fields: ("vin" | "address")[]; p_expected?: RequestStage }; Returns: RequestsRow };
+  /** حِمل مواعيد يوم «YYYY-MM-DD»: عدد الطلبات القائمة لكل موعد وكم منها في كل مجموعة خدمة */
+  order_slot_load: { Args: { p_date: string }; Returns: { time: string; total: number; alignment: number; electrical: number }[] };
+  order_reschedule: { Args: { p_request: string; p_date: string; p_time: string; p_reason?: string | null }; Returns: RequestsRow };
+  order_set_tow_band: { Args: { p_request: string; p_band: string }; Returns: RequestsRow };
+  order_set_tow_driver: { Args: { p_request: string; p_name: string; p_phone: string; p_plate?: string | null }; Returns: RequestsRow };
+  /** تنبيه الهامش للمشرف: علم واحد بلا تكلفة ولا هامش (القرار 13) */
+  order_margin_low: { Args: { p_request: string }; Returns: boolean };
   // </admin:orders>
   // <admin:today>
   // </admin:today>
@@ -1824,6 +1849,15 @@ export const RPC_ARGS = {
   show_prices: [],
   // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
   // <admin:orders>
+  order_approve: ["p_request", "p_payment_type", "p_origin_id", "p_approved_date", "p_approved_time", "p_reservations", "p_expected"],
+  order_item_unavailable: ["p_item", "p_expected"],
+  order_item_restore: ["p_item", "p_expected"],
+  order_request_data: ["p_request", "p_fields", "p_expected"],
+  order_slot_load: ["p_date"],
+  order_reschedule: ["p_request", "p_date", "p_time", "p_reason"],
+  order_set_tow_band: ["p_request", "p_band"],
+  order_set_tow_driver: ["p_request", "p_name", "p_phone", "p_plate"],
+  order_margin_low: ["p_request"],
   // </admin:orders>
   // <admin:today>
   // </admin:today>
@@ -1969,6 +2003,7 @@ export type DbErrorMessage =
   | "city_not_ready"
   // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
   // <admin:orders>
+  | "item_not_active"
   // </admin:orders>
   // <admin:today>
   // </admin:today>

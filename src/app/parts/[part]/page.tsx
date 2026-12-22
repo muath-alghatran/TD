@@ -9,23 +9,11 @@ import { BackRow } from "@/components/shell/PageHead";
 import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
 import { Icon } from "@/components/ui/Icon";
+import { vatNote } from "@/components/requests/price-text";
 import { CENTER } from "@/lib/center-info";
-import {
-  PRICE_AFTER_CONFIRM,
-  WARRANTY_PENDING_LINE,
-  availabilityLine,
-  getPartType,
-  getPartsCatalog,
-  getVehicleCatalog,
-  listDiagramZones,
-  listGrades,
-  listPartOffers,
-  listWarrantyRules,
-  offerFor,
-  warrantyMonthsFor,
-} from "@/lib/data";
-import { monthsWord } from "@/lib/format";
-import { formatSar } from "@/lib/money";
+import { getPartType, getPartsCatalog, getPublicSettings, getVehicleCatalog, listDiagramZones, listGrades, listPrices, listWarrantyRules } from "@/lib/data";
+import { partPromiseLine } from "@/lib/db/orders/preview";
+import { DEFAULT_PROMISE_SETTINGS } from "@/lib/default-promise-settings";
 import { pageMetadata } from "@/lib/seo";
 import { DEFAULT_BODY } from "@/lib/vehicle-choice";
 
@@ -40,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/parts/[part]">): 
   if (!type) return { title: "قطع الغيار" };
   return pageMetadata({
     title: `${type.name} في ${CENTER.city}`,
-    description: `اطلب ${type.name} لسيارتك من ${CENTER.legalName}: وكالة أو درجة أولى، ${PRICE_AFTER_CONFIRM}، والضمان مكتوب يشمل التركيب عندنا.`,
+    description: `اطلب ${type.name} لسيارتك من ${CENTER.legalName}: وكالة أو درجة أولى، والسعر حسب سيارتك، والضمان مكتوب يشمل التركيب عندنا.`,
     path: `/parts/${type.key}`,
   });
 }
@@ -49,8 +37,11 @@ export async function generateMetadata({ params }: PageProps<"/parts/[part]">): 
  * صفحة القطعة — الخطوة الثالثة في متجر القطع (برومت v2.0، القسم 5): عنوانها اسم القطعة ومعه
  * شكلها ومكانها في السيارة (رسم صغير بهيكل سيارة العميل: القطعة المرسومة في المخطط مضاءة فيه
  * بدبوسها، وما له «أقرب نقطة» فقط تضاء منطقته، وما لا منطقة له بلا بطاقة مكان)، ثم «وكالة» و«درجة
- * أولى» جنب بعض وفي كل واحدة السعر والضمان والتوفر، ثم طريقة الاستلام وزر الإرسال. السعر والضمان
- * فارغان في الجداول الآن فيظهر نصاهما البديلان.
+ * أولى» جنب بعض وفي كل واحدة السعر والضمان والتوفر، ثم الكمية و«أضف للسلة» (برومت v3.0 §4.2 و§4.3).
+ *
+ * الصفحة ثابتة: صفوف أسعار القطعة كلها (العام وتخصيصات الأجيال) تأتي معها من جدول القائد، والمتصفح
+ * يختار سعر سيارة العميل؛ وتعديل السعر في اللوحة يحدّثها بـ revalidateTag (وسم prices). وسطر الوعد
+ * يعرض المصدر المرجّح ومدى أيام يغطي المصدرين (الملحق ب 5.1)، وساعة القطع في رسالة الاعتماد لا هنا.
  *
  * الروابط الأقدم بأرقام القطع (/parts/<رقم>) ليست قطعة منشورة، فتتحول إلى صفحة القطع.
  */
@@ -59,13 +50,14 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
   const type = await getPartType(part);
   if (!type) permanentRedirect("/parts");
 
-  const [catalog, grades, rules, offers, zones, vehicleCatalog] = await Promise.all([
+  const [catalog, grades, rules, prices, zones, vehicleCatalog, settings] = await Promise.all([
     getPartsCatalog(),
     listGrades(),
     listWarrantyRules(),
-    listPartOffers(),
+    listPrices({ item_type: "part", item_refs: [type.key] }),
     listDiagramZones(),
     getVehicleCatalog(),
+    getPublicSettings(),
   ]);
   const category = catalog.categories.find((c) => c.key === type.category_key);
   const system = catalog.systems.find((s) => s.key === type.system);
@@ -74,18 +66,10 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
   const place = zone ?? zones.find((z) => z.id === type.near_zone_id);
   const placeKey = zone ? type.key : null;
 
-  const options: GradeOption[] = grades.map((g) => {
-    const offer = offerFor(offers, type.key, g.key);
-    const months = offer?.warranty_months ?? warrantyMonthsFor(rules, type.category_key, g.key);
-    return {
-      key: g.key,
-      name: g.name,
-      price: offer?.price != null ? `${formatSar(offer.price)} ر.س` : PRICE_AFTER_CONFIRM,
-      warranty: months !== null ? `${monthsWord(months)}، يشمل التركيب عندنا` : WARRANTY_PENDING_LINE,
-      availability: availabilityLine(offer),
-      available: offer?.available ?? null,
-    };
-  });
+  const options: GradeOption[] = grades.map((g) => ({ key: g.key, name: g.name }));
+  const warrantyRules = rules.filter((r) => r.category_key === type.category_key).map((r) => ({ category_key: r.category_key, grade_key: r.grade_key, months: r.months }));
+  // مخزون حائل يقرؤه الموظفون فقط، فالمصدر المرجّح «غير معروف» حتى تُضاف له قراءة عامة
+  const promise = partPromiseLine({ min: DEFAULT_PROMISE_SETTINGS.supplyMinDays, max: DEFAULT_PROMISE_SETTINGS.supplyMaxDays }, null);
 
   return (
     <>
@@ -119,7 +103,15 @@ export default async function PartPage({ params }: PageProps<"/parts/[part]">) {
                 </dl>
               </div>
             )}
-            <PartOrder part={{ key: type.key, name: type.name }} options={options} catalog={vehicleCatalog} />
+            <PartOrder
+              part={{ key: type.key, name: type.name, category_key: type.category_key }}
+              grades={options}
+              prices={prices}
+              warrantyRules={warrantyRules}
+              vatNote={prices.length > 0 ? vatNote(settings.vat, new Date()) : null}
+              promise={promise}
+              catalog={vehicleCatalog}
+            />
           </div>
         </main>
       </PageTransition>

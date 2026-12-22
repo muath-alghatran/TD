@@ -121,6 +121,7 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   invalid_entry: "البيانات غير صحيحة",
   // إضافات وكلاء اللوحة: كل وكيل يكتب بين علامتيه فقط
   // <admin:orders>
+  item_not_active: "حالة البند تغيّرت، حدّث الصفحة وجرّب",
   // </admin:orders>
   // <admin:today>
   // </admin:today>

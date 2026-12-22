@@ -140,6 +140,42 @@ export function mergeCarts(account: readonly CartItem[], guest: readonly CartIte
   return out;
 }
 
+const STORED_REF = /^[a-z0-9][a-z0-9_-]{0,79}$/;
+const STORED_GRADE = /^[a-z_]{1,20}$/;
+
+function storedText(value: unknown, max: number): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
+}
+
+/**
+ * سلة مقروءة من تخزين الجهاز، بلا مكتبة تحقق: عدّاد السلة يُحمَّل في كل صفحة فلا يحمل zod معه. البند غير
+ * الصالح يُترك، والمكرر يُجمع، والاسم والجودة المعروضان يبقيان. والخادم يعيد التحقق بمخططه (parseCartItems).
+ */
+export function sanitizeCartLines(input: unknown): CartLine[] {
+  if (!Array.isArray(input)) return [];
+  const out: CartLine[] = [];
+  for (const raw of input.slice(0, CART_MAX_LINES * 2)) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    if (r.item_type !== "part" || typeof r.item_ref !== "string" || !STORED_REF.test(r.item_ref)) continue;
+    if (typeof r.grade !== "string" || !STORED_GRADE.test(r.grade)) continue;
+    if (typeof r.quantity !== "number" || !Number.isFinite(r.quantity) || r.quantity < 1) continue;
+    const v = r.vehicle && typeof r.vehicle === "object" ? (r.vehicle as Record<string, unknown>) : null;
+    const name = storedText(r.name, 120);
+    const gradeName = storedText(r.grade_name, 40);
+    out.push({
+      item_type: "part",
+      item_ref: r.item_ref,
+      grade: r.grade,
+      quantity: clampQuantity(r.quantity),
+      vehicle: v ? sameVehicle({ vehicle_slug: storedText(v.vehicle_slug, 80), generation_id: storedText(v.generation_id, 80), label: storedText(v.label, 120) ?? "" }) : null,
+      ...(name ? { name } : {}),
+      ...(gradeName ? { grade_name: gradeName } : {}),
+    });
+  }
+  return normalizeCart(out);
+}
+
 /** عدد القطع في السلة (مجموع الكميات) — رقم أيقونة السلة */
 export function cartQuantity(items: readonly Pick<CartItem, "quantity">[]): number {
   return items.reduce((sum, i) => sum + clampQuantity(i.quantity), 0);

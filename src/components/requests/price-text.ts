@@ -29,6 +29,14 @@ export function vatNote(vat: VatSettings | null | undefined, at: Instant): strin
   return effectiveVatMode(at, vat) === "registered" ? "شامل الضريبة" : null;
 }
 
+/**
+ * «شامل الضريبة» لحظة توليد الصفحة في الخادم. الصفحة الثابتة تُعاد توليدها مع تغيّر الإعدادات وكل دقيقة
+ * عند الطلب، فيسقط النص من أول توليد بعد تاريخ سريان الإلغاء.
+ */
+export function vatNoteNow(vat: VatSettings | null | undefined): string | null {
+  return vatNote(vat, Date.now());
+}
+
 /** خدمة في الحجز كما يختارها العميل: slug الخدمة، أو null لـ«أخرى» */
 export interface LaborService {
   service_slug: string | null;

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shield, Wordmark } from "@/components/brand/Brand";
+import { CartLink } from "@/components/cart/CartLink";
 import { Icon } from "@/components/ui/Icon";
 import { ThemeToggle } from "./ThemeToggle";
 import { TopBarHeroWatch } from "./TopBarHeroWatch";
@@ -7,7 +8,8 @@ import { UserMenu } from "./UserMenu";
 
 /**
  * الشريط العلوي الثابت على الجوال والآيباد (برومت v2.1 §4): من اليمين سهم الرجوع في الصفحات
- * الداخلية ثم الشعار رابطاً للرئيسية، ومن اليسار زرّا الوضع والحساب. من 1024 يختفي والرأس
+ * الداخلية ثم الشعار رابطاً للرئيسية، ومن اليسار أزرار السلة (بعدّادها، برومت v3.0 §4.3) والوضع
+ * والحساب. من 1024 يختفي والرأس
  * العلوي SiteHeader مكانه. تضعه كل صفحة خارج PageTransition مثل TabBar، وهو معزول باسمه في
  * انتقال الصفحات فلا يتحرك بينها. بدون JavaScript كله روابط ظاهرة.
  *
@@ -42,6 +44,7 @@ export function TopBar({ back, hero = false, demo }: { back?: string; hero?: boo
           </Link>
         </div>
         <div className="topbar-tools">
+          <CartLink />
           <ThemeToggle />
           <UserMenu compact />
         </div>

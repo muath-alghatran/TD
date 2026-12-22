@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { holidayDates } from "@/components/booking/slots";
 import { BookingForm, type BookingOffer } from "@/components/requests/BookingForm";
-import { vatNote } from "@/components/requests/price-text";
+import { vatNoteNow } from "@/components/requests/price-text";
 import { deadlineSettingsFrom } from "@/components/requests/reply-promise";
 import { PageHead } from "@/components/shell/PageHead";
 import { TopBar } from "@/components/shell/TopBar";
@@ -78,7 +78,7 @@ export default async function BookingPage({ searchParams }: PageProps<"/booking"
             holidays={holidayDates(settings.holidays)}
             laborPrices={laborPrices}
             offerPrices={offerPrices}
-            vatNote={vatNote(settings.vat, Date.now())}
+            vatNote={vatNoteNow(settings.vat)}
             initialServices={prefill.services}
             initialProblem={prefill.problem}
             initialNotes={offer ? (typeof note === "string" ? note : undefined) : prefill.notes}

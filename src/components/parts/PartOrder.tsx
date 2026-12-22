@@ -1,109 +1,130 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { useLoginGate } from "@/components/auth/LoginDialog";
-import { RequestSent } from "@/components/requests/RequestSent";
+import { addToCart, useCart } from "@/components/cart/cart-store";
+import { CartIcon } from "@/components/cart/CartIcon";
+import { Quantity } from "@/components/cart/Quantity";
 import { VehicleField, useVehicleChoice } from "@/components/requests/VehicleField";
 import { ActionBar } from "@/components/shell/ActionBar";
-import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
-import { CENTER } from "@/lib/center-info";
-import { CITIES } from "@/lib/city-catalog";
+import type { WarrantyRuleRow } from "@/data/warranty-rules";
 import type { GradeKey } from "@/lib/data/grades";
-import { createRequest } from "@/lib/demo/requests";
-import type { RequestRow } from "@/lib/demo/types";
-import { dayRangeWord } from "@/lib/format";
-import { offerPromise } from "@/lib/part-promise";
-import type { PromiseMode } from "@/lib/promise-engine";
-import { requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
+import { AVAILABILITY_LINES } from "@/lib/data/parts";
+import { WARRANTY_PENDING_LINE } from "@/lib/data/warranty";
+import { cartLineKey, piecesWord, type CartLine } from "@/lib/db/orders/cart";
+import { resolvePublicPrice, type PublicPrice } from "@/lib/db/prices/resolve";
+import { CHOOSE_VEHICLE_TEXT, PRICE_PENDING_TEXT } from "@/lib/domain/pricing";
+import { monthsWord } from "@/lib/format";
+import { formatSar } from "@/lib/money";
+import type { VehicleCatalog } from "@/lib/vehicle-choice";
 
-/** جودة في صفحة القطعة بأسطرها الثلاثة — تُجهَّز على الخادم من part_offers وwarranty_rules */
+/** جودة في صفحة القطعة — من جدول grades */
 export interface GradeOption {
   key: GradeKey;
   name: string;
-  /** المبلغ، أو «السعر بعد التأكيد» ما دام فارغاً */
-  price: string;
+}
+
+export interface PartOrderProps {
+  part: { key: string; name: string; category_key: string };
+  grades: GradeOption[];
+  /** صفوف أسعار القطعة كلها (العام وتخصيصات الأجيال) من جدول القائد — فارغة مع إطفاء «إظهار الأسعار» */
+  prices: readonly PublicPrice[];
+  /** قواعد الضمان لفئة القطعة: مدة كل جودة حين لا يحددها صف السعر */
+  warrantyRules: readonly Pick<WarrantyRuleRow, "category_key" | "grade_key" | "months">[];
+  /** «شامل الضريبة» ما دام التسجيل الضريبي سارياً، وإلا null */
+  vatNote: string | null;
+  /** سطر الوعد: المصدر المرجّح ومدى أيام يغطي المصدرين */
+  promise: { text: string; origin: string };
+  catalog: VehicleCatalog;
+}
+
+interface GradeView {
+  key: GradeKey;
+  name: string;
+  /** بالهللة بعد اختيار السيارة، أو null */
+  price: number | null;
+  priceText: string;
   warranty: string;
   availability: string;
-  /** true = نوفرها بالطلب · false = غير متوفرة حالياً · null = يتأكد مع السعر */
   available: boolean | null;
 }
 
-const CENTER_CITY = CITIES.find((c) => c.n === CENTER.city) ?? CITIES[0];
-
-/** تلميح طريقة الاستلام: المدى بالأيام من بيانات التوريد، بلا اسم المدينة */
-function pickupHint(daysMin: number, daysMax: number): string {
-  return `نفس اليوم إذا القطعة متوفرة، أو خلال ${dayRangeWord(daysMin, daysMax)}، ونأكدها لك في رسالة التأكيد`;
-}
-
-const SENT_SAY = "خلال 12 ساعة كحد أقصى يوصلك على واتساب التأكيد والسعر والمبلغ، كامل أو عربون، ورابط الدفع.";
-
 /**
- * طلب القطعة من صفحتها: سيارتك (شريحة من كراجي، وتغييرها يفتح المنتقي الموحد)، ثم «وكالة»
- * و«درجة أولى» جنب بعض وفي كل واحدة ثلاثة أسطر (السعر، الضمان، التوفر)، ثم طريقة الاستلام
- * والملاحظات. «أرسل الطلب» يطلب الدخول ثم ينشئ طلباً «تحت المراجعة».
+ * طلب القطعة من صفحتها (برومت v3.0 §4.2 و§4.3): سيارتك أولاً، ثم «وكالة» و«درجة أولى» جنب بعض وفي كل
+ * واحدة السعر والضمان والتوفر، ثم الكمية و«أضف للسلة». السعر لسيارة العميل: سعر جيلها المخصص، ثم العام،
+ * ثم «السعر بعد التأكيد»، وقبل اختيار السيارة «اختر سيارتك لعرض السعر» في السطر نفسه (ارتفاعه محجوز
+ * فلا يتحرك ما تحته). الصفوف الخام تأتي من الخادم مع الصفحة الثابتة، والاختيار هنا بدالة السعر المشتركة.
+ * طريقة الاستلام والمدينة والعنوان في إتمام الطلب.
  */
-export function PartOrder({ part, options, catalog }: { part: { key: string; name: string }; options: GradeOption[]; catalog: VehicleCatalog }) {
-  const router = useRouter();
+export function PartOrder({ part, grades, prices, warrantyRules, vatNote, promise, catalog }: PartOrderProps) {
   const choice = useVehicleChoice(catalog);
   const { chosen } = choice;
-  const { requireLogin, dialog } = useLoginGate();
+  const cart = useCart();
+
+  // بلا أي سعر للقطعة في جدول القائد لا داعي لطلب السيارة قبل «السعر بعد التأكيد»
+  const hasPrices = prices.some((p) => p.price !== null);
+  const options: GradeView[] = grades.map((g) => {
+    const resolved = resolvePublicPrice(
+      prices,
+      { item_type: "part", item_ref: part.key, grade: g.key, generation_id: chosen?.generation_id ?? null },
+      { context: { category_key: part.category_key, grade: g.key }, rules: warrantyRules },
+    );
+    // بلا صف سعر: متوفرة بالطلب كما في الجدول الأول، وصف السعر يحدد التوفر متى وُجد
+    const row = prices.find((p) => p.item_ref === part.key && p.grade === g.key && p.generation_id === null);
+    const available = resolved.scope ? resolved.available : row ? row.available : true;
+    const price = chosen || !hasPrices ? resolved.price : null;
+    return {
+      key: g.key,
+      name: g.name,
+      price,
+      priceText: !hasPrices ? PRICE_PENDING_TEXT : !chosen ? CHOOSE_VEHICLE_TEXT : PRICE_PENDING_TEXT,
+      warranty: resolved.warranty_months !== null ? `${monthsWord(resolved.warranty_months)}، يشمل التركيب عندنا` : WARRANTY_PENDING_LINE,
+      availability: available === null ? AVAILABILITY_LINES.unknown : available ? AVAILABILITY_LINES.yes : AVAILABILITY_LINES.no,
+      available,
+    };
+  });
+
+  const [picked, setPicked] = useState<GradeKey | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [tried, setTried] = useState(false);
+  const [added, setAdded] = useState<{ key: string; quantity: number } | null>(null);
+  const [full, setFull] = useState(false);
 
   const firstAvailable = options.find((o) => o.available !== false) ?? options[0];
-  const [grade, setGrade] = useState<GradeKey>(firstAvailable?.key ?? "agency");
-  const [mode, setMode] = useState<PromiseMode>("fit");
-  const [cityName, setCityName] = useState(CENTER_CITY.n);
-  const [notes, setNotes] = useState("");
-  const [tried, setTried] = useState(false);
-  const [sent, setSent] = useState<RequestRow | null>(null);
+  const grade = options.find((o) => o.key === picked && o.available !== false) ?? firstAvailable;
+  const ready = chosen !== null && grade !== undefined && grade.available !== false;
 
-  const city = CITIES.find((c) => c.n === cityName) ?? CENTER_CITY;
-  const promise = offerPromise(null, mode === "fit" ? CENTER_CITY : city, mode);
-  const fitPromise = offerPromise(null, CENTER_CITY, "fit");
-  const shipPromise = offerPromise(null, city, "ship");
-  const gradeName = options.find((o) => o.key === grade)?.name ?? "";
-  const ready = chosen !== null;
+  const line: CartLine | null =
+    chosen && grade
+      ? {
+          item_type: "part",
+          item_ref: part.key,
+          grade: grade.key,
+          quantity,
+          vehicle: { vehicle_slug: chosen.vehicle_slug, generation_id: chosen.generation_id, label: chosen.vehicle_label },
+          name: part.name,
+          grade_name: grade.name,
+        }
+      : null;
+  // «أُضيفت» تبقى ما دام الاختيار نفسه (القطعة والجودة والسيارة): تغييره يرجّع زر الإضافة
+  const justAdded = added !== null && line !== null && added.key === cartLineKey(line) ? added : null;
+  const inCart = line ? (cart.items.find((i) => cartLineKey(i) === cartLineKey(line))?.quantity ?? 0) : 0;
+  const addedText = justAdded ? `أضفنا «${part.name}» للسلة، وصار منها ${piecesWord(justAdded.quantity)}.` : null;
 
   function submit(e: FormEvent) {
     e.preventDefault();
     setTried(true);
-    if (!chosen) return;
-    requireLogin(async (user) => {
-      const row = await createRequest({
-        kind: "part",
-        customer_name: user.name,
-        customer_phone: user.phone,
-        ...requestVehicle(choice.remember() ?? chosen),
-        service_key: part.key,
-        service_label: part.name,
-        slot_date: null,
-        slot_time: null,
-        notes: notes.trim(),
-        details: [
-          { label: "الجودة", value: gradeName },
-          {
-            label: "طريقة الاستلام",
-            value: mode === "fit" ? `تركيب في مركز ${CENTER.city}` : `توصيل إلى ${city.n}`,
-          },
-          {
-            label: "الوعد",
-            value: `خلال ${dayRangeWord(promise.daysMin, promise.days)} من الدفع`,
-          },
-        ],
-        promise_days_min: promise.daysMin,
-        promise_days_max: promise.days,
-      });
-      setSent(row);
-    });
-  }
-
-  if (sent) {
-    return (
-      <div style={{ paddingTop: 20 }}>
-        <RequestSent request={sent} say={SENT_SAY} anotherLabel="اطلب قطعة ثانية" onAnother={() => router.push("/parts")} />
-      </div>
-    );
+    if (!ready || !line || !chosen) return;
+    // سيارة القائمة تنحفظ في كراجي مع أول إضافة، فتبقى للطلب القادم
+    const saved = choice.remember() ?? chosen;
+    const result = addToCart({ ...line, vehicle: { vehicle_slug: saved.vehicle_slug, generation_id: saved.generation_id, label: saved.vehicle_label } });
+    setFull(result.full);
+    if (result.added) {
+      setAdded({ key: cartLineKey(line), quantity: result.quantity });
+      setQuantity(1);
+      setTried(false);
+    }
   }
 
   return (
@@ -114,12 +135,12 @@ export function PartOrder({ part, options, catalog }: { part: { key: string; nam
             catalog={catalog}
             choice={choice}
             legend="سيارتك"
-            chipHint="التوافق مع سيارتك يتأكد في رسالة التأكيد"
-            notListedNote="اطلب ونأكد لك التوفر خلال 12 ساعة"
+            chipHint="السعر والتوافق حسب سيارتك"
+            notListedNote="أضفها للسلة ونأكد لك السعر والتوفر بعد الطلب"
           />
-          {tried && !ready && (
+          {tried && !chosen && (
             <p className="form-error" role="alert">
-              اختر سيارتك عشان نأكد التوافق.
+              اختر سيارتك عشان نعرض السعر ونأكد التوافق.
             </p>
           )}
         </div>
@@ -135,17 +156,29 @@ export function PartOrder({ part, options, catalog }: { part: { key: string; nam
                     className="sr-only"
                     name="grade"
                     value={o.key}
-                    checked={grade === o.key}
+                    checked={grade?.key === o.key}
                     disabled={o.available === false}
-                    onChange={() => setGrade(o.key)}
+                    onChange={() => {
+                      setPicked(o.key);
+                      setAdded(null);
+                    }}
                   />
                   <span className="choice-face grade-face">
                     <span className="choice-label">{o.name}</span>
                     <span className="grade-line">
-                      <span className="grade-k">السعر</span> <span className="grade-v">{o.price}</span>
+                      <span className="grade-k">السعر</span>{" "}
+                      <span className="grade-v grade-price" data-price={o.price ?? undefined}>
+                        {o.price !== null ? (
+                          <>
+                            <b className="grade-amount t-data">{formatSar(o.price)}</b> ر.س{vatNote && <span className="grade-vat"> {vatNote}</span>}
+                          </>
+                        ) : (
+                          o.priceText
+                        )}
+                      </span>
                     </span>
                     <span className="grade-line">
-                      <span className="grade-k">الضمان</span> <span className="grade-v">{o.warranty}</span>
+                      <span className="grade-k">الضمان</span> <span className="grade-v grade-warranty">{o.warranty}</span>
                     </span>
                     <span className="grade-line">
                       <span className="grade-k">التوفر</span>{" "}
@@ -158,70 +191,59 @@ export function PartOrder({ part, options, catalog }: { part: { key: string; nam
           </fieldset>
         </div>
 
-        <div className="form-block">
-          <Choice<PromiseMode>
-            legend="طريقة الاستلام"
-            name="pickup"
-            value={mode}
-            onChange={setMode}
-            variant="cards"
-            options={[
-              {
-                value: "fit",
-                label: `تركيب في مركز ${CENTER.city}`,
-                hint: pickupHint(fitPromise.daysMin, fitPromise.days),
-              },
-              {
-                value: "ship",
-                label: "توصيل إلى مدينتك",
-                hint: pickupHint(shipPromise.daysMin, shipPromise.days),
-              },
-            ]}
-          />
-          {mode === "ship" && (
-            <div style={{ marginTop: 10 }}>
-              <label className="label" htmlFor="part-city">
-                المدينة
-              </label>
-              <select id="part-city" name="city" autoComplete="off" value={cityName} onChange={(e) => setCityName(e.target.value)}>
-                {CITIES.map((c) => (
-                  <option key={c.n} value={c.n}>
-                    {c.n}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+        <div className="form-block part-qty">
+          <div className="label" aria-hidden="true">
+            الكمية
+          </div>
+          <Quantity value={quantity} onChange={setQuantity} label={`كمية ${part.name}`} />
+          {/* السطر محجوز دائماً: عدد ما في السلة يُعرف بعد الترطيب، فلا يتحرك ما تحته حين يظهر */}
+          <p className="hint part-incart">{inCart > 0 ? `في سلتك ${piecesWord(inCart)} من هذا الاختيار.` : ""}</p>
         </div>
 
-        <div className="form-block">
-          <label className="label" htmlFor="part-notes">
-            ملاحظات <span style={{ fontWeight: 400, color: "var(--muted)" }}>(اختياري)</span>
-          </label>
-          <textarea
-            id="part-notes"
-            name="notes"
-            autoComplete="off"
-            className="textarea"
-            rows={3}
-            maxLength={300}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="مثل: السيارة تطفي فجأة، أو فيه طقطقة من قدام"
-          />
-        </div>
+        <p className="cell part-promise">
+          <Icon name="truck" size={18} />
+          <span>
+            <b>{promise.text}.</b> {promise.origin}، والمصدر والتاريخ الأكيدان في رسالة التأكيد. والتوصيل لمدينتك تُضاف له أيام الشحن، وتشوفها مع الرسوم في إتمام الطلب.
+          </span>
+        </p>
 
         <div className="memo">
-          <b>ما تدفع شي الحين.</b> نأكد التوفر والسعر بجودة {gradeName}، ويوصلك على واتساب خلال 12 ساعة كحد أقصى التأكيد والمبلغ ورابط الدفع. والوعد يبدأ من لحظة الدفع.
+          <b>ما تدفع شي الحين.</b> أضف القطعة للسلة واختر طريقة الاستلام عند إتمام الطلب، ونأكد لك التوفر والسعر على واتساب مع رابط الدفع.
         </div>
+        {/* يُعلَن لقارئ الشاشة، والنص الظاهر فوق الأزرار في شريط الإجراء */}
+        <p className="sr-only" role="status" aria-live="polite">
+          {addedText ?? ""}
+        </p>
       </form>
       <ActionBar>
-        <button type="submit" form="part-form" className="btn btn-primary btn-lg" aria-disabled={!ready}>
-          <Icon name="send" size={20} />
-          أرسل الطلب
-        </button>
+        {addedText && (
+          <p className="actionbar-msg part-added">
+            <Icon name="check" size={16} strokeWidth={2.2} />
+            <span>{addedText}</span>
+          </p>
+        )}
+        {full && !justAdded && (
+          <p className="form-error actionbar-msg" role="alert">
+            السلة ممتلئة. أتمم طلبك أو احذف بنداً منها أول.
+          </p>
+        )}
+        {justAdded ? (
+          <>
+            <Link href="/cart" className="btn btn-primary btn-lg">
+              <CartIcon size={20} />
+              افتح السلة
+            </Link>
+            <Link href="/parts" className="btn btn-secondary btn-lg">
+              قطعة ثانية
+            </Link>
+          </>
+        ) : (
+          <button type="submit" form="part-form" className="btn btn-primary btn-lg" aria-disabled={!ready}>
+            <CartIcon size={20} />
+            أضف للسلة
+          </button>
+        )}
       </ActionBar>
-      {dialog}
     </>
   );
 }

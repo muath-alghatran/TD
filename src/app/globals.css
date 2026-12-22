@@ -3282,6 +3282,12 @@ html[data-motion="ok"] .journey-replay {
   font-weight: 600;
   color: var(--fg);
 }
+/* «شامل الضريبة» بجانب سعر العرض ما دام التسجيل سارياً */
+.pkg-vat {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
 /* نقاط الصفحات تحت الشريط — زخرفية */
 .rail-dots {
   display: flex;
@@ -7266,6 +7272,44 @@ a.copy-btn {
   font-weight: 600;
   color: var(--ink-accent);
 }
+/* قيمة السطحة حسب المسافة (شرائح القائد): مجموعة راديو واحدة بقسمين، داخل المدينة وخارجها، والقيمة مقابل
+   كل مسافة. وبلا شرائح خانة واحدة بالنص الموحد */
+.tow-band-group + .tow-band-group {
+  margin-top: 12px;
+}
+.tow-band-scope {
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.tow-band {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.tow-band-price {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--head);
+  font-variant-numeric: tabular-nums;
+}
+.tow-band-vat {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.tow-price-line {
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--head);
+}
 
 /*── كراجي ──*/
 .garage-grid {
@@ -8206,6 +8250,11 @@ html:not([data-vehicle]) .parts-search {
   line-height: 20px;
   font-weight: 600;
   color: var(--head);
+}
+/* «شامل الضريبة» بجانب المبلغ ما دام التسجيل سارياً */
+.kset-vat {
+  font-weight: 400;
+  color: var(--muted);
 }
 /* تكبير الصورة: زر فوق زاوية الصورة، خارج بطاقة الاختيار */
 .kset-zoom {

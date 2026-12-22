@@ -11,18 +11,18 @@ import type { BookingRulesRow } from "@/lib/data/booking";
 import type { ServiceGroup } from "@/lib/data/services";
 import { resolvePublicPrice, type PublicPrice } from "@/lib/db/prices/resolve";
 import type { DeadlineSettings } from "@/lib/domain/deadlines";
-import { getGaragedVehicles } from "@/lib/garage";
 import { clock12, clockParts, periodLabel } from "@/lib/hours";
 import { useNow } from "@/lib/local-store";
 import { parseDay, slotLabel } from "@/lib/request-format";
 import { OTHER_SERVICE_KEY, PROBLEM_MAX, problemValid, selectionToRequest } from "@/lib/request-services";
-import type { RequestDraft, SentRequest } from "@/lib/validation/requests";
-import type { ChosenVehicle, VehicleCatalog } from "@/lib/vehicle-choice";
+import type { SentRequest } from "@/lib/validation/requests";
+import type { VehicleCatalog } from "@/lib/vehicle-choice";
 import { laborLines, laborLineText, laborPriceLine, laborSummary, priceOrPending } from "./price-text";
 import { RequestSent } from "./RequestSent";
 import { ServicePicker } from "./ServicePicker";
 import { ConsentNote, SubmitLabel, SubmitMessage } from "./SubmitParts";
 import { useSubmitRequest } from "./useSubmitRequest";
+import { requestVehicleDraft } from "./vehicle-draft";
 import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 export interface BookingOffer {
@@ -41,20 +41,6 @@ const NO_SERVICES: readonly string[] = [];
 const NO_PRICES: readonly PublicPrice[] = [];
 
 const SENT_SAY = "طلبك في «طلباتي» بحالة «تحت المراجعة»، ويصير «معتمد» بموعده لما يعتمده المشرف.";
-
-/** سيارة الطلب وسجلها في كراجي إن كانت منها — يُرفع لحساب العميل بنفس المعرّف */
-export function requestVehicleDraft(vehicle: ChosenVehicle): Pick<RequestDraft, "vehicle" | "garage"> {
-  const record = vehicle.vehicle_id ? getGaragedVehicles().find((v) => v.id === vehicle.vehicle_id) : undefined;
-  return {
-    vehicle: {
-      vehicle_id: vehicle.vehicle_id,
-      vehicle_slug: vehicle.vehicle_slug,
-      generation_id: vehicle.generation_id,
-      label: vehicle.vehicle_label,
-    },
-    garage: record ? [record] : [],
-  };
-}
 
 /**
  * الحجز بالتقويم: الخدمة (خدمة أو أكثر و«أخرى» بمشكلتها — ServicePicker)، ثم اليوم من التقويم،
