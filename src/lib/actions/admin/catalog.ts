@@ -49,6 +49,8 @@ function invalid(error: import("zod").ZodError): CatalogActionFailure {
 function failure(scope: string, error: unknown): CatalogActionFailure {
   unstable_rethrow(error);
   const e = toDbError(error);
+  // RESTRICT على الحذف (23001) كالمفتاح الأجنبي: الصف مرتبط بغيره
+  if (e.code === "23001") return { ok: false, error: dbErrorText({ message: "fk", code: "23503" }), code: "23503" };
   // المنع والقيم الخاطئة متوقعة، وغيرها عيب يُسجَّل (بلا قيم)
   if (!["42501", "22023", "23505", "23503", "23514", "PT401", "PT404", "P0002"].includes(e.code)) {
     console.error(`[admin:catalog] ${scope}`, e.code, String(e.dbMessage));

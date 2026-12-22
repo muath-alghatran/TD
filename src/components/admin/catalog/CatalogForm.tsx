@@ -24,13 +24,13 @@ type FormState = Record<string, string | boolean>;
 
 function initialState(resource: ResourceDef, row: CatalogRow | null): FormState {
   const state: FormState = {};
-  for (const f of resource.fields) state[f.key] = f.kind === "bool" && !row ? defaultBool(f) : formValueOf(f, row?.[f.key]);
+  for (const f of resource.fields) state[f.key] = f.kind === "bool" && !row ? defaultBool(resource, f) : formValueOf(f, row?.[f.key]);
   return state;
 }
 
-/** حقل منطقي جديد: المنشور والمفعّل يبدآن «لا» (القطع الحدّية والجديدة لا تُنشر قبل القرار)، والباقي لا */
-function defaultBool(f: FieldDef): boolean {
-  return f.key === "verified" ? false : false;
+/** القيم الافتراضية لإضافة صف كما في القاعدة: الخدمات والأطقم والعروض تبدأ منشورة، والقطع والفئات والموديلات لا */
+function defaultBool(resource: ResourceDef, f: FieldDef): boolean {
+  return f.key === "published" && ["services", "key-sets", "offers"].includes(resource.key);
 }
 
 /**

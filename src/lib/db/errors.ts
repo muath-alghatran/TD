@@ -155,6 +155,7 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   closing_approved: "الإغلاق معتمد من القائد ولا يتغير",
   // </admin:accounting>
   // <admin:reports>
+  unknown_setting: "إعداد غير معروف",
   // </admin:reports>
   // <site:parts>
   // </site:parts>

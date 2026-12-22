@@ -93,7 +93,6 @@ export function sarFieldOf(halalas: number | null | undefined): string {
 
 /* ───────────── لبنات ───────────── */
 
-const text = (max: number) => z.string().trim().max(max, M.text_max);
 const requiredText = (max: number) => z.string().trim().min(1, M.required).max(max, M.text_max);
 const nullableText = (max: number) =>
   z

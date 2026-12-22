@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/admin/kit/EmptyState";
+import { ContentTabs } from "@/components/admin/content/ContentTabs";
+import { FaqManager } from "@/components/admin/content/FaqManager";
 import { PageHeader } from "@/components/admin/kit/PageHeader";
 import { requireSection } from "@/components/admin/shell/guard";
 import { sectionByKey } from "@/components/admin/shell/sections";
+import { loadFaq } from "@/lib/db/admin/content";
 
 const SECTION = sectionByKey("content");
 
 export const metadata: Metadata = { title: SECTION.label };
 
-/** المحتوى (برومت v3.0 §5.6): الأسئلة والسياسات وقوالب الرسائل ومكتبة الصور، بصلاحية edit_content */
+/** المحتوى (برومت v3.0 §5.6، بصلاحية edit_content): الأسئلة الشائعة، والتعديل يظهر في الموقع خلال ثوانٍ بلا نشر */
 export default async function ContentPage() {
-  await requireSection("content");
+  const { db } = await requireSection("content");
+  const faq = await loadFaq(db);
   return (
     <>
-      <PageHeader title={SECTION.label} description={SECTION.summary} />
-      <EmptyState icon="fileText" title="ما فيه تعديلات على المحتوى بعد">
-        الأسئلة الشائعة والسياسات وقوالب الرسائل كما في الموقع الآن. السياسة تبقى بعلامة «مسودة» حتى يعتمدها القائد، والصورة لا تُرفع بلا نص بديل.
-      </EmptyState>
+      <PageHeader title={SECTION.label} description="الأسئلة الشائعة ونصوص السطحة وقوالب الرسائل والسياسات والصور. كل حفظ يتحدث في الموقع خلال ثوانٍ، وكل تعديل له نسخة سابقة ترجعها." />
+      <ContentTabs current="faq" />
+      <FaqManager initial={faq.map((f) => ({ id: f.id, scopes: f.scopes, q: f.q, a: f.a, sort: f.sort }))} />
     </>
   );
 }

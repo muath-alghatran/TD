@@ -85,11 +85,11 @@ export async function saveSettingsAction(input: unknown): Promise<SaveSettingsRe
   }
   const data = parsed.data as Record<string, unknown>;
   try {
-    const { db, staff } = await requireLeader({ onFail: "throw" });
+    const { db } = await requireLeader({ onFail: "throw" });
     const keys = GROUP_KEYS[group];
     const { values } = await loadSettingValues(db, keys);
     const writes = writesFor(group, data, values as unknown as Record<string, unknown>);
-    await writeSettings(db, writes, staff.id);
+    await writeSettings(db, writes);
     let vinChanged = 0;
     const tags = new Set<DataTag>([TAGS.settings, TAGS.content]);
     if (group === "delivery") {

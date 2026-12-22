@@ -551,7 +551,6 @@ export interface PaymentsRow {
   actor: string | null;
   at: string;
   note: string | null;
-  /** علامة «طوبق» لمرجع الرابط اليدوي (القائد) */
   reconciled_at: string | null;
   reconciled_by: string | null;
 }
@@ -1977,6 +1976,8 @@ export interface RpcFunctions {
   profit_report: { Args: { p_from: string; p_to: string }; Returns: ProfitReport };
   // </admin:accounting>
   // <admin:reports>
+  /** يكتب مجموعة مفاتيح من settings دفعة واحدة بقيمها (بما فيها JSON null)، للقائد وحده، ويرجع المفاتيح المكتوبة */
+  settings_save: { Args: { p_values: Json }; Returns: string[] };
   // </admin:reports>
   // <site:parts>
   /** توفر مخزون حائل للعميل: متوفر أو لا فقط (مفتاح «القطعة|الجودة»)، والغائب غير معروف. بلا كميات ولا تكلفة */
@@ -2095,6 +2096,7 @@ export const RPC_ARGS = {
   profit_report: ["p_from", "p_to"],
   // </admin:accounting>
   // <admin:reports>
+  settings_save: ["p_values"],
   // </admin:reports>
   // <site:parts>
   part_hail_stock: ["p_keys"],
@@ -2260,6 +2262,7 @@ export type DbErrorMessage =
   | "closing_approved"
   // </admin:accounting>
   // <admin:reports>
+  | "unknown_setting"
   // </admin:reports>
   // <site:parts>
   // </site:parts>

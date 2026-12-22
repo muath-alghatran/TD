@@ -4,7 +4,7 @@
  * المبالغ بالهللة أعداداً صحيحة، والمعدود يكتبه المشرف بالريال.
  */
 import { z } from "zod";
-import { riyadhDate } from "@/lib/domain/working-hours";
+import { addCalendarDays, riyadhDate } from "@/lib/domain/working-hours";
 
 export const ACCOUNTING_MESSAGES = {
   invalid: "تعذّر الحفظ، حدّث الصفحة وجرّب مرة ثانية",
@@ -96,4 +96,15 @@ export function parsePaymentsFilters(params: Record<string, string | string[] | 
     kind: kind === "payment" || kind === "refund" ? kind : null,
     unreconciled: one(params.unreconciled) === "1",
   };
+}
+
+/** مدى من الرابط (from وto)، والافتراضي آخر «defaultDays» يوماً حتى اليوم بتوقيت الرياض، والأقصى 400 يوم */
+export function parseRangeParams(params: Record<string, string | string[] | undefined>, defaultDays: number, now: Date = new Date()): { from: string; to: string } {
+  const today = riyadhDate(now);
+  const valid = (v: string | undefined) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
+  let to = valid(one(params.to)) ?? today;
+  let from = valid(one(params.from)) ?? addCalendarDays(to, -(defaultDays - 1));
+  if (from > to) [from, to] = [to, from];
+  if ((Date.parse(to) - Date.parse(from)) / 86_400_000 > 400) from = addCalendarDays(to, -400);
+  return { from, to };
 }

@@ -54,9 +54,13 @@ export async function deleteFaq(db: Executor, id: string): Promise<Written> {
 
 /** ترتيب جديد: sort = موضع المعرّف في القائمة (من 1). المعرّفات كلها موجودة وإلا يُرفض */
 export async function reorderFaq(db: Executor, ids: readonly string[]): Promise<Written> {
-  const existing = await db.select("faq", { columns: ["id"], filters: [inList("id", ids)] });
+  const existing = await db.select("faq", { columns: ["id", "sort"], filters: [inList("id", ids)] });
   if (existing.length !== ids.length) throw new DbError("not_found", "PT404");
-  for (let i = 0; i < ids.length; i += 1) await db.update("faq", { sort: i + 1 }, [eq("id", ids[i])]);
+  const current = new Map(existing.map((f) => [f.id, f.sort]));
+  // يكتب ما تغيّر ترتيبه فقط، فلا يمتلئ السجل بنسخ لأسئلة لم تتحرك
+  for (let i = 0; i < ids.length; i += 1) {
+    if (current.get(ids[i]) !== i + 1) await db.update("faq", { sort: i + 1 }, [eq("id", ids[i])]);
+  }
   return { tags: contentTagsFor(["faq"]) };
 }
 

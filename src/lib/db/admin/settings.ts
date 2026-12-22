@@ -1,8 +1,8 @@
 import "server-only";
 /**
  * قراءة الإعدادات وحفظها (برومت v3.0 §5.11) بجلسة القائد عبر المنفّذ. القراءة من جدول settings نفسه (لا من
- * docs/data/settings.csv) والناقص بقيمه الأولى (INITIAL_SETTINGS). الحفظ جملة upsert واحدة للمجموعة
- * (ذرّية)، تمر على RLS (القائد وحده يكتب settings) ومحفز التدقيق settings_audit بالقيمة قبل وبعد، ومحفز
+ * docs/data/settings.csv) والناقص بقيمه الأولى (INITIAL_SETTINGS). الحفظ نداء واحد للمجموعة
+ * (ذرّية) بدالة القاعدة settings_save (القائد وحده، وتحفظ JSON null)، ومحفز التدقيق settings_audit بالقيمة قبل وبعد، ومحفز
  * sync_site_from_settings يحدّث جدول site من بيانات المركز والدوام. الطبقة لا تتحقق من الصلاحية:
  * src/lib/actions/admin/settings.ts تفعل (requireLeader) والقاعدة تفعل مرة ثانية.
  */
@@ -106,13 +106,11 @@ export interface SettingWrite {
   value: Json;
 }
 
-/** جملة upsert واحدة: كل مفاتيح المجموعة أو لا شيء */
-export async function writeSettings(db: Executor, writes: readonly SettingWrite[], staffId: string): Promise<void> {
-  await db.upsert(
-    "settings",
-    writes.map((w) => ({ key: w.key, value: w.value, updated_by: staffId })),
-    "key",
-  );
+/** دالة القاعدة settings_save: كل مفاتيح المجموعة أو لا شيء، وتحفظ JSON null كما هو */
+export async function writeSettings(db: Executor, writes: readonly SettingWrite[]): Promise<string[]> {
+  const values: Record<string, Json> = {};
+  for (const w of writes) values[w.key] = w.value;
+  return db.rpc("settings_save", { p_values: values });
 }
 
 /** يضبط علامة الإعفاء من رقم الهيكل: المفتاح في القائمة معفى، وغيره لا. يرجع الأنواع التي تغيّرت */
