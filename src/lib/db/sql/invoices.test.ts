@@ -248,4 +248,23 @@ describe("وثيقة الصيانة والتقييم والإرجاع", () => {
     ]);
     expect(warranty[0].type).toBe("warranty");
   });
+
+  it("قطعة كهربائية ركّبناها في المركز لا تُرجع بالعدول ولها الضمان فقط", async () => {
+    const { req, customer } = await paidRequest("fit");
+    for (const [from, to] of [["paid", "prep"], ["prep", "install"], ["install", "ready"], ["ready", "delivered"]]) {
+      await t.run(team.supervisor.actor, "select public.transition_request($1, $2, $3)", [req.id, from, to]);
+    }
+    const item = await t.query<{ id: string }>("select id from public.request_items where request_id = $1", [req.id]);
+    const withdrawal = await errorOf(
+      t.run(customer.actor, "select public.submit_return($1, $2::jsonb)", [req.id, JSON.stringify({ type: "withdrawal", items: [{ request_item_id: item[0].id }] })]),
+    );
+    expect(withdrawal.message).toBe("installed_electrical_warranty_only");
+    const none = await t.query<{ n: number }>("select count(*)::int as n from public.returns where request_id = $1", [req.id]);
+    expect(none[0].n).toBe(0);
+    const warranty = await t.run<{ type: string }>(customer.actor, "select type from public.submit_return($1, $2::jsonb)", [
+      req.id,
+      JSON.stringify({ type: "warranty", items: [{ request_item_id: item[0].id }] }),
+    ]);
+    expect(warranty[0].type).toBe("warranty");
+  });
 });

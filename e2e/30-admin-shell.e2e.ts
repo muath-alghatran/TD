@@ -214,7 +214,9 @@ test.describe("الآيباد من 768 إلى 1180: قائمة الطلبات ل
     await expect(box).toHaveAttribute("data-scroll-x", "");
     expect(await box.evaluate((el) => el.scrollWidth > el.clientWidth), "الجدول يتمرر داخل صندوقه").toBe(true);
 
-    await page.setViewportSize({ width: 1180, height: 820 });
+    // 1440 لا 1180: بعرض الآيباد يكفي الجدولَ مكانُه أو لا يكفيه حسب أطول خانة في صفوف الصفحة (القرار 375)،
+    // وهذا الاختبار عن الرأس اللاصق حين يكفيه العرض، فيُقاس بعرض يكفيه مهما كانت الصفوف
+    await page.setViewportSize({ width: 1440, height: 900 });
     await expect(box).not.toHaveAttribute("data-scroll-x");
     const th = page.locator(".adm-dt-table thead th").first();
     const sticky = await th.evaluate((el) => {

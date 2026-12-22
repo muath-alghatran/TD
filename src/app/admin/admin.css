@@ -1910,6 +1910,23 @@ a.adm-kpi:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* الآيباد (768 إلى 1279): الهامش بين الأعمدة 8 بدل 12 وحافتا الجدول على 12. جدول الطلبات بأعمدته الثمانية كان
+   بعرض 1180 والقائمة مفتوحة يكفيه مكانه بفارق 19 فقط، فيتمرر متى حمل صف شريحة طويلة مثل «انتهت مهلة الدفع».
+   بهذا الهامش يكفيه العرض بأطول الشرائح (القرار 375) */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .adm-dt-table th,
+  .adm-dt-row > td {
+    padding-inline: 8px;
+  }
+  .adm-dt-table th:first-child,
+  .adm-dt-row > td:first-child {
+    padding-inline-start: 12px;
+  }
+  .adm-dt-table th:last-child,
+  .adm-dt-row > td:last-child {
+    padding-inline-end: 12px;
+  }
+}
 .adm-dt-sort {
   display: inline-flex;
   align-items: center;
