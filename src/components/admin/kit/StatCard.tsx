@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { Children, type ReactNode } from "react";
 
+/** «3,090 ر.س»: المبلغ ثم وحدته. الوحدة بحجم الرقم تنزل سطراً وحدها في البطاقة الضيقة، فتُكتب صغيرة بجانبه */
+const WITH_UNIT = /^(.*\S)\s+(ر\.س)$/;
+
 /**
  * عدّاد في «اليوم» وغيرها (برومت v3.0 §5.2): اسم، ورقم كبير بخط الأرقام، وسطر اختياري. مع href تصير
  * البطاقة كلها رابطاً للقائمة المفلترة. live يلوّن الرقم بلون الحالة الحية ويضع نقطتها (ما ينتظر
- * إجراءً الآن)، والباقي هادئ. null = غير متاح بعد («—»).
+ * إجراءً الآن)، والباقي هادئ. null = غير متاح بعد («—»). القيمة النصية المنتهية بـ«ر.س» تُكتب رقماً
+ * كبيراً ووحدة صغيرة.
  *
  *   <StatGrid label="عدادات اليوم">
  *     <StatCard label="بانتظار الاعتماد" value={3} tone="live" href={adminHref("/orders?stage=requested")} />
@@ -24,6 +28,7 @@ export function StatCard({
   hint?: ReactNode;
 }) {
   const shown = value === null ? null : typeof value === "number" ? value.toLocaleString("en-US") : value;
+  const money = typeof shown === "string" ? WITH_UNIT.exec(shown) : null;
   const className = `adm-kpi${tone === "live" ? " is-live" : ""}`;
   const body = (
     <>
@@ -32,11 +37,17 @@ export function StatCard({
         {label}
       </span>
       <span className="adm-kpi-value">
-        {shown ?? (
+        {money ? (
           <>
-            <span aria-hidden="true">—</span>
-            <span className="visually-hidden">غير متاح</span>
+            {money[1]} <span className="adm-kpi-unit">{money[2]}</span>
           </>
+        ) : (
+          (shown ?? (
+            <>
+              <span aria-hidden="true">—</span>
+              <span className="visually-hidden">غير متاح</span>
+            </>
+          ))
         )}
       </span>
       {hint ? <span className="adm-kpi-hint">{hint}</span> : null}

@@ -104,3 +104,22 @@ test("ملفات الخط المحمَّلة مسبقاً لا تزيد عن ث�
     expect(fonts.size, path).toBeLessThanOrEqual(8);
   }
 });
+
+test("التحميل المسبق يبدأ بخط النص العربي ثم لاتيني النص، والعناوين وأرقامها آخراً", async ({ request }) => {
+  // الترتيب هو ترتيب الجلب (القرار 374): خط النص الذي يصل بعد أول رسم يعيد التفاف السطور فتقفز الصفحة.
+  // Next يرتّب الوسوم أبجدياً على اسم الملف، فالأسماء في src/app/fonts مرقّمة بأولويتها
+  const html = await (await request.get("/tow")).text();
+  const order = (html.match(/<link[^>]+rel="preload"[^>]*>/g) ?? [])
+    .filter((tag) => tag.includes('as="font"'))
+    .map((tag) => /href="[^"]*\/([^"/]+?)\.p\.[^"]*"/.exec(tag)?.[1] ?? tag);
+  expect(order).toEqual([
+    "1_ibm_plex_sans_arabic_arabic_400_normal",
+    "2_ibm_plex_sans_arabic_arabic_600_normal",
+    "3_barlow_latin_400_normal",
+    "4_barlow_latin_600_normal",
+    "5_ibm_plex_sans_arabic_arabic_500_normal",
+    "6_readex_pro_arabic_wght_normal",
+    "7_barlow_condensed_latin_600_normal",
+    "8_barlow_condensed_latin_700_normal",
+  ]);
+});

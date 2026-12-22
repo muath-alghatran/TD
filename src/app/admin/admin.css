@@ -1382,6 +1382,14 @@ a.adm-kpi:hover {
 .adm-kpi.is-live .adm-kpi-value {
   color: var(--live);
 }
+/* وحدة المبلغ «ر.س» صغيرة بخط النص: بحجم الرقم تنزل سطراً وحدها في البطاقة الضيقة */
+.adm-kpi-unit {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .adm-kpi-hint {
   margin-top: auto;
   font-size: 12.5px;
@@ -1885,12 +1893,14 @@ a.adm-kpi:hover {
 .adm-dt-table th:last-child {
   border-start-end-radius: var(--r-card);
 }
+/* break-word لا anywhere: الثانية تجعل أقل عرض للخانة حرفاً واحداً، فينضغط الجدول على الآيباد حتى تنكسر
+   الكلمة حرفاً حرفاً بدل أن يتمرر داخل صندوقه (القرار 373). البطاقات تحت 768 تبقى على anywhere */
 .adm-dt-table td {
   padding: 12px;
   border-bottom: 1px solid var(--hair);
   line-height: 1.5;
   vertical-align: middle;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .adm-dt-table tbody tr:last-child td {
   border-bottom: 0;
@@ -1898,6 +1908,7 @@ a.adm-kpi:hover {
 .adm-dt-table .is-num {
   text-align: end;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .adm-dt-sort {
   display: inline-flex;
@@ -1990,6 +2001,9 @@ a.adm-kpi:hover {
   .adm-dt-table tbody {
     display: grid;
     gap: 10px;
+  }
+  .adm-dt-table td {
+    overflow-wrap: anywhere;
   }
   .adm-dt-row {
     display: grid;
@@ -2123,6 +2137,7 @@ a.adm-kpi:hover {
 .adm-ord-code {
   font-weight: 600;
   color: var(--head);
+  white-space: nowrap;
 }
 .adm-ord-cust {
   display: grid;
@@ -2143,6 +2158,7 @@ a.adm-kpi:hover {
   align-items: center;
   gap: 6px;
   font-size: 13px;
+  white-space: nowrap;
 }
 .adm-ord-link {
   color: var(--live);

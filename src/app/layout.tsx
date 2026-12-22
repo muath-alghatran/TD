@@ -33,12 +33,18 @@ import "./globals.css";
    الصفحات: نص عربي 400 و500 و600، وعنوان عربي (ملف واحد للوزنين)، ولاتيني النص 400 و600،
    وأرقام العناوين 600 و700. الأوزان الأقل ظهوراً (عربي 700، ولاتيني 500 و700) تُعرَّف في نداء
    ثانٍ بالاسم نفسه وبلا تحميل مسبق، فيطلبها المتصفح حين تُرسم فقط. وChanga للوضع الليلي بلا
-   تحميل مسبق. */
+   تحميل مسبق.
+
+   ترتيب التحميل المسبق (القرار 374): Next يرتّب وسوم preload أبجدياً على اسم الملف الناتج، لا على
+   ترتيب النداءات هنا، والمتصفح يجلبها بهذا الترتيب. فأسماء الملفات الثمانية تبدأ برقم أولويتها في
+   التخطيط: نص العربي 400 ثم 600 (هما ما يغيّر التفاف السطور إن وصلا بعد أول رسم)، ثم لاتيني النص
+   400 و600 (منه المسافات والأرقام داخل النص العربي)، ثم عربي 500، ثم العنوان، ثم أرقام العناوين.
+   ملف جديد بتحميل مسبق يأخذ رقمه حسب أثره في الالتفاف، واختبار e2e/26 يثبت الترتيب. */
 
 const barlow = localFont({
   src: [
-    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/3-barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/4-barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
   ],
   variable: "--nf-barlow",
   display: "swap",
@@ -66,8 +72,8 @@ const barlowRest = localFont({
 
 const barlowCondensed = localFont({
   src: [
-    { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/7-barlow-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/8-barlow-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   variable: "--nf-barlow-condensed",
   display: "swap",
@@ -80,9 +86,9 @@ const barlowCondensed = localFont({
 
 const ibmPlexSansArabic = localFont({
   src: [
-    { path: "./fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/1-ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/5-ibm-plex-sans-arabic-arabic-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/2-ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600", style: "normal" },
   ],
   variable: "--nf-ibm-plex-sans-arabic",
   display: "swap",
@@ -106,7 +112,7 @@ const ibmPlexSansArabicBold = localFont({
 });
 
 const readexPro = localFont({
-  src: [{ path: "./fonts/readex-pro-arabic-wght-normal.woff2", weight: "600 700", style: "normal" }],
+  src: [{ path: "./fonts/6-readex-pro-arabic-wght-normal.woff2", weight: "600 700", style: "normal" }],
   variable: "--nf-readex-pro",
   display: "swap",
   adjustFontFallback: false,
