@@ -86,6 +86,8 @@ test("سياسة الشحن: المشرف يحفظ المسودة بلا زر ا
   await expect(sup.getByRole("button", { name: "اعتمد السياسة" })).toHaveCount(0);
   await supCard.getByLabel("النص").fill(body);
   await supCard.getByRole("button", { name: "احفظ المسودة" }).click();
+  // علامة «مسودة» موجودة قبل الحفظ أصلاً، فالانتظار على رسالة الحفظ نفسها: إغلاق السياق قبلها يقطع الطلب
+  await expect(sup.getByText("انحفظت المسودة")).toBeVisible();
   await expect(supCard.getByText("مسودة", { exact: true })).toBeVisible();
   await supCtx.close();
 

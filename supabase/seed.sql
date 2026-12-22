@@ -912,7 +912,7 @@ on conflict do nothing;
 
 insert into public.stage_transitions (kind, from_stage, to_stage, permission, requires) values
   ('part', 'requested', 'awaiting_data', 'approve', '{}'::text[]),
-  ('part', 'awaiting_data', 'requested', 'customer', '{}'::text[]),
+  ('part', 'awaiting_data', 'requested', 'customer', array['data_complete']::text[]),
   ('part', 'awaiting_data', 'requested', 'approve', '{}'::text[]),
   (null, 'requested', 'confirmed', 'approve', array['priced']::text[]),
   (null, 'confirmed', 'paid', 'confirm_payment', '{}'::text[]),

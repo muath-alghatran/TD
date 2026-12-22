@@ -53,6 +53,31 @@ export function bucketFor(kind: MediaKind): MediaBucket {
   return "catalog";
 }
 
+/**
+ * صلاحيات رفع كل نوع للموظف (أي واحدة تكفي)، مطابقة لسياسة media_insert وسياسات الحاويات: صور الكتالوج
+ * والمحتوى لمن يحررهما، وصور الوثيقة لمن يعتمد أيضاً، وصور الشحن لمن يشحن، وفاتورة المورد للقائد وحده.
+ */
+export const STAFF_UPLOAD_PERMISSIONS: Readonly<Record<Exclude<MediaKind, CustomerMediaKind>, readonly string[]>> = {
+  catalog: ["edit_catalog", "edit_content"],
+  vehicle: ["edit_catalog", "edit_content"],
+  key_set: ["edit_catalog", "edit_content"],
+  other: ["edit_catalog", "edit_content"],
+  document_photo: ["approve", "edit_catalog", "edit_content"],
+  package: ["ship"],
+  receipt: ["ship"],
+  // costs صلاحية القائد وحده (غير قابلة للمنح)
+  supplier_invoice: ["costs"],
+};
+
+/** هل يرفع صاحب هذه الصلاحيات هذا النوع؟ أنواع العميل الأربعة لكل صاحب جلسة (مجلده) */
+export function mayUploadKind(kind: MediaKind, permissions: readonly string[]): boolean {
+  if (isCustomerMediaKind(kind)) return true;
+  return STAFF_UPLOAD_PERMISSIONS[kind].some((p) => permissions.includes(p));
+}
+
+/** الأنواع التي تُخدم للعموم من /media/<معرّف>: صور الكتالوج والمحتوى. صور وثائق الصيانة لا تُخدم من هناك أبداً */
+export const PUBLIC_MEDIA_KINDS = ["catalog", "vehicle", "key_set", "other"] as const satisfies readonly MediaKind[];
+
 export function extensionFor(type: MediaType): string {
   return type === "image/webp" ? "webp" : type === "image/png" ? "png" : "jpg";
 }

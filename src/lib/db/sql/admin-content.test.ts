@@ -3,6 +3,7 @@
  * والمحفّزات، فيثبت هنا ما تعتمد عليه الواجهة: المشرف يعدّل المسودة ولا يعتمد، والقائد يعتمد، وأي تعديل بعد
  * الاعتماد نسخة جديدة مسودة، وكل تعديل في content_versions، ومن بلا edit_content لا يكتب، والنص البديل إلزامي.
  */
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createStaff, createTestDb, type TestDb } from "./harness";
 import { errorOf } from "./fixtures";
@@ -87,9 +88,13 @@ describe("الأسئلة الشائعة وقوالب الرسائل ونصوص �
 describe("مكتبة الصور", () => {
   it("النص البديل إلزامي، والمشرف يستبدل الحجم ولا يحذف، والقائد يحذف", async () => {
     const ins = `insert into public.media (bucket, path, alt, width, height, bytes, kind, uploaded_by) values ('catalog', $1, $2, 10, 10, 100, 'catalog', $3) returning id`;
-    const empty = await errorOf(t.run(editor.actor, ins, [`${editor.id}/a.webp`, "   ", editor.id]));
+    // المسار كما يكتبه الرفع: <صاحب الصف>/<النوع>/<معرّف>.<صيغة> (سياسة media_insert)
+    const path = () => `${editor.id}/catalog/${randomUUID()}.webp`;
+    const empty = await errorOf(t.run(editor.actor, ins, [path(), "   ", editor.id]));
     expect(empty.message).toMatch(/media_alt_check|check constraint/);
-    const [row] = await t.run<{ id: string }>(editor.actor, ins, [`${editor.id}/b.webp`, "صورة تجريبية", editor.id]);
+    const loose = await errorOf(t.run(editor.actor, ins, [`${editor.id}/b.webp`, "صورة تجريبية", editor.id]));
+    expect(loose.message).toMatch(/row-level security/);
+    const [row] = await t.run<{ id: string }>(editor.actor, ins, [path(), "صورة تجريبية", editor.id]);
     const up = await t.run<{ bytes: number }>(editor.actor, "update public.media set bytes = 250, width = 20, alt = 'وصف جديد' where id = $1 returning bytes", [row.id]);
     expect(up[0].bytes).toBe(250);
     const gone = await t.run(editor.actor, "delete from public.media where id = $1 returning id", [row.id]);

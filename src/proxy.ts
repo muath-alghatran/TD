@@ -4,6 +4,7 @@
  *
  * - admin: كل مسار ليس /admin ولا /_next ولا /api ولا ملفاً ثابتاً ← /admin<المسار> (إعادة كتابة،
  *   فعنوان المتصفح لا يتغير: usePathname يرجع «/orders» والصفحة «/admin/orders»)، وكل الاستجابات noindex.
+ *   وما لا صفحة له تحت /admin (ومنه صفحات العميل) يلتقطه src/app/admin/[...rest] فيعرض 404 اللوحة.
  * - site: /admin… ← 404.
  * - both: لا توجيه.
  *
@@ -13,7 +14,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { PATH_HEADER } from "@/lib/db/auth/constants";
 import { refreshSupabaseSession } from "@/lib/db/auth/proxy-session";
-import { ADMIN_ROBOTS_TXT, NOT_FOUND_REWRITE, routeRequest } from "@/lib/db/auth/routes";
+import { ADMIN_NOT_FOUND_REWRITE, ADMIN_ROBOTS_TXT, NOT_FOUND_REWRITE, routeRequest } from "@/lib/db/auth/routes";
 import { appSurface, dbDriver } from "@/lib/db/driver";
 
 const NOINDEX = "noindex, nofollow";
@@ -30,7 +31,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   }
 
   if (decision.type === "not_found") {
-    const response = NextResponse.rewrite(new URL(NOT_FOUND_REWRITE, request.url));
+    // سطح اللوحة: 404 اللوحة (وقت الطلب)، وغيره: 404 الموقع الثابتة
+    const target = surface === "admin" ? ADMIN_NOT_FOUND_REWRITE : NOT_FOUND_REWRITE;
+    const response = NextResponse.rewrite(new URL(target, request.url));
     response.headers.set("x-robots-tag", NOINDEX);
     return response;
   }

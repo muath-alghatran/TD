@@ -16,7 +16,8 @@ import { eq, inList } from "@/lib/db/exec/types";
 import { getSession } from "@/lib/db/session";
 import { addCalendarDays, riyadhDate } from "@/lib/domain/working-hours";
 import type { RequestsRow } from "@/lib/db/types";
-import { allowPublicForm, clientIp, dbRateLimiter } from "@/lib/rate-limit";
+import { allowPublicForm, clientIp } from "@/lib/rate-limit";
+import { serverRateLimiter } from "@/lib/rate-limit.server";
 import { parseGarage } from "@/lib/validation/auth";
 import {
   buildSubmitPayload,
@@ -94,7 +95,7 @@ export async function submitRequest(input: unknown): Promise<SubmitRequestResult
 
   try {
     const db = await sessionExecutor();
-    if (!(await allowPublicForm(dbRateLimiter(db), RATE_FORM, clientIp(await headers())))) {
+    if (!(await allowPublicForm(serverRateLimiter(), RATE_FORM, clientIp(await headers())))) {
       return { ok: false, error: DB_ERROR_TEXT.rate_limited, code: "rate_limited" };
     }
 

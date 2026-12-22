@@ -24,6 +24,22 @@ test("ترويسات الأمان على الصفحات الثابتة والم�
   }
 });
 
+/**
+ * صفحات العميل الثابتة تبقى ثابتة: قراءة وقت الطلب (cookies أو connection) في ملف يدخل شجرة كل صفحة، مثل
+ * 404 الجذر، تجعلها كلها ديناميكية بلا خطأ بناء، فيسقط التخزين ويزيد زمن أول بايت. الصفحة الديناميكية ترجع
+ * no-store، والثابتة لا. (/booking و/login و/orders ديناميكية بطبعها: تقرأ الرابط أو الجلسة.)
+ */
+test("صفحات العميل الثابتة لا ترجع no-store", async ({ request }) => {
+  for (const path of ["/", "/parts", "/parts/alternator", "/keys", "/about", "/tow", "/cart", "/checkout", "/support", "/shipping-policy"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const cache = response.headers()["cache-control"] ?? "";
+    expect(cache, `${path}: ${cache}`).not.toMatch(/no-store|private/);
+  }
+  const dynamic = await request.get("/orders");
+  expect(dynamic.headers()["cache-control"] ?? "").toMatch(/no-store|private/);
+});
+
 test("robots.txt يسمح بالفهرسة ويمنع الخاص ويشير لخريطة الموقع", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
   expect(body).toMatch(/^User-Agent: \*$/im);

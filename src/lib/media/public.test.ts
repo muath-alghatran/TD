@@ -8,10 +8,10 @@ const { resolvePublicMedia } = await import("./public");
 
 const ID = "0b8f1f3e-5a52-4c1e-9d3a-2f6a7c9e1b10";
 
-function deps(row: { id: string; bucket: string; path: string } | null, driver: "supabase" | "local" = "supabase") {
+function deps(row: { id: string; bucket: string; path: string; kind?: string } | null, driver: "supabase" | "local" = "supabase") {
   const sign = vi.fn(async (bucket: string, path: string) => `https://storage.example/${bucket}/${path}?token=x`);
   const localBlob = vi.fn(() => ({ bytes: new Uint8Array([1, 2, 3]), type: "image/webp" }));
-  const db = { selectOne: vi.fn(async () => row) } as unknown as Executor;
+  const db = { selectOne: vi.fn(async () => (row ? { kind: "catalog", ...row } : null)) } as unknown as Executor;
   return { value: { db, driver, sign, localBlob }, sign, localBlob };
 }
 
@@ -35,6 +35,22 @@ describe("عرض وسائط الكتالوج للعموم", () => {
       expect(d.sign).not.toHaveBeenCalled();
       expect(d.localBlob).not.toHaveBeenCalled();
     }
+  });
+
+  // صور الوثائق في الحاوية نفسها (catalog) لكنها خاصة بطلب عميل: تُخدم من مسار التحقق بعد فحص الرمز، لا من /media
+  it.each(["document_photo", "istimara", "package", "supplier_invoice", "review"])("صف نوعه %s في حاوية catalog لا يُخدم للعموم", async (kind) => {
+    for (const driver of ["supabase", "local"] as const) {
+      const d = deps({ id: ID, bucket: "catalog", path: "u/catalog/a.webp", kind }, driver);
+      expect(await resolvePublicMedia(ID, d.value), `${kind}/${driver}`).toBeNull();
+      expect(d.sign).not.toHaveBeenCalled();
+      expect(d.localBlob).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each(["u/document_photo/a.webp", "u/catalog/../document_photo/a.webp", "u//a.webp", "./a.webp"])("مسار %s لا يُخدم ولو كان نوع الصف عاماً", async (path) => {
+    const d = deps({ id: ID, bucket: "catalog", path, kind: "catalog" });
+    expect(await resolvePublicMedia(ID, d.value)).toBeNull();
+    expect(d.sign).not.toHaveBeenCalled();
   });
 
   it("معرّف غير صالح أو صف غير موجود: لا شيء، وغير الصالح لا يصل القاعدة", async () => {

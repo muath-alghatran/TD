@@ -9,7 +9,8 @@
  */
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clientIp, dbRateLimiter, type RateLimiter } from "@/lib/rate-limit";
+import { clientIp, type RateLimiter } from "@/lib/rate-limit";
+import { serverRateLimiter } from "@/lib/rate-limit.server";
 import {
   changePasswordSchema,
   firstIssue,
@@ -34,13 +35,9 @@ import { getSession, requireStaff } from "@/lib/db/session";
 
 /* ───────────── مساعدات ───────────── */
 
-/** حد المحاولات بجلسة الطلب الحالي. بلا منفّذ لا عدّ ممكن، فيُرفض (لا عدّ = لا مرور) */
+/** حد المحاولات بمفتاح الخادم. بلا منفّذ لا عدّ ممكن، فيُرفض (لا عدّ = لا مرور) */
 async function rateLimiter(): Promise<RateLimiter> {
-  try {
-    return dbRateLimiter(await sessionExecutor());
-  } catch {
-    return { allow: async () => false };
-  }
+  return serverRateLimiter();
 }
 
 async function requestMeta() {

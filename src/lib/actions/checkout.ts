@@ -12,7 +12,8 @@ import { sessionExecutor } from "@/lib/db/exec";
 import { listAddresses, placeOrder } from "@/lib/db/orders";
 import { getSession } from "@/lib/db/session";
 import type { RequestsRow } from "@/lib/db/types";
-import { allowPublicForm, clientIp, dbRateLimiter } from "@/lib/rate-limit";
+import { allowPublicForm, clientIp } from "@/lib/rate-limit";
+import { serverRateLimiter } from "@/lib/rate-limit.server";
 import { checkoutSchema, orderIssues, type SavedAddress, type SentOrder, type SubmitCheckoutResult } from "@/lib/validation/order";
 
 /** اسم النموذج في عدّاد المحاولات (public_form: 10 كل 10 دقائق لكل عنوان) */
@@ -63,7 +64,7 @@ export async function submitCheckout(input: unknown): Promise<SubmitCheckoutResu
   if (session.kind !== "customer") return { ok: false, error: DB_ERROR_TEXT.not_authenticated, code: "not_authenticated" };
 
   const db = await sessionExecutor();
-  if (!(await allowPublicForm(dbRateLimiter(db), RATE_FORM, clientIp(await headers())))) {
+  if (!(await allowPublicForm(serverRateLimiter(), RATE_FORM, clientIp(await headers())))) {
     return { ok: false, error: DB_ERROR_TEXT.rate_limited, code: "rate_limited" };
   }
 

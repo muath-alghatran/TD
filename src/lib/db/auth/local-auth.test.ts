@@ -38,7 +38,8 @@ import { changeStaffPassword, mfaMode, signInStaff, startTotpEnrollment, verifyT
 
 const phones = localPhoneBackend();
 const staffAuth = localStaffBackend();
-const anonLimiter = () => dbRateLimiter(localExecutorFor({ role: "anon" }));
+// العدّاد بدور الخادم كما في الإجراءات (serverRateLimiter): الزائر لا ينفّذ check_rate_limit
+const anonLimiter = () => dbRateLimiter(localExecutorFor({ role: "service_role" }));
 
 function vehicle(id: string, extra: Partial<GarageVehicleInput> = {}): GarageVehicleInput {
   return { id, make: "تويوتا", model: "لاندكروزر", year: 2018, trim: "", vin: "", plate: "—", ...extra };

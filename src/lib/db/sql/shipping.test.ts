@@ -3,6 +3,7 @@
  * والوزن تُرفض، وأحداثها (تعذّر ثم إعادة، والأقدم «متأخر»)، و«وصلت سليمة؟» بكرتون من اثنين، وتفعيل المدن،
  * وتطابق رسوم الشحن في SQL مع shippingQuote في src/lib/domain/shipping.ts.
  */
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { shippingQuote, type ShippingPartType, type ShippingRate } from "@/lib/domain/shipping";
 import { createTestDb, type TestDb } from "./harness";
@@ -30,7 +31,7 @@ beforeAll(async () => {
     const rows = await t.run<{ id: string }>(
       team.supervisor.actor,
       "insert into public.media (bucket, path, alt, kind, uploaded_by) values ('shipping', $1, 'صورة الكرتون', 'package', $2) returning id",
-      [`test/${i}-${Date.now()}.jpg`, team.supervisor.id],
+      [`${team.supervisor.id}/package/${randomUUID()}.jpg`, team.supervisor.id],
     );
     photos.push(rows[0].id);
   }

@@ -75,6 +75,7 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   invalid_amount: "المبلغ غير صحيح",
   duplicate_reference: "رقم العملية مسجّل من قبل",
   refund_exceeds_paid: "المبلغ أكبر من المدفوع",
+  amount_exceeds_due: "المبلغ أكبر من المتبقي على الطلب",
   not_paid: "الطلب غير مدفوع",
   already_credited: "صدر لهذي الفاتورة إشعار دائن من قبل",
   invalid_price: "السعر غير صحيح",

@@ -8,7 +8,17 @@ import type { Fulfillment, Instant, PaymentStatus, PaymentType, RequestItemStatu
 import { toMs } from "./working-hours";
 
 /** الشروط المسماة في الجدول */
-export type TransitionCondition = "priced" | "paid" | "paid_or_cash" | "matched" | "shipment" | "ship" | "not_ship" | "onsite" | "unpaid";
+export type TransitionCondition =
+  | "priced"
+  | "paid"
+  | "paid_or_cash"
+  | "matched"
+  | "shipment"
+  | "ship"
+  | "not_ship"
+  | "onsite"
+  | "unpaid"
+  | "data_complete";
 
 /** «customer» = دالة الموقع بجلسة العميل نفسه على طلبه، والباقي صلاحية موظف */
 export type TransitionPermission = "customer" | Extract<GrantablePermission, "approve" | "confirm_payment" | "ship" | "cancel">;
@@ -39,7 +49,8 @@ const ONSITE_KINDS: readonly RequestKind[] = ["booking", "keys", "tasfiya", "par
 /** جدول الانتقالات المشترك (الخطة القسم 6) سطراً بسطر */
 export const TRANSITION_TABLE: readonly TransitionTableLine[] = [
   { from: ["requested"], to: "awaiting_data", by: ["approve"], requires: [], kinds: ["part"] },
-  { from: ["awaiting_data"], to: "requested", by: ["customer", "approve"], requires: [], kinds: ["part"] },
+  // العميل يستأنف طلبه بعد أن يصل ما طُلب منه (data_complete)، والمشرف يستأنفه بقراره
+  { from: ["awaiting_data"], to: "requested", by: ["customer", "approve"], requires: [], customer_requires: ["data_complete"], kinds: ["part"] },
   { from: ["requested"], to: "confirmed", by: ["approve"], requires: ["priced"], kinds: null },
   { from: ["confirmed"], to: "paid", by: ["confirm_payment"], requires: [], kinds: null },
   { from: ["confirmed"], to: "prep", by: ["approve"], requires: ["paid_or_cash", "not_ship"], kinds: null },
@@ -98,6 +109,8 @@ export interface TransitionRequestFacts {
   items?: readonly TransitionItem[] | null;
   /** للطلب شحنة عميل مسجّلة */
   has_customer_shipment?: boolean | null;
+  /** ما طُلب من العميل في «بانتظار بيانات منك» (رقم الهيكل أو الاستمارة، والعنوان) وصل كله */
+  data_complete?: boolean | null;
 }
 
 function activeItems(request: TransitionRequestFacts): readonly TransitionItem[] {
@@ -126,6 +139,8 @@ export function conditionMet(condition: TransitionCondition, kind: RequestKind, 
     case "unpaid":
       // لم يصل مبلغ: «انتهت مهلة الدفع» قبل الدفع كغير المدفوع، فيلغي العميل بنفسه
       return request.payment_status === "unpaid" || request.payment_status === "expired";
+    case "data_complete":
+      return request.data_complete === true;
   }
 }
 
@@ -159,6 +174,7 @@ export const TRANSITION_CONDITION_TEXT: Readonly<Record<TransitionCondition, str
   not_ship: "طلب التوصيل يمر بالشحن.",
   onsite: "الطلب ما فيه عمل في المركز.",
   unpaid: "الطلب مدفوع، والإلغاء بعد الدفع من المركز.",
+  data_complete: "البيانات المطلوبة ما اكتملت.",
 };
 
 /** «all» = كل صلاحيات الموظفين (القائد)، ولا تشمل «customer» */

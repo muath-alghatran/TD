@@ -6,6 +6,7 @@ import {
   deploymentEnv,
   isBuildPhase,
   isTrial,
+  localDbForbidden,
   localDbUnlinked,
   onVercel,
   supabasePublicEnv,
@@ -61,6 +62,14 @@ describe("السطح والبيئة", () => {
     expect(localDbUnlinked({})).toBe(false);
     expect(localDbUnlinked({ VERCEL: "1" })).toBe(true);
     expect(localDbUnlinked({ VERCEL: "1", ...SUPABASE })).toBe(false);
+  });
+
+  it("القاعدة المحلية ممنوعة في إنتاج Vercel وحده", () => {
+    expect(localDbForbidden({})).toBe(false);
+    expect(localDbForbidden({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe(false);
+    expect(localDbForbidden({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(true);
+    expect(localDbForbidden({ VERCEL: "1", VERCEL_ENV: "production", DB_DRIVER: "local", ...SUPABASE })).toBe(true);
+    expect(localDbForbidden({ VERCEL: "1", VERCEL_ENV: "production", ...SUPABASE })).toBe(false);
   });
 
   it("الشريط: مخفي في الإنتاج، و«بيئة تجربة» محلياً وفي المعاينة المربوطة، و«غير مربوطة» في المعاينة بلا Supabase", () => {

@@ -1,7 +1,8 @@
 /**
  * حذف الرموز من مسارات الصفحات قبل إرسالها إلى Vercel Web Analytics وSpeed Insights (برومت v3.0 §4.7
  * والملحق ب 12): رمز الفاتورة والتحقق والتقييم ومعرّف الطلب مفاتيح وصول لا تُرسَل ولو في الرابط.
- * دالة صافية: تقبل رابطاً كاملاً أو مساراً وترجع النمط نفسه بالقسم الحساس مستبدلاً بـ«:token» أو «:id».
+ * دالة صافية: تقبل رابطاً كاملاً أو مساراً وترجع النمط نفسه بالقسم الحساس مستبدلاً بـ«:token» أو «:id»،
+ * وبلا استعلام ولا جزء.
  */
 
 const TOKEN_PREFIXES = ["invoice", "verify", "review"] as const;
@@ -20,12 +21,15 @@ function scrubPath(path: string): string {
   return parts.join("/");
 }
 
-/** يحذف الرمز أو المعرّف من الرابط أو المسار، ويبقي الباقي كما هو (النطاق والاستعلام والجزء) */
+/**
+ * يحذف الرمز أو المعرّف من الرابط أو المسار، ويحذف الاستعلام والجزء كلهما: القياس يحتاج المسار وحده،
+ * والاستعلام يحمل ما لا يُرسل (‎/login?next=/invoice/<رمز>‎، ونص البحث، وبيانات الحجز المسبق).
+ */
 export function scrubAnalyticsUrl(url: string): string {
   const match = /^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)?([^?#]*)([?#].*)?$/i.exec(url);
   if (!match) return url;
-  const [, origin = "", path = "", tail = ""] = match;
-  return `${origin}${scrubPath(path)}${tail}`;
+  const [, origin = "", path = ""] = match;
+  return `${origin}${scrubPath(path)}`;
 }
 
 /** لـbeforeSend في Analytics وSpeedInsights: يبدّل رابط الحدث ويُبقي بقية حقوله */

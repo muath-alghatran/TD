@@ -31,10 +31,14 @@ describe("المستخدمون", () => {
     // بتطبيق التحقق مفروضاً: جلسة aal1 لا تصل لشيء، وaal2 تصل
     const aal1: Actor = { role: "authenticated", sub: id, aal: "aal1" };
     const aal2: Actor = { role: "authenticated", sub: id, aal: "aal2" };
+    // كلمة المرور المؤقتة لا تفتح شيئاً حتى مع تطبيق التحقق، وعلامتها لا يرفعها الموظف بجلسته: الخادم وحده
+    expect((await t.run<{ ok: boolean }>(aal2, "select public.has_permission('approve') as ok"))[0].ok).toBe(false);
+    expect((await errorOf(t.run(aal2, "select public.staff_mark_password_changed()"))).message).toMatch(/permission denied/);
+    expect((await errorOf(t.run(aal2, "select public.staff_password_changed($1)", [id]))).message).toMatch(/permission denied/);
+    await t.run({ role: "service_role" }, "select public.staff_password_changed($1)", [id]);
+    expect((await t.query<{ must_change_password: boolean }>("select must_change_password from public.staff where id = $1", [id]))[0].must_change_password).toBe(false);
     expect((await t.run<{ ok: boolean }>(aal1, "select public.has_permission('approve') as ok"))[0].ok).toBe(false);
     expect((await t.run<{ ok: boolean }>(aal2, "select public.has_permission('approve') as ok"))[0].ok).toBe(true);
-    await t.run(aal2, "select public.staff_mark_password_changed()");
-    expect((await t.query<{ must_change_password: boolean }>("select must_change_password from public.staff where id = $1", [id]))[0].must_change_password).toBe(false);
 
     const log = await t.run<{ action: string; actor_id: string }>(
       team.leader.actor,
@@ -70,15 +74,20 @@ describe("المستخدمون", () => {
 
   it("قفل مؤقت بعد 5 محاولات فاشلة، والدخول الناجح يُرفض أثناءه", async () => {
     const username = (await t.query<{ username: string }>("select username from public.staff where id = $1", [team.supervisor.id]))[0].username;
-    for (let i = 0; i < 5; i++) {
-      await t.run({ role: "anon" }, "select public.staff_login_failed($1, 'test-agent', '127.0.0.1')", [username]);
+    // الزائر والموظف لا ينفّذان دالتَي القفل: كان أي زائر يقفل حساباً باسمه
+    for (const actor of [{ role: "anon" } as const, team.viewer.actor]) {
+      expect((await errorOf(t.run(actor, "select public.staff_login_failed($1, 'x', '127.0.0.1')", [username]))).message).toMatch(/permission denied/);
+      expect((await errorOf(t.run(actor, "select public.staff_login_status($1)", [username]))).message).toMatch(/permission denied/);
     }
-    const status = await t.run<{ s: { locked_until: string | null } }>({ role: "anon" }, "select public.staff_login_status($1) as s", [username]);
+    for (let i = 0; i < 5; i++) {
+      await t.run({ role: "service_role" }, "select public.staff_login_failed($1, 'test-agent', '127.0.0.1')", [username]);
+    }
+    const status = await t.run<{ s: { locked_until: string | null } }>({ role: "service_role" }, "select public.staff_login_status($1) as s", [username]);
     expect(status[0].s.locked_until).not.toBeNull();
     const err = await errorOf(t.run(team.supervisor.actor, "select public.staff_login_succeeded('agent', '127.0.0.1')"));
     expect(err.message).toBe("account_locked");
     // اسم غير موجود لا يكشف شيئاً
-    const none = await t.run<{ s: { locked_until: string | null } }>({ role: "anon" }, "select public.staff_login_failed('nobody-here') as s");
+    const none = await t.run<{ s: { locked_until: string | null } }>({ role: "service_role" }, "select public.staff_login_failed('nobody-here') as s");
     expect(none[0].s.locked_until).toBeNull();
     await t.query("update public.staff set locked_until = null, failed_attempts = 0 where id = $1", [team.supervisor.id]);
     const ok = await t.run<{ failed_attempts: number }>(team.supervisor.actor, "select failed_attempts from public.staff_login_succeeded('agent', '127.0.0.1')");

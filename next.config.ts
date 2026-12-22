@@ -16,6 +16,24 @@ const SECURITY_HEADERS = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
+/**
+ * القاعدة المحلية (حسابات اختبار معروفة وبيانات في ذاكرة النسخة) لا تُنشر في إنتاج Vercel: البناء يفشل هنا
+ * فتبقى النسخة السابقة منشورة. القاعدة نفسها (dbDriver وlocalDbForbidden في src/lib/db/driver.ts) منسوخة هنا
+ * لأن ملف الإعداد يُحمَّل قبل مسارات المشروع.
+ */
+function assertProductionDatabase(env: NodeJS.ProcessEnv = process.env): void {
+  if (env.VERCEL_ENV?.trim() !== "production") return;
+  const forced = env.DB_DRIVER?.trim();
+  const linked = Boolean(env.NEXT_PUBLIC_SUPABASE_URL?.trim() && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim());
+  const local = forced === "local" || forced === "memory" || (forced !== "supabase" && !linked);
+  if (local) {
+    throw new Error(
+      "القاعدة المحلية لا تعمل في إنتاج Vercel: اربط Supabase (NEXT_PUBLIC_SUPABASE_URL وNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY وSUPABASE_SECRET_KEY في بيئة Production) قبل النشر.",
+    );
+  }
+}
+assertProductionDatabase();
+
 const nextConfig: NextConfig = {
   // مجلد البناء: الافتراضي ‎.next‎، ويتغير بـNEXT_DIST_DIR ليبني اختباران في وقت واحد كلٌّ في مجلده
   // (القرار 328). لا يُضبط على Vercel.

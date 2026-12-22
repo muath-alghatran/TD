@@ -10,6 +10,7 @@ import { unstable_rethrow } from "next/navigation";
 import { clearStaffMfa, createStaffLogin, deleteStaffLogin, setStaffLoginPassword } from "@/lib/db/auth/staff-accounts";
 import { generateTempPassword } from "@/lib/db/admin/users";
 import { dbErrorText, toDbError } from "@/lib/db/errors";
+import { DbError, eq, type Executor } from "@/lib/db/exec/types";
 import { requireLeader } from "@/lib/db/session";
 import {
   createStaffSchema,
@@ -41,6 +42,15 @@ function failure(scope: string, error: unknown): UserActionFailure {
     console.error(`[admin:users] ${scope}`, e.code, String(e.dbMessage));
   }
   return { ok: false, error: dbErrorText(e), code: String(e.dbMessage) };
+}
+
+/**
+ * حساب الدخول يُكتب بالمفتاح السري لأي معرّف، فيُتحقق أولاً أن المعرّف موظف: لا تُضبط كلمة مرور ولا يُحذف
+ * تطبيق تحقق لحساب عميل.
+ */
+async function assertStaffTarget(db: Executor, staffId: string): Promise<void> {
+  const row = await db.selectOne("staff", { columns: ["id"], filters: [eq("id", staffId)] });
+  if (!row) throw new DbError("not_found", "PT404", "staff");
 }
 
 /** أنشئ مشرفاً: حساب الدخول ثم صف staff وصلاحياته معاً. فشل الثاني يلغي الأول فلا يبقى حساب يتيم */
@@ -113,6 +123,7 @@ export async function resetStaffPasswordAction(input: unknown): Promise<UserActi
   if (!parsed.success) return invalid(parsed.error);
   try {
     const { db } = await requireLeader({ onFail: "throw" });
+    await assertStaffTarget(db, parsed.data.staff_id);
     const password = generateTempPassword();
     await setStaffLoginPassword(parsed.data.staff_id, password);
     await db.rpc("admin_staff_after_password_reset", { p_staff: parsed.data.staff_id });
@@ -127,7 +138,8 @@ export async function clearStaffMfaAction(input: unknown): Promise<UserActionRes
   const parsed = staffTargetSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   try {
-    await requireLeader({ onFail: "throw" });
+    const { db } = await requireLeader({ onFail: "throw" });
+    await assertStaffTarget(db, parsed.data.staff_id);
     await clearStaffMfa(parsed.data.staff_id);
     return { ok: true };
   } catch (error) {

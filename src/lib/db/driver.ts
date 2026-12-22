@@ -73,6 +73,17 @@ export function localDbUnlinked(env: Env = process.env): boolean {
   return dbDriver(env) === "local" && onVercel(env);
 }
 
+/**
+ * القاعدة المحلية ممنوعة في إنتاج Vercel: فيها حسابات اختبار معروفة (fixtures.ts) وبياناتها في ذاكرة كل
+ * نسخة. البناء يفشل في next.config.ts فتبقى النسخة السابقة منشورة، والقاعدة نفسها ترفض الإقلاع (instance.ts).
+ */
+export function localDbForbidden(env: Env = process.env): boolean {
+  return dbDriver(env) === "local" && deploymentEnv(env) === "production";
+}
+
+export const LOCAL_DB_FORBIDDEN_MESSAGE =
+  "القاعدة المحلية لا تعمل في إنتاج Vercel: اربط Supabase (NEXT_PUBLIC_SUPABASE_URL وNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY وSUPABASE_SECRET_KEY في بيئة Production) قبل النشر.";
+
 export type TrialBanner = "hidden" | "trial" | "unlinked";
 
 /**

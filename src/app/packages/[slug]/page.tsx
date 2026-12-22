@@ -16,6 +16,7 @@ import { formatYearRange, vehicleName } from "@/lib/format";
 import { OG_IMAGE_URL } from "@/lib/seo";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 const OG_ALT = `${CENTER.nameAr}: ${CENTER.tagline}`;
 
@@ -94,7 +95,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
       <PageTransition>
         <BackRow label="عروض تصفية الكهرباء" back="/#packages" />
         <main id="main" className="screen has-actionbar">
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
 
           <div className="page narrow">
             <section className="steel block pkg-hero" aria-labelledby="pkg-title">

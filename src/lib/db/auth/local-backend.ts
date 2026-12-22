@@ -119,6 +119,7 @@ export function localStaffBackend(): StaffAuthBackend {
 
     signOut: () => clearLocalSession(),
     executorFor,
+    serviceExecutor: async () => localExecutorFor({ role: "service_role" }),
 
     async totpFactors(actor): Promise<TotpFactor[]> {
       const db = await localDb();

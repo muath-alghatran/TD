@@ -12,7 +12,7 @@ import "server-only";
  * /admin/password، وبلا الصلاحية ← 404 (القسم الذي ليس له لا يظهر له). العميل بلا جلسة ← /login.
  */
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import type { PermissionKey } from "@/lib/domain/permissions";
 import { dbDriver } from "./driver";
@@ -46,6 +46,8 @@ export const currentActor = cache(async (): Promise<CurrentActor> => {
     const actor = await readLocalActor();
     return actor.role === "authenticated" ? { actor, times: timesFromActor(actor) } : { actor, times: null };
   } catch (error) {
+    // أخطاء Next الداخلية (قراءة الكوكيز وقت البناء تعلن الصفحة ديناميكية) تمر كما هي، لا تُسجَّل عطلاً
+    unstable_rethrow(error);
     console.error("[session] تعذّرت قراءة الجلسة", error instanceof Error ? error.message : error);
     return { actor: { role: "anon" }, times: null };
   }
@@ -72,6 +74,7 @@ export const getSession = cache(async (): Promise<AppSession> => {
     const db = await sessionExecutor();
     return buildSession(actor, times, await loadSessionRows(db, actor.sub));
   } catch (error) {
+    unstable_rethrow(error);
     console.error("[session] تعذّرت قراءة صف الحساب", error instanceof Error ? error.message : error);
     return anonSession(actor);
   }

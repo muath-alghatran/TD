@@ -102,24 +102,34 @@ describe("الحظر والطلب المفقود وحد المحاولات", () 
     expect(viewer.message).toBe("forbidden");
   });
 
-  it("الطلب المفقود يُكتب في القاعدة من الزائر، ويقرؤه من له صلاحية التقارير", async () => {
-    await t.run({ role: "anon" }, "select public.log_demand_gap($1::jsonb)", [
-      JSON.stringify({ reason: "no_result", part_name: "قطعة نادرة", make: "تويوتا", model: "كامري", year: 2020, query: "قطعة نادرة" }),
-    ]);
+  it("الطلب المفقود يُكتب في القاعدة من الزائر عبر الخادم، ويقرؤه من له صلاحية التقارير", async () => {
+    const entry = JSON.stringify({ reason: "no_result", part_name: "قطعة نادرة", make: "تويوتا", model: "كامري", year: 2020, query: "قطعة نادرة" });
+    // الزائر لا ينفّذ الدالة مباشرة (كان عدّاد الزوار واحداً يملؤه أي زائر): الخادم يحدّه بعنوانه ثم يكتب
+    expect((await errorOf(t.run({ role: "anon" }, "select public.log_demand_gap($1::jsonb)", [entry]))).message).toMatch(/permission denied/);
+    await t.run({ role: "service_role" }, "select public.log_demand_gap($1::jsonb)", [entry]);
     const rows = await t.run<{ part_name: string }>(team.supervisor.actor, "select part_name from public.demand_gap where query = 'قطعة نادرة'");
     expect(rows).toHaveLength(1);
     expect(await t.run(team.viewer.actor, "select * from public.demand_gap")).toHaveLength(0);
   });
 
-  it("طلب كود الدخول بحد 5 في الساعة لكل جوال", async () => {
+  it("طلب كود الدخول بحد 5 في الساعة لكل جوال، والعدّاد للخادم وحده", async () => {
+    const service = { role: "service_role" } as const;
     const results: boolean[] = [];
     for (let i = 0; i < 6; i++) {
-      const r = await t.run<{ ok: boolean }>({ role: "anon" }, "select public.check_rate_limit('otp_phone', '0551234567') as ok");
+      const r = await t.run<{ ok: boolean }>(service, "select public.check_rate_limit('otp_phone', '0551234567') as ok");
       results.push(r[0].ok);
     }
     expect(results).toEqual([true, true, true, true, true, false]);
-    const bad = await errorOf(t.run({ role: "anon" }, "select public.check_rate_limit('anything', 'x')"));
+    const bad = await errorOf(t.run(service, "select public.check_rate_limit('anything', 'x')"));
     expect(bad.message).toBe("unknown_rate_scope");
+    // من ينادي العدّاد مباشرة يستنزف حد جوال غيره: لا الزائر ولا العميل ولا الموظف ينفّذه
+    const customer = await newCustomer(t);
+    for (const actor of [{ role: "anon" } as const, customer.actor, team.supervisor.actor]) {
+      const denied = await errorOf(t.run(actor, "select public.check_rate_limit('otp_phone', '0559999999')"));
+      expect(denied.message).toMatch(/permission denied/);
+    }
+    const first = await t.run<{ ok: boolean }>(service, "select public.check_rate_limit('otp_phone', '0559999999') as ok");
+    expect(first[0].ok).toBe(true);
   });
 });
 
@@ -192,14 +202,23 @@ describe("مخزون حائل و«لم تتوفر»", () => {
     const customer = await newCustomer(t);
     const req = await submitPartOrder(t, customer, { items: [{ item_ref: "starter" }, { item_ref: "headlamp" }], fulfillment: "pickup" });
     expect(req.items_subtotal).toBe(125000);
-    await t.run(team.supervisor.actor, "update public.request_items set status = 'unavailable' where request_id = $1 and item_ref = 'headlamp'", [req.id]);
+    // حالة البند لا تُكتب مباشرة (كانت تُكتب في أي مرحلة فيتغير مجموع طلب مدفوع): بالدالة فقط
+    const direct = await errorOf(
+      t.run(team.supervisor.actor, "update public.request_items set status = 'unavailable' where request_id = $1 and item_ref = 'headlamp'", [req.id]),
+    );
+    expect(direct.message).toMatch(/permission denied/);
+    expect((await requestRow(req.id)).items_subtotal).toBe(125000);
+    const item = await t.query<{ id: string }>("select id from public.request_items where request_id = $1 and item_ref = 'headlamp'", [req.id]);
+    await t.run(team.supervisor.actor, "select public.order_item_unavailable($1)", [item[0].id]);
     expect((await requestRow(req.id)).items_subtotal).toBe(45000);
     const gap = await t.query<{ reason: string }>("select reason from public.demand_gap where request_id = $1", [req.id]);
     expect(gap[0].reason).toBe("unavailable");
     const events = await t.query<{ type: string }>("select type from public.request_events where request_id = $1 and type = 'edit'", [req.id]);
     expect(events.length).toBeGreaterThan(0);
     // المشرف بلا صلاحية الاعتماد لا يعدّل البنود
-    const none = await t.run(team.viewer.actor, "update public.request_items set status = 'removed' where request_id = $1 returning id", [req.id]);
+    const none = await t.run(team.viewer.actor, "update public.request_items set brand = 'x' where request_id = $1 returning id", [req.id]);
     expect(none).toHaveLength(0);
+    const denied = await errorOf(t.run(team.viewer.actor, "select public.order_item_unavailable($1)", [item[0].id]));
+    expect(denied.message).toBe("forbidden");
   });
 });

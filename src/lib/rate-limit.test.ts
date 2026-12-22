@@ -87,7 +87,8 @@ describe("العدّ في القاعدة المحلية", () => {
 
   it("5 أكواد في الساعة لكل جوال، والسادس يُرفض، وجوال آخر مستقل", async () => {
     db = await bootLocalDb({ fixtures: false });
-    const limiter = dbRateLimiter(createLocalExecutor({ role: "anon" }, { db }));
+    // العدّاد للخادم وحده: جلسة الزائر لا تنفّذ check_rate_limit
+    const limiter = dbRateLimiter(createLocalExecutor({ role: "service_role" }, { db }));
     const results: boolean[] = [];
     for (let i = 0; i < 6; i++) results.push(await allowOtpSend(limiter, { phone: "0551234567", ip: null }));
     expect(results).toEqual([true, true, true, true, true, false]);

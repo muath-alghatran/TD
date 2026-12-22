@@ -134,6 +134,9 @@ describe("إدارة المشرفين (للقائد بتطبيق التحقق)",
   it("التعطيل يُخرجه من كل الأجهزة، والقائد الأخير وحسابه نفسه لا يُعطَّلان، والتفعيل يرجعه", async () => {
     const id = await create("newsup3", ["approve"]);
     const staffActor = { role: "authenticated" as const, sub: id, aal: "aal2" as const };
+    // الحساب الجديد بكلمة مرور مؤقتة: لا يصل لشيء حتى يغيّرها (والخادم يرفع العلامة)
+    expect((await t.run<{ ok: boolean }>(staffActor, "select public.is_staff() as ok"))[0].ok).toBe(false);
+    await t.run({ role: "service_role" }, "select public.staff_password_changed($1)", [id]);
     expect((await t.run<{ ok: boolean }>(staffActor, "select public.is_staff() as ok"))[0].ok).toBe(true);
     await t.run(team.leader.actor, "select * from public.admin_staff_set_active($1, false)", [id]);
     expect((await t.run<{ ok: boolean }>(staffActor, "select public.is_staff() as ok"))[0].ok).toBe(false);

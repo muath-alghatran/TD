@@ -31,6 +31,11 @@ export interface StaffAuthBackend {
   updatePassword(actor: AuthenticatedActor, password: string): Promise<UpdatePasswordOutcome>;
   signOut(): Promise<void>;
   executorFor(actor: Actor): Promise<Executor>;
+  /**
+   * منفّذ الخادم (المفتاح السري): لدوال القفل وتسجيل المحاولة الخاطئة وعلامة تغيير كلمة المرور. هذه الدوال
+   * لا ينفّذها الزائر ولا الموظف بجلسته (ترحيل التشديد الأمني): كان أي زائر يقفل حساباً باسمه.
+   */
+  serviceExecutor(): Promise<Executor>;
   totpFactors(actor: AuthenticatedActor): Promise<TotpFactor[]>;
   /** عامل TOTP جديد غير مؤكد (ويحذف غير المؤكد القديم): رابط otpauth وسره */
   enrollTotp(actor: AuthenticatedActor, label: string): Promise<{ factorId: string; uri: string; secret: string }>;
@@ -56,10 +61,11 @@ export async function signInStaff(
   const invalid = { ok: false, code: "invalid", error: STAFF_MESSAGES.invalid } as const;
   if (!(await allowStaffLogin(limiter, input.ip))) return { ok: false, code: "limited", error: STAFF_MESSAGES.limited };
 
-  const anon = await backend.executorFor({ role: "anon" });
+  let service: Executor;
   try {
+    service = await backend.serviceExecutor();
     // المقفول لا تُجرَّب كلمة مروره أصلاً
-    const status = await anon.rpc("staff_login_status", { p_username: input.username });
+    const status = await service.rpc("staff_login_status", { p_username: input.username });
     const locked = lockedUntilOf(status, now);
     if (locked) return { ok: false, code: "locked", error: lockedMessage(locked, now) };
   } catch (error) {
@@ -70,7 +76,7 @@ export async function signInStaff(
   const signedIn = await backend.signInWithPassword(staffEmail(input.username), input.password);
   if (!signedIn) {
     try {
-      const failed = await anon.rpc("staff_login_failed", { p_username: input.username, p_user_agent: input.userAgent, p_ip: input.ip });
+      const failed = await service.rpc("staff_login_failed", { p_username: input.username, p_user_agent: input.userAgent, p_ip: input.ip });
       const locked = lockedUntilOf(failed, now);
       if (locked) return { ok: false, code: "locked", error: lockedMessage(locked, now) };
     } catch (error) {
@@ -101,7 +107,7 @@ export async function signInStaff(
   return { ok: true, staff, gate };
 }
 
-/** أول دخول (أو بعد إعادة التعيين): كلمة مرور جديدة ثم staff_mark_password_changed */
+/** أول دخول (أو بعد إعادة التعيين): كلمة مرور جديدة، ثم يرفع الخادم العلامة (staff_password_changed) */
 export async function changeStaffPassword(
   backend: StaffAuthBackend,
   actor: AuthenticatedActor,
@@ -116,8 +122,8 @@ export async function changeStaffPassword(
     return { ok: false, error: STAFF_MESSAGES.passwordFailed };
   }
   try {
-    const db = await backend.executorFor(actor);
-    await db.rpc("staff_mark_password_changed", {});
+    const service = await backend.serviceExecutor();
+    await service.rpc("staff_password_changed", { p_staff: actor.sub });
   } catch (error) {
     console.error("[auth] تعذّر تسجيل تغيير كلمة المرور", toDbError(error).code);
     return { ok: false, error: STAFF_MESSAGES.passwordFailed };

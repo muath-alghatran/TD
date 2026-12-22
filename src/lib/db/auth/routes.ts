@@ -28,6 +28,12 @@ export type ProxyDecision =
 /** مسار يُعاد كتابته إليه فيعرض صفحة 404 للتطبيق: المجلدات التي تبدأ بـ _ لا تصير مسارات أبداً */
 export const NOT_FOUND_REWRITE = "/_td/not-found";
 
+/**
+ * نظيره على سطح اللوحة: مسار تحت /admin بلا صفحة، فيلتقطه src/app/admin/[...rest] ويعرض 404 اللوحة وقت
+ * الطلب (بلا شريط الموقع ولا روابطه). 404 الجذر ثابتة وتُبنى بلا معرفة السطح.
+ */
+export const ADMIN_NOT_FOUND_REWRITE = "/admin/_td/not-found";
+
 /** صفحات العميل التي تقرأ الجلسة في الخادم: proxy يحدّث جلسة Supabase قبلها */
 export const CUSTOMER_SESSION_PATHS = ["/login", "/orders", "/garage", "/cart", "/checkout", "/account"] as const;
 

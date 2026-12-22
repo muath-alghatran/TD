@@ -2,6 +2,7 @@
  * قراءات الشحن على القاعدة المحلية (PGlite بنفس الترحيلات وبيانات الاختبار): الشحنات والمخزون والمدن
  * والناقلون، والتكلفة للقائد وحده، واستلام التموين بالعدّ بالدوال نفسها.
  */
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -73,7 +74,7 @@ describe("شحنة تموين", () => {
     const sup = localExecutorFor(SUPERVISOR);
     const media = await Promise.all(
       [0, 1, 2].map((i) =>
-        sup.insert("media", { bucket: "shipping", path: `t/${i}-${Date.now()}.jpg`, alt: "صورة", kind: "package", uploaded_by: LOCAL_STAFF[1].id }),
+        sup.insert("media", { bucket: "shipping", path: `${LOCAL_STAFF[1].id}/package/${randomUUID()}.jpg`, alt: `صورة ${i + 1}`, kind: "package", uploaded_by: LOCAL_STAFF[1].id }),
       ),
     );
     const [a, b, c] = media.map((m) => m[0].id);

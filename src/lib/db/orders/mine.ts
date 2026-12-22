@@ -15,7 +15,7 @@ import {
   type OrderView,
 } from "@/components/orders/model";
 import { deadlineSettingsFrom, replyDueText } from "@/components/requests/reply-promise";
-import { getPublicSettings } from "@/lib/data";
+import { getPublicSettings, getShippingTables } from "@/lib/data";
 import type { Executor } from "@/lib/db/exec/types";
 import { eq, inList } from "@/lib/db/exec/types";
 import type { MaintenanceDocumentsRow, RequestsRow } from "@/lib/db/types";
@@ -169,7 +169,8 @@ export async function getMyOrder(db: Executor, customerId: string, id: string, n
     db.selectOne("invoices", { columns: ["token", "number", "is_trial", "type", "token_revoked_at"], filters: [eq("request_id", id), eq("kind", "invoice")], order: [{ column: "issued_at", ascending: false }] }),
     db.selectOne("reviews", { columns: ["token", "used_at"], filters: [eq("request_id", id)] }),
     db.select("maintenance_documents", { columns: ["token", "number", "status"], filters: [eq("request_id", id)], order: [{ column: "issued_at", ascending: false }], limit: 1 }),
-    req.origin_id ? db.selectOne("origins", { columns: ["name"], filters: [eq("id", req.origin_id)] }) : Promise.resolve(null),
+    // اسم المصدر من قراءة الموقع العامة (أعمدته العامة فقط): جلسة العميل لا تقرأ جدول المصادر
+    req.origin_id ? getShippingTables().then((t) => t.origins.find((o) => o.id === req.origin_id) ?? null) : Promise.resolve(null),
     req.city_id ? db.selectOne("cities", { columns: ["name_ar"], filters: [eq("id", req.city_id)] }) : Promise.resolve(null),
     req.address_id ? db.selectOne("addresses", { filters: [eq("id", req.address_id)] }) : Promise.resolve(null),
   ]);

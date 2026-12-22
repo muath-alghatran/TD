@@ -8,7 +8,7 @@ import "server-only";
  * Twilio، والرسالة النصية تعمل مع أي مزود وأرقام الاختبار لا يُرسل لها شيء أصلاً.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sessionExecutor } from "../exec";
+import { serviceExecutor, sessionExecutor } from "../exec";
 import type { Actor, Executor } from "../exec/types";
 import { serverClient } from "../supabase/clients";
 import { actorFromClaims, decodeJwtPayload, type AuthenticatedActor, type SessionTimes } from "./access";
@@ -105,6 +105,7 @@ export function supabaseStaffBackend(): StaffAuthBackend {
 
     signOut,
     executorFor,
+    serviceExecutor: async () => serviceExecutor(),
 
     async totpFactors(): Promise<TotpFactor[]> {
       const supabase = await client();

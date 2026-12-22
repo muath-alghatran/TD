@@ -11,6 +11,7 @@ import "server-only";
  * كل نداء بدور ومطالبات (as) معاملة واحدة: set local role ثم request.jwt.claims، كما يفعل PostgREST.
  */
 import type { PGlite, Transaction } from "@electric-sql/pglite";
+import { LOCAL_DB_FORBIDDEN_MESSAGE, localDbForbidden } from "../driver";
 import type { Actor } from "../exec/types";
 
 // PGlite ونص الترحيلات والبذرة وبيانات الاختبار تُحمَّل عند أول إقلاع فقط (import ديناميكي)، فلا يحملها
@@ -159,6 +160,8 @@ type GlobalWithDb = typeof globalThis & { [GLOBAL_KEY]?: Promise<LocalDb> };
 
 /** النسخة المشتركة: تقوم مرة واحدة في العملية وتبقى عبر HMR */
 export function localDb(): Promise<LocalDb> {
+  // حسابات الاختبار وبيانات الذاكرة لا تقوم في إنتاج Vercel أبداً (البناء يفشل قبل هذا في next.config.ts)
+  if (localDbForbidden()) return Promise.reject(new Error(LOCAL_DB_FORBIDDEN_MESSAGE));
   const g = globalThis as GlobalWithDb;
   if (!g[GLOBAL_KEY]) {
     const started = Date.now();

@@ -476,6 +476,10 @@ describe("ما تعتمد عليه صفحة الطلب من الدوال الق�
     expect(await requestRow(req.id)).toMatchObject({ stage: "paid", payment_status: "paid" });
     const dup = await errorOf(t.run(team.supervisor.actor, "select public.confirm_payment($1, 'manual_link', 100, 'REF-ORD-1')", [req.id]));
     expect(dup.message).toBe("duplicate_reference");
+    // الطلب مدفوع كاملاً: دفعة أخرى بمرجع جديد تتجاوز الإجمالي فتُرفض ولا تُسجَّل
+    const over = await errorOf(t.run(team.supervisor.actor, "select public.confirm_payment($1, 'manual_link', 100, 'REF-ORD-2')", [req.id]));
+    expect(over.message).toBe("amount_exceeds_due");
+    expect(await t.query("select id from public.payments where request_id = $1", [req.id])).toHaveLength(1);
 
     const denied = await errorOf(t.run(team.supervisor.actor, "select public.refund_payment($1, 45000, 'طلب العميل')", [req.id]));
     expect(denied).toMatchObject({ message: "forbidden", code: "42501", detail: "refund" });

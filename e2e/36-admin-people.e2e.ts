@@ -119,6 +119,54 @@ test("القائد ينشئ مشرفاً: كلمة مؤقتة تظهر مرة و
   await supCtx.close();
 });
 
+test("المندوب يدخل بكلمته المؤقتة ويغيّرها، ويرى «اليوم» وحدها بلا طلبات ولا عملاء", async ({ browser }) => {
+  const username = `e2e.agent${Date.now().toString(36)}`;
+  const leaderCtx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+  const leader = await leaderCtx.newPage();
+  await openUsers(leader);
+  await leader.getByRole("button", { name: "أضف مشرفاً" }).click();
+  const dialog = leader.getByRole("dialog", { name: "أضف مشرفاً" });
+  await dialog.getByLabel("اسم المستخدم").fill(username);
+  await dialog.getByLabel("الاسم", { exact: true }).fill("مندوب اختبار");
+  await dialog.getByLabel("الدور").selectOption("agent");
+  // الصلاحيات للمشرفين: خاناتها تختفي للمندوب
+  await expect(dialog.getByRole("checkbox", { name: "الاعتماد" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "أنشئ الحساب وولّد كلمة المرور" }).click();
+  const temp = leader.getByTestId("temp-password");
+  await expect(temp).toBeVisible();
+  const tempPassword = (await temp.textContent())?.trim() ?? "";
+  await leader.getByRole("button", { name: "سلّمتها، أخفِها" }).click();
+  await leaderCtx.close();
+
+  const agentCtx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+  const agent = await agentCtx.newPage();
+  await agent.goto("/admin/login?next=%2Fadmin%2Forders");
+  await agent.getByLabel("اسم المستخدم").fill(username);
+  await agent.getByLabel("كلمة المرور").fill(tempPassword);
+  await agent.getByRole("button", { name: /دخول اللوحة/ }).click();
+  await agent.waitForURL((url) => url.pathname === "/admin/password");
+  // قبل تغيير كلمة المرور لا يفتح شيئاً من اللوحة
+  await agent.goto("/admin");
+  await agent.waitForURL((url) => url.pathname === "/admin/password");
+  await agent.getByLabel("كلمة المرور الجديدة").fill(NEW_PASSWORD);
+  await agent.getByLabel("أكّد كلمة المرور").fill(NEW_PASSWORD);
+  await agent.getByRole("button", { name: /احفظ كلمة المرور وكمّل/ }).click();
+  await agent.waitForURL((url) => url.pathname.startsWith("/admin") && url.pathname !== "/admin/password");
+
+  // «اليوم» وحدها، وبلا عدادات ولا طلبات: مهامه تصله في المرحلة القادمة
+  await agent.goto("/admin");
+  await expect(agent.getByRole("heading", { name: "ما فيه مهام هنا الآن" })).toBeVisible();
+  const nav = agent.getByRole("navigation", { name: "أقسام لوحة التحكم" });
+  await expect(nav.getByRole("link", { name: "اليوم" })).toBeVisible();
+  for (const section of ["الطلبات", "المواعيد", "الشحن", "العملاء", "الأسعار", "الكتالوج", "المحتوى", "التقارير", "المستخدمون", "الإعدادات"]) {
+    await expect(nav.getByRole("link", { name: section }), section).toHaveCount(0);
+  }
+  for (const path of ["/admin/orders", "/admin/customers", "/admin/appointments", "/admin/shipping", "/admin/prices", "/admin/users"]) {
+    await expectUnavailable(agent, path);
+  }
+  await agentCtx.close();
+});
+
 test("لا يفتح غير القائد سجل النشاط ولا تصديره", async ({ page }) => {
   await loginStaff(page, "supervisor");
   await expectUnavailable(page, "/admin/users/activity");

@@ -205,7 +205,10 @@ describe("المنفّذ على قاعدة PGlite", () => {
     expect(await anon.rpc("public_setting", { p_key: "hours" })).toMatchObject({ closed_weekdays: [5] });
     expect(await anon.rpc("public_setting", { p_key: "deposit_percent" })).toBeNull();
     expect(await anon.rpc("is_staff", {})).toBe(false);
-    expect(await anon.rpc("log_demand_gap", { p_entry: { reason: "no_result", query: "قطعة اختبار" } })).toBeNull();
+    // الطلب المفقود للعميل المسجل وللخادم: الزائر لا ينفّذ الدالة مباشرة
+    await expect(anon.rpc("log_demand_gap", { p_entry: { reason: "no_result", query: "قطعة اختبار" } })).rejects.toMatchObject({ code: "42501" });
+    const service = createLocalExecutor({ role: "service_role" });
+    expect(await service.rpc("log_demand_gap", { p_entry: { reason: "no_result", query: "قطعة اختبار" } })).toBeNull();
   });
 
   it("rpc setof ← مصفوفة صفوف (add_request_items)", async () => {
@@ -255,7 +258,7 @@ describe("المنفّذ على قاعدة PGlite", () => {
     expect(staff.map((r) => r.id)).toEqual(expect.arrayContaining([mine.id, theirs.id]));
   });
 
-  it("الكتابة المباشرة بحدود RLS: العميل يضيف عنوانه ويعدّله ويحذفه، ولا يكتب لغيره", async () => {
+  it("الكتابة المباشرة بحدود RLS: العميل يضيف عنوانه ولا يعدّله ولا يحذفه مباشرة، ولا يكتب لغيره", async () => {
     const a = customer(3);
     await exec(a).rpc("ensure_customer", { p_name: "عميل عنوان" });
     const sub = (a as { sub: string }).sub;
@@ -267,18 +270,18 @@ describe("المنفّذ على قاعدة PGlite", () => {
       district: "حي",
     });
     expect(address).toMatchObject({ customer_id: sub, city_id: "jazan", is_default: false });
-    const [updated] = await exec(a).update("addresses", { district: "حي جديد" }, [eq("id", address.id)]);
-    expect(updated.district).toBe("حي جديد");
+    // العنوان المحفوظ قد يكون عنوان طلب مدفوع: تعديله وحذفه المباشران مسحوبان، والتصحيح بدالة الطلب
+    await expect(exec(a).update("addresses", { district: "حي جديد" }, [eq("id", address.id)])).rejects.toMatchObject({ code: "42501" });
     await expect(exec(customer(4)).insert("addresses", { customer_id: sub, city_id: "jazan", recipient_name: "x", recipient_phone: "0500000005" })).rejects.toMatchObject({
       code: "42501",
     });
-    expect(await exec(customer(4)).update("addresses", { district: "سرقة" }, [eq("id", address.id)])).toEqual([]);
+    await expect(exec(customer(4)).update("addresses", { district: "سرقة" }, [eq("id", address.id)])).rejects.toMatchObject({ code: "42501" });
     const [cart] = await exec(a).upsert("carts", [{ customer_id: sub, items: [] }], "customer_id");
     expect(cart.items).toEqual([]);
     const [cart2] = await exec(a).upsert("carts", [{ customer_id: sub, items: [{ item_type: "part", item_ref: "alternator", grade: "agency", quantity: 2, vehicle: null }] }], "customer_id");
     expect(cart2.items).toHaveLength(1);
-    expect(await exec(a).delete("addresses", [eq("id", address.id)])).toBe(1);
-    expect(await exec(a).count("addresses", [eq("customer_id", sub)])).toBe(0);
+    await expect(exec(a).delete("addresses", [eq("id", address.id)])).rejects.toMatchObject({ code: "42501" });
+    expect(await exec(a).count("addresses", [eq("customer_id", sub)])).toBe(1);
   });
 
   it("الأخطاء DbError برسالة الدالة ورمزها: المشرف لا يضع سعراً", async () => {

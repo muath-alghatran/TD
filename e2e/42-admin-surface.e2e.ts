@@ -43,6 +43,12 @@ test("صفحات العميل 404 بـnoindex، وrobots.txt يمنع كل شي�
     expect(res?.status(), path).toBe(404);
     expect(res?.headers()["x-robots-tag"], path).toContain("noindex");
   }
+  // 404 اللوحة لا 404 الموقع: بلا شريط الموقع ولا روابطه، وزرها يرجع للوحة
+  await expect(page.getByRole("heading", { level: 1, name: "هذه الصفحة غير موجودة" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "ارجع للوحة التحكم" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "الرجوع إلى الرئيسية" })).toHaveCount(0);
+  const links = await page.locator("a[href]").evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+  for (const href of links) expect(href, "رابط في 404 اللوحة").not.toMatch(/^\/(parts|keys|booking|packages|cart|orders|garage|tow|support|about)(\/|$)/);
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("Disallow: /");
   const sitemap = await request.get("/sitemap.xml");

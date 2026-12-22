@@ -1785,7 +1785,8 @@ export interface RpcFunctions {
     Args: { p_items: { item_type?: string; item_ref: string; quantity: number; status?: string }[]; p_city_id: string; p_subtotal?: number | null };
     Returns: ShippingQuote;
   };
-  check_rate_limit: { Args: { p_scope: "otp_phone" | "otp_ip" | "public_form" | "staff_login"; p_subject: string }; Returns: boolean };
+  /** للخادم وحده (المفتاح السري): الزائر والعميل والموظف لا ينفّذونها */
+  check_rate_limit: { Args: { p_scope: "otp_phone" | "otp_ip" | "public_form" | "staff_login" | "demand_gap"; p_subject: string }; Returns: boolean };
   log_demand_gap: {
     Args: {
       p_entry: {
@@ -1884,7 +1885,8 @@ export interface RpcFunctions {
   staff_login_failed: { Args: { p_username: string; p_user_agent?: string | null; p_ip?: string | null }; Returns: { locked_until: string | null } };
   staff_login_status: { Args: { p_username: string }; Returns: { locked_until: string | null } };
   staff_login_succeeded: { Args: { p_user_agent?: string | null; p_ip?: string | null }; Returns: StaffRow };
-  staff_mark_password_changed: { Args: Record<string, never>; Returns: null };
+  /** للخادم وحده بعد نجاح تغيير كلمة المرور في مزوّد الدخول */
+  staff_password_changed: { Args: { p_staff: string }; Returns: null };
   staff_revoke_sessions: { Args: { p_staff: string }; Returns: StaffRow };
   staff_sessions: { Args: { p_staff: string }; Returns: StaffSessions };
 
@@ -2051,7 +2053,7 @@ export const RPC_ARGS = {
   staff_login_failed: ["p_username", "p_user_agent", "p_ip"],
   staff_login_status: ["p_username"],
   staff_login_succeeded: ["p_user_agent", "p_ip"],
-  staff_mark_password_changed: [],
+  staff_password_changed: ["p_staff"],
   staff_revoke_sessions: ["p_staff"],
   staff_sessions: ["p_staff"],
   is_staff: [],
@@ -2196,6 +2198,7 @@ export type DbErrorMessage =
   | "invalid_amount"
   | "duplicate_reference"
   | "refund_exceeds_paid"
+  | "amount_exceeds_due"
   | "not_paid"
   | "already_credited"
   | "invalid_price"

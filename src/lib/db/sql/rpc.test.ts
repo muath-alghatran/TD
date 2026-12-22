@@ -36,7 +36,7 @@ describe("دوال RPC", () => {
        where n.nspname = 'public' and p.prorettype <> 'trigger'::regtype
          and has_function_privilege('authenticated', p.oid, 'execute')`,
     );
-    const helpers = new Set(["owns_request", "jwt_aal", "jwt_issued_at", "is_end_user", "riyadh_date", "mask_phone", "shipment_transition_ok"]);
+    const helpers = new Set(["owns_request", "jwt_aal", "jwt_issued_at", "is_end_user", "riyadh_date", "mask_phone", "shipment_transition_ok", "_media_row_ok"]);
     const unexpected = rows.map((r) => r.proname).filter((n) => !(n in RPC_ARGS) && !helpers.has(n));
     expect(unexpected).toEqual([]);
   });

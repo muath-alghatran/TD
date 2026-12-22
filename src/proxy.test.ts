@@ -67,7 +67,7 @@ describe("سطح اللوحة", () => {
     const robots = await proxy(request("/robots.txt"));
     expect(await robots.text()).toBe("User-agent: *\nDisallow: /\n");
     // خريطة الموقع لا تُعرض على نطاق اللوحة
-    expect(getRewrittenUrl(await proxy(request("/sitemap.xml")))).toBe(`${BASE}/_td/not-found`);
+    expect(getRewrittenUrl(await proxy(request("/sitemap.xml")))).toBe(`${BASE}/admin/_td/not-found`);
   });
 });
 

@@ -126,7 +126,11 @@ describe("canTransition", () => {
   });
 
   it("العميل يستأنف «بانتظار بيانات منك»، ولا يعتمد", () => {
-    expect(canTransition({ kind: "part", from: "awaiting_data", to: "requested", perms: ["customer"], request: UNPAID }).ok).toBe(true);
+    expect(canTransition({ kind: "part", from: "awaiting_data", to: "requested", perms: ["customer"], request: { ...UNPAID, data_complete: true } }).ok).toBe(true);
+    // بلا البيانات المطلوبة لا يرجع الطلب للمراجعة
+    expect(canTransition({ kind: "part", from: "awaiting_data", to: "requested", perms: ["customer"], request: UNPAID })).toMatchObject({ ok: false, condition: "data_complete" });
+    // المشرف يرجعه بلا هذا الشرط
+    expect(canTransition({ kind: "part", from: "awaiting_data", to: "requested", perms: ["approve"], request: UNPAID }).ok).toBe(true);
     expect(canTransition({ kind: "part", from: "requested", to: "confirmed", perms: ["customer"], request: UNPAID }).reason).toBe("permission");
   });
 

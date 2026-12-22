@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyState } from "@/components/admin/kit/EmptyState";
 import { PageHeader } from "@/components/admin/kit/PageHeader";
 import { requireSection } from "@/components/admin/shell/guard";
 import { sectionByKey } from "@/components/admin/shell/sections";
@@ -19,6 +20,18 @@ export const metadata: Metadata = { title: SECTION.label };
  */
 export default async function TodayPage() {
   const { staff, db } = await requireSection("today");
+  // المندوب لا يقرأ الطلبات ولا العملاء (is_staff في القاعدة لمكتب العمل وحده): مهامه تصله من دالة ترجع حقول
+  // البوليصة وحدها (الملحق ب 6.5)، وهي المرحلة ب. حتى ذلك الحين صفحته بلا بيانات، لا لوحة أصفار.
+  if (staff.role === "agent") {
+    return (
+      <>
+        <PageHeader title={SECTION.label} description="مهام المندوب: الاستلام من المورد والتسليم للناقل." />
+        <EmptyState icon="inbox" title="ما فيه مهام هنا الآن">
+          <p>مهام المندوب تنزل في هذه الصفحة في المرحلة القادمة. حتى ذلك الحين يوصلك طلب القطعة من المشرف مباشرة.</p>
+        </EmptyState>
+      </>
+    );
+  }
   const data = await loadToday(db, staff);
   const cashAccess = staff.role === "leader" || staff.role === "supervisor";
   return (

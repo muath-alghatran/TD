@@ -10,10 +10,11 @@ import { dbDriver } from "@/lib/db/driver";
 import { dbErrorText } from "@/lib/db/errors";
 import { sessionExecutor } from "@/lib/db/exec";
 import { getSession } from "@/lib/db/session";
-import { clientIp, dbRateLimiter, isLocalIp } from "@/lib/rate-limit";
+import { clientIp, isLocalIp } from "@/lib/rate-limit";
+import { serverRateLimiter } from "@/lib/rate-limit.server";
 import { imageSize, sniffImage, stripImageMetadata } from "./metadata";
 import { storeMedia } from "./store";
-import { isCustomerMediaKind, MAX_UPLOAD_BYTES, MEDIA_KINDS, MEDIA_MESSAGES, type UploadMediaResult } from "./types";
+import { isCustomerMediaKind, mayUploadKind, MAX_UPLOAD_BYTES, MEDIA_KINDS, MEDIA_MESSAGES, type UploadMediaResult } from "./types";
 
 const uploadSchema = z.object({
   kind: z.enum(MEDIA_KINDS),
@@ -34,11 +35,15 @@ export async function uploadMediaAction(form: FormData): Promise<UploadMediaResu
   if (session.kind === "anon") return { ok: false, error: MEDIA_MESSAGES.login };
   const { kind, alt } = parsed.data;
   if (session.kind === "customer" && !isCustomerMediaKind(kind)) return { ok: false, error: MEDIA_MESSAGES.failed };
+  // الموظف بجلسة جاهزة وبصلاحية النوع (والقاعدة تفحص من جديد في سياسة media_insert)
+  if (session.kind === "staff" && (session.staff.gate !== "ok" || !mayUploadKind(kind, session.staff.permissions))) {
+    return { ok: false, error: MEDIA_MESSAGES.failed };
+  }
 
   try {
     const db = await sessionExecutor();
     if (session.kind === "customer" && dbDriver() === "supabase" && !isLocalIp(clientIp(await headers()))) {
-      const allowed = await dbRateLimiter(db).allow("public_form", `media:${session.actor.sub}`);
+      const allowed = await serverRateLimiter().allow("public_form", `media:${session.actor.sub}`);
       if (!allowed) return { ok: false, error: dbErrorText({ message: "rate_limited", code: "PT429" }) };
     }
     const raw = new Uint8Array(await file.arrayBuffer());

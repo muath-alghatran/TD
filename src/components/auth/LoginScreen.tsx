@@ -5,14 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { ClientCustomer, LoginHint } from "@/lib/db/auth/types";
+import { safeNext } from "@/lib/safe-next";
 import { LoginMark } from "./LoginMark";
 import { LoginPanel } from "./LoginPanel";
 import { hasAuthHint, refreshCustomer, setCustomer, signOutCustomer, useCustomerState } from "./session-client";
-
-/** مسار داخلي آمن للرجوع بعد الدخول — لا روابط خارجية */
-export function safeNext(next: string | undefined): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") && !next.includes("\\") ? next : "/orders";
-}
 
 /**
  * /login: الدخول برقم الجوال ثم الرجوع لنفس المكان (‎?next=‎)، أو «أنت داخل» إن كان داخلاً. الصفحة تقرأ

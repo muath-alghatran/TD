@@ -9,10 +9,11 @@ import { headers } from "next/headers";
 import { arrivalCheck, customerCancel, customerResume, customerUpdateAddress, submitReturn } from "@/lib/db/orders/after";
 import { ordersVersion } from "@/lib/db/orders/mine";
 import { dbErrorText, toDbError } from "@/lib/db/errors";
-import { sessionExecutor } from "@/lib/db/exec";
+import { serviceExecutor, sessionExecutor } from "@/lib/db/exec";
 import { getSession } from "@/lib/db/session";
 import { submitReviewByToken } from "@/lib/db/tokens";
-import { allowPublicForm, clientIp, dbRateLimiter } from "@/lib/rate-limit";
+import { allowPublicForm, clientIp, isLocalIp } from "@/lib/rate-limit";
+import { serverRateLimiter } from "@/lib/rate-limit.server";
 import {
   arrivalCheckSchema,
   cancelOrderSchema,
@@ -114,8 +115,7 @@ export async function submitReviewAction(input: unknown): Promise<AfterResult> {
   const parsed = reviewSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   try {
-    const db = await sessionExecutor();
-    if (!(await allowPublicForm(dbRateLimiter(db), "review", clientIp(await headers())))) return { ok: false, error: "محاولات كثيرة، انتظر شوي وجرّب مرة ثانية", code: "rate_limited" };
+    if (!(await allowPublicForm(serverRateLimiter(), "review", clientIp(await headers())))) return { ok: false, error: "محاولات كثيرة، انتظر شوي وجرّب مرة ثانية", code: "rate_limited" };
     const { token, ...review } = parsed.data;
     await submitReviewByToken(token, {
       part_rating: review.part_rating as 1 | 2 | 3 | 4 | 5,
@@ -144,8 +144,16 @@ export async function logDemandGapAction(input: unknown): Promise<{ ok: boolean 
   const parsed = demandGapSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
   try {
-    const db = await sessionExecutor();
-    await db.rpc("log_demand_gap", { p_entry: parsed.data });
+    const session = await getSession();
+    if (session.kind === "customer") {
+      // العميل بجلسته: يُنسب السجل له، وحدّه في الدالة نفسها
+      await (await sessionExecutor()).rpc("log_demand_gap", { p_entry: parsed.data });
+      return { ok: true };
+    }
+    // الزائر عبر الخادم بحد لكل عنوان: الدالة لا ينفّذها الزائر مباشرة (كان عدّاد الزوار واحداً يملؤه أي زائر)
+    const ip = clientIp(await headers());
+    if (!isLocalIp(ip) && !(await serverRateLimiter().allow("demand_gap", `ip:${ip}`))) return { ok: false };
+    await serviceExecutor().rpc("log_demand_gap", { p_entry: parsed.data });
     return { ok: true };
   } catch (error) {
     const e = toDbError(error);
