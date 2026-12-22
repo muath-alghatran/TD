@@ -49,3 +49,18 @@ describe("CSV", () => {
     expect(toCsv(["أ", "ب"], [[1, "x"]]).startsWith("\uFEFFأ,ب\r\n1,x")).toBe(true);
   });
 });
+
+import { paymentTotals } from "./model";
+
+describe("مجاميع المدفوعات", () => {
+  it("الصافي والطرق وغير المطابق", () => {
+    const t = paymentTotals([
+      { kind: "payment", method: "cash", amount: 1000, reconciled_at: null },
+      { kind: "payment", method: "manual_link", amount: 500, reconciled_at: null },
+      { kind: "payment", method: "manual_link", amount: 200, reconciled_at: "2026-12-22T00:00:00Z" },
+      { kind: "refund", method: "cash", amount: 300, reconciled_at: null },
+    ]);
+    expect(t).toMatchObject({ payments: 1700, refunds: 300, net: 1400, unreconciled_count: 1, unreconciled_total: 500 });
+    expect(t.by_method).toEqual({ cash: 700, manual_link: 700, moyasar: 0 });
+  });
+});

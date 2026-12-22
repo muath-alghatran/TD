@@ -1,0 +1,63 @@
+"use server";
+/**
+ * «كراجي» للعميل الداخل: طلباته ووثائق صيانته من القاعدة بجلسته (RLS: صفوفه فقط). الزائر يرجع له null
+ * فتبقى سياراته على جهازه بلا طلبات ولا وثائق. لا ترمي: كراجي يبقى كما هو إن تعذّرت القراءة.
+ */
+import { sessionExecutor } from "@/lib/db/exec";
+import { eq, inList } from "@/lib/db/exec/types";
+import { getSession } from "@/lib/db/session";
+import { riyadhDate } from "@/lib/domain/working-hours";
+
+export interface GarageDocument {
+  id: string;
+  request_id: string;
+  number: string;
+  /** «2026-12-05» بتوقيت الرياض */
+  issued_at: string;
+  services: string[];
+}
+
+export interface GarageData {
+  /** معرّف سيارة كراجي ← عدد طلباتها */
+  counts: Record<string, number>;
+  /** معرّف سيارة كراجي ← وثائقها، الأحدث أولاً */
+  documents: Record<string, GarageDocument[]>;
+}
+
+export async function loadGarageData(): Promise<GarageData | null> {
+  const session = await getSession();
+  if (session.kind !== "customer") return null;
+  try {
+    const db = await sessionExecutor();
+    const requests = await db.select("requests", {
+      columns: ["id", "vehicle_id"],
+      filters: [eq("customer_id", session.customer.id)],
+      order: [{ column: "submitted_at", ascending: false }],
+      limit: 200,
+    });
+    const vehicleOf = new Map<string, string>();
+    const counts: Record<string, number> = {};
+    for (const r of requests) {
+      if (!r.vehicle_id) continue;
+      vehicleOf.set(r.id, r.vehicle_id);
+      counts[r.vehicle_id] = (counts[r.vehicle_id] ?? 0) + 1;
+    }
+    const documents: Record<string, GarageDocument[]> = {};
+    if (vehicleOf.size > 0) {
+      const rows = await db.select("maintenance_documents", {
+        columns: ["id", "request_id", "number", "issued_at", "services"],
+        filters: [inList("request_id", [...vehicleOf.keys()])],
+        order: [{ column: "issued_at", ascending: false }],
+      });
+      for (const d of rows) {
+        const vehicle = d.request_id ? vehicleOf.get(d.request_id) : undefined;
+        if (!vehicle || !d.request_id) continue;
+        (documents[vehicle] ??= []).push({ id: d.id, request_id: d.request_id, number: d.number, issued_at: riyadhDate(d.issued_at), services: d.services });
+      }
+    }
+    return { counts, documents };
+  } catch (error) {
+    console.error("[garage] تعذّرت قراءة طلبات كراجي", error);
+    return null;
+  }
+}

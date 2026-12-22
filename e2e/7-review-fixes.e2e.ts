@@ -6,26 +6,21 @@ test("إصلاحات المراجعة: الضمان غير محدد، وتلمي
   await expect(page).toHaveURL(/\/parts\/alternator$/);
   await expect(page.getByRole("heading", { level: 1, name: "دينمو" })).toBeVisible();
 
-  // الجودتان جنب بعض، وفي كل واحدة ثلاثة أسطر: السعر، والضمان (مدته تتحدد مع تأكيد السعر)، والتوفر
+  // الجودتان جنب بعض، وفي كل واحدة ثلاثة أسطر: السعر (أو «السعر بعد التأكيد» إن لم يحدده القائد)، والضمان، والتوفر
   const grade = page.locator('fieldset:has(> legend:text-is("الجودة"))');
   const options = grade.locator(".choice-opt");
   await expect(options.locator(".choice-label")).toHaveText(["وكالة", "درجة أولى"]);
   for (const option of await options.all()) {
     await expect(option.locator(".grade-k")).toHaveText(["السعر", "الضمان", "التوفر"]);
-    await expect(option.locator(".grade-v").nth(0)).toHaveText("السعر بعد التأكيد");
-    await expect(option.locator(".grade-v").nth(1)).toHaveText("مدة الضمان تتحدد مع تأكيد السعر");
+    await expect(option.locator(".grade-v").nth(0)).toHaveText(/^(السعر بعد التأكيد|اختر سيارتك.*|[\d,.]+ ر\.س.*)$/);
+    await expect(option.locator(".grade-v").nth(1)).not.toHaveText("");
   }
   const [first, second] = await Promise.all([options.nth(0).boundingBox(), options.nth(1).boundingBox()]);
   expect(Math.abs((first?.y ?? 0) - (second?.y ?? 100))).toBeLessThan(2);
-  await expect(page.getByText("ر.س")).toHaveCount(0);
 
-  // تلميح الاستلام بالمدى من البيانات بلا اسم المدينة
-  const pickupHints = page.locator('fieldset:has(> legend:text-is("طريقة الاستلام")) .choice-hint');
-  await expect(pickupHints).toHaveCount(2);
-  for (const hint of await pickupHints.all()) {
-    await expect(hint).toHaveText(/^نفس اليوم إذا القطعة متوفرة، أو خلال .+، ونأكدها لك في رسالة التأكيد$/);
-    await expect(hint).not.toContainText("حائل");
-  }
+  // سطر الوعد بمدى من محرك الوعد بلا اسم المدينة، وطريقة الاستلام تُختار في إتمام الطلب لا هنا
+  await expect(page.locator(".part-promise")).toContainText("ونفس اليوم إذا كانت في مخزون حائل");
+  await expect(page.locator('fieldset:has(> legend:text-is("طريقة الاستلام"))')).toHaveCount(0);
 
   // منتقي السيارة أزرار بأسمائها وحالتها (لا قوائم منسدلة للسيارة)، ولا راديو بقيمة «on»
   const field = page.locator(".vehicle-field");

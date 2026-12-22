@@ -133,6 +133,7 @@ export interface DiffRow {
   item_ref: string;
   name: string;
   grade: string | null;
+  grade_name: string | null;
   generation_id: string | null;
   /** صف جديد لم يكن له سعر مسجّل */
   created: boolean;
@@ -347,6 +348,7 @@ export function parsePriceSheet(rows: readonly (readonly XlsxCell[])[], catalog:
       item_ref: ref,
       name: names.get(itemKey(type, ref)) ?? ref,
       grade,
+      grade_name: grade ? (catalog.grades.find((g) => g.key === grade)?.name ?? grade) : null,
       generation_id: generation,
       created: wasCreated,
       changes,

@@ -13,7 +13,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 /** الصفحات المفهرسة ورابطها الأساسي */
 const INDEXED = ["/", "/parts", "/parts/alternator", "/about", "/keys", "/booking", "/symptoms", "/tow", "/support", "/privacy", "/returns", "/warranty"];
 /** ما لا يُفهرس: خاص بمتصفح العميل أو أداة داخلية */
-const PRIVATE = ["/admin", "/orders", "/garage", "/login", "/verify", "/styleguide", "/progress"];
+const PRIVATE = ["/admin", "/orders", "/garage", "/cart", "/checkout", "/login", "/verify", "/styleguide", "/progress"];
 
 test("ترويسات الأمان على الصفحات الثابتة والمتغيرة والملفات", async ({ request }) => {
   for (const path of ["/", "/parts", "/booking", "/orders", "/robots.txt", "/brand/td-shield.png"]) {
@@ -56,7 +56,7 @@ test("الرابط الأساسي في كل صفحة مفهرسة ومنها ا�
   await page.goto(offer as string);
   expect(new URL((await page.locator('link[rel="canonical"]').getAttribute("href")) ?? "").pathname).toBe(offer);
 
-  for (const path of ["/orders", "/garage", "/login", "/styleguide", "/styleguide/viewport"]) {
+  for (const path of ["/orders", "/garage", "/login", "/admin/login", "/styleguide", "/styleguide/viewport"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/);
   }

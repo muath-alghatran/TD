@@ -3192,6 +3192,363 @@ a.adm-kpi:hover {
 }
 /* </admin:prices> */
 /* <admin:excel> */
+/* صفحتا Excel والشحن في الأسعار (للقائد): خطوات الاستيراد، والمعاينة، ورسوم الشحن، والحاسبة */
+.adm-xl {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.adm-xl-step {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+}
+.adm-xl-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 70ch;
+}
+.adm-xl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.adm-xl-actions .btn {
+  min-height: 44px;
+}
+.adm-xl-file {
+  position: relative;
+  cursor: pointer;
+}
+.adm-xl-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.adm-xl-file:focus-within {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+.adm-xl-error {
+  margin: 0;
+  color: var(--fg);
+  border-inline-start: 3px solid var(--live);
+  padding-inline-start: 10px;
+  font-weight: 600;
+}
+.adm-xl-preview {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.adm-xl-file-name {
+  margin-inline-start: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.adm-xl-issues {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+.adm-xl-issues p {
+  margin: 0;
+}
+.adm-xl-errors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.adm-xl-errors li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.adm-xl-col {
+  color: var(--muted);
+}
+.adm-xl-diff {
+  padding: 0;
+  overflow: hidden;
+}
+.adm-xl-table-wrap {
+  overflow-x: auto;
+}
+.adm-xl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.adm-xl-table th,
+.adm-xl-table td {
+  text-align: start;
+  vertical-align: top;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.adm-xl-table thead th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adm-xl-table tbody th {
+  font-weight: 500;
+}
+.adm-xl-table .num {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  width: 1%;
+}
+.adm-xl-item {
+  display: block;
+  font-weight: 600;
+}
+.adm-xl-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.adm-xl-changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.adm-xl-changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-xl-field {
+  color: var(--muted);
+  min-width: 52px;
+}
+.adm-xl-old {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+.adm-xl-approve {
+  position: sticky;
+  bottom: 12px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 12px);
+}
+
+/* رسوم الشحن */
+.adm-fe {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.adm-fe-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.adm-fe-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.adm-fe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.adm-fe-head .adm-sec-title {
+  margin: 0;
+}
+.adm-fe-lane {
+  display: grid;
+  gap: 6px;
+}
+.adm-fe-lane h4 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.adm-fe-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.adm-fe-table th,
+.adm-fe-table td {
+  text-align: start;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.adm-fe-table thead th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.adm-fe-table .num {
+  font-variant-numeric: tabular-nums;
+}
+.adm-fe-table .btn-sm,
+.adm-fe-card .btn-sm,
+.adm-fe-form .btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 14px;
+  font-size: 14px;
+}
+.adm-fe-form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  align-items: end;
+}
+.adm-fe-form .adm-fe-form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.adm-fe-error {
+  margin: 0;
+  font-weight: 600;
+  border-inline-start: 3px solid var(--live);
+  padding-inline-start: 10px;
+}
+.adm-fe-readonly {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.adm-fe-readonly > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 6px;
+  flex-wrap: wrap;
+}
+.adm-fe-readonly dt {
+  color: var(--muted);
+}
+.adm-fe-readonly dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.adm-fe-box {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+}
+.adm-fe-types {
+  display: grid;
+  gap: 10px;
+}
+.adm-fe-type {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+.adm-fe-type-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adm-fe-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.adm-fe-flags label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.adm-fe-flags input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+.adm-fe-calc {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.adm-fe-calc-result {
+  display: grid;
+  gap: 10px;
+}
+.adm-fe-calc-verdict {
+  font-size: 18px;
+  font-weight: 700;
+}
+.adm-fe-calc-verdict .num {
+  font-variant-numeric: tabular-nums;
+}
+.adm-fe-calc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.adm-fe-calc-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px;
+}
+.adm-fe-calc-list .num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.adm-fe-picks {
+  display: grid;
+  gap: 8px;
+}
+.adm-fe-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  gap: 8px;
+  align-items: center;
+}
+.adm-fe-link {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+.adm-fe-link:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
 /* </admin:excel> */
 /* <admin:shipping> */
 /* قسم الشحن: التبويبات، وطابور اليوم، وبطاقات التدخل والإرجاع، ونموذج الشحنة بصورها الثلاث، وصفحة الشحنة */

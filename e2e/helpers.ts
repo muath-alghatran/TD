@@ -6,13 +6,13 @@ export async function stubWhatsApp(context: BrowserContext): Promise<void> {
 }
 
 /** يكتب كود التحقق في خانات الكود: الكتابة تنتقل بين الخانات، ومع آخر رقم يتم التأكيد تلقائياً */
-export async function typeCode(scope: Page | Locator, page: Page, code = "0000"): Promise<void> {
+export async function typeCode(scope: Page | Locator, page: Page, code = "123456"): Promise<void> {
   await scope.getByRole("textbox", { name: "الرقم الأول" }).click();
   await page.keyboard.type(code);
 }
 
-/** دخول تجريبي من /login بالكود 0000 */
-export async function loginDemo(page: Page, name = "سعد", phone = "0551234567"): Promise<void> {
+/** دخول محلي من /login: أرقام الاختبار 0500000001 إلى 0500000009 بالكود 123456 (6 خانات) */
+export async function loginDemo(page: Page, name = "سعد", phone = "0500000001"): Promise<void> {
   await page.goto("/login?next=/orders");
   await page.getByLabel("الاسم").fill(name);
   await page.getByLabel("رقم الجوال").fill(phone);
@@ -24,7 +24,7 @@ export async function loginDemo(page: Page, name = "سعد", phone = "0551234567
 }
 
 /** يكمل الدخول من النافذة التي تفتح فوق النموذج عند «أرسل الطلب» */
-export async function loginInDialog(page: Page, name = "سعد", phone = "0551234567"): Promise<void> {
+export async function loginInDialog(page: Page, name = "سعد", phone = "0500000001"): Promise<void> {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("الاسم").fill(name);

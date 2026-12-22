@@ -11,6 +11,7 @@ const POLICIES = [
   { href: "/privacy", label: "سياسة الخصوصية" },
   { href: "/returns", label: "الاسترجاع والاستبدال" },
   { href: "/warranty", label: "سياسة الضمان" },
+  { href: "/shipping-policy", label: "سياسة الشحن" },
 ];
 
 /**

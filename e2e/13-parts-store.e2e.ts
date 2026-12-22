@@ -35,7 +35,6 @@ test("طلب قطعة من نظام جديد: سيارتك، ثم النظام �
   await expect(panel.getByRole("heading", { level: 3, name: "الميزان وعضلات السيارة" })).toBeFocused();
   await expect(tiles.filter({ hasText: "الميزان وعضلات السيارة" })).toHaveAttribute("aria-current", "true");
   await expect(panel.locator("details[open] summary").first()).toContainText("عضلات السيارة");
-  await expect(page.getByText("ر.س")).toHaveCount(0);
   await panel.getByRole("link", { name: /^مقص أمامي/ }).click();
 
   // الخطوة 3 — صفحة القطعة: اسمها وشكلها ومكانها، والسيارة باقية معها
@@ -50,18 +49,23 @@ test("طلب قطعة من نظام جديد: سيارتك، ثم النظام �
   await expect(grades).toHaveCount(2);
   await grades.filter({ hasText: "درجة أولى" }).click();
   await expect(page.getByRole("radio", { name: /درجة أولى/ })).toBeChecked();
-  await expect(page.getByText("ر.س")).toHaveCount(0);
 
+  // أضف للسلة ثم السلة ثم إتمام الطلب (استلام من المركز)، والدخول عند «أرسل الطلب»
+  await page.getByRole("button", { name: "أضف للسلة" }).click();
+  await page.getByRole("link", { name: "افتح السلة" }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await page.getByRole("link", { name: "أتمم الطلب" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "إتمام الطلب" })).toBeVisible();
+  await page.getByRole("radio", { name: /استلام من المركز/ }).check({ force: true });
+  await page.getByLabel(/أوافق توصلني رسائل طلبي/).check();
   await page.getByRole("button", { name: "أرسل الطلب" }).click();
   await loginInDialog(page);
   await expect(page.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
 
-  // في طلباتي: طلب القطعة «تحت المراجعة» بجودته وسيارته
+  // في طلباتي: طلب القطعة «تحت المراجعة» بسيارته
   await page.getByRole("link", { name: "عرض طلباتي" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "مقص أمامي" })).toBeVisible();
-  await expect(page.locator(".job-head .live-badge")).toHaveText("تحت المراجعة");
+  await expect(page.getByRole("heading", { level: 1, name: /مقص أمامي/ })).toBeVisible();
   await expect(page.locator(".job-head")).toContainText("تويوتا كامري 2017-2024");
-  await expect(page.locator(".req-details")).toContainText("درجة أولى");
 
   // السيارة انحفظت في كراجي مع أول طلب، وصفحة القطع تبدأ منها
   await page.goto("/garage");

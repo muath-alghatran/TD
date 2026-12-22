@@ -5,11 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import { VehiclePicker, type PickerValue } from "@/components/vehicle/VehiclePicker";
-import type { DocumentContext, MaintenanceDocumentRow } from "@/lib/data/documents";
 import type { BodyType, VehicleRow } from "@/lib/data/vehicles";
-import { documentPath, ensureDocument, hasDocument } from "@/lib/demo/documents";
-import { useDemoDocuments } from "@/lib/demo/document-hooks";
-import { useMyRequests } from "@/lib/demo/hooks";
+import { loadGarageData, type GarageData, type GarageDocument } from "@/lib/actions/garage";
 import { formatFullDate, toLatinDigits } from "@/lib/format";
 import { displayTrim, saveVehicleToGarage, vehicleLabel, type GaragedVehicle } from "@/lib/garage";
 import { useGaragedVehicles } from "@/lib/local-store";
@@ -133,7 +130,7 @@ function AddVehicleForm({ catalog, onDone }: { catalog: VehicleCatalog; onDone: 
 }
 
 /** وثائق صيانة السيارة بالتاريخ، الأحدث أولاً — لا تُرسم إن لم تكن للسيارة وثيقة */
-function VehicleDocuments({ documents, labelledBy }: { documents: MaintenanceDocumentRow[]; labelledBy: string }) {
+function VehicleDocuments({ documents, labelledBy }: { documents: GarageDocument[]; labelledBy: string }) {
   if (documents.length === 0) return null;
   return (
     <div className="garage-docs">
@@ -143,11 +140,11 @@ function VehicleDocuments({ documents, labelledBy }: { documents: MaintenanceDoc
       <ul aria-labelledby={labelledBy}>
         {documents.map((d) => (
           <li key={d.id}>
-            <Link href={documentPath(d.request_id ?? "")} className="garage-doc">
+            <Link href={`/orders/${encodeURIComponent(d.request_id)}/document`} className="garage-doc">
               <span className="garage-doc-main">
                 <span className="garage-doc-what">{d.services.join("، ")}</span>
                 <span className="garage-doc-meta">
-                  <span>{formatFullDate(new Date(d.issued_at))}</span>
+                  <span>{formatFullDate(new Date(`${d.issued_at}T12:00:00+03:00`))}</span>
                   <bdi dir="ltr" className="t-data">
                     {d.number}
                   </bdi>
@@ -166,17 +163,25 @@ function VehicleDocuments({ documents, labelledBy }: { documents: MaintenanceDoc
  * كراجي — سياراتك المحفوظة برسمة نوع هيكلها ولوحتها، ومنها تبدأ أي طلب أو حجز. الحالة الفاضية
  * تُعرض من الخادم: «ما أضفت سيارة بعد» وزر «أضف سيارتك».
  */
-export function GarageScreen({ catalog, documentContext }: { catalog: VehicleCatalog; documentContext: DocumentContext }) {
+export function GarageScreen({ catalog }: { catalog: VehicleCatalog }) {
   const vehicles = catalog.vehicles;
   const garage = useGaragedVehicles();
-  const requests = useMyRequests();
-  const documents = useDemoDocuments();
   const [adding, setAdding] = useState(false);
+  // طلبات العميل الداخل ووثائقه من القاعدة. الزائر null: سياراته على جهازه بلا طلبات
+  const [data, setData] = useState<GarageData | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
-  // احتياطاً: وثيقة كل طلب مسلَّم تتولد إن لم تكن مخزّنة (طلبات سُلّمت قبل هذه النسخة)
   useEffect(() => {
-    for (const r of requests) if (hasDocument(r)) ensureDocument(r, documentContext);
-  }, [requests, documentContext]);
+    let live = true;
+    void loadGarageData().then((d) => {
+      if (!live) return;
+      setData(d);
+      setLoaded(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   if (garage.length === 0 && !adding) {
     return (
@@ -208,10 +213,8 @@ export function GarageScreen({ catalog, documentContext }: { catalog: VehicleCat
       {garage.length > 0 && (
         <ul className="garage-grid">
           {newestFirst.map((v) => {
-            const mine = requests.filter((r) => r.vehicle_id === v.id);
-            const count = mine.length;
-            // documents مرتبة الأحدث أولاً من الخطاف
-            const carDocuments = documents.filter((d) => mine.some((r) => r.id === d.request_id));
+            const count = data?.counts[v.id] ?? 0;
+            const carDocuments = data?.documents[v.id] ?? [];
             const hasVin = isCompleteVin(v.vin);
             return (
               <li key={v.id} className="card garage-item">
@@ -225,7 +228,8 @@ export function GarageScreen({ catalog, documentContext }: { catalog: VehicleCat
                 </div>
                 <div className="garage-meta">
                   {hasVin ? <span className="t-data">VIN {groupVin(v.vin)}</span> : <span>بلا رقم هيكل</span>}
-                  <span>{requestsWord(count)}</span>
+                  {/* العدّاد يحجز مكانه حتى تصل الطلبات، فلا يقفز السطر */}
+                  <span>{loaded ? requestsWord(count) : "\u00A0"}</span>
                 </div>
                 <div className="garage-actions">
                   <Link href={`/parts?vehicle=${v.id}`} className="btn btn-secondary">

@@ -123,3 +123,31 @@ export function toCsv(header: readonly string[], rows: readonly (readonly (strin
 export function csvAmount(halalas: number): string {
   return (halalas / 100).toFixed(2);
 }
+
+/* ───────────── مجاميع سجل المدفوعات ───────────── */
+
+export interface PaymentTotals {
+  payments: number;
+  refunds: number;
+  net: number;
+  by_method: Record<PaymentsRow["method"], number>;
+  /** دفعات الرابط اليدوي غير المطابقة: عددها ومجموعها */
+  unreconciled_count: number;
+  unreconciled_total: number;
+}
+
+export function paymentTotals(rows: readonly Pick<PaymentsRow, "kind" | "method" | "amount" | "reconciled_at">[]): PaymentTotals {
+  const t: PaymentTotals = { payments: 0, refunds: 0, net: 0, by_method: { cash: 0, manual_link: 0, moyasar: 0 }, unreconciled_count: 0, unreconciled_total: 0 };
+  for (const r of rows) {
+    const signed = signedAmount(r);
+    if (r.kind === "payment") t.payments += r.amount;
+    else t.refunds += r.amount;
+    t.net += signed;
+    t.by_method[r.method] += signed;
+    if (r.kind === "payment" && r.method === "manual_link" && !r.reconciled_at) {
+      t.unreconciled_count += 1;
+      t.unreconciled_total += r.amount;
+    }
+  }
+  return t;
+}

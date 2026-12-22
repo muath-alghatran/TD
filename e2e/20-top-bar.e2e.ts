@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { loginStaff } from "./admin-helpers";
+import { loginLocal } from "./flows-helpers";
 
 /**
  * الشريط العلوي الثابت على الجوال والآيباد (docs/brief-v2.1.md §4): الشعار وزرّا الوضع والحساب
@@ -246,12 +248,8 @@ test("بدون JavaScript: الشريط العلوي ظاهر وروابطه ت�
 
 test("الشريط العلوي على 320: العناصر الأربعة في صف واحد بأهداف 44، وقائمة الحساب داخل الشاشة", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 700 } });
-  await context.addInitScript(() => {
-    try {
-      localStorage.setItem("td-demo-user", JSON.stringify({ name: "سعد", phone: "0551234567", signed_in_at: new Date().toISOString() }));
-    } catch {}
-  });
   const page = await context.newPage();
+  await loginLocal(page, "0500000008");
   await page.goto("/parts/alternator");
   await page.waitForLoadState("load");
   const top = bar(page);
@@ -287,15 +285,10 @@ test("الشريط العلوي على 320: العناصر الأربعة في �
   await context.close();
 });
 
-test("لوحة التحكم: شريط «عرض تجريبي» لاصق تحت الشريط العلوي، وقائمة الحساب فوقه", async ({ browser }) => {
+test("لوحة التحكم: شريط «بيئة تجربة» لاصق تحت الشريط العلوي، وقائمة الحساب فوقه", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await context.addInitScript(() => {
-    try {
-      localStorage.setItem("td-demo-user", JSON.stringify({ name: "سعد", phone: "0551234567", signed_in_at: new Date().toISOString() }));
-    } catch {}
-  });
   const page = await context.newPage();
-  await page.goto("/admin");
+  await loginStaff(page, "supervisor");
   await page.waitForLoadState("load");
   await expect(bar(page)).toHaveCount(1);
   await expect(page.getByRole("link", { name: "رجوع", exact: true })).toHaveCount(0);
@@ -306,10 +299,10 @@ test("لوحة التحكم: شريط «عرض تجريبي» لاصق تحت ا
   const account = bar(page).locator("summary");
   await expectInBar(page, account, "/admin زر الحساب");
   await account.click();
-  await expect(bar(page).locator(".user-pop").getByRole("link", { name: "طلباتي" })).toBeVisible();
-  // القائمة تنزل فوق شريط «عرض تجريبي»: رأسها هو الظاهر في مكانه
+  await expect(bar(page).locator(".user-pop")).toBeVisible();
+  // القائمة تنزل فوق شريط «بيئة تجربة»: هي الظاهرة في مكانها
   const onTop = await bar(page)
-    .locator(".user-pop-hd")
+    .locator(".user-pop")
     .evaluate((el) => {
       const r = el.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
