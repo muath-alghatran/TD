@@ -8,7 +8,18 @@ import { Icon } from "@/components/ui/Icon";
  * قالب صفحات السياسات: مسودة عليها «مسودة» واضحة لين يعتمدها المالك. النصوص النهائية لا
  * تُكتب من عندنا — ما ينتظر قراره يظهر «يحدده المالك».
  */
-export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function PolicyPage({
+  title,
+  intro,
+  children,
+  status = "draft",
+}: {
+  title: string;
+  intro: string;
+  children: ReactNode;
+  /** حالة السياسة في جدول policies: «مسودة» تعرض العلامة، و«معتمدة» (approved) بعد اعتماد القائد بلا علامة */
+  status?: "draft" | "approved";
+}) {
   return (
     <>
       <TopBar back="/" />
@@ -17,10 +28,12 @@ export function PolicyPage({ title, intro, children }: { title: string; intro: s
         <BackRow label={title} />
         <main id="main" className="screen">
           <article className="page narrow policy">
-            <p className="policy-draft" role="note">
-              <Icon name="fileText" size={16} />
-              <b>مسودة</b> — لم يعتمدها المالك بعد، وقد تتغير.
-            </p>
+            {status === "draft" && (
+              <p className="policy-draft" role="note">
+                <Icon name="fileText" size={16} />
+                <b>مسودة</b> — لم يعتمدها المالك بعد، وقد تتغير.
+              </p>
+            )}
             <h1 className="policy-title">{title}</h1>
             <p className="lead-note">{intro}</p>
             {children}

@@ -11,9 +11,10 @@ import { getPublicSettings, getTasfiyaOffer, listGrades, listKeySets, listServic
 import { uploadGuestGarage } from "@/lib/db/auth/garage";
 import { onVercel } from "@/lib/db/driver";
 import { DB_ERROR_TEXT, dbErrorText, toDbError } from "@/lib/db/errors";
-import { sessionExecutor } from "@/lib/db/exec";
+import { publicExecutor, sessionExecutor } from "@/lib/db/exec";
 import { eq, inList } from "@/lib/db/exec/types";
 import { getSession } from "@/lib/db/session";
+import { addCalendarDays, riyadhDate } from "@/lib/domain/working-hours";
 import type { RequestsRow } from "@/lib/db/types";
 import { allowPublicForm, clientIp, dbRateLimiter } from "@/lib/rate-limit";
 import { parseGarage } from "@/lib/validation/auth";
@@ -203,5 +204,25 @@ export async function myHomeRequests(): Promise<HomeRequests | null> {
   } catch (error) {
     console.error("[requests] تعذّرت قراءة طلبات الرئيسية", toDbError(error).code);
     return null;
+  }
+}
+
+/** أعداد الحجوزات القائمة لأيام «المركز الآن» (أقرب موعد بالسعة): نافذة 30 يوماً من اليوم بتوقيت الرياض */
+const SLOT_LOAD_DAYS = 30;
+
+/**
+ * حمولة المواعيد العامة: أعداد فقط بلا أي بيانات عميل (public_slot_load). تُقرأ من المتصفح بعد
+ * الترطيب فتبقى الرئيسية ثابتة؛ إن تعذّرت القراءة ترجع فارغة ويُحسب الموعد بلا سعة.
+ */
+export async function publicSlotLoad(): Promise<Record<string, Partial<Record<string, number>>>> {
+  try {
+    const today = riyadhDate(new Date());
+    const rows = await publicExecutor().rpc("public_slot_load", { p_from: today, p_to: addCalendarDays(today, SLOT_LOAD_DAYS) });
+    const load: Record<string, Partial<Record<string, number>>> = {};
+    for (const r of rows) load[`${r.date} ${r.time}`] = { alignment: r.alignment, electrical: r.electrical };
+    return load;
+  } catch (error) {
+    console.error("[requests] تعذّرت قراءة حمولة المواعيد", toDbError(error).code);
+    return {};
   }
 }

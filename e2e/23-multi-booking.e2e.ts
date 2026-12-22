@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { loginDemo, openAdminRequest, pickListVehicle, stubWhatsApp } from "./helpers";
+import { loginLocal } from "./flows-helpers";
+import { pickListVehicle, stubWhatsApp } from "./helpers";
 
 const PROBLEM = "صوت طقطقة من قدام مع المطبات";
 
@@ -27,12 +28,11 @@ test("حجز بخدمتين و«أخرى» بمشكلتها، ثم حذف خدم
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await stubWhatsApp(context);
   const customer = await context.newPage();
-  await loginDemo(customer);
+  await loginLocal(customer, "0500000007");
 
   await customer.goto("/booking");
   await expect(customer.getByRole("grid")).toBeVisible();
-  // «السعر بعد التأكيد» مرة تحت العنوان، وسطر «اخترت» مرسوم وهو فارغ
-  await expect(customer.locator(".svc-groups").getByText("السعر بعد التأكيد")).toHaveCount(1);
+  // سطر «اخترت» مرسوم وهو فارغ (وسعر شغل اليد يظهر بعد اختيار السيارة)
   await expect(customer.locator(".svc-picked")).toContainText("ما اخترت خدمة للحين");
   const cardsTop = (await card(customer, "ميزان أذرعة بالكمبيوتر").boundingBox())?.y ?? 0;
 
@@ -68,20 +68,6 @@ test("حجز بخدمتين و«أخرى» بمشكلتها، ثم حذف خدم
   await customer.getByRole("button", { name: "أرسل طلب الحجز" }).click();
   await expect(customer.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
 
-  // الصف بشكل الجداول: الجدول الفرعي بترتيبه، والمفتاح أول خدمة، والعنوان المختصر، والمشكلة
-  const stored = await customer.evaluate(() => JSON.parse(localStorage.getItem("td-demo-requests") ?? "[]"));
-  expect(stored).toHaveLength(1);
-  expect(stored[0]).toMatchObject({
-    kind: "booking",
-    service_key: "battery",
-    service_label: "بطارية وخدمة أخرى",
-    problem_text: PROBLEM,
-    services: [
-      { service_slug: "battery", label: "بطارية", sort: 1 },
-      { service_slug: null, label: "أخرى", sort: 2 },
-    ],
-  });
-
   // طلباتي: العنوان المختصر، وتحته الخدمات كاملة والمشكلة
   await customer.goto("/orders");
   const row = customer.locator(".order-row").first();
@@ -106,24 +92,6 @@ test("حجز بخدمتين و«أخرى» بمشكلتها، ثم حذف خدم
   await expect(details.locator(".req-svc-problem")).toHaveText(PROBLEM);
   await expect(details.getByText("المشكلة", { exact: true })).toBeVisible();
 
-  // اللوحة: القائمة، ولوحة الطلب، ونموذج الاعتماد — والرسالة بالعنوان المختصر
-  const admin = await context.newPage();
-  await admin.goto("/admin");
-  const listRow = admin.locator(".adm-table tbody tr").first();
-  await expect(listRow.locator(".adm-cell-sub").first()).toHaveText("بطارية وخدمة أخرى");
-  await expect(listRow.locator(".req-svc")).toContainText("الخدمات: بطارية، أخرى");
-  await expect(listRow.locator(".req-svc")).toContainText(PROBLEM);
-  await openAdminRequest(admin, "حجز");
-  const panel = admin.locator(".adm-panel");
-  await expect(panel.locator("#panel-title")).toHaveText("بطارية وخدمة أخرى");
-  await expect(panel.locator(".adm-facts .req-svc-list li")).toHaveText(["بطارية", "أخرى"]);
-  await expect(panel.locator(".adm-facts .req-svc-problem")).toHaveText(PROBLEM);
-  const approve = panel.locator(".adm-approve");
-  await expect(approve.locator(".req-svc-list li")).toHaveText(["بطارية", "أخرى"]);
-  await expect(approve.locator(".req-svc-problem")).toHaveText(PROBLEM);
-  await admin.getByLabel("المبلغ (ر.س)").fill("200");
-  await expect(admin.locator(".adm-msg-body")).toContainText("اعتمدنا طلبك: بطارية وخدمة أخرى.");
-  await expect(panel).not.toContainText("ميزان أذرعة");
   await context.close();
 });
 
@@ -266,89 +234,4 @@ test("الروابط المسبقة: ‎?service=‎ المكرر بترتيبه
   await page.goto("/booking?package=patrol-2010-2024");
   await expect(page.locator(".svc-groups")).toHaveCount(0);
   await expect(page.locator(".pkg-booking")).toBeVisible();
-});
-
-test("وثيقة طلب بخدمة كهرباء وخدمة ميزان و«أخرى»: الخدمات كلها والكشفية بجزأيها، على الشاشة وفي الطباعة", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1180, height: 900 } });
-  await context.addInitScript((problem) => {
-    const at = "2026-12-01T09:00:00.000Z";
-    const request = {
-      id: "r-multi",
-      code: "TD-55120",
-      kind: "booking",
-      stage: "delivered",
-      customer_name: "سعد",
-      customer_phone: "0551234567",
-      vehicle_id: null,
-      vehicle_slug: "toyota-camry",
-      vehicle_label: "تويوتا كامري 2019",
-      service_key: "battery",
-      service_label: "بطارية و2 غيرها",
-      services: [
-        { service_slug: "battery", label: "بطارية", sort: 1 },
-        { service_slug: "alignment", label: "ميزان أذرعة بالكمبيوتر", sort: 2 },
-        { service_slug: null, label: "أخرى", sort: 3 },
-      ],
-      problem_text: problem,
-      slot_date: null,
-      slot_time: null,
-      notes: "",
-      details: [],
-      approved_date: "2026-12-02",
-      approved_time: "09:00",
-      amount: 45000,
-      payment_type: "cash",
-      payment_confirmation: "cash",
-      promise_days_min: null,
-      promise_days_max: null,
-      created_at: at,
-      updated_at: at,
-      approved_at: at,
-      paid_at: at,
-      delivered_at: "2026-12-03T09:00:00.000Z",
-      cancelled_at: null,
-      cancel_reason: null,
-      history: [
-        { stage: "requested", at, by: "customer" },
-        { stage: "delivered", at: "2026-12-03T09:00:00.000Z", by: "supervisor" },
-      ],
-    };
-    try {
-      if (!localStorage.getItem("td-demo-requests")) {
-        localStorage.setItem("td-demo-user", JSON.stringify({ name: "سعد", phone: "0551234567", signed_in_at: at }));
-        localStorage.setItem("td-demo-requests", JSON.stringify([request]));
-      }
-    } catch {
-      // التخزين غير متاح
-    }
-  }, PROBLEM);
-  const page = await context.newPage();
-
-  // طلباتي: «بطارية و2 غيرها» وتحته الخدمات الثلاث
-  await page.goto("/orders");
-  const row = page.locator(".order-row").first();
-  await expect(row.locator(".order-name")).toHaveText("بطارية و2 غيرها");
-  await expect(row.locator(".req-svc")).toContainText("الخدمات: بطارية، ميزان أذرعة بالكمبيوتر، أخرى");
-
-  await page.goto("/orders/r-multi/document");
-  const doc = page.locator("article.cert");
-  await expect(doc.locator(".cert-services li")).toHaveText(["بطارية", "ميزان أذرعة بالكمبيوتر", `خدمة أخرى: ${PROBLEM}`]);
-  // الكشفية بجزأيها: قراءات الكهرباء وزوايا العجلات الأربع
-  await expect(doc.locator("#cert-electrical")).toBeVisible();
-  await expect(doc.locator("table.cert-readings tbody tr").first()).toBeVisible();
-  await expect(doc.locator("#cert-alignment")).toBeVisible();
-  await expect(doc.locator("table.cert-angles")).toHaveCount(4);
-  await expect(doc.locator(".cert-banner")).toContainText("القراءات والزوايا في هذه الوثيقة قيم مثال");
-  await expect(doc).not.toContainText("ما في هذا الطلب قراءات");
-  await expect(doc).not.toContainText("ر.س");
-
-  // الطباعة: الجزآن ظاهران والوثيقة وحدها
-  await page.emulateMedia({ media: "print" });
-  await expect(doc.locator("#cert-electrical")).toBeVisible();
-  await expect(doc.locator("#cert-alignment")).toBeVisible();
-  await expect(doc.locator("table.cert-angles").last()).toBeVisible();
-  for (const chrome of [".topbar", ".actionbar", ".site-header"]) await expect(page.locator(chrome).first()).toBeHidden();
-  await page.emulateMedia({ media: "screen" });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  await context.close();
 });

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
-import { useMyRequests } from "@/lib/demo/hooks";
-import { isActive } from "@/lib/demo/stages";
+import { useEffect, useState } from "react";
+import type { DeadlineSettings } from "@/lib/domain/deadlines";
 import { RoadJourney } from "./RoadJourney";
+import { useHomeRequests } from "./useHomeRequests";
 import { WireNode } from "./WireNode";
 
 /**
- * خانة واحدة تحت شريط «زرنا في المركز»: الطلب النشط لا يُعرف على الخادم (بيانات الجهاز)،
+ * خانة واحدة تحت شريط «زرنا في المركز»: الطلب النشط لا يُعرف على الخادم (بيانات الحساب)،
  * فيُرسم طريق الزائر أولاً، ثم يتلاشى إلى بطاقة الطلب النشط إن كان العميل داخلاً وعنده طلب
  * قائم — في الخلية نفسها وبارتفاع محجوز للحالتين، فلا يُزاح ما تحتها.
  *
@@ -15,10 +15,13 @@ import { WireNode } from "./WireNode";
  * (برومت v2.1 §8): الزائر بلا طلب قائم لا يحمله. وطريق الزائر يبقى ظاهراً حتى يصل الكود،
  * فلا تظهر الخانة فارغة بين الحالتين.
  */
-export function HomeJourneySlot() {
-  const requests = useMyRequests();
-  const wanted = requests.some(isActive);
-  const [ActiveRequest, setActiveRequest] = useState<ComponentType | null>(null);
+type ActiveRequestComponent = typeof import("./ActiveRequest").ActiveRequest;
+
+export function HomeJourneySlot({ deadlines }: { deadlines: DeadlineSettings }) {
+  const home = useHomeRequests();
+  const request = home?.active ?? null;
+  const wanted = request !== null;
+  const [ActiveRequest, setActiveRequest] = useState<ActiveRequestComponent | null>(null);
 
   useEffect(() => {
     if (!wanted || ActiveRequest) return;
@@ -31,16 +34,16 @@ export function HomeJourneySlot() {
     };
   }, [wanted, ActiveRequest]);
 
-  const hasActive = wanted && ActiveRequest !== null;
+  const hasActive = request !== null && ActiveRequest !== null;
 
   return (
     <div className={`journey-slot${hasActive ? " has-order" : ""}`}>
       <div className="journey-layer" inert={hasActive} aria-hidden={hasActive || undefined}>
         <RoadJourney hidden={hasActive} />
       </div>
-      {hasActive && ActiveRequest && (
+      {request && ActiveRequest && (
         <div className="journey-layer journey-layer-in">
-          <ActiveRequest />
+          <ActiveRequest request={request} others={Math.max(0, (home?.activeCount ?? 1) - 1)} deadlines={deadlines} />
         </div>
       )}
       {/* عقدة السلك (الليلي): آخر الجزء الكهرماني، وتنبض والطلب حي. بعد الطبقتين حتى تبقى الأولى :first-child */}

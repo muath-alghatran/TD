@@ -17,6 +17,9 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // مجلد البناء: الافتراضي ‎.next‎، ويتغير بـNEXT_DIST_DIR ليبني اختباران في وقت واحد كلٌّ في مجلده
+  // (القرار 328). لا يُضبط على Vercel.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // القاعدة المحلية (PGlite: wasm وملف بيانات) تُحمَّل من node_modules كما هي في الخادم، لا تُحزم
   serverExternalPackages: ["@electric-sql/pglite"],
   async headers() {

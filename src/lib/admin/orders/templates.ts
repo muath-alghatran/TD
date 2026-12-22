@@ -7,6 +7,12 @@
  * لا نصوص سياسات. دوال صافية وثوابت: آمنة لمكوّنات العميل.
  */
 
+import {
+  FIXED_PAYMENT_LINE,
+  MESSAGE_TEMPLATES,
+  type MessageKey,
+} from "@/data/messages";
+
 export interface OrderTemplateRow {
   key: string;
   name: string;
@@ -14,61 +20,35 @@ export interface OrderTemplateRow {
   sort: number;
 }
 
-/** السطر الثابت في رسائل الدفع والشحن (الملحق ب 11) */
-export const FIXED_PAYMENT_LINE = "روابط الدفع ما تجيك إلا من رقمنا، وما نطلب منك أي مبلغ عند التسليم.";
+/** السطر الثابت في رسائل الدفع والشحن (الملحق ب 11) — التعريف في src/data/messages.ts */
+export { FIXED_PAYMENT_LINE };
 
-const HELLO = "هلا {name}، معك مركز ترست درايف.";
-
-export const ORDER_TEMPLATE_ROWS: readonly OrderTemplateRow[] = [
-  {
-    key: "awaiting_data",
-    name: "بانتظار بيانات منك",
-    body: [HELLO, "طلبك {service} ينقصه بيانات منك قبل ما نعتمده.", "كمّلها من «طلباتي» في الموقع، وبعدها نكمل طلبك على طول."].join("\n"),
-    sort: 4,
-  },
-  {
-    key: "payment_expired",
-    name: "انتهت مهلة الدفع",
-    body: [
-      HELLO,
-      "انتهت مهلة الدفع لطلبك {service}.",
-      "إذا تبغى تكمل الطلب رد علينا هنا، ونتأكد لك من التوفر ونرسل رابطاً جديداً.",
-    ].join("\n"),
-    sort: 5,
-  },
-  {
-    key: "item_unavailable",
-    name: "لم تتوفر",
-    body: [
-      HELLO,
-      "في طلبك {service} بند ما توفر وحذفناه من الطلب.",
-      "المبلغ بعد الحذف: {amount} ر.س.",
-      "تقدر تكمل بالباقي، أو تلغي الطلب من «طلباتي» في الموقع.",
-    ].join("\n"),
-    sort: 6,
-  },
-  {
-    key: "at_pickup_point",
-    name: "في نقطة الاستلام",
-    body: [HELLO, "شحنة طلبك {service} وصلت نقطة الاستلام.", "آخر يوم للاستلام: {date}.", "صوّر الكرتون قبل ما تفتحه.", FIXED_PAYMENT_LINE].join("\n"),
-    sort: 7,
-  },
-  {
-    key: "at_freight_office",
-    name: "وصلت مكتب نقل المدن",
-    body: [HELLO, "شحنة طلبك {service} وصلت مكتب نقل المدن، واستلامها من المكتب.", "صوّر الكرتون قبل ما تفتحه.", FIXED_PAYMENT_LINE].join("\n"),
-    sort: 8,
-  },
-  {
-    key: "return_decision",
-    name: "قرار الإرجاع",
-    body: [HELLO, "راجعنا طلب الإرجاع لطلبك {service}.", "القرار وتفاصيله في «طلباتي» في الموقع، وإذا عندك سؤال رد علينا هنا."].join("\n"),
-    sort: 9,
-  },
+/** الصفوف الستة الأخيرة من قوالب الرسائل بترتيبها (sort 4 إلى 9): التعريف الوحيد في src/data/messages.ts */
+const ORDER_KEYS: readonly MessageKey[] = [
+  "awaiting_data",
+  "payment_expired",
+  "item_unavailable",
+  "at_pickup_point",
+  "at_freight_office",
+  "return_decision",
 ];
 
+export const ORDER_TEMPLATE_ROWS: readonly OrderTemplateRow[] =
+  MESSAGE_TEMPLATES.filter((t) => ORDER_KEYS.includes(t.key)).map((t) => ({
+    key: t.key,
+    name: t.name,
+    body: t.body,
+    sort: MESSAGE_TEMPLATES.indexOf(t) + 1,
+  }));
+
 /** مفاتيح القوالب التي يرسلها قسم الطلبات من صفحة الطلب */
-export type OrderMessageKey = "approved_online" | "approved_cash" | "ready_for_pickup" | "awaiting_data" | "payment_expired" | "item_unavailable";
+export type OrderMessageKey =
+  | "approved_online"
+  | "approved_cash"
+  | "ready_for_pickup"
+  | "awaiting_data"
+  | "payment_expired"
+  | "item_unavailable";
 
 export const ORDER_MESSAGE_NAMES: Readonly<Record<OrderMessageKey, string>> = {
   approved_online: "رسالة الاعتماد ورابط الدفع",

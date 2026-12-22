@@ -146,7 +146,9 @@ const WMI_TABLE: Record<string, WmiEntry> = {
 };
 
 /** الماركات التي يعرفها جدول الرمز */
-export const WMI_MAKES: ReadonlySet<string> = new Set(Object.values(WMI_TABLE).map((entry) => entry.make));
+export const WMI_MAKES: ReadonlySet<string> = new Set(
+  Object.values(WMI_TABLE).map((entry) => entry.make),
+);
 
 /** أسماء أخرى للماركة نفسها في بيانات أقدم أو كتابة حرة */
 const MAKE_ALIASES: Readonly<Record<string, string>> = {
@@ -173,17 +175,24 @@ export function vinMake(vin: string): VinMake | null {
   const value = vin.trim().toUpperCase();
   if (!isCompleteVin(value)) return null;
   const entry = WMI_TABLE[value.slice(0, 3)];
-  return entry ? { make: entry.make, country: entry.country, also: entry.also ?? [] } : null;
+  return entry
+    ? { make: entry.make, country: entry.country, also: entry.also ?? [] }
+    : null;
 }
 
 /**
  * الماركة التي يشير إليها رقم هيكل مكتمل إن خالفت ماركة سيارة الطلب، وإلا null. الماركة فقط: ترميز
  * السنة في الخانة 10 غير ملزم خارج أمريكا الشمالية. بلا ماركة مختارة (سيارة كُتبت كتابة حرة) لا تنبيه.
  */
-export function vinMakeConflict(vin: string, selectedMake: string | null | undefined): string | null {
+export function vinMakeConflict(
+  vin: string,
+  selectedMake: string | null | undefined,
+): string | null {
   if (!selectedMake || !selectedMake.trim()) return null;
   const decoded = vinMake(vin);
   if (!decoded) return null;
   const chosen = canonicalMake(selectedMake);
-  return decoded.make === chosen || decoded.also.includes(chosen) ? null : decoded.make;
+  return decoded.make === chosen || decoded.also.includes(chosen)
+    ? null
+    : decoded.make;
 }

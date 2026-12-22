@@ -121,6 +121,7 @@ export type PublicSettingKey =
   | "istimara_retention_days"
   | "tow_bands"
   | "cutoff_prep_hours"
+  | "promise"
   | "trial_mode";
 
 export type PublicSettings = Pick<SettingValues, PublicSettingKey>;

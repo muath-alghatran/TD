@@ -1,5 +1,4 @@
-import type { RequestRow } from "@/lib/demo/types";
-import { requestProblem, requestServices } from "@/lib/request-services";
+import { requestProblem, requestServices, type ServicesSource } from "@/lib/request-services";
 
 /**
  * خدمات الطلب كاملة والمشكلة التي كتبها العميل مع «أخرى» — عرض واحد لكل الشاشات التي تتبع
@@ -16,7 +15,7 @@ export function RequestServices({
   inList = false,
   className,
 }: {
-  request: Pick<RequestRow, "service_key" | "service_label" | "services" | "problem_text">;
+  request: ServicesSource;
   variant?: "facts" | "lines";
   inList?: boolean;
   className?: string;

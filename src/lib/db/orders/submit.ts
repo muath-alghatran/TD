@@ -10,9 +10,11 @@ import "server-only";
  *   يرجع الطلب نفسه. ثم تُحذف البنود المرسلة من سلة الحساب.
  */
 import { DEFAULT_PROMISE_SETTINGS } from "@/lib/default-promise-settings";
+import type { PromiseSettings } from "@/lib/promise-engine";
 import { getPublicSettings, getShippingTables, listGrades, listPrices, listWarrantyRules } from "@/lib/data";
 import { readTable } from "@/lib/db/content";
 import { dbErrorText, toDbError } from "@/lib/db/errors";
+import { publicExecutor } from "@/lib/db/exec";
 import { eq, type Executor } from "@/lib/db/exec/types";
 import type { AddressesRow, RequestsRow, SubmitOrderPayload } from "@/lib/db/types";
 import { ORDER_MESSAGES, ORDER_MESSAGES_CONSENT_TEXT, parseCartItems, type AddressValues, type CheckoutValues } from "@/lib/validation/order";
@@ -23,6 +25,18 @@ import { buildOrderPreview, FULFILLMENT_LABEL, LINE_STATE_TEXT, type OrderCity, 
 export const CENTRE_CITY_ID = "hail";
 
 const PART_COLUMNS = ["key", "name", "category_key", "published", "default_box", "ship_policy", "separate_carton", "carrier_approval_required", "vin_exempt"] as const;
+
+/** توفر مخزون حائل لقطع السلة وجوداتها (part_hail_stock): خريطة «القطعة|الجودة»، وفارغة إن تعذّرت */
+async function readHailStock(items: readonly CartItem[]): Promise<Record<string, boolean>> {
+  const keys = [...new Map(items.filter((i) => i.grade).map((i) => [`${i.item_ref}|${i.grade}`, { part: i.item_ref, grade: i.grade }])).values()];
+  if (keys.length === 0) return {};
+  try {
+    return (await publicExecutor().rpc("part_hail_stock", { p_keys: keys })) ?? {};
+  } catch (error) {
+    console.error("[cart] تعذّرت قراءة توفر مخزون حائل", toDbError(error).code);
+    return {};
+  }
+}
 
 /** الجداول العامة التي تُحسب منها معاينة السلة والإتمام — لبنود السلة فقط، بلا تكلفة ولا مخزون */
 export async function loadOrderTables(items: readonly CartItem[]): Promise<OrderTables> {
@@ -39,6 +53,7 @@ export async function loadOrderTables(items: readonly CartItem[]): Promise<Order
     getPublicSettings(),
     getShippingTables(),
   ]);
+  const promise: PromiseSettings = { ...DEFAULT_PROMISE_SETTINGS, ...(settings.promise ?? {}) };
   const wanted = new Set(refs);
   const partTypes: OrderPartType[] = types
     .filter((t) => wanted.has(t.key))
@@ -93,10 +108,10 @@ export async function loadOrderTables(items: readonly CartItem[]): Promise<Order
         ...(s.note ? { note: s.note } : {}),
       })),
     },
-    // أيام التوريد من إعدادات محرك الوعد الحالية (السلوك القائم: 3-4 أيام) حتى تصير إعداداً في القاعدة
-    supply: { min: DEFAULT_PROMISE_SETTINGS.supplyMinDays, max: DEFAULT_PROMISE_SETTINGS.supplyMaxDays },
-    // مخزون حائل يقرؤه الموظفون فقط (RLS)، فالمصدر المرجّح «غير معروف» حتى تُضاف له دالة عامة
-    hailStock: {},
+    // أيام التوريد من إعداد promise في القاعدة، وغيابه يرجع إلى القيم الافتراضية
+    supply: { min: promise.supplyMinDays, max: promise.supplyMaxDays },
+    // مخزون حائل: متوفر أو لا فقط من الدالة العامة، والغائب أو الفاشل «غير معروف» فيبقى المصدر محايداً
+    hailStock: await readHailStock(items),
   };
 }
 

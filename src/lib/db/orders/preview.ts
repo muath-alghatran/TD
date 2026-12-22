@@ -221,6 +221,7 @@ export const LINE_STATE_TEXT: Readonly<Record<Exclude<OrderLineState, "ok">, str
   unavailable: "غير متوفرة حالياً، احذفها من السلة",
 };
 
+export const VIN_HINT_TEXT = "تقدر ترسل الطلب بدونه ونطلبه منك بعد الإرسال، والعدّاد يتوقف لين توصلنا بياناتك.";
 export const SHIPPING_FEE_NOTE = "الرسوم حسب المدينة وحجم الكرتون";
 export const SHIPPING_PENDING_TEXT = "بعد التأكيد";
 export const CITY_PAUSED_TEXT = "التوصيل لهذي المدينة متوقف مؤقتاً. اختر الاستلام من المركز أو التركيب عندنا.";

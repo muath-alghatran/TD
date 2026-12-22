@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // مجلدات البناء البديلة (NEXT_DIST_DIR، القرار 328)
+    ".next-*/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

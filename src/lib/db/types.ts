@@ -7,6 +7,8 @@
  * المبالغ بالهللة أعداداً صحيحة، والأوقات نص ISO، والتاريخ «YYYY-MM-DD»، والساعة «HH:MM».
  */
 
+import type { PromiseSettings } from "@/lib/promise-engine";
+
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 /* <generated:tables> — لا تعدّل هذا القسم يدوياً */
@@ -104,6 +106,42 @@ export interface BookingRulesRow {
   window_months: number;
   min_lead_days: number;
   updated_at: string;
+}
+
+/** جدول carrier_claims */
+export interface CarrierClaimsRow {
+  id: string;
+  shipment_id: string;
+  return_id: string | null;
+  kind: "damage" | "loss";
+  status: "open" | "accepted" | "partial" | "rejected" | "closed";
+  claimed_amount: number | null;
+  recovered_amount: number | null;
+  deadline_at: string | null;
+  note: string | null;
+  opened_by: string | null;
+  opened_at: string;
+  updated_at: string;
+}
+
+/** مدخل carrier_claim_save (<admin:shipping>) */
+export interface CarrierClaimInput {
+  kind?: "damage" | "loss";
+  return_id?: string | null;
+  status?: CarrierClaimsRow["status"];
+  claimed_amount?: number | null;
+  recovered_amount?: number | null;
+  deadline_at?: string | null;
+  note?: string | null;
+}
+
+/** مدخل return_progress (<admin:shipping>) */
+export interface ReturnProgressInput {
+  status?: "received" | "inspected";
+  shipping_borne_by?: "customer" | "centre";
+  inspection_result?: "restock" | "supplier_claim" | "installed_reject" | "transit_damaged";
+  part_fate?: string | null;
+  return_shipment_id?: string | null;
 }
 
 /** جدول carrier_pickups */
@@ -513,6 +551,9 @@ export interface PaymentsRow {
   actor: string | null;
   at: string;
   note: string | null;
+  /** علامة «طوبق» لمرجع الرابط اليدوي (القائد) */
+  reconciled_at: string | null;
+  reconciled_by: string | null;
 }
 
 /** جدول permissions */
@@ -1064,6 +1105,7 @@ export interface Tables {
   arrival_checks: ArrivalChecksRow;
   booking_periods: BookingPeriodsRow;
   booking_rules: BookingRulesRow;
+  carrier_claims: CarrierClaimsRow;
   carrier_pickups: CarrierPickupsRow;
   carriers: CarriersRow;
   carts: CartsRow;
@@ -1363,6 +1405,23 @@ export interface InvoiceLine {
   warranty_months: number | null;
 }
 
+/** نتيجة profit_report: صف لكل طلب مدفوع، والتجميع في src/lib/db/admin/accounting.ts */
+export interface ProfitReportRow {
+  request_id: string;
+  code: string;
+  paid_day: string;
+  sales: number;
+  purchase_cost: number;
+  shipping_cost: number;
+  /** بنود قطعة نشطة بلا سعر شراء مسجّل */
+  missing_cost: number;
+}
+export interface ProfitReport {
+  from: string;
+  to: string;
+  rows: ProfitReportRow[];
+}
+
 export interface InvoiceSeller {
   name: string;
   unified_number: string;
@@ -1448,6 +1507,8 @@ export interface SettingValues {
   late_credit: { enabled: boolean; amount: number | null };
   tow_bands: TowBand[];
   cutoff_prep_hours: { hail: number | null; riyadh: number | null };
+  /** إعدادات محرك الوعد (src/lib/promise-engine.ts): أيام التوريد والتجهيز وحدود الثقة */
+  promise: PromiseSettings;
   trial_mode: boolean;
 }
 
@@ -1616,6 +1677,95 @@ export interface StaffSessions {
   sessions: { id: string; created_at: string; updated_at: string; aal: string | null; user_agent: string | null; ip: string | null }[] | null;
 }
 
+/** صف في قائمة العملاء (admin_customers_search) */
+export interface AdminCustomerListRow {
+  id: string;
+  name: string | null;
+  /** كاملاً بصلاحية view_full_phone، وإلا «•••••••567» */
+  phone: string;
+  blocked: boolean;
+  created_at: string;
+  orders_count: number;
+  open_orders: number;
+  last_order_at: string | null;
+}
+
+export interface AdminCustomersPage {
+  total: number;
+  rows: AdminCustomerListRow[];
+  phone_full: boolean;
+}
+
+/** ملف العميل (admin_customer_file) */
+export interface AdminCustomerFile {
+  phone_full: boolean;
+  customer: {
+    id: string;
+    name: string | null;
+    phone: string;
+    blocked: boolean;
+    blocked_reason: string | null;
+    marketing_consent: boolean;
+    order_messages_consent_at: string | null;
+    created_at: string;
+  };
+  vehicles: { id: string; label: string; nickname: string | null; year: number | null; vin: string | null; plate: Json | null; created_at: string }[];
+  addresses: {
+    id: string;
+    recipient_name: string;
+    recipient_phone: string;
+    city_id: string;
+    city_name: string | null;
+    district: string | null;
+    street: string | null;
+    short_address: string | null;
+    building_number: string | null;
+    additional_number: string | null;
+    postal_code: string | null;
+  }[];
+  requests: {
+    id: string;
+    code: string;
+    kind: RequestsRow["kind"];
+    stage: RequestsRow["stage"];
+    payment_status: RequestsRow["payment_status"];
+    service_label: string;
+    vehicle_label: string;
+    total: number | null;
+    created_at: string;
+    delivered_at: string | null;
+    cancelled_at: string | null;
+  }[];
+  invoices: { id: string; number: number; kind: InvoicesRow["kind"]; type: InvoicesRow["type"]; is_trial: boolean; total: number; issued_at: string; request_code: string }[];
+  documents: { id: string; number: string; token: string; status: MaintenanceDocumentsRow["status"]; sample: boolean; issued_at: string; request_code: string }[];
+  reviews: {
+    id: string;
+    request_code: string;
+    part_rating: number | null;
+    packing_rating: number | null;
+    delivery_rating: number | null;
+    matched: boolean | null;
+    comment: string | null;
+    status: ReviewsRow["status"];
+    used_at: string | null;
+  }[];
+  notes: { id: string; body: string; author: string | null; author_name: string | null; created_at: string }[];
+}
+
+/** أداء موظف خلال فترة (admin_staff_performance) */
+export interface AdminStaffPerformanceRow {
+  staff_id: string;
+  display_name: string;
+  username: string;
+  role: StaffRow["role"];
+  active: boolean;
+  handled: number;
+  cancelled: number;
+  discount_requested: number;
+  discount_decided: number;
+  approvals: { request_id: string; submitted_at: string; paused_ms: number; approved_at: string }[];
+}
+
 /** كل دوال RPC: Args بأسماء المعاملات، وReturns شكل الرد */
 export interface RpcFunctions {
   // الموقع للزائر والعميل
@@ -1778,20 +1928,60 @@ export interface RpcFunctions {
   // <admin:excel>
   // </admin:excel>
   // <admin:shipping>
+  /** مطالبة الناقل: فتح (p_claim=null مع النوع والشحنة) أو تحديث الحالة والمبلغين */
+  carrier_claim_save: { Args: { p_claim: string | null; p_shipment: string | null; p_data: CarrierClaimInput }; Returns: CarrierClaimsRow };
+  /** استلام شحنة التموين بالعدّ: يزيد كمية حائل ويسجّل حركة لكل سطر، ويرجع عدد الأسطر */
+  inventory_receive: { Args: { p_lines: { inventory_id: string; qty: number }[]; p_shipment?: string | null }; Returns: number };
+  /** الكمية الجديدة لحائل بعد الجرد (لا تنزل عن المحجوز) */
+  inventory_adjust: { Args: { p_inventory: string; p_qty: number }; Returns: InventoryRow };
+  /** تقدّم طلب الإرجاع: الاستلام، والفحص عند الوصول، ومن يتحمل الشحن، ومصير القطعة */
+  return_progress: { Args: { p_return: string; p_data: ReturnProgressInput }; Returns: ReturnsRow };
   // </admin:shipping>
   // <admin:catalog>
   // </admin:catalog>
   // <admin:content>
   // </admin:content>
   // <admin:people>
+  /** بحث العملاء بالجوال والاسم ورمز الطلب. الجوال مخفي جزئياً داخل القاعدة بلا view_full_phone */
+  admin_customers_search: { Args: { p_query?: string | null; p_blocked?: boolean | null; p_limit?: number; p_offset?: number }; Returns: AdminCustomersPage };
+  /** ملف العميل كاملاً: سياراته وعناوينه وطلباته وفواتيره ووثائقه وتقييماته وملاحظاته */
+  admin_customer_file: { Args: { p_customer: string }; Returns: AdminCustomerFile };
+  /** صف staff وصلاحياته معاً (حساب الدخول أنشأه الخادم بالمعرّف نفسه). للقائد وحده */
+  admin_staff_create: {
+    Args: { p_id: string; p_username: string; p_display_name: string; p_role: "supervisor" | "agent"; p_mfa_required: boolean; p_permissions: string[] };
+    Returns: StaffRow;
+  };
+  /** يستبدل صلاحيات مشرف بالقابلة للمنح من القائمة، ويرجع المحفوظ */
+  admin_staff_save_permissions: { Args: { p_staff: string; p_permissions: string[] }; Returns: string[] };
+  /** تعطيل الحساب (ويُخرجه من كل الأجهزة) أو تفعيله. القائد الأخير لا يُعطَّل */
+  admin_staff_set_active: { Args: { p_staff: string; p_active: boolean }; Returns: StaffRow };
+  /** فرض تطبيق التحقق على الحساب أو رفعه (القائد مفروض عليه دائماً) */
+  admin_staff_set_mfa_required: { Args: { p_staff: string; p_required: boolean }; Returns: StaffRow };
+  /** بعد كلمة مرور مؤقتة جديدة: must_change_password ومسح الجلسات */
+  admin_staff_after_password_reset: { Args: { p_staff: string }; Returns: StaffRow };
+  /** أداء الموظفين من request_events بفاعلها خلال فترة. للقائد وحده */
+  admin_staff_performance: { Args: { p_from?: string | null; p_to?: string | null }; Returns: AdminStaffPerformanceRow[] };
   // </admin:people>
   // <admin:accounting>
+  /** كاش موظف في يوم (بتوقيت الرياض) كما يحسبه النظام: دفعات ناقص مستردات. غير كاشه للقائد وحده */
+  cash_day_system: { Args: { p_day: string; p_staff?: string | null }; Returns: number };
+  /** المشرف يرسل المعدود مقابل النظام (يُعاد قبل الاعتماد فقط) */
+  cash_closing_submit: { Args: { p_day: string; p_counted: number; p_note?: string | null }; Returns: CashClosingsRow };
+  /** القائد يعتمد الإغلاق ويثبّت رقم النظام لحظتها */
+  cash_closing_approve: { Args: { p_closing: string }; Returns: CashClosingsRow };
+  /** علامة «طوبق» لدفعة رابط يدوي (القائد) أو إزالتها */
+  payment_reconcile: { Args: { p_payment: string; p_matched?: boolean }; Returns: PaymentsRow };
+  /** الربح التقديري للقائد وحده: صف لكل طلب مدفوع في المدى */
+  profit_report: { Args: { p_from: string; p_to: string }; Returns: ProfitReport };
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
   // <site:parts>
+  /** توفر مخزون حائل للعميل: متوفر أو لا فقط (مفتاح «القطعة|الجودة»)، والغائب غير معروف. بلا كميات ولا تكلفة */
+  part_hail_stock: { Args: { p_keys: Json }; Returns: Record<string, boolean> };
   // </site:parts>
   // <site:flows>
+  public_slot_load: { Args: { p_from: string; p_to: string }; Returns: { date: string; time: string; alignment: number; electrical: number }[] };
   // </site:flows>
   // <site:orders>
   // </site:orders>
@@ -1875,20 +2065,39 @@ export const RPC_ARGS = {
   // <admin:excel>
   // </admin:excel>
   // <admin:shipping>
+  carrier_claim_save: ["p_claim", "p_shipment", "p_data"],
+  inventory_receive: ["p_lines", "p_shipment"],
+  inventory_adjust: ["p_inventory", "p_qty"],
+  return_progress: ["p_return", "p_data"],
   // </admin:shipping>
   // <admin:catalog>
   // </admin:catalog>
   // <admin:content>
   // </admin:content>
   // <admin:people>
+  admin_customers_search: ["p_query", "p_blocked", "p_limit", "p_offset"],
+  admin_customer_file: ["p_customer"],
+  admin_staff_create: ["p_id", "p_username", "p_display_name", "p_role", "p_mfa_required", "p_permissions"],
+  admin_staff_save_permissions: ["p_staff", "p_permissions"],
+  admin_staff_set_active: ["p_staff", "p_active"],
+  admin_staff_set_mfa_required: ["p_staff", "p_required"],
+  admin_staff_after_password_reset: ["p_staff"],
+  admin_staff_performance: ["p_from", "p_to"],
   // </admin:people>
   // <admin:accounting>
+  cash_day_system: ["p_day", "p_staff"],
+  cash_closing_submit: ["p_day", "p_counted", "p_note"],
+  cash_closing_approve: ["p_closing"],
+  payment_reconcile: ["p_payment", "p_matched"],
+  profit_report: ["p_from", "p_to"],
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
   // <site:parts>
+  part_hail_stock: ["p_keys"],
   // </site:parts>
   // <site:flows>
+  public_slot_load: ["p_from", "p_to"],
   // </site:flows>
   // <site:orders>
   // </site:orders>
@@ -2034,14 +2243,22 @@ export type DbErrorMessage =
   // <admin:content>
   // </admin:content>
   // <admin:people>
+  | "duplicate_username"
+  | "invalid_role"
+  | "not_supervisor"
+  | "cannot_disable_self"
+  | "leader_mfa_required"
   // </admin:people>
   // <admin:accounting>
+  | "invalid_day"
+  | "closing_approved"
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
   // <site:parts>
   // </site:parts>
   // <site:flows>
+  | "invalid_range"
   // </site:flows>
   // <site:orders>
   // </site:orders>

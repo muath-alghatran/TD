@@ -184,9 +184,14 @@ export function buildDocumentRow(
   };
 }
 
-/** هل للطلب وثيقة صيانة؟ المسلَّم فقط، وطلب السطحة لا وثيقة له */
-export function hasDocument(request: Pick<RequestRow, "kind" | "stage">): boolean {
-  return request.stage === "delivered" && request.kind !== "tow";
+/**
+ * هل للطلب وثيقة صيانة؟ (القرار 12) المسلَّم لما عُمل في المركز فقط: حجز ومفاتيح وتصفية وقطعة مركبة عندنا.
+ * السطحة وطلب القطعة المشحونة أو المستلمة يُسلَّمان بلا وثيقة (الأخير بفاتورة فيها الضمان). وثائق الطلبات
+ * الحقيقية تصدرها القاعدة (src/lib/db/orders/mine)، وهذه الدالة للعرض التجريبي القديم فقط.
+ */
+export function hasDocument(request: Pick<RequestRow, "kind" | "stage"> & { fulfillment?: "fit" | "pickup" | "ship" | "local" | null }): boolean {
+  if (request.stage !== "delivered" || request.kind === "tow") return false;
+  return request.kind !== "part" || request.fulfillment === "fit";
 }
 
 export function documentPath(requestId: string): string {

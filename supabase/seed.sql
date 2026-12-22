@@ -50,6 +50,7 @@ insert into public.settings (key, value, is_public) values
   ('late_credit', '{"enabled":false,"amount":null}'::jsonb, false),
   ('tow_bands', '[]'::jsonb, true),
   ('cutoff_prep_hours', '{"hail":null,"riyadh":null}'::jsonb, true),
+  ('promise', '{"hiConf":0.85,"midConf":0.65,"reliableSupplierThreshold":0.55,"reliablePrepDays":2,"specialPrepDays":5,"fitDays":1,"internalStockConfidence":0.99,"weakSupplierBaseConfidence":0.5,"supplyMinDays":3,"supplyMaxDays":4,"supplyConfidence":0.75}'::jsonb, true),
   ('trial_mode', 'true'::jsonb, true)
 on conflict do nothing;
 
@@ -707,7 +708,29 @@ insert into public.message_templates (key, name, body, sort) values
 تقدر تتابع طلبك من «طلباتي» في الموقع.', 2),
   ('ready_for_pickup', 'جاهز للاستلام', 'هلا {name}، معك مركز ترست درايف.
 طلبك جاهز للاستلام: {service}.
-ننتظرك في المركز.', 3)
+ننتظرك في المركز.', 3),
+  ('awaiting_data', 'بانتظار بيانات منك', 'هلا {name}، معك مركز ترست درايف.
+طلبك {service} ينقصه بيانات منك قبل ما نعتمده.
+كمّلها من «طلباتي» في الموقع، وبعدها نكمل طلبك على طول.', 4),
+  ('payment_expired', 'انتهت مهلة الدفع', 'هلا {name}، معك مركز ترست درايف.
+انتهت مهلة الدفع لطلبك {service}.
+إذا تبغى تكمل الطلب رد علينا هنا، ونتأكد لك من التوفر ونرسل رابطاً جديداً.', 5),
+  ('item_unavailable', 'لم تتوفر', 'هلا {name}، معك مركز ترست درايف.
+في طلبك {service} بند ما توفر وحذفناه من الطلب.
+المبلغ بعد الحذف: {amount} ر.س.
+تقدر تكمل بالباقي، أو تلغي الطلب من «طلباتي» في الموقع.', 6),
+  ('at_pickup_point', 'في نقطة الاستلام', 'هلا {name}، معك مركز ترست درايف.
+شحنة طلبك {service} وصلت نقطة الاستلام.
+آخر يوم للاستلام: {date}.
+صوّر الكرتون قبل ما تفتحه.
+روابط الدفع ما تجيك إلا من رقمنا، وما نطلب منك أي مبلغ عند التسليم.', 7),
+  ('at_freight_office', 'وصلت مكتب نقل المدن', 'هلا {name}، معك مركز ترست درايف.
+شحنة طلبك {service} وصلت مكتب نقل المدن، واستلامها من المكتب.
+صوّر الكرتون قبل ما تفتحه.
+روابط الدفع ما تجيك إلا من رقمنا، وما نطلب منك أي مبلغ عند التسليم.', 8),
+  ('return_decision', 'قرار الإرجاع', 'هلا {name}، معك مركز ترست درايف.
+راجعنا طلب الإرجاع لطلبك {service}.
+القرار وتفاصيله في «طلباتي» في الموقع، وإذا عندك سؤال رد علينا هنا.', 9)
 on conflict do nothing;
 
 insert into public.maintenance_documents (id, token, number, request_id, issued_at, sample, status, customer_phone, vehicle, services, parts, electrical_readings, alignment_readings, photos, warranty_items) values

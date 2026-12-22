@@ -1,11 +1,14 @@
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
+import { LiveBell } from "@/components/admin/live/LiveBell";
+import { ADMIN_SEARCH_SOURCES } from "@/components/admin/search/sources";
 import { visibleSections } from "@/components/admin/shell/access";
 import { AdminShell } from "@/components/admin/shell/AdminShell";
 import { NAV_PREF_COOKIE, parseNavPref } from "@/components/admin/shell/nav-pref";
 import { adminBase } from "@/components/admin/shell/surface";
 import { DemoBanner } from "@/components/shell/DemoBanner";
 import { staffSignOut } from "@/lib/actions/auth";
+import { dbDriver } from "@/lib/db/driver";
 import { requireStaff } from "@/lib/db/session";
 
 /**
@@ -25,6 +28,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       sections={visibleSections(staff)}
       base={adminBase()}
       navPref={parseNavPref(jar.get(NAV_PREF_COOKIE)?.value)}
+      searchSources={ADMIN_SEARCH_SOURCES}
+      notifications={<LiveBell driver={dbDriver()} />}
       signOut={staffSignOut}
     >
       <DemoBanner sticky />

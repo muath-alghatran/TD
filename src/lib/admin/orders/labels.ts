@@ -3,7 +3,12 @@
  * ولون شارة كل مرحلة. أسماء المراحل وحالات الدفع من src/lib/domain/transitions.ts (تعريف واحد).
  * ثوابت صافية: آمنة لمكوّنات العميل.
  */
-import type { Fulfillment, RequestItemType, RequestKind, RequestStage } from "@/lib/domain/types";
+import type {
+  Fulfillment,
+  RequestItemType,
+  RequestKind,
+  RequestStage,
+} from "@/lib/domain/types";
 
 /** في الجدول والشرائح */
 export const KIND_LABELS: Readonly<Record<RequestKind, string>> = {
@@ -45,7 +50,9 @@ export const AWAITING_FIELD_LABELS: Readonly<Record<string, string>> = {
   address: "العنوان",
 };
 
-export function awaitingFieldsText(fields: readonly string[] | null | undefined): string {
+export function awaitingFieldsText(
+  fields: readonly string[] | null | undefined,
+): string {
   const names = (fields ?? []).map((f) => AWAITING_FIELD_LABELS[f] ?? f);
   return names.join(" و");
 }

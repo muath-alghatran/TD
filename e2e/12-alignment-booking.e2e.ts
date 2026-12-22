@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { loginDemo, pickListVehicle, stubWhatsApp } from "./helpers";
+import { loginLocal, REPLY_DUE_PATTERN, replyDueLine } from "./flows-helpers";
+import { pickListVehicle, stubWhatsApp } from "./helpers";
 
 test("حجز ميزان: من بطاقة «ميزان السيارات» إلى طلب «تحت المراجعة»، والخدمات مجموعتان بلا أسعار", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await stubWhatsApp(context);
   const page = await context.newPage();
-  await loginDemo(page);
+  await loginLocal(page, "0500000003");
 
   // الرئيسية: سطر التخصصين، والزران في أول شاشة، وبطاقة الميزان تفتح الحجز على خدمتها
   await page.goto("/");
@@ -55,11 +56,9 @@ test("حجز ميزان: من بطاقة «ميزان السيارات» إلى 
 
   await page.getByRole("button", { name: "أرسل طلب الحجز" }).click();
   await expect(page.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
-
-  // في طلباتي: حجز الميزان «تحت المراجعة»
-  await page.goto("/orders");
-  const row = page.locator(".order-row").first();
-  await expect(row.locator(".order-name")).toHaveText("ميزان أذرعة بالكمبيوتر");
-  await expect(row.locator(".live-badge")).toHaveText("تحت المراجعة");
+  // موعد الرد الفعلي (القرار 10) والقاعدة تحته، والحالة «تحت المراجعة»
+  await expect(replyDueLine(page)).toHaveText(REPLY_DUE_PATTERN);
+  await expect(page.locator(".sent-rule")).toContainText("نرد خلال 12 ساعة من إرسال طلبك");
+  await expect(page.locator(".sent-meta")).toContainText("تحت المراجعة");
   await context.close();
 });

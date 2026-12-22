@@ -134,20 +134,29 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   // <admin:excel>
   // </admin:excel>
   // <admin:shipping>
+  // (invalid_quantity وinsufficient_stock وinvalid_amount وstage_mismatch وitems_required موجودة أعلاه)
   // </admin:shipping>
   // <admin:catalog>
   // </admin:catalog>
   // <admin:content>
   // </admin:content>
   // <admin:people>
+  duplicate_username: "اسم المستخدم مستخدم من قبل، اختر غيره",
+  invalid_role: "الدور غير صحيح: مشرف أو مندوب",
+  not_supervisor: "المصفوفة للمشرفين فقط",
+  cannot_disable_self: "ما تقدر تعطّل حسابك بنفسك",
+  leader_mfa_required: "تطبيق التحقق إلزامي للقائد دائماً",
   // </admin:people>
   // <admin:accounting>
+  invalid_day: "اليوم غير صحيح: ما يصير يوم قادم",
+  closing_approved: "الإغلاق معتمد من القائد ولا يتغير",
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
   // <site:parts>
   // </site:parts>
   // <site:flows>
+  invalid_range: "مدى التواريخ غير صحيح",
   // </site:flows>
   // <site:orders>
   // </site:orders>

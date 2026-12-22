@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/admin/kit/EmptyState";
 import { PageHeader } from "@/components/admin/kit/PageHeader";
+import { PartsPricingTable } from "@/components/admin/prices/PartsPricingTable";
 import { requireSection } from "@/components/admin/shell/guard";
-import { sectionByKey } from "@/components/admin/shell/sections";
+import { loadPartsPricing } from "@/lib/db/admin/prices";
 
-const SECTION = sectionByKey("prices");
+export const metadata: Metadata = { title: "أسعار القطع" };
 
-export const metadata: Metadata = { title: SECTION.label };
-
-/** الأسعار (برومت v3.0 §5.4، للقائد وحده): قطع الغيار وشغل اليد والمفاتيح والتصفية والسطحة والشحن وطلبات التسعير وExcel */
-export default async function PricesPage() {
-  await requireSection("prices");
+/** أسعار القطع (برومت v3.0 §5.4، للقائد وحده): كل قطعة × جودة بالسعر العام والضمان والتوفر، وتعديل بتأكيد */
+export default async function PricesPartsPage() {
+  const { db } = await requireSection("prices");
+  const pricing = await loadPartsPricing(db);
   return (
     <>
-      <PageHeader title={SECTION.label} description={SECTION.summary} />
-      <EmptyState icon="tag" title="ما فيه أسعار محددة بعد">
-        القطعة بلا سعر تظهر للعميل «السعر بعد التأكيد»، وطلبها يصير طلب تسعير يوصلك هنا. ابدأ بالسعر العام لكل قطعة وجودة، وخصّصه لجيل سيارة عند الحاجة.
-      </EmptyState>
+      <PageHeader
+        title="أسعار القطع"
+        description="السعر العام لكل قطعة وجودة، ويظهر للعميل خلال ثوانٍ من حفظه. القطعة بلا سعر تظهر «السعر بعد التأكيد» وطلبها يصير طلب تسعير. افتح القطعة لتخصيص سعر جيل سيارة وشوف سجل تغييراتها. الطلب المعتمد يبقى بسعره المثبّت."
+      />
+      <PartsPricingTable pricing={pricing} />
     </>
   );
 }

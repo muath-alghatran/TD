@@ -12,7 +12,6 @@ import { useSyncExternalStore } from "react";
 import { getCustomerSession, signOutCustomer as signOutAction } from "@/lib/actions/auth";
 import { AUTH_EVENT_KEY, AUTH_HINT_COOKIE } from "@/lib/db/auth/constants";
 import type { ClientCustomer } from "@/lib/db/auth/types";
-import { DEMO_KEYS, writeJson } from "@/lib/demo/storage";
 
 export interface CustomerState {
   /** false حتى يُعرف (على الخادم، وقبل رد الخادم لمن عليه علامة الدخول) */
@@ -37,18 +36,6 @@ export function hasAuthHint(): boolean {
   return document.cookie.split(";").some((part) => part.trim() === `${AUTH_HINT_COOKIE}=1`);
 }
 
-/**
- * مؤقت حتى تنتقل «طلباتي» والطلبات للقاعدة (الموجة 3): الشاشات التجريبية تقرأ العميل من td-demo-user
- * (src/lib/demo/hooks.ts)، فيُنسخ إليه العميل الداخل ويُمسح عند الخروج، فتبقى مسارات الطلب الحالية تعمل.
- */
-function mirrorDemoUser(user: ClientCustomer | null): void {
-  try {
-    writeJson(DEMO_KEYS.user, user ? { name: user.name, phone: user.phone, signed_in_at: new Date().toISOString() } : null);
-  } catch {
-    // التخزين المحلي غير متاح: الشاشات التجريبية وحدها تتأثر
-  }
-}
-
 function broadcast(): void {
   try {
     window.localStorage.setItem(AUTH_EVENT_KEY, String(Date.now()));
@@ -62,7 +49,6 @@ export function refreshCustomer(): Promise<ClientCustomer | null> {
   loading ??= getCustomerSession()
     .then(
       (user) => {
-        if (user && (user.phone !== state.user?.phone || user.name !== state.user?.name)) mirrorDemoUser(user);
         emit({ ready: true, user });
         return user;
       },
@@ -111,7 +97,6 @@ export function useCustomer(): ClientCustomer | null {
 
 /** بعد الدخول أو الخروج: يحدّث المخزن ويُبلغ التبويبات الأخرى */
 export function setCustomer(user: ClientCustomer | null): void {
-  mirrorDemoUser(user);
   emit({ ready: true, user });
   broadcast();
 }

@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { loginDemo, openAdminRequest, pickListVehicle, sendOnWhatsApp, stubWhatsApp } from "./helpers";
+import { loginLocal, REPLY_DUE_PATTERN, replyDueLine } from "./flows-helpers";
+import { pickListVehicle, stubWhatsApp } from "./helpers";
 
-test("دخول تجريبي، ثم حجز على التقويم، ثم اعتماد من اللوحة، والحالة تتحدث عند العميل", async ({ browser }) => {
+test("دخول محلي حقيقي، ثم حجز على التقويم يُكتب في القاعدة «تحت المراجعة» بموعد رد فعلي", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await stubWhatsApp(context);
   const customer = await context.newPage();
 
-  await loginDemo(customer);
-  await expect(customer.getByText("داخل باسم سعد")).toBeVisible();
+  await loginLocal(customer, "0500000002");
 
   // الحجز على التقويم
   await customer.goto("/booking?service=battery");
@@ -39,22 +39,15 @@ test("دخول تجريبي، ثم حجز على التقويم، ثم اعتم�
   await customer.getByRole("button", { name: "أرسل طلب الحجز" }).click();
   await expect(customer.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
 
-  await customer.goto("/orders");
-  const status = customer.locator(".order-row .live-badge").first();
-  await expect(status).toHaveText("تحت المراجعة");
+  // موعد الرد الفعلي بالقرار 10، ورمز الطلب وحالته من القاعدة، ورابط الطلب في «طلباتي»
+  await expect(replyDueLine(customer)).toHaveText(REPLY_DUE_PATTERN);
+  await expect(customer.locator(".sent-meta")).toContainText("تحت المراجعة");
+  await expect(customer.locator(".sent-meta .t-data")).toHaveText(/^TD-/);
+  await expect(customer.getByRole("link", { name: "عرض طلباتي" })).toHaveAttribute("href", /^\/orders\/.+/);
 
-  // اللوحة في نافذة ثانية: اعتماد بمبلغ كامل وإرسال على واتساب
-  const admin = await context.newPage();
-  await admin.goto("/admin");
-  await openAdminRequest(admin, "حجز");
-  await admin.getByLabel("المبلغ (ر.س)").fill("150");
-  await expect(admin.locator(".adm-msg-body")).toContainText("هلا سعد");
-  const wa = await sendOnWhatsApp(admin);
-  expect(wa).toContain("wa.me/966551234567");
-
-  // نافذة العميل تتحدث بلا إعادة تحميل
-  await expect(status).toHaveText("معتمد");
-  await customer.locator(".order-row").first().click();
-  await expect(customer.getByText("رابط الدفع يوصلك على واتساب. الدفع الإلكتروني عبر ميسّر قريباً.")).toBeVisible();
+  // إعادة الضغط بعد النجاح لا تكرر الطلب: الرئيسية تعرض طلباً قائماً واحداً بشارة «تحت المراجعة»
+  await customer.goto("/");
+  await expect(customer.locator(".run.is-live .live-badge")).toHaveText("تحت المراجعة");
+  await expect(customer.locator(".run-when")).toHaveText(/^نرد قبل .+ على واتساب$/);
   await context.close();
 });

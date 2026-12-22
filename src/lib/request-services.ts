@@ -4,7 +4,16 @@
  * وتحويل اختيار العميل إلى أعمدة الطلب، وقراءة الروابط المسبقة ‎?service=‎ و‎?note=‎.
  * الشاشات لا تقرأ row.services مباشرة: كلها تمر من requestServices وrequestProblem.
  */
-import type { RequestRow, RequestServiceRow } from "@/lib/demo/types";
+
+/** خدمة من خدمات الطلب (جدول request_services) */
+export interface RequestServiceRow {
+  /** slug الخدمة من جدول services، أو null لخيار «أخرى» */
+  service_slug: string | null;
+  /** الاسم كما اختاره العميل، و«أخرى» لخيار أخرى */
+  label: string;
+  /** ترتيب الاختيار من 1 */
+  sort: number;
+}
 
 /** مفتاح خيار «أخرى» في النموذج وفي ‎?service=other‎ وفي service_key حين يكون الأول */
 export const OTHER_SERVICE_KEY = "other";
@@ -18,7 +27,12 @@ export const PROBLEM_MIN = 5;
 export const PROBLEM_MAX = 300;
 
 /** ما يكفي لقراءة خدمات طلب: الطلب الكامل، أو مفتاحه واسمه فقط */
-export type ServicesSource = Pick<RequestRow, "service_key"> & Partial<Pick<RequestRow, "service_label" | "services" | "problem_text">>;
+export interface ServicesSource {
+  service_key: string;
+  service_label?: string;
+  services?: RequestServiceRow[];
+  problem_text?: string | null;
+}
 
 /**
  * خدمات الطلب بترتيب اختيارها. الطلب المحفوظ قبل v2.1 وكل طلب غير الحجز (مفاتيح، قطعة، تصفية،

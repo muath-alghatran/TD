@@ -9,6 +9,7 @@
  */
 import { SITE } from "@/data/site";
 import { CITIES } from "@/lib/city-catalog";
+import { DEFAULT_PROMISE_SETTINGS } from "@/lib/default-promise-settings";
 import type { SettingKey, ShipPolicy } from "@/lib/db/types";
 
 export interface SettingSeed {
@@ -73,6 +74,8 @@ export const INITIAL_SETTINGS: readonly SettingSeed[] = [
   { key: "late_credit", value: { enabled: false, amount: null }, is_public: false },
   { key: "tow_bands", value: [], is_public: true },
   { key: "cutoff_prep_hours", value: { hail: null, riyadh: null }, is_public: true },
+  // إعدادات محرك الوعد (أيام التوريد والتجهيز وحدود الثقة): تطابق نموذجه docs/data/settings.csv
+  { key: "promise", value: DEFAULT_PROMISE_SETTINGS, is_public: true },
   // «تجربة» على الفاتورة، وبيئة التجربة
   { key: "trial_mode", value: true, is_public: true },
 ];
