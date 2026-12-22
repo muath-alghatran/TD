@@ -124,26 +124,6 @@ export interface CarrierClaimsRow {
   updated_at: string;
 }
 
-/** مدخل carrier_claim_save (<admin:shipping>) */
-export interface CarrierClaimInput {
-  kind?: "damage" | "loss";
-  return_id?: string | null;
-  status?: CarrierClaimsRow["status"];
-  claimed_amount?: number | null;
-  recovered_amount?: number | null;
-  deadline_at?: string | null;
-  note?: string | null;
-}
-
-/** مدخل return_progress (<admin:shipping>) */
-export interface ReturnProgressInput {
-  status?: "received" | "inspected";
-  shipping_borne_by?: "customer" | "centre";
-  inspection_result?: "restock" | "supplier_claim" | "installed_reject" | "transit_damaged";
-  part_fate?: string | null;
-  return_shipment_id?: string | null;
-}
-
 /** جدول carrier_pickups */
 export interface CarrierPickupsRow {
   carrier_id: string;
@@ -1181,6 +1161,28 @@ export interface Tables {
 
 export type TableName = keyof Tables;
 /* </generated:tables> */
+
+// <admin:shipping:types>
+/** مدخل carrier_claim_save (<admin:shipping>) */
+export interface CarrierClaimInput {
+  kind?: "damage" | "loss";
+  return_id?: string | null;
+  status?: CarrierClaimsRow["status"];
+  claimed_amount?: number | null;
+  recovered_amount?: number | null;
+  deadline_at?: string | null;
+  note?: string | null;
+}
+
+/** مدخل return_progress (<admin:shipping>) */
+export interface ReturnProgressInput {
+  status?: "received" | "inspected";
+  shipping_borne_by?: "customer" | "centre";
+  inspection_result?: "restock" | "supplier_claim" | "installed_reject" | "transit_damaged";
+  part_fate?: string | null;
+  return_shipment_id?: string | null;
+}
+// </admin:shipping:types>
 
 // ===================================================================================
 // أسماء مختصرة للقيم المحددة بقيود الجداول

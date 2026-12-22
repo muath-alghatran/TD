@@ -24,7 +24,7 @@ describe("أقسام اللوحة بترتيب البرومت (§5.1)", () => {
       "المستخدمون",
       "الإعدادات",
     ]);
-    expect(ADMIN_SECTIONS.at(-1)?.key).toBe("legacy");
+    expect(ADMIN_SECTIONS.at(-1)?.key).toBe("settings");
     expect(new Set(ADMIN_SECTIONS.map((s) => s.path)).size).toBe(ADMIN_SECTIONS.length);
   });
 
@@ -32,7 +32,7 @@ describe("أقسام اللوحة بترتيب البرومت (§5.1)", () => {
     const { tabs, more } = splitTabs(visibleSections(staff("leader")));
     expect(tabs.map((s) => s.key)).toEqual(["today", "orders", "appointments"]);
     expect(more[0].key).toBe("shipping");
-    expect(more.at(-1)?.key).toBe("legacy");
+    expect(more.at(-1)?.key).toBe("settings");
   });
 });
 
@@ -42,7 +42,7 @@ describe("من يرى أي قسم", () => {
   });
 
   it("مشرف بلا صلاحيات: اليوم والطلبات والمواعيد والعملاء فقط", () => {
-    expect(keys(staff("supervisor"))).toEqual(["today", "orders", "appointments", "customers", "legacy"]);
+    expect(keys(staff("supervisor"))).toEqual(["today", "orders", "appointments", "customers"]);
   });
 
   it("الشحن بصلاحية ship أو approve", () => {
@@ -99,11 +99,6 @@ describe("القسم النشط من عنوان المتصفح (usePathname) ف�
     expect(active("/admin/orders/9f1c")).toBe("orders");
     expect(active("/prices/parts?x=1")).toBe("prices");
     expect(active("/orders-archive")).toBeNull();
-  });
-
-  it("اللوحة التجريبية لا تُحسب «الطلبات»", () => {
-    expect(active("/admin/legacy/orders")).toBe("legacy");
-    expect(active("/legacy")).toBe("legacy");
   });
 
   it("قسم غير ظاهر للموظف لا يصير نشطاً", () => {

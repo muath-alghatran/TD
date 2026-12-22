@@ -119,7 +119,7 @@ function BellItem({ item, when, href, onOpen }: { item: AdminNotification; when:
         <b>{item.title}</b>
         {item.body ? <span>{item.body}</span> : null}
         <time dateTime={item.at}>{when}</time>
-        {item.read ? null : <span className="sr-only">غير مقروء</span>}
+        {item.read ? null : <span className="visually-hidden">غير مقروء</span>}
       </span>
     </>
   );

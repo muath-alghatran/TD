@@ -730,7 +730,11 @@ insert into public.message_templates (key, name, body, sort) values
 روابط الدفع ما تجيك إلا من رقمنا، وما نطلب منك أي مبلغ عند التسليم.', 8),
   ('return_decision', 'قرار الإرجاع', 'هلا {name}، معك مركز ترست درايف.
 راجعنا طلب الإرجاع لطلبك {service}.
-القرار وتفاصيله في «طلباتي» في الموقع، وإذا عندك سؤال رد علينا هنا.', 9)
+القرار وتفاصيله في «طلباتي» في الموقع، وإذا عندك سؤال رد علينا هنا.', 9),
+  ('reschedule', 'تأجيل الموعد', 'هلا {name}، معك مركز ترست درايف.
+تغيّر موعد طلبك: {service}.
+الموعد الجديد: {date} الساعة {time}.
+إذا ما يناسبك رد علينا هنا ونرتب لك موعداً ثانياً.', 10)
 on conflict do nothing;
 
 insert into public.maintenance_documents (id, token, number, request_id, issued_at, sample, status, customer_phone, vehicle, services, parts, electrical_readings, alignment_readings, photos, warranty_items) values

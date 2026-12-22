@@ -25,8 +25,7 @@ export type AdminSectionKey =
   | "content"
   | "reports"
   | "users"
-  | "settings"
-  | "legacy";
+  | "settings";
 
 export type SectionAccess =
   | { kind: "staff" }
@@ -172,17 +171,6 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     access: { kind: "leader" },
     tab: false,
   },
-  {
-    key: "legacy",
-    label: "اللوحة التجريبية",
-    path: "/legacy",
-    icon: "layers",
-    summary: "اللوحة السابقة على بيانات هذا الجهاز، حتى تكتمل الأقسام الجديدة",
-    keywords: ["تجريبية", "سابقة", "قديمة"],
-    access: { kind: "desk" },
-    tab: false,
-    secondary: true,
-  },
 ];
 
 const BY_KEY: ReadonlyMap<AdminSectionKey, AdminSection> = new Map(ADMIN_SECTIONS.map((s) => [s.key, s]));
@@ -201,7 +189,7 @@ function cleanPath(path: string): string {
 
 /**
  * القسم النشط من المسار داخل اللوحة (بعد stripAdminBase): «/» لليوم وحده، وغيره المسار نفسه أو ما
- * تحته («/orders/abc» ← الطلبات). «/legacy/orders» للوحة التجريبية لا للطلبات.
+ * تحته («/orders/abc» ← الطلبات).
  */
 export function activeSectionKey(path: string, sections: readonly Pick<AdminSection, "key" | "path">[]): AdminSectionKey | null {
   const current = cleanPath(path.split(/[?#]/)[0] || "/");

@@ -27,6 +27,11 @@ function localBlobs(): Map<string, LocalBlob> {
   return g[LOCAL_KEY];
 }
 
+/** بايتات صورة محفوظة في ذاكرة القاعدة المحلية، أو undefined */
+export function localMediaBlob(id: string): LocalBlob | undefined {
+  return localBlobs().get(id);
+}
+
 export interface StoreMediaInput {
   /** بجلسة الرافع نفسه: RLS تقرر */
   db: Executor;

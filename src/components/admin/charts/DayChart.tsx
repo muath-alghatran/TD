@@ -60,7 +60,7 @@ export function DayChart({ label, points, format, unit }: { label: string; point
       <details className="adm-ch-numbers">
         <summary>عرض الأرقام</summary>
         <table className="adm-ch-table">
-          <caption className="sr-only">{label}</caption>
+          <caption className="visually-hidden">{label}</caption>
           <thead>
             <tr>
               <th scope="col">اليوم</th>

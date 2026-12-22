@@ -154,7 +154,7 @@ export function DataTable<Row>({
         <div className="adm-dt-tools">
           {search ? (
             <div className="adm-dt-search">
-              <label htmlFor={searchId} className="sr-only">
+              <label htmlFor={searchId} className="visually-hidden">
                 {search.label ?? `ابحث في ${caption}`}
               </label>
               <AdminIcon name="search" size={18} />
@@ -224,7 +224,7 @@ export function DataTable<Row>({
         ))
       ) : (
         <table className="adm-dt-table" role="table">
-          <caption className="sr-only">{caption}</caption>
+          <caption className="visually-hidden">{caption}</caption>
           <thead role="rowgroup">
             <tr role="row">
               {columns.map((col) => {
@@ -244,7 +244,7 @@ export function DataTable<Row>({
                         <AdminIcon name={sorted === "asc" ? "chevronUp" : sorted === "desc" ? "chevronDown" : "arrowUpDown"} size={14} />
                       </button>
                     ) : col.hideHeader ? (
-                      <span className="sr-only">{col.header}</span>
+                      <span className="visually-hidden">{col.header}</span>
                     ) : (
                       col.header
                     )}
@@ -253,7 +253,7 @@ export function DataTable<Row>({
               })}
               {expand ? (
                 <th role="columnheader" scope="col" className="adm-dt-x">
-                  <span className="sr-only">التفاصيل</span>
+                  <span className="visually-hidden">التفاصيل</span>
                 </th>
               ) : null}
             </tr>

@@ -34,7 +34,7 @@ import {
 } from "@/lib/db/session";
 import type { PermissionKey } from "@/lib/domain/permissions";
 import type { PaymentStatus, RequestStage } from "@/lib/domain/types";
-import { kashfiyaParts } from "@/lib/demo/documents";
+import { kashfiyaParts } from "@/lib/kashfiya-parts";
 import {
   addItemsSchema,
   approveSchema,

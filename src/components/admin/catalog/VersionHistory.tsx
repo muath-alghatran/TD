@@ -115,7 +115,7 @@ export function VersionHistory({
                       <span className="adm-cat-change-field">{c.field.label}</span>
                       <span className="adm-cat-change-old">{c.before}</span>
                       <span aria-hidden="true">←</span>
-                      <span className="sr-only">صارت</span>
+                      <span className="visually-hidden">صارت</span>
                       <span className="adm-cat-change-new">{c.after}</span>
                     </li>
                   ))}

@@ -47,7 +47,7 @@ import { can } from "@/lib/db/session";
 import { getBookingRules } from "@/lib/data/booking";
 import { getDocumentContext } from "@/lib/data/documents";
 import { getSite, towScopeLine } from "@/lib/data/site";
-import { kashfiyaParts } from "@/lib/demo/documents";
+import { kashfiyaParts } from "@/lib/kashfiya-parts";
 import { formatRequestCodeInput } from "@/lib/admin/orders/code";
 import {
   PAYMENT_STATUS_LABELS,

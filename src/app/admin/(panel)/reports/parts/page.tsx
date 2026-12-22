@@ -75,7 +75,7 @@ export default async function PartsReportPage({ searchParams }: { searchParams: 
           </EmptyState>
         ) : (
           <table className="adm-rp-table">
-            <caption className="sr-only">الطلب المفقود مرتباً بالتكرار</caption>
+            <caption className="visually-hidden">الطلب المفقود مرتباً بالتكرار</caption>
             <thead>
               <tr>
                 <th scope="col">الطلب</th>

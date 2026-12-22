@@ -206,7 +206,7 @@ export function ExcelImport() {
             <div className="card adm-xl-diff">
               <div className="adm-xl-table-wrap">
                 <table className="adm-xl-table">
-                  <caption className="sr-only">الفروقات: القديم ثم الجديد لكل صف</caption>
+                  <caption className="visually-hidden">الفروقات: القديم ثم الجديد لكل صف</caption>
                   <thead>
                     <tr>
                       <th scope="col">الصف</th>
@@ -234,7 +234,7 @@ export function ExcelImport() {
                                 <span className="adm-xl-field">{FIELD_LABEL[c.field]}</span>
                                 <span className="adm-xl-old">{diffValueText(c.field, c.old)}</span>
                                 <span aria-hidden="true">←</span>
-                                <span className="sr-only">إلى</span>
+                                <span className="visually-hidden">إلى</span>
                                 <strong className="adm-xl-new">{diffValueText(c.field, c.new)}</strong>
                               </li>
                             ))}

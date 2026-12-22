@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { scrubAnalyticsEvent, scrubAnalyticsUrl } from "./analytics-path";
+
+describe("حذف الرموز من روابط القياس", () => {
+  it("رمز الفاتورة والتحقق والتقييم", () => {
+    expect(scrubAnalyticsUrl("https://td.example/invoice/abc123def")).toBe("https://td.example/invoice/:token");
+    expect(scrubAnalyticsUrl("/verify/9f8e7d")).toBe("/verify/:token");
+    expect(scrubAnalyticsUrl("https://td.example/review/Zx9?utm=1#top")).toBe("https://td.example/review/:token?utm=1#top");
+  });
+
+  it("معرّف الطلب وما تحته", () => {
+    expect(scrubAnalyticsUrl("https://td.example/orders/7c1e-22")).toBe("https://td.example/orders/:id");
+    expect(scrubAnalyticsUrl("/orders/7c1e-22/document")).toBe("/orders/:id/document");
+  });
+
+  it("الصفحات الأخرى كما هي", () => {
+    for (const url of ["https://td.example/", "/orders", "/parts/battery", "https://td.example/booking?service=battery", "/invoice", "/orders/"]) {
+      expect(scrubAnalyticsUrl(url), url).toBe(url);
+    }
+  });
+
+  it("الحدث يبقي حقوله ويبدّل الرابط", () => {
+    expect(scrubAnalyticsEvent({ type: "pageview" as const, url: "/verify/abc" })).toEqual({ type: "pageview", url: "/verify/:token" });
+  });
+});

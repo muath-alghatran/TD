@@ -39,7 +39,7 @@ export function BottomTabs({
           <button type="button" className="tab adm-tab-more" aria-haspopup="dialog" aria-expanded={moreOpen} data-active={moreActive ? "" : undefined} onClick={onOpenMore}>
             <AdminIcon name="ellipsis" size={22} />
             المزيد
-            {moreActive ? <span className="sr-only">، فيه القسم الحالي</span> : null}
+            {moreActive ? <span className="visually-hidden">، فيه القسم الحالي</span> : null}
           </button>
         ) : null}
       </div>

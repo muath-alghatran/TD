@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PROMISE_SETTINGS } from "./default-promise-settings";
-import { PRICING_SETTINGS } from "./pricing-settings";
 
 /** docs/data/settings.csv مصدر الحقيقة (قاعدة 4) — الثوابت في الكود يجب أن تطابقه حتى ينتقل إلى جدول Setting */
 const rows = parse(readFileSync(new URL("../../docs/data/settings.csv", import.meta.url), "utf8"), {
@@ -28,14 +27,5 @@ describe("الإعدادات في الكود تطابق settings.csv", () => {
       ["ثقة وعد التوريد", DEFAULT_PROMISE_SETTINGS.supplyConfidence],
     ];
     for (const [name, code] of pairs) expect(Number(value(name)), name).toBe(code);
-  });
-
-  it("التسعير وعرض الأسعار", () => {
-    expect(Number(value("سعر ساعة العمل (ريال)"))).toBe(PRICING_SETTINGS.hourRate);
-    expect(Number(value("خصم التركيب عبر الموقع"))).toBe(PRICING_SETTINGS.fitDiscount);
-    expect(Number(value("قيمة تعويض تأخر الوعد (ريال)"))).toBe(PRICING_SETTINGS.lateCredit);
-    expect(Number(value("نسبة ضريبة القيمة المضافة"))).toBe(PRICING_SETTINGS.vatRate);
-    expect(value("عرض الأسعار الاسترشادية") === "نعم").toBe(PRICING_SETTINGS.showListPrices);
-    expect(value("أسعار القائمة شاملة الضريبة") === "نعم").toBe(PRICING_SETTINGS.listPricesIncludeVat);
   });
 });

@@ -31,7 +31,7 @@ export function CountdownBadge({
     <span className={`adm-cd is-${state.tone}${className ? ` ${className}` : ""}`} title={state.label}>
       {hot ? <span className="live-dot" aria-hidden="true" /> : <AdminIcon name="clock" size={14} strokeWidth={1.75} />}
       <span aria-hidden="true">{state.text}</span>
-      <span className="sr-only">{state.label}</span>
+      <span className="visually-hidden">{state.label}</span>
     </span>
   );
 }

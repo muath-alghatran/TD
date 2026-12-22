@@ -195,7 +195,7 @@ function LaneTable({ zone, lane, ask }: { zone: ZoneView; lane: Lane; ask: (p: P
         <p className="adm-xl-note">ما فيه شرائح. {lane === "parcel" ? "بدونها يصير شحن الطرود «بعد التأكيد»." : "بدونها يصير نقل المدن «بعد التأكيد»."}</p>
       ) : (
         <table className="adm-fe-table">
-          <caption className="sr-only">
+          <caption className="visually-hidden">
             شرائح {LANE_LABEL[lane]} لمنطقة {zone.name}
           </caption>
           <thead>
@@ -203,7 +203,7 @@ function LaneTable({ zone, lane, ask }: { zone: ZoneView; lane: Lane; ask: (p: P
               <th scope="col">حتى</th>
               <th scope="col">الرسم</th>
               <th scope="col">
-                <span className="sr-only">إجراءات</span>
+                <span className="visually-hidden">إجراءات</span>
               </th>
             </tr>
           </thead>

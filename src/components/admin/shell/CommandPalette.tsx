@@ -140,7 +140,7 @@ function PaletteBody({
 
   return (
     <div className="adm-cmd">
-      <h2 id={titleId} className="sr-only">
+      <h2 id={titleId} className="visually-hidden">
         البحث الشامل
       </h2>
       <div className="adm-cmd-field">

@@ -50,7 +50,7 @@ export function SkeletonRows({ rows = 5, cols = 4 }: { rows?: number; cols?: num
 export function LoadingState({ label = "جارٍ التحميل…", children }: { label?: string; children: ReactNode }) {
   return (
     <div role="status" aria-live="polite" className="adm-loading">
-      <span className="sr-only">{label}</span>
+      <span className="visually-hidden">{label}</span>
       {children}
     </div>
   );

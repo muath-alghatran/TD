@@ -13,7 +13,8 @@ export type MessageKey =
   | "item_unavailable"
   | "at_pickup_point"
   | "at_freight_office"
-  | "return_decision";
+  | "return_decision"
+  | "reschedule";
 
 export interface MessageTemplateRow {
   key: MessageKey;
@@ -126,6 +127,16 @@ export const MESSAGE_TEMPLATES: readonly MessageTemplateRow[] = [
       HELLO,
       "راجعنا طلب الإرجاع لطلبك {service}.",
       "القرار وتفاصيله في «طلباتي» في الموقع، وإذا عندك سؤال رد علينا هنا.",
+    ].join("\n"),
+  },
+  {
+    key: "reschedule",
+    name: "تأجيل الموعد",
+    body: [
+      HELLO,
+      "تغيّر موعد طلبك: {service}.",
+      "الموعد الجديد: {date} الساعة {time}.",
+      "إذا ما يناسبك رد علينا هنا ونرتب لك موعداً ثانياً.",
     ].join("\n"),
   },
 ];

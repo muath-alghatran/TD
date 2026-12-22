@@ -260,7 +260,7 @@ export function OrderItems({
       ) : (
         <div className="adm-ord-tablewrap">
           <table className="adm-ord-items">
-            <caption className="sr-only">بنود الطلب</caption>
+            <caption className="visually-hidden">بنود الطلب</caption>
             <thead>
               <tr>
                 <th scope="col">البند</th>
@@ -270,7 +270,7 @@ export function OrderItems({
                 {matchable ? <th scope="col">المطابقة</th> : null}
                 {beforeApproval && canApprove ? (
                   <th scope="col">
-                    <span className="sr-only">إجراءات</span>
+                    <span className="visually-hidden">إجراءات</span>
                   </th>
                 ) : null}
               </tr>

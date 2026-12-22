@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
-import type { OrderStage, StageState } from "@/lib/order-progress";
+import type { OrderStage, StageState } from "@/components/orders/road-stage";
 
 /** محطة على المسار — OrderStage يطابقها، ومحطات الرحلة في الرئيسية كذلك */
 export interface RoadStop {

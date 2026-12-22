@@ -226,7 +226,7 @@ export function PartShippingTable({ parts }: { parts: PartShipView[] }) {
       <Dialog open={editing !== null} onClose={() => setEditing(null)} labelledBy={dialogTitle} className="adm-fe-dialog">
         {editing ? (
           <div role="group" aria-labelledby={dialogTitle}>
-            <span id={dialogTitle} className="sr-only">
+            <span id={dialogTitle} className="visually-hidden">
               تعديل شحن {editing.name}
             </span>
             <Editor part={editing} onClose={() => setEditing(null)} />

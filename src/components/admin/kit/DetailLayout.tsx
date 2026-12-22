@@ -118,7 +118,7 @@ export function Facts({ items }: { items: readonly { label: ReactNode; value: Re
                 <span aria-hidden="true" className="muted">
                   —
                 </span>
-                <span className="sr-only">غير محدد</span>
+                <span className="visually-hidden">غير محدد</span>
               </>
             )}
           </dd>

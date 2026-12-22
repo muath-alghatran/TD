@@ -6,6 +6,7 @@ import { LocalDataCleanup } from "@/components/shell/LocalDataCleanup";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import { ViewportGuard } from "@/components/shell/ViewportGuard";
+import { WebMetrics } from "@/components/shell/WebMetrics";
 import { CENTER } from "@/lib/center-info";
 import { SITE_URL } from "@/lib/certificate-sample";
 import { getSite } from "@/lib/data/site";
@@ -186,6 +187,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <LocalDataCleanup />
         <FocusReveal />
         <ViewportGuard />
+        {siteChrome && <WebMetrics />}
         {siteChrome && (
           <ChromeGate>
             <SiteHeader />

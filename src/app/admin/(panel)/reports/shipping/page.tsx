@@ -67,7 +67,7 @@ export default async function ShippingReportPage({ searchParams }: { searchParam
               <p className="adm-ch-empty">ما سُلّمت شحنة في هذي الفترة.</p>
             ) : (
               <table className="adm-rp-table">
-                <caption className="sr-only">أيام التسليم لكل ناقل ومدينة</caption>
+                <caption className="visually-hidden">أيام التسليم لكل ناقل ومدينة</caption>
                 <thead>
                   <tr>
                     <th scope="col">الناقل</th>
@@ -138,7 +138,7 @@ export default async function ShippingReportPage({ searchParams }: { searchParam
               <p className="adm-ch-empty">ما فيه شحنة استلمها الناقل في هذي الفترة.</p>
             ) : (
               <table className="adm-rp-table">
-                <caption className="sr-only">من الدفع إلى استلام الناقل لكل مصدر</caption>
+                <caption className="visually-hidden">من الدفع إلى استلام الناقل لكل مصدر</caption>
                 <thead>
                   <tr>
                     <th scope="col">المصدر</th>

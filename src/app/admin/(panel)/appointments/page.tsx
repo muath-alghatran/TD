@@ -71,7 +71,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           </Link>
           <form method="get" action={adminHref("/appointments")} className="adm-appt-jump">
             {view === "week" ? <input type="hidden" name="view" value="week" /> : null}
-            <label className="sr-only" htmlFor="appt-date">
+            <label className="visually-hidden" htmlFor="appt-date">
               انتقل إلى تاريخ
             </label>
             <input id="appt-date" name="date" type="date" className="input" defaultValue={date} />

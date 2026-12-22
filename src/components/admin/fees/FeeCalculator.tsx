@@ -233,7 +233,7 @@ export function FeeCalculator({ zones, cities, parts, settings }: { zones: ZoneV
                   ) : null}
                 </ul>
                 <table className="adm-fe-table">
-                  <caption className="sr-only">الطرود: الحجمي والفعلي والمحتسب والشريحة</caption>
+                  <caption className="visually-hidden">الطرود: الحجمي والفعلي والمحتسب والشريحة</caption>
                   <thead>
                     <tr>
                       <th scope="col">الكرتون</th>

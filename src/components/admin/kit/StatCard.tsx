@@ -35,7 +35,7 @@ export function StatCard({
         {shown ?? (
           <>
             <span aria-hidden="true">—</span>
-            <span className="sr-only">غير متاح</span>
+            <span className="visually-hidden">غير متاح</span>
           </>
         )}
       </span>
