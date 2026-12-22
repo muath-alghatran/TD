@@ -74,9 +74,13 @@ export interface OrderEventView {
 export interface OrderReturnView {
   id: string;
   type: "withdrawal" | "our_error" | "transit_damage" | "warranty";
-  status: string;
+  status: "submitted" | "approved" | "rejected" | "received" | "inspected" | "refunded" | "closed";
   receipt_number: string;
   created_at: string;
+  /** نص القرار للعميل: سبب الرفض أو الإغلاق، أو ملاحظة الموافقة */
+  decision_note: string | null;
+  /** المبلغ المسترد بالهللة حين الحالة «تم الاسترداد» */
+  refund_amount: number | null;
 }
 
 export interface OrderAddressView {
@@ -357,6 +361,17 @@ export function returnAvailability(order: Pick<OrderView, "stage" | "delivered_a
   const damage = order.fulfillment === "ship" ? quickDamageWindow(order.delivered_at, order.now, order.damage_report_hours) : { quick: false };
   return { withdrawal: window.open, quick_damage: damage.quick, any: true, closes_at: window.closes_at.toISOString() };
 }
+
+/** حالة طلب الإرجاع كما يقرؤها العميل في «طلباتي» */
+export const RETURN_STATUS_LABEL: Record<OrderReturnView["status"], string> = {
+  submitted: "وصلنا طلبك، وننتظر القرار",
+  approved: "وافقنا على الإرجاع",
+  rejected: "ما قُبل الإرجاع",
+  received: "وصلتنا القطعة",
+  inspected: "فحصنا القطعة",
+  refunded: "تم الاسترداد",
+  closed: "أُغلق الطلب",
+};
 
 export const RETURN_TYPE_LABEL: Record<OrderReturnView["type"], string> = {
   withdrawal: "إرجاع (عدول)",

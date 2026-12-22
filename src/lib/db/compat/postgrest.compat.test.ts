@@ -17,7 +17,7 @@ import { contains, eq, ilike, inList, isNull, type Actor, type Executor } from "
 import { bootLocalDb, type LocalDb } from "../local/instance";
 import { LOCAL_STAFF, LOCAL_TEST_PHONES, authPhone, localLeaderActor, localTestUserId, staffEmail } from "../local/fixtures";
 import { claimsFor } from "../sql/harness";
-import { PsqlDb } from "./psql-db";
+import { PsqlDb, sqlLiteral } from "./psql-db";
 
 const PGRST_URL = process.env.PGRST_URL;
 const JWT_SECRET = process.env.PGRST_JWT_SECRET;
@@ -690,6 +690,76 @@ describe.skipIf(!PGRST_URL || !JWT_SECRET || !PG_URL)("PostgREST الحقيقي 
       const del = await pair(SUPERVISOR, (ex) => ex.delete("faq", []));
       expect(failure(del.rest).message).toBe("filters_required");
       expect(failure(del.local).message).toBe("filters_required");
+    });
+  });
+
+  // الترحيل 20261222110000: تعابير نمطية برموز \uXXXX وفهرس على دالة ومشغّل، وكلها جُرّبت على PGlite وحده.
+  // العنقود هنا بإعداد C.UTF-8 (مثل Supabase)، وفيه لا يرى صنفا [:space:] و[:cntrl:] غير ASCII.
+  describe("ترحيل التحقق على Postgres الحقيقي", () => {
+    const SERVICE: Actor = { role: "service_role" };
+
+    it("مفتاح رقم العملية واحد على الجانبين، والمسافة غير المنكسرة والحروف التي لا تُرى تُحذف بأي إعداد لغة", async () => {
+      const cases = [
+        "ref-1",
+        "  Ref -\u200b1\u200f ",
+        "Ref\u00a0-\u202f7781\u3000",
+        "\u2009Ref\u2028-\u00857781\ufe0f\u2066",
+        "رقم ١٢٣٤",
+        "۴۵۶",
+        "\u00a0\u3000\u205f",
+        "\u200b\u200d\ufeff",
+        "ref_7781",
+      ];
+      for (const reference of cases) {
+        const real = psqlDb.scalar(`select coalesce(public.payment_reference_key(${sqlLiteral(reference)}), '<null>')`);
+        const mine = await localDb.query<{ k: string }>("select coalesce(public.payment_reference_key($1), '<null>') as k", [reference]);
+        expect(real, JSON.stringify(reference)).toBe(mine[0].k);
+      }
+      expect(psqlDb.scalar(`select public.payment_reference_key(${sqlLiteral("Ref\u00a0-\u202f7781\u3000")})`)).toBe("REF-7781");
+      expect(psqlDb.scalar(`select coalesce(public.payment_reference_key(${sqlLiteral("\u00a0\u3000\u205f")}), '<null>')`)).toBe("<null>");
+      expect(psqlDb.scalar(`select public.payment_reference_clean(${sqlLiteral("\u00a0\u200bAB\u200d-9 77\ufeff\u3000 ")})`)).toBe("AB-9 77");
+    });
+
+    it("الفهرس على المفتاح المطبَّع والمشغّل موجودان، وصلاحيات الدوال الجديدة كما في الترحيل", () => {
+      expect(psqlDb.scalar("select indexdef from pg_indexes where schemaname = 'public' and indexname = 'payments_reference_unique'")).toContain(
+        "payment_reference_key(reference)",
+      );
+      expect(psqlDb.scalar("select count(*) from pg_trigger where tgname = 'payments_clean_reference' and not tgisinternal")).toBe("1");
+      const grants: [string, string, "t" | "f"][] = [
+        ["anon", "return_decide(uuid, text, text, text)", "f"],
+        ["authenticated", "return_decide(uuid, text, text, text)", "t"],
+        ["authenticated", "return_refund(uuid, integer, text, text, text)", "t"],
+        ["authenticated", "_return_attention_done(uuid)", "f"],
+        ["authenticated", "payment_reference_key(text)", "f"],
+        ["authenticated", "staff_login_failed(text, text, text)", "f"],
+        ["service_role", "staff_login_failed(text, text, text)", "t"],
+        ["anon", "staff_login_status(text)", "f"],
+      ];
+      for (const [role, signature, want] of grants) {
+        expect(psqlDb.scalar(`select has_function_privilege('${role}', 'public.${signature}', 'execute')`), `${role} ${signature}`).toBe(want);
+      }
+      expect(psqlDb.scalar("select has_table_privilege('authenticated', 'public.staff_login_locks', 'select')")).toBe("f");
+    });
+
+    it("قفل اسم بلا حساب بمفتاح الخادم عبر PostgREST: خمس محاولات ثم قفل، والمشرف لا ينادي الدالة", async () => {
+      for (let i = 1; i <= 5; i++) {
+        const out = same(await pair(SERVICE, (ex) => ex.rpc("staff_login_failed", { p_username: "ghost-compat" })));
+        expect(Boolean(value<{ locked_until: string | null }>(out).locked_until), `المحاولة ${i}`).toBe(i === 5);
+      }
+      const status = same(await pair(SERVICE, (ex) => ex.rpc("staff_login_status", { p_username: "ghost-compat" })));
+      expect(value<{ locked_until: string | null }>(status).locked_until).toBeTruthy();
+      const denied = await pair(SUPERVISOR, (ex) => ex.rpc("staff_login_status", { p_username: "ghost-compat" }));
+      expect(failure(denied.rest).code).toBe(failure(denied.local).code);
+    });
+
+    it("قرار الإرجاع عبر PostgREST: إرجاع غير موجود بالخطأ نفسه، ومشرف بلا الاسترداد يُرفض بالرمز نفسه", async () => {
+      const missing = "00000000-0000-4000-8000-00000000dead";
+      const decide = same(await pair(SUPERVISOR, (ex) => ex.rpc("return_decide", { p_return: missing, p_decision: "approved" })));
+      expect(failure(decide).message).toBe("not_found");
+      const refund = same(await pair(SUPERVISOR2, (ex) => ex.rpc("return_refund", { p_return: missing, p_amount: 1000 })));
+      expect(failure(refund).message).toBe("forbidden");
+      const anon = await pair(ANON, (ex) => ex.rpc("return_decide", { p_return: missing, p_decision: "approved" }));
+      expect(failure(anon.rest).code).toBe(failure(anon.local).code);
     });
   });
 });

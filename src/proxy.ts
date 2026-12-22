@@ -2,7 +2,7 @@
  * proxy (اسم middleware في Next.js 16): السطح حسب APP_SURFACE، وتحديث جلسة Supabase لصفحات الجلسة.
  * القرار نفسه دالة صافية في src/lib/db/auth/routes.ts (مختبرة)، وهذا الملف يطبقه على الطلب.
  *
- * - admin: كل مسار ليس /admin ولا /_next ولا /api ولا ملفاً ثابتاً ← /admin<المسار> (إعادة كتابة،
+ * - admin: كل مسار ليس /admin ولا /_next ولا /api ولا ملفاً ثابتاً ولا صورة كتالوج عامة ← /admin<المسار> (إعادة كتابة،
  *   فعنوان المتصفح لا يتغير: usePathname يرجع «/orders» والصفحة «/admin/orders»)، وكل الاستجابات noindex.
  *   وما لا صفحة له تحت /admin (ومنه صفحات العميل) يلتقطه src/app/admin/[...rest] فيعرض 404 اللوحة.
  * - site: /admin… ← 404.
@@ -57,9 +57,15 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 /**
- * كل الصفحات ما عدا ملفات Next الثابتة والصور وAPI والملفات بامتداد (سطح اللوحة يعيد كتابة أي صفحة
- * فلا يُحصر بقائمة)، وrobots.txt وsitemap.xml وحدهما من الملفات لسطح اللوحة (الأول يمنع، والثاني 404). القيم حرفية لأن Next يقرؤها وقت البناء.
+ * كل الصفحات ما عدا ملفات Next الثابتة والصور وسكربتات Vercel وAPI والملفات الثابتة فعلاً: ملف بامتداد في جذر الموقع أو تحت
+ * مجلد من public (القائمة نفسها PUBLIC_DIRS في routes.ts). مسار بامتداد في غير هذين صفحة («/admin/orders/TD-1.x»)
+ * فيمر على proxy كغيره. وrobots.txt وsitemap.xml وحدهما من الملفات لسطح اللوحة (الأول يمنع، والثاني 404).
+ * القيم حرفية لأن Next يقرؤها وقت البناء.
  */
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico|.*\\.[A-Za-z0-9]+$).*)", "/robots.txt", "/sitemap.xml"],
+  matcher: [
+    "/((?!_next/static|_next/image|_vercel/|api/|[^/]*\\.[A-Za-z0-9]+$|(?:brand|icons|media|samples|\\.well-known)/.*\\.[A-Za-z0-9]+$).*)",
+    "/robots.txt",
+    "/sitemap.xml",
+  ],
 };

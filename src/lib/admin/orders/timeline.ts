@@ -158,6 +158,21 @@ export function describeEvent(
       };
     }
     case "edit": {
+      if (typeof d.return_id === "string") {
+        const receipt = typeof d.receipt_number === "string" ? d.receipt_number : null;
+        const status = typeof d.return_status === "string" ? d.return_status : null;
+        const title =
+          status === "approved"
+            ? "وافقنا على الإرجاع"
+            : status === "rejected"
+              ? "رُفض الإرجاع"
+              : status === "refunded"
+                ? `استرداد الإرجاع ${money(d.amount) ?? ""}`.trim()
+                : status === "closed"
+                  ? "أُغلق الإرجاع بلا استرداد"
+                  : "طلب إرجاع من العميل";
+        return { title, detail: receipt ? `إيصال ${receipt}` : null, tone: "default" };
+      }
       if (typeof d.added_items === "number")
         return {
           title: `أُضيفت ${d.added_items} بنود للطلب`,

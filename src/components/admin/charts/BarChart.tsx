@@ -21,12 +21,12 @@ export function BarChart({ label, items, empty = "لا بيانات في هذه 
       {items.map((item) => {
         const width = Math.max(item.value === 0 ? 0 : 2, Math.round((Math.abs(item.value) / max) * 100));
         return (
-          <li key={item.key} className="adm-bar">
-            <span className="adm-bar-label">{item.label}</span>
-            <span className="adm-bar-track" aria-hidden="true">
-              <span className="adm-bar-fill" data-tone={item.tone ?? "live"} style={{ inlineSize: `${width}%` }} />
+          <li key={item.key} className="adm-hbar">
+            <span className="adm-hbar-label">{item.label}</span>
+            <span className="adm-hbar-track" aria-hidden="true">
+              <span className="adm-hbar-fill" data-tone={item.tone ?? "live"} style={{ inlineSize: `${width}%` }} />
             </span>
-            <span className="adm-bar-value">{item.display ?? item.value.toLocaleString("en-US")}</span>
+            <span className="adm-hbar-value">{item.display ?? item.value.toLocaleString("en-US")}</span>
           </li>
         );
       })}

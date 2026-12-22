@@ -223,6 +223,8 @@ export function DataTable<Row>({
           </EmptyState>
         ))
       ) : (
+        // الجدول الذي لا يكفيه العرض يتمرر داخل صندوقه فلا تتمرر الصفحة كلها (القرار 373، وقواعده في admin.css)
+        <div className="adm-dt-box" ref={watchOverflow}>
         <table className="adm-dt-table" role="table">
           <caption className="visually-hidden">{caption}</caption>
           <thead role="rowgroup">
@@ -315,6 +317,7 @@ export function DataTable<Row>({
             })}
           </tbody>
         </table>
+        </div>
       )}
 
       {footer}
@@ -323,6 +326,22 @@ export function DataTable<Row>({
 }
 
 /* — العروض المحفوظة على الجهاز — */
+
+/**
+ * يعلّم صندوق الجدول بـ`data-scroll-x` حين يكون الجدول أعرض منه، فيتمرر الجدول داخل صندوقه (admin.css).
+ * القياس لا يتأثر بالعلامة نفسها: الجدول لا ينكمش دون أقل عرض لأعمدته، وعرض الصندوق من حاويته. والجدول
+ * الذي يكفيه العرض يبقى بلا صندوق تمرير، فيبقى رأسه لاصقاً تحت الشريط (اللاصق لا يعمل داخل حاوية تمرير).
+ */
+function watchOverflow(box: HTMLDivElement | null): (() => void) | undefined {
+  const table = box?.firstElementChild;
+  if (!box || !(table instanceof HTMLElement) || typeof ResizeObserver === "undefined") return undefined;
+  const measure = () => box.toggleAttribute("data-scroll-x", table.offsetWidth - box.clientWidth > 1);
+  const observer = new ResizeObserver(measure);
+  observer.observe(box);
+  observer.observe(table);
+  measure();
+  return () => observer.disconnect();
+}
 
 function safeStorage(): ViewStorage | null {
   try {

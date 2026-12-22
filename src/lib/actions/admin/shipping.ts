@@ -32,7 +32,9 @@ import {
   originSchema,
   receiveInventorySchema,
   recordEventSchema,
+  returnDecideSchema,
   returnProgressSchema,
+  returnRefundSchema,
   setCityActiveSchema,
   shipmentRefSchema,
   supplierSchema,
@@ -241,6 +243,51 @@ export async function returnProgressAction(input: unknown): Promise<ShippingActi
     return { ok: true, status: row.status };
   } catch (error) {
     return failure("return_progress", error);
+  }
+}
+
+/**
+ * قرار الإرجاع: «وافق» أو «ارفض» من «بانتظار القرار»، أو «أغلق بلا استرداد» بعد الموافقة. بصلاحية الاعتماد،
+ * والقاعدة ترفض غير القائد إن حدّد من يتحمل شحن العدول.
+ */
+export async function returnDecideAction(input: unknown): Promise<ShippingActionResult<{ status: string }>> {
+  const parsed = returnDecideSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data;
+  try {
+    const { db } = await requireStaff("approve", { onFail: "throw" });
+    const row = await db.rpc("return_decide", {
+      p_return: d.return_id,
+      p_decision: d.decision,
+      p_note: d.note || null,
+      p_shipping_borne_by: d.shipping_borne_by ?? null,
+    });
+    return { ok: true, status: row.status };
+  } catch (error) {
+    return failure("return_decide", error);
+  }
+}
+
+/**
+ * «سجّل الاسترداد» لإرجاع: بصلاحية الاسترداد بعد الفحص. العدول والتعويض بلا إرجاع والمرفوضة بالفحص للقائد
+ * وحده، والقاعدة هي التي ترفض (leader_only) فلا يكفي إخفاء الزر.
+ */
+export async function returnRefundAction(input: unknown): Promise<ShippingActionResult<{ status: string; refund_amount: number | null }>> {
+  const parsed = returnRefundSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data;
+  try {
+    const { db } = await requireStaff("refund", { onFail: "throw" });
+    const row = await db.rpc("return_refund", {
+      p_return: d.return_id,
+      p_amount: d.amount,
+      p_method: d.method,
+      p_reference: d.method === "manual_link" ? (d.reference ?? null) : null,
+      p_shipping_borne_by: d.shipping_borne_by ?? null,
+    });
+    return { ok: true, status: row.status, refund_amount: row.refund_amount };
+  } catch (error) {
+    return failure("return_refund", error);
   }
 }
 

@@ -758,6 +758,8 @@ export interface ReturnsRow {
   decided_by: string | null;
   created_at: string;
   updated_at: string;
+  decision_note: string | null;
+  decided_at: string | null;
 }
 
 /** جدول reviews */
@@ -947,6 +949,14 @@ export interface StaffRow {
   locked_until: string | null;
   last_login_at: string | null;
   created_at: string;
+  updated_at: string;
+}
+
+/** جدول staff_login_locks */
+export interface StaffLoginLocksRow {
+  username: string;
+  failed_attempts: number;
+  locked_until: string | null;
   updated_at: string;
 }
 
@@ -1145,6 +1155,7 @@ export interface Tables {
   shipping_rates: ShippingRatesRow;
   site: SiteRow;
   staff: StaffRow;
+  staff_login_locks: StaffLoginLocksRow;
   staff_logins: StaffLoginsRow;
   staff_permissions: StaffPermissionsRow;
   stage_transitions: StageTransitionsRow;
@@ -1948,6 +1959,16 @@ export interface RpcFunctions {
   inventory_adjust: { Args: { p_inventory: string; p_qty: number }; Returns: InventoryRow };
   /** تقدّم طلب الإرجاع: الاستلام، والفحص عند الوصول، ومن يتحمل الشحن، ومصير القطعة */
   return_progress: { Args: { p_return: string; p_data: ReturnProgressInput }; Returns: ReturnsRow };
+  /** قرار الإرجاع: موافقة أو رفض من «بانتظار القرار»، أو إغلاق بلا استرداد بعد الموافقة. بصلاحية الاعتماد */
+  return_decide: {
+    Args: { p_return: string; p_decision: "approved" | "rejected" | "closed"; p_note?: string | null; p_shipping_borne_by?: "customer" | "centre" | null };
+    Returns: ReturnsRow;
+  };
+  /** استرداد الإرجاع: يسجّل الاسترداد على الطلب وينقل الإرجاع إلى «تم الاسترداد». بصلاحية الاسترداد، والعدول والتعويض بلا إرجاع للقائد */
+  return_refund: {
+    Args: { p_return: string; p_amount: number; p_method?: "cash" | "manual_link"; p_reference?: string | null; p_shipping_borne_by?: "customer" | "centre" | null };
+    Returns: ReturnsRow;
+  };
   // </admin:shipping>
   // <admin:catalog>
   /** «استرجع هذه النسخة»: يعيد صف الكتالوج إلى حاله قبل التعديل (أو يحذف ما أُضيف، أو يعيد ما حُذف) */
@@ -2086,6 +2107,8 @@ export const RPC_ARGS = {
   inventory_receive: ["p_lines", "p_shipment"],
   inventory_adjust: ["p_inventory", "p_qty"],
   return_progress: ["p_return", "p_data"],
+  return_decide: ["p_return", "p_decision", "p_note", "p_shipping_borne_by"],
+  return_refund: ["p_return", "p_amount", "p_method", "p_reference", "p_shipping_borne_by"],
   // </admin:shipping>
   // <admin:catalog>
   restore_catalog_version: ["p_version"],

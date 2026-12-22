@@ -259,17 +259,18 @@ export function OrderItems({
         </p>
       ) : (
         <div className="adm-ord-tablewrap">
-          <table className="adm-ord-items">
+          {/* الأدوار مكتوبة لأن الجدول يصير صفوفاً مرصوصة على الجوال (display)، فيبقى جدولاً لقارئ الشاشة */}
+          <table className="adm-ord-items" role="table">
             <caption className="visually-hidden">بنود الطلب</caption>
             <thead>
-              <tr>
-                <th scope="col">البند</th>
-                <th scope="col">الكمية</th>
-                <th scope="col">السعر</th>
-                <th scope="col">الضمان</th>
-                {matchable ? <th scope="col">المطابقة</th> : null}
+              <tr role="row">
+                <th scope="col" role="columnheader">البند</th>
+                <th scope="col" role="columnheader">الكمية</th>
+                <th scope="col" role="columnheader">السعر</th>
+                <th scope="col" role="columnheader">الضمان</th>
+                {matchable ? <th scope="col" role="columnheader">المطابقة</th> : null}
                 {beforeApproval && canApprove ? (
-                  <th scope="col">
+                  <th scope="col" role="columnheader">
                     <span className="visually-hidden">إجراءات</span>
                   </th>
                 ) : null}
@@ -278,8 +279,8 @@ export function OrderItems({
             <tbody>
               {items.map((i) => (
                 <Fragment key={i.id}>
-                  <tr>
-                    <th scope="row">
+                  <tr role="row">
+                    <th scope="row" role="rowheader">
                       <span className="adm-ord-item-name">{i.label}</span>
                       <span className="adm-ord-item-meta">
                         <Chip tone="outline">
@@ -293,14 +294,14 @@ export function OrderItems({
                         ) : null}
                       </span>
                     </th>
-                    <td className="t-data">{i.quantity}</td>
-                    <td>
+                    <td role="cell" data-label="الكمية" className="t-data">{i.quantity}</td>
+                    <td role="cell" data-label="السعر">
                       <Price value={i.unit_price} isLeader={isLeader} />
                       {i.unit_price != null && i.quantity > 1 ? (
                         <span className="muted t-data"> للواحدة</span>
                       ) : null}
                     </td>
-                    <td>
+                    <td role="cell" data-label="الضمان">
                       {i.warranty_months != null ? (
                         isLeader ? (
                           <span className="t-data">
@@ -318,7 +319,7 @@ export function OrderItems({
                       )}
                     </td>
                     {matchable ? (
-                      <td>
+                      <td role="cell" data-label="المطابقة">
                         {i.item_type === "part" ? (
                           i.matched ? (
                             <button
@@ -343,7 +344,7 @@ export function OrderItems({
                       </td>
                     ) : null}
                     {beforeApproval && canApprove ? (
-                      <td>
+                      <td role="cell" className="adm-ord-item-act">
                         <button
                           type="button"
                           className="btn btn-secondary"
@@ -375,8 +376,8 @@ export function OrderItems({
                   {matchable &&
                   i.item_type === "part" &&
                   (!i.matched || editing === i.id) ? (
-                    <tr>
-                      <td colSpan={6}>
+                    <tr role="row" className="adm-ord-item-sub">
+                      <td role="cell" colSpan={6}>
                         <MatchForm item={i} onDone={() => setEditing(null)} />
                       </td>
                     </tr>

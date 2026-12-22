@@ -28,6 +28,9 @@ export const SHIPPING_MESSAGES = {
   time: "اكتب الوقت بصيغة 16:30",
   days: "أيام الشحن أرقام صحيحة، والأقل لا يتجاوز الأكثر",
   note: "الملاحظة حتى 500 حرف",
+  return_reason: "اكتب السبب للعميل (3 أحرف على الأقل): يقرؤه في «طلباتي»",
+  refund_amount: "اكتب مبلغ الاسترداد بالريال: أكبر من صفر، وهللتان على الأكثر",
+  reference: "اكتب رقم العملية للاسترداد بالتحويل",
 } as const;
 
 const uuid = z.string().uuid(SHIPPING_MESSAGES.invalid);
@@ -195,6 +198,39 @@ export const returnProgressSchema = z.object({
   part_fate: z.string().trim().max(200).nullish(),
 });
 export type ReturnProgressFormInput = z.infer<typeof returnProgressSchema>;
+
+/** قرار الإرجاع: الرفض والإغلاق بلا استرداد بسبب يقرؤه العميل، والموافقة بملاحظة اختيارية */
+export const returnDecideSchema = z
+  .object({
+    return_id: uuid,
+    decision: z.enum(["approved", "rejected", "closed"], { error: SHIPPING_MESSAGES.invalid }),
+    note: z.string().trim().max(500, SHIPPING_MESSAGES.note).nullish(),
+    shipping_borne_by: z.enum(["customer", "centre"]).nullish(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.decision !== "approved" && (value.note ?? "").length < 3)
+      ctx.addIssue({ code: "custom", path: ["note"], message: SHIPPING_MESSAGES.return_reason });
+  });
+export type ReturnDecideInput = z.infer<typeof returnDecideSchema>;
+
+/** استرداد الإرجاع: المبلغ بالهللة عدداً صحيحاً، والتحويل برقم عمليته */
+export const returnRefundSchema = z
+  .object({
+    return_id: uuid,
+    amount: z
+      .number({ error: SHIPPING_MESSAGES.refund_amount })
+      .int(SHIPPING_MESSAGES.refund_amount)
+      .min(1, SHIPPING_MESSAGES.refund_amount)
+      .max(99_999_999, SHIPPING_MESSAGES.refund_amount),
+    method: z.enum(["cash", "manual_link"], { error: SHIPPING_MESSAGES.invalid }),
+    reference: z.string().trim().max(80, SHIPPING_MESSAGES.reference).nullish(),
+    shipping_borne_by: z.enum(["customer", "centre"]).nullish(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.method === "manual_link" && !(value.reference ?? "").length)
+      ctx.addIssue({ code: "custom", path: ["reference"], message: SHIPPING_MESSAGES.reference });
+  });
+export type ReturnRefundInput = z.infer<typeof returnRefundSchema>;
 
 export const claimSchema = z.object({
   claim_id: uuid.nullish(),

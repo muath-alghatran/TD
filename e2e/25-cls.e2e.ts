@@ -66,6 +66,9 @@ interface Measured {
   cls: number;
   shifts: Shift[];
   issues: string[];
+  /** وقت أول رسم للمحتوى، ووقت وصول كل ملف خط (بالمللي ثانية من بداية التحميل) */
+  fcp: number;
+  fonts: number[];
 }
 
 async function measure(browser: Browser, path: string, seed: Seed, shape: "chip" | "open" | "none"): Promise<Measured> {
@@ -94,11 +97,21 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
           const cls = typeof node.className === "string" && node.className ? "." + node.className.trim().split(/\s+/).slice(0, 3).join(".") : "";
           return node.tagName.toLowerCase() + (node.id ? "#" + node.id : "") + cls;
         };
+        type Source = { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+        // العنصر ومقدار حركته: «ol.steps(y 256→278)»، ومعه الارتفاع أو الأفقي إن تغيّرا
+        const moved = (s: Source): string => {
+          const a = s.previousRect;
+          const b = s.currentRect;
+          const parts = [`y ${Math.round(a.y)}→${Math.round(b.y)}`];
+          if (Math.round(a.x) !== Math.round(b.x)) parts.push(`x ${Math.round(a.x)}→${Math.round(b.x)}`);
+          if (Math.round(a.height) !== Math.round(b.height)) parts.push(`h ${Math.round(a.height)}→${Math.round(b.height)}`);
+          return `${name(s.node)}(${parts.join(" ")})`;
+        };
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
-            const e = entry as PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: { node: Node | null }[] };
+            const e = entry as PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: Source[] };
             if (e.hadRecentInput) continue;
-            shifts.push({ value: e.value, at: Math.round(e.startTime), nodes: (e.sources ?? []).map((s) => name(s.node)) });
+            shifts.push({ value: e.value, at: Math.round(e.startTime), nodes: (e.sources ?? []).map(moved) });
           }
         }).observe({ type: "layout-shift", buffered: true });
       },
@@ -142,15 +155,26 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
       shifts = next;
       if (quiet) break;
     }
-    return { cls: shifts.reduce((sum, s) => sum + s.value, 0), shifts, issues };
+    const timing = await page.evaluate(() => ({
+      fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? -1),
+      fonts: performance
+        .getEntriesByType("resource")
+        .filter((r) => /\.woff2(\?|$)/.test(r.name))
+        .map((r) => Math.round((r as PerformanceResourceTiming).responseEnd)),
+    }));
+    return { cls: shifts.reduce((sum, s) => sum + s.value, 0), shifts, issues, ...timing };
   } finally {
     await context.close();
   }
 }
 
-/** كل إدخال بقيمته ووقته والعناصر التي تحركت — يُكتب في رسالة الفشل فيظهر سببه في سجل CI */
+/**
+ * كل إدخال بقيمته ووقته والعناصر التي تحركت ومقدار حركتها، ثم وقت أول رسم ووصول الخطوط — يُكتب في رسالة
+ * الفشل فيظهر سببه في سجل CI: قفزة وقتها وقت وصول خط بعد أول رسم سببها تبديل الخط لا الترطيب.
+ */
 function detail(m: Measured): string {
-  return m.shifts.map((s) => `${s.value.toFixed(4)}@${s.at}ms[${s.nodes.join(",")}]`).join(" ");
+  const shifts = m.shifts.map((s) => `${s.value.toFixed(4)}@${s.at}ms[${s.nodes.join(",")}]`).join(" ");
+  return `${shifts} | أول رسم ${m.fcp}ms، والخطوط ${m.fonts.join(",") || "لا شيء"}ms`;
 }
 
 function report(path: string, visitor: string, m: Measured): void {

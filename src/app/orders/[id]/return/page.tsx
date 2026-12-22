@@ -85,7 +85,7 @@ export default async function ReturnPage({ params }: { params: Promise<{ id: str
       <PageTransition>
         <BackRow label="إرجاع أو بلاغ تلف" back={orderHref} />
         <main id="main" className="screen">
-          <div className="page narrow">{body}</div>
+          <div className="page narrow after-page">{body}</div>
         </main>
       </PageTransition>
     </>

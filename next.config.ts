@@ -20,8 +20,11 @@ const SECURITY_HEADERS = [
  * القاعدة المحلية (حسابات اختبار معروفة وبيانات في ذاكرة النسخة) لا تُنشر في إنتاج Vercel: البناء يفشل هنا
  * فتبقى النسخة السابقة منشورة. القاعدة نفسها (dbDriver وlocalDbForbidden في src/lib/db/driver.ts) منسوخة هنا
  * لأن ملف الإعداد يُحمَّل قبل مسارات المشروع.
+ *
+ * والمفتاح السري شرط ثانٍ: دخول الموظفين وحدود النماذج العامة وكود الدخول تعمل به من الخادم وحده (القرار
+ * 360)، وبدونه يُرفض كل دخول وكل نموذج. نشرٌ بلا المفتاح موقعٌ معطّل، فيفشل البناء بدل أن يُنشر.
  */
-function assertProductionDatabase(env: NodeJS.ProcessEnv = process.env): void {
+export function assertProductionDatabase(env: NodeJS.ProcessEnv = process.env): void {
   if (env.VERCEL_ENV?.trim() !== "production") return;
   const forced = env.DB_DRIVER?.trim();
   const linked = Boolean(env.NEXT_PUBLIC_SUPABASE_URL?.trim() && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim());
@@ -29,6 +32,17 @@ function assertProductionDatabase(env: NodeJS.ProcessEnv = process.env): void {
   if (local) {
     throw new Error(
       "القاعدة المحلية لا تعمل في إنتاج Vercel: اربط Supabase (NEXT_PUBLIC_SUPABASE_URL وNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY وSUPABASE_SECRET_KEY في بيئة Production) قبل النشر.",
+    );
+  }
+  // DB_DRIVER=supabase صراحةً بلا الرابط أو المفتاح العام: لا يرجع للقاعدة المحلية، لكنه يُنشر موقعاً لا يصل لقاعدته
+  if (!linked) {
+    throw new Error(
+      "NEXT_PUBLIC_SUPABASE_URL أو NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ناقص في بيئة Production على Vercel: الموقع لا يصل لقاعدته بدونهما. أضفهما في Settings ثم Environment Variables وأعد النشر.",
+    );
+  }
+  if (!env.SUPABASE_SECRET_KEY?.trim()) {
+    throw new Error(
+      "SUPABASE_SECRET_KEY ناقص في بيئة Production على Vercel: دخول الموظفين وكود دخول العميل وحدود النماذج تعمل به من الخادم وحده، وبدونه يُرفض كل دخول وكل طلب. أضفه في Settings ثم Environment Variables وأعد النشر.",
     );
   }
 }

@@ -6860,6 +6860,18 @@ a.copy-btn {
   line-height: 24px;
   overflow-wrap: anywhere;
 }
+/* حالة طلب الإرجاع وقراره تحت إيصاله */
+.req-return-status,
+.req-return-note {
+  display: block;
+}
+.req-return-status {
+  font-weight: 600;
+  color: var(--head);
+}
+.req-return-note {
+  color: var(--muted);
+}
 
 /*── قطع الكهرباء والمكيف ──*/
 .parts-intro {
@@ -10294,7 +10306,9 @@ html[data-vehicle] .dg-lazy:not([data-diagram="failed"]) .dg-side:has(.dg-static
 }
 
 /* الفاتورة: بطاقة على الشاشة، وورقة A4 أو إيصال 80 مم عند الطباعة */
-.inv-page {
+/* صفحات ما بعد الطلب (الفاتورة والتقييم والإرجاع): بطاقة واحدة لها هواء فوقها وتحتها قبل الفوتر */
+.inv-page,
+.after-page {
   padding-block: 16px 40px;
 }
 .inv-wrap {

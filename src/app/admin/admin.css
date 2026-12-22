@@ -500,6 +500,22 @@ body:has(.adm-app) .site-footer {
 .adm-pop-panel.is-start {
   inset-inline-start: 0;
 }
+/* تحت 768 زر القائمة في وسط شاشة ضيقة، ولوحة بعرض 340 معلّقة به تخرج من طرف الشاشة ولا يوصلها التمرير:
+   تُعلَّق اللوحة بحاويتها (الشريط العلوي أو صف أدوات الجدول) وتأخذ عرضها */
+@media (max-width: 767.98px) {
+  .adm-bar .adm-pop,
+  .adm-dt-tools .adm-pop {
+    position: static;
+  }
+  .adm-bar .adm-pop-panel,
+  .adm-dt-tools .adm-pop-panel {
+    inset-inline: 12px;
+    width: auto;
+  }
+  .adm-dt-tools .adm-pop-panel {
+    inset-inline: 0;
+  }
+}
 .adm-pop-hd {
   display: flex;
   align-items: center;
@@ -1683,6 +1699,8 @@ a.adm-kpi:hover {
 }
 .adm-detail-main {
   display: grid;
+  /* بعرض الحاوية: جدول البنود كان يمدد كل الأقسام 56px خارج شاشة الجوال */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -1780,10 +1798,27 @@ a.adm-kpi:hover {
 /*── الجدول الموحد (DataTable): جدول من 768، وبطاقات بنفس الـDOM تحته ──*/
 .adm-dt {
   display: grid;
+  /* المسار بعرض الحاوية لا بأعرض ما فيه: جدول لا يكفيه العرض كان يمدد الأدوات والشرائح معه خارج الشاشة */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
+.adm-dt-box {
+  min-width: 0;
+}
+/* جدول كثير الأعمدة (الطلبات) لا يكفيه عرض الآيباد بعد القائمة الجانبية: DataTable يعلّم صندوقه بـdata-scroll-x
+   حين يكون الجدول أعرض منه، فيتمرر داخل صندوقه والصفحة ثابتة. الرأس اللاصق لا يعمل داخل حاوية تمرير، فيرجع
+   لمكانه (top: 0)، وإلا نزل بمقدار ارتفاع الشريط فوق أول صف. والجدول الذي يكفيه العرض يبقى رأسه لاصقاً تحت الشريط */
+.adm-dt-box[data-scroll-x] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--r-card);
+}
+.adm-dt-box[data-scroll-x] .adm-dt-table th {
+  top: 0;
+}
 .adm-dt-tools {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2179,6 +2214,58 @@ a.adm-kpi:hover {
 }
 .adm-ord-items .btn {
   min-height: 44px;
+}
+/* على الجوال ستة أعمدة لا تكفيها البطاقة: كل بند صف مرصوص، اسمه فوق، وخاناته تحته باسم كل خانة */
+@media (max-width: 599.98px) {
+  .adm-ord-items,
+  .adm-ord-items tbody {
+    display: block;
+  }
+  .adm-ord-items thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .adm-ord-items tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .adm-ord-items th,
+  .adm-ord-items td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .adm-ord-items tbody th,
+  .adm-ord-item-act,
+  .adm-ord-item-sub > td {
+    grid-column: 1 / -1;
+  }
+  .adm-ord-items td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .adm-ord-item-act .btn {
+    width: 100%;
+  }
+  /* صف نموذج المطابقة تابع لبنده: بلا خط بينهما، والخط بعد النموذج */
+  .adm-ord-items tr:has(+ .adm-ord-item-sub) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .adm-ord-items .adm-ord-item-sub {
+    padding-top: 10px;
+  }
 }
 .adm-ord-removed {
   margin-top: 14px;
@@ -3402,6 +3489,13 @@ ul.adm-fe-grid {
   display: grid;
   gap: 10px;
   padding: 14px;
+}
+.adm-sh-ret-items {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .adm-sh-fieldset {
   display: grid;
@@ -4892,39 +4986,40 @@ ul.adm-fe-grid {
   padding: 0;
   list-style: none;
 }
-.adm-bar {
+/* «adm-hbar» لا «adm-bar»: الثاني اسم الشريط العلوي، وتطابق الاسمين كان يحشر الشريط في ثلث عرضه */
+.adm-hbar {
   display: grid;
   grid-template-columns: minmax(84px, 30%) minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   font-size: 14px;
 }
-.adm-bar-label {
+.adm-hbar-label {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.adm-bar-track {
+.adm-hbar-track {
   block-size: 10px;
   background: var(--inset);
   border-radius: var(--r-pill);
   overflow: hidden;
 }
-.adm-bar-fill {
+.adm-hbar-fill {
   display: block;
   block-size: 100%;
   border-radius: var(--r-pill);
   background: var(--live);
 }
-.adm-bar-fill[data-tone="ok"] {
+.adm-hbar-fill[data-tone="ok"] {
   background: var(--ok);
 }
-.adm-bar-fill[data-tone="wait"] {
+.adm-hbar-fill[data-tone="wait"] {
   background: var(--wait);
 }
-.adm-bar-fill[data-tone="muted"] {
+.adm-hbar-fill[data-tone="muted"] {
   background: var(--spec);
 }
-.adm-bar-value {
+.adm-hbar-value {
   min-width: 2.5ch;
   font-variant-numeric: tabular-nums;
   font-weight: 600;

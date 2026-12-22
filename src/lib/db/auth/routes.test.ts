@@ -3,7 +3,7 @@
  * يحجب /admin، والسطحان معاً لا توجيه. وتحديث الجلسة لصفحات الجلسة وحدها.
  */
 import { describe, expect, it } from "vitest";
-import { NOT_FOUND_REWRITE, adminRoutePath, isStaticFile, needsSession, routeRequest, toAdminPath } from "./routes";
+import { NOT_FOUND_REWRITE, adminRoutePath, isPublicMediaPath, isStaticFile, needsSession, routeRequest, toAdminPath } from "./routes";
 
 describe("سطح اللوحة (admin)", () => {
   it("الجذر وصفحات العميل تُعاد كتابتها إلى /admin<المسار> بجلسة", () => {
@@ -27,7 +27,20 @@ describe("سطح اللوحة (admin)", () => {
     expect(routeRequest("/favicon.ico", "admin")).toEqual({ type: "next", session: false });
     expect(routeRequest("/icon.png", "admin")).toEqual({ type: "next", session: false });
     expect(routeRequest("/.well-known/security.txt", "admin")).toEqual({ type: "next", session: false });
+    expect(routeRequest("/brand/td-shield.png", "admin")).toEqual({ type: "next", session: false });
+    expect(routeRequest("/_vercel/insights/script.js", "admin")).toEqual({ type: "next", session: false });
     expect(routeRequest("/robots.txt", "admin")).toEqual({ type: "robots_disallow" });
+  });
+
+  it("صورة الكتالوج العامة تُخدم كما هي (مصغّرة حقل الصورة)، وما تحتها ليس صورة", () => {
+    expect(routeRequest("/media/0b0e7c0e-1111-4222-8333-444455556666", "admin")).toEqual({ type: "next", session: false });
+    expect(routeRequest("/media", "admin")).toEqual({ type: "rewrite", pathname: "/admin/media", session: true });
+    expect(routeRequest("/media/a/b", "admin")).toEqual({ type: "rewrite", pathname: "/admin/media/a/b", session: true });
+  });
+
+  it("مسار فيه نقطة ليس ملفاً ثابتاً: يُعاد كتابته كغيره", () => {
+    expect(routeRequest("/orders/TD-00001.x", "admin")).toEqual({ type: "rewrite", pathname: "/admin/orders/TD-00001.x", session: true });
+    expect(routeRequest("/admin/orders/TD-00001.x", "admin")).toEqual({ type: "next", session: true });
   });
 });
 
@@ -37,6 +50,12 @@ describe("سطح الموقع (site)", () => {
     expect(routeRequest("/admin/login", "site")).toEqual({ type: "not_found" });
     expect(routeRequest("/admin/orders/123", "site")).toEqual({ type: "not_found" });
     expect(NOT_FOUND_REWRITE.startsWith("/_")).toBe(true);
+  });
+
+  it("مسار لوحة فيه نقطة 404 أيضاً: الامتداد لا يفتح صفحات اللوحة على رابط الموقع", () => {
+    for (const path of ["/admin/orders/TD-00001.x", "/admin/customers/x.y", "/admin/catalog/part_types/a.b", "/admin/login.x", "/admin/users/1.png"]) {
+      expect(routeRequest(path, "site"), path).toEqual({ type: "not_found" });
+    }
   });
 
   it("الصفحات الثابتة بلا جلسة، وصفحات الجلسة بجلسة", () => {
@@ -61,11 +80,21 @@ describe("السطحان معاً (both)", () => {
 });
 
 describe("المساعدات", () => {
-  it("الملف الثابت بامتداد في آخر جزء", () => {
-    expect(isStaticFile("/opengraph-image.jpg")).toBe(true);
-    expect(isStaticFile("/fonts/a.woff2")).toBe(true);
-    expect(isStaticFile("/parts/alternator")).toBe(false);
-    expect(isStaticFile("/")).toBe(false);
+  it("الملف الثابت: امتداد في آخر جزء، في جذر الموقع أو تحت مجلد من public", () => {
+    for (const path of ["/opengraph-image.jpg", "/favicon.ico", "/manifest.webmanifest", "/brand/td-shield.png", "/icons/td-icon-192.png", "/media/center-facade.jpg", "/samples/a.pdf", "/.well-known/security.txt"]) {
+      expect(isStaticFile(path), path).toBe(true);
+    }
+    for (const path of ["/parts/alternator", "/", "/admin/orders/TD-1.x", "/orders/a.b", "/fonts/a.woff2", "/brand", "/media/0b0e7c0e-1111-4222-8333-444455556666"]) {
+      expect(isStaticFile(path), path).toBe(false);
+    }
+  });
+
+  it("صورة الكتالوج العامة: جزء واحد بلا امتداد تحت /media", () => {
+    expect(isPublicMediaPath("/media/0b0e7c0e-1111-4222-8333-444455556666")).toBe(true);
+    expect(isPublicMediaPath("/media/center-facade.jpg")).toBe(false);
+    expect(isPublicMediaPath("/media")).toBe(false);
+    expect(isPublicMediaPath("/media/a/b")).toBe(false);
+    expect(isPublicMediaPath("/admin/media/x")).toBe(false);
   });
 
   it("صفحات الجلسة بحدود الأجزاء", () => {

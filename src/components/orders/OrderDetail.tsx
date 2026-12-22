@@ -20,6 +20,7 @@ import {
   KIND_LABEL,
   PAYMENT_TEXT,
   PAYMENT_TYPE_NAME,
+  RETURN_STATUS_LABEL,
   RETURN_TYPE_LABEL,
   isActiveStage,
   roadProgress,
@@ -366,6 +367,16 @@ export function OrderDetail({ order, driver }: { order: OrderView; driver: DbDri
                   <dt>{RETURN_TYPE_LABEL[r.type]}</dt>
                   <dd>
                     إيصال <span className="t-data" translate="no">{r.receipt_number}</span>، {eventTime(r.created_at)}
+                    <span className="req-return-status" data-status={r.status}>
+                      {RETURN_STATUS_LABEL[r.status]}
+                      {r.refund_amount != null ? (
+                        <>
+                          : <b className="t-data">{formatSar(r.refund_amount)}</b> ر.س
+                        </>
+                      ) : null}
+                    </span>
+                    {/* ملاحظة القرار تعليمات إرسال أو سبب رفض وإغلاق: بعد الاسترداد لا معنى لها بجانب المبلغ */}
+                    {r.decision_note && r.status !== "refunded" ? <span className="req-return-note">{r.decision_note}</span> : null}
                   </dd>
                 </div>
               ))}

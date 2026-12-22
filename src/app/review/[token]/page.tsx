@@ -77,7 +77,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
       <PageTransition>
         <BackRow label="قيّم طلبك" back="/orders" />
         <main id="main" className="screen">
-          <div className="page narrow">{body}</div>
+          <div className="page narrow after-page">{body}</div>
         </main>
       </PageTransition>
     </>

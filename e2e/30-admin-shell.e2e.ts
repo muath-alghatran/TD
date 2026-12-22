@@ -152,6 +152,21 @@ test.describe("الآيباد بالعرض 1180: القائمة الجانبية
     await expect(dialog).toBeHidden();
   });
 
+  test("الشريط العلوي بعرضه: خانة البحث مفرودة، والجرس والحساب في طرف الشريط", async ({ page }) => {
+    await loginStaff(page);
+    const header = page.locator("header.adm-bar");
+    const inner = await header.locator(".adm-bar-in").boundingBox();
+    const whole = await header.boundingBox();
+    // الشريط كان محشوراً في ثلث عرضه حين طابق اسم صنفه اسم أعمدة الرسوم
+    expect(Math.round(inner?.width ?? 0)).toBe(Math.round(whole?.width ?? -1));
+    const search = await header.getByRole("button", { name: /ابحث برمز الطلب/ }).boundingBox();
+    expect(search?.width ?? 0).toBeGreaterThanOrEqual(400);
+    await expect(header.getByText("ابحث برمز الطلب أو الجوال أو رقم التتبع أو القطعة")).toBeVisible();
+    // الحساب آخر الشريط (يسار الشاشة في RTL)
+    const account = await header.getByLabel(/^حسابك:/).boundingBox();
+    expect((account?.x ?? 999) - (whole?.x ?? 0)).toBeLessThanOrEqual(24);
+  });
+
   test("قائمة المستخدم: الاسم والدور، وتبديل الوضع الليلي", async ({ page }) => {
     await loginStaff(page);
     await page.getByLabel(/^حسابك:/).click();
@@ -161,6 +176,53 @@ test.describe("الآيباد بالعرض 1180: القائمة الجانبية
     await theme.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
     await expect(page.getByRole("button", { name: "خروج" })).toBeVisible();
+  });
+});
+
+test.describe("الآيباد من 768 إلى 1180: قائمة الطلبات لا تمرّر الصفحة أفقياً، ورأس الجدول لا يغطي أول صف", () => {
+  for (const width of [768, 820, 1024, 1100, 1180]) {
+    test(`العرض ${width}: جدول الطلبات داخل صندوقه، والأدوات والشرائح داخل الشاشة، وأول صف يُضغط`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await loginStaff(page, "/admin/orders");
+      const table = page.locator(".adm-dt-table");
+      await expect(table).toBeVisible();
+      // DataTable يعلّم الصندوق بعد قياسه: ننتظر حتى تثبت الصفحة بلا تمرير أفقي
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: "لا تمرير أفقي" })
+        .toBeLessThanOrEqual(0);
+      // الأدوات والشرائح لا تتمدد مع الجدول خارج الشاشة
+      for (const part of [".adm-dt-tools", ".adm-dt-chips", ".adm-dt-box"]) {
+        for (const el of await page.locator(part).all()) {
+          const box = await el.boundingBox();
+          if (!box) continue;
+          expect(box.x, part).toBeGreaterThanOrEqual(0);
+          expect(Math.round(box.x + box.width), part).toBeLessThanOrEqual(width);
+        }
+      }
+      // رأس الجدول فوق أول صف لا عليه: الرأس اللاصق داخل صندوق التمرير كان ينزل بارتفاع الشريط ويغطي أول صف
+      const head = await table.locator("thead th").first().boundingBox();
+      const first = await table.locator("tbody tr").first().boundingBox();
+      expect(head && first ? Math.round(head.y + head.height - first.y) : 999, "رأس الجدول لا يغطي أول صف").toBeLessThanOrEqual(1);
+      await table.locator("tbody a").first().click({ trial: true, timeout: 5000 });
+    });
+  }
+
+  test("الجدول الأعرض من مكانه يتمرر داخل صندوقه، والذي يكفيه العرض يبقى رأسه لاصقاً تحت الشريط", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await loginStaff(page, "/admin/orders");
+    const box = page.locator(".adm-dt-box");
+    await expect(box).toHaveAttribute("data-scroll-x", "");
+    expect(await box.evaluate((el) => el.scrollWidth > el.clientWidth), "الجدول يتمرر داخل صندوقه").toBe(true);
+
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(box).not.toHaveAttribute("data-scroll-x");
+    const th = page.locator(".adm-dt-table thead th").first();
+    const sticky = await th.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { position: style.position, top: style.top };
+    });
+    // 64px ارتفاع الشريط العلوي من 768 (--adm-bar-h)
+    expect(sticky).toEqual({ position: "sticky", top: "64px" });
   });
 });
 
@@ -218,5 +280,38 @@ test.describe("الجوال 390: الشريط السفلي", () => {
     expect(size?.width).toBe(390);
     await dialog.getByRole("button", { name: "أغلق البحث" }).click();
     await expect(dialog).toBeHidden();
+  });
+
+  test("القوائم المنبثقة (الجرس والحساب والعروض) تفتح كاملة داخل الشاشة", async ({ page }) => {
+    await loginStaff(page, "/admin/orders");
+    const inside = async (trigger: Locator) => {
+      await trigger.click();
+      const panel = page.locator("details.adm-pop[open] > .adm-pop-panel");
+      await expect(panel).toBeVisible();
+      const box = await panel.boundingBox();
+      expect(box?.x ?? -1, "طرف اللوحة الأيسر").toBeGreaterThanOrEqual(0);
+      expect(Math.round((box?.x ?? 0) + (box?.width ?? 999)), "طرف اللوحة الأيمن").toBeLessThanOrEqual(390);
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+    };
+    const header = page.locator("header.adm-bar");
+    await inside(header.getByLabel(/^التنبيهات/));
+    await inside(header.getByLabel(/^حسابك:/));
+    await inside(page.locator(".adm-dt-tools summary"));
+    await noHorizontalScroll(page);
+  });
+
+  test("صفحة الطلب: الأقسام وجدول البنود داخل الشاشة بلا تمرير أفقي", async ({ page }) => {
+    await loginStaff(page, "/admin/orders");
+    await page.locator(".adm-dt-link").first().click();
+    await page.waitForURL(/\/admin\/orders\/TD-/);
+    await expect(page.locator("main#main h1")).toBeVisible();
+    await noHorizontalScroll(page);
+    for (const section of await page.locator("main#main .adm-sec").all()) {
+      const box = await section.boundingBox();
+      if (!box) continue;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(Math.round(box.x + box.width)).toBeLessThanOrEqual(390);
+    }
   });
 });

@@ -2,8 +2,8 @@
  * قرار proxy لكل مسار حسب السطح (برومت v3.0 §3، وخطة v3.0 §1): دالة صافية بلا next ولا قاعدة،
  * يستعملها src/proxy.ts وتختبرها routes.test.ts.
  *
- * - admin: كل مسار ليس /admin ولا /_next ولا /api ولا ملفاً ثابتاً يُعاد كتابته إلى /admin<المسار>
- *   (الجذر / ← /admin، وصفحات العميل 404 لأنها تصير /admin/<صفحة> غير موجودة).
+ * - admin: كل مسار ليس /admin ولا /_next ولا /api ولا ملفاً ثابتاً ولا صورة كتالوج عامة يُعاد كتابته إلى
+ *   /admin<المسار> (الجذر / ← /admin، وصفحات العميل 404 لأنها تصير /admin/<صفحة> غير موجودة).
  * - site: كل /admin… يرجع 404.
  * - both (محلياً وفي الاختبارات): لا توجيه.
  *
@@ -45,15 +45,31 @@ export function isAdminPath(pathname: string): boolean {
   return underPrefix(pathname, ADMIN_HOME);
 }
 
-/** داخلي في Next أو مسار API: لا يُعاد كتابته ولا يُحجب */
+/** داخلي في Next أو Vercel (سكربتات القياس تحت /_vercel) أو مسار API: لا يُعاد كتابته ولا يُحجب */
 export function isInternalPath(pathname: string): boolean {
-  return underPrefix(pathname, "/_next") || underPrefix(pathname, "/api") || pathname.startsWith("/__");
+  return underPrefix(pathname, "/_next") || underPrefix(pathname, "/_vercel") || underPrefix(pathname, "/api") || pathname.startsWith("/__");
 }
 
-/** ملف ثابت: آخر جزء في المسار فيه امتداد (favicon.ico، icon.png، robots.txt، .well-known/…) */
+/**
+ * صورة كتالوج عامة من src/app/media/[id] (معرّف بلا امتداد): تُخدم في السطحين، لأن حقل الصورة في اللوحة يعرض
+ * مصغّرتها من المسار نفسه الذي يحفظه («/media/<معرّف>»)، والمسار لا يخدم إلا حاوية الكتالوج العامة.
+ */
+export function isPublicMediaPath(pathname: string): boolean {
+  return /^\/media\/[^/.]+$/.test(pathname);
+}
+
+/** مجلدات public (وما يُخدم منها ملفات): نفس القائمة في مطابق src/proxy.ts، واختبار المطابق يقارن الاثنين */
+export const PUBLIC_DIRS = ["brand", "icons", "media", "samples", ".well-known"] as const;
+
+/**
+ * ملف ثابت فعلاً: آخر جزء في المسار فيه امتداد، وهو في جذر الموقع (favicon.ico، icon.png، robots.txt،
+ * manifest.webmanifest) أو تحت مجلد من public. الامتداد وحده لا يكفي: «/admin/orders/TD-1.x» صفحة لا ملف،
+ * وكانت تتخطى فصل السطحين لأن جزءها الأخير فيه نقطة.
+ */
 export function isStaticFile(pathname: string): boolean {
-  const last = pathname.slice(pathname.lastIndexOf("/") + 1);
-  return /\.[A-Za-z0-9]+$/.test(last);
+  const slash = pathname.lastIndexOf("/");
+  if (!/\.[A-Za-z0-9]+$/.test(pathname.slice(slash + 1))) return false;
+  return slash === 0 || PUBLIC_DIRS.some((dir) => pathname.startsWith(`/${dir}/`));
 }
 
 /** هل يحتاج المسار جلسة محدّثة قبل العرض؟ اللوحة كلها، وصفحات العميل التي تقرأ الجلسة */
@@ -84,6 +100,7 @@ export function routeRequest(pathname: string, surface: Surface): ProxyDecision 
 
   if (surface === "admin") {
     if (isAdminPath(pathname)) return { type: "next", session: true };
+    if (isPublicMediaPath(pathname)) return { type: "next", session: false };
     return { type: "rewrite", pathname: toAdminPath(pathname), session: true };
   }
   if (surface === "site" && isAdminPath(pathname)) return { type: "not_found" };

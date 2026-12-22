@@ -2,9 +2,12 @@
  * proxy على الطلب نفسه (NextRequest) بسطوح مختلفة: إعادة الكتابة والحجب وrobots، وترويسة المسار لصفحات
  * الجلسة، وتحديث جلسة Supabase لصفحات الجلسة وحدها، وأن matcher لا يشغّل proxy على الملفات الثابتة.
  */
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PUBLIC_DIRS, isStaticFile } from "@/lib/db/auth/routes";
 
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/auth/proxy-session", () => ({ refreshSupabaseSession: refresh }));
@@ -69,6 +72,13 @@ describe("سطح اللوحة", () => {
     // خريطة الموقع لا تُعرض على نطاق اللوحة
     expect(getRewrittenUrl(await proxy(request("/sitemap.xml")))).toBe(`${BASE}/admin/_td/not-found`);
   });
+
+  it("صورة الكتالوج العامة تمر كما هي بلا جلسة (مصغّرة حقل الصورة في اللوحة)", async () => {
+    const res = await proxy(request("/media/0b0e7c0e-1111-4222-8333-444455556666"));
+    expect(isRewrite(res)).toBe(false);
+    expect(forwarded(res, "x-td-path")).toBeNull();
+    expect(refresh).not.toHaveBeenCalled();
+  });
 });
 
 describe("سطح الموقع", () => {
@@ -83,7 +93,7 @@ describe("سطح الموقع", () => {
   });
 
   it("كل مسار تحت /admin ← 404 بـnoindex، وصفحات العميل لا تتأثر ولا تحمل noindex", async () => {
-    for (const path of ["/admin/orders", "/admin/shipping/new", "/admin/prices/parts/alternator", "/admin/settings?tab=tax"]) {
+    for (const path of ["/admin/orders", "/admin/shipping/new", "/admin/prices/parts/alternator", "/admin/settings?tab=tax", "/admin/orders/TD-00001.x", "/admin/customers/x.y"]) {
       const res = await proxy(request(path));
       expect(getRewrittenUrl(res), path).toBe(`${BASE}/_td/not-found`);
       expect(res.headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
@@ -149,5 +159,22 @@ describe("matcher", () => {
     for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=x", "/favicon.ico", "/icon.png", "/opengraph-image.jpg", "/api/revalidate"]) {
       expect(matches(url), url).toBe(false);
     }
+  });
+
+  it("الملف الثابت ملف في الجذر أو تحت مجلد من public، والمسار الذي فيه نقطة في غيرهما صفحة تمر على proxy", () => {
+    const matches = (url: string) => unstable_doesMiddlewareMatch({ config, url });
+    for (const url of ["/admin/orders/TD-00001.x", "/admin/customers/x.y", "/admin/login.x", "/orders/a.b", "/parts/alternator.json", "/media/0b0e7c0e-1111-4222-8333-444455556666", "/brand", "/fonts/a.woff2"]) {
+      expect(matches(url), url).toBe(true);
+    }
+    for (const url of ["/manifest.webmanifest", "/_vercel/insights/script.js", "/_vercel/speed-insights/vitals", "/.well-known/security.txt"]) {
+      expect(matches(url), url).toBe(false);
+    }
+    // مجلدات public في المطابق هي نفسها PUBLIC_DIRS، وهي مجلدات public الفعلية
+    for (const dir of PUBLIC_DIRS) {
+      expect(matches(`/${dir}/file.png`), dir).toBe(false);
+      expect(isStaticFile(`/${dir}/file.png`), dir).toBe(true);
+    }
+    const onDisk = readdirSync(join(process.cwd(), "public"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+    expect([...PUBLIC_DIRS].filter((d) => d !== ".well-known").sort()).toEqual(onDisk.sort());
   });
 });

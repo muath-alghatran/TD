@@ -327,17 +327,25 @@ export interface ReturnRowView extends ReturnsRow {
   claim: CarrierClaimsRow | null;
   /** شحنة الطلب الأصلية (لفتح المطالبة) */
   shipment_id: string | null;
+  /** بنود الإرجاع بأسمائها وكمياتها */
+  item_lines: { label: string; quantity: number }[];
+  /** المدفوع على الطلب بعد خصم المسترد، بالهللة: سقف الاسترداد */
+  paid_net: number;
 }
 
 export async function loadReturns(db: Executor): Promise<ReturnRowView[]> {
   const rows = await db.select("returns", { order: [{ column: "created_at", ascending: false }], limit: 200 });
   if (!rows.length) return [];
   const requestIds = [...new Set(rows.map((r) => r.request_id))];
-  const [requests, claims, ships] = await Promise.all([
+  const [requests, claims, ships, items, payments] = await Promise.all([
     db.select("requests", { columns: ["id", "code", "customer_name"], filters: [inList("id", requestIds)] }),
     db.select("carrier_claims", { filters: [inList("return_id", rows.map((r) => r.id))] }),
     db.select("shipments", { columns: ["id", "request_id", "kind"], filters: [inList("request_id", requestIds), eq("kind", "customer")] }),
+    db.select("request_items", { columns: ["id", "request_id", "label", "quantity"], filters: [inList("request_id", requestIds)] }),
+    db.select("payments", { columns: ["request_id", "kind", "amount"], filters: [inList("request_id", requestIds)] }),
   ]);
+  const paid = new Map<string, number>();
+  for (const p of payments) paid.set(p.request_id, (paid.get(p.request_id) ?? 0) + (p.kind === "refund" ? -p.amount : p.amount));
   return rows.map((r) => {
     const req = requests.find((x) => x.id === r.request_id);
     return {
@@ -346,6 +354,11 @@ export async function loadReturns(db: Executor): Promise<ReturnRowView[]> {
       customer_name: req?.customer_name ?? "",
       claim: claims.find((c) => c.return_id === r.id) ?? null,
       shipment_id: ships.find((s) => s.request_id === r.request_id)?.id ?? null,
+      item_lines: r.items.flatMap((line) => {
+        const item = items.find((i) => i.id === line.request_item_id);
+        return item ? [{ label: item.label, quantity: line.quantity ?? item.quantity }] : [];
+      }),
+      paid_net: Math.max(paid.get(r.request_id) ?? 0, 0),
     };
   });
 }
