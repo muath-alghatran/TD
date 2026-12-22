@@ -145,6 +145,12 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
+  // <site:parts>
+  // </site:parts>
+  // <site:flows>
+  // </site:flows>
+  // <site:orders>
+  // </site:orders>
 };
 
 /** نصوص رموز SQLSTATE وPostgREST العامة، حين لا تكون الرسالة من القائمة */

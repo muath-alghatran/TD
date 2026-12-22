@@ -1789,6 +1789,12 @@ export interface RpcFunctions {
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
+  // <site:parts>
+  // </site:parts>
+  // <site:flows>
+  // </site:flows>
+  // <site:orders>
+  // </site:orders>
 }
 
 export type RpcName = keyof RpcFunctions;
@@ -1880,6 +1886,12 @@ export const RPC_ARGS = {
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
+  // <site:parts>
+  // </site:parts>
+  // <site:flows>
+  // </site:flows>
+  // <site:orders>
+  // </site:orders>
 } as const satisfies { readonly [K in RpcName]: readonly (keyof RpcFunctions[K]["Args"] & string)[] };
 export type RpcArgs<N extends RpcName> = RpcFunctions[N]["Args"];
 export type RpcReturns<N extends RpcName> = RpcFunctions[N]["Returns"];
@@ -2027,4 +2039,10 @@ export type DbErrorMessage =
   // </admin:accounting>
   // <admin:reports>
   // </admin:reports>
+  // <site:parts>
+  // </site:parts>
+  // <site:flows>
+  // </site:flows>
+  // <site:orders>
+  // </site:orders>
   ;
