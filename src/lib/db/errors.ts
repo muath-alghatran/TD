@@ -139,6 +139,9 @@ export const DB_ERROR_TEXT: Readonly<Record<DbErrorMessage, string>> = {
   // <admin:catalog>
   // </admin:catalog>
   // <admin:content>
+  version_changed: "السياسة تعدّلت بعد ما فتحتها: حدّث الصفحة وراجع النص قبل الاعتماد",
+  policy_empty: "ما تنعتمد سياسة بلا نص: اكتب النص أول",
+  not_restorable: "هذي النسخة ما تنرجع",
   // </admin:content>
   // <admin:people>
   duplicate_username: "اسم المستخدم مستخدم من قبل، اختر غيره",

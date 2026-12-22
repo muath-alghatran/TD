@@ -1938,6 +1938,8 @@ export interface RpcFunctions {
   return_progress: { Args: { p_return: string; p_data: ReturnProgressInput }; Returns: ReturnsRow };
   // </admin:shipping>
   // <admin:catalog>
+  /** «استرجع هذه النسخة»: يعيد صف الكتالوج إلى حاله قبل التعديل (أو يحذف ما أُضيف، أو يعيد ما حُذف) */
+  restore_catalog_version: { Args: { p_version: number }; Returns: { op: "insert" | "update" | "delete"; table_name: string; row_key: string } };
   // </admin:catalog>
   // <admin:content>
   // </admin:content>
@@ -2071,6 +2073,7 @@ export const RPC_ARGS = {
   return_progress: ["p_return", "p_data"],
   // </admin:shipping>
   // <admin:catalog>
+  restore_catalog_version: ["p_version"],
   // </admin:catalog>
   // <admin:content>
   // </admin:content>
@@ -2241,6 +2244,9 @@ export type DbErrorMessage =
   // <admin:catalog>
   // </admin:catalog>
   // <admin:content>
+  | "version_changed"
+  | "policy_empty"
+  | "not_restorable"
   // </admin:content>
   // <admin:people>
   | "duplicate_username"
