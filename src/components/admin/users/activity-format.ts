@@ -2,6 +2,7 @@
  * سجل النشاط (برومت v3.0 §5.9): أسماء الأفعال والكيانات بالعربي، وملخص «قبل ← بعد» للتغيير، وتصدير CSV
  * بترميز UTF-8 وعلامة BOM ليفتحه Excel بالعربي، مع حماية خلايا الصيغ (= + - @). صافٍ وآمن للمتصفح.
  */
+import { guardCsvFormula } from "@/lib/csv";
 import type { Json } from "@/lib/db/types";
 import { formatRiyadhClock, riyadhDate } from "@/lib/domain/working-hours";
 
@@ -122,7 +123,7 @@ export const CSV_BOM = "\uFEFF";
 /** خلية CSV: تحصين الصيغ في Excel، ثم اقتباس عند الفاصلة أو الاقتباس أو السطر الجديد */
 export function csvCell(value: unknown): string {
   let text = value === null || value === undefined ? "" : typeof value === "string" ? value : typeof value === "object" ? JSON.stringify(value) : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  text = guardCsvFormula(text);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

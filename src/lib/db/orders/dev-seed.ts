@@ -113,7 +113,9 @@ export async function seedOrder(scenario: SeedScenario, customer: { id: string; 
     media.push(r[0].id);
   }
   const pkg = { length_cm: 70, width_cm: 40, height_cm: 35, weight_g: 3200, photo_part_media_id: media[0], photo_inside_media_id: media[1], photo_closed_media_id: media[2] };
-  await leader.rpc("create_shipment", { p_request: req.id, p_shipment: { carrier_id: "test-carrier", tracking_number: `TRK-${req.id.slice(0, 8)}`, packages: [pkg, pkg] } });
+  // الوصول المتوقع كما يحفظه نموذج الشحنة في اللوحة: يوم يختاره المشرف بساعة حفظ ثابتة 12:00
+  const expected_at = `${riyadhDate(new Date(Date.now() + 3 * 86_400_000))}T12:00:00+03:00`;
+  await leader.rpc("create_shipment", { p_request: req.id, p_shipment: { carrier_id: "test-carrier", tracking_number: `TRK-${req.id.slice(0, 8)}`, expected_at, packages: [pkg, pkg] } });
   await leader.rpc("transition_request", { p_request: req.id, p_expected: "prep", p_to: "shipped" });
   return { id: req.id, code: req.code, stage: "shipped" };
 }

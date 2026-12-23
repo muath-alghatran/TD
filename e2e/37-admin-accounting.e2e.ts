@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Browser } from "@playwright/test";
 import { loginStaff, type LocalStaffUser, expectUnavailable } from "./admin-helpers";
 import { loginLocal } from "./flows-helpers";
@@ -90,7 +91,16 @@ test("الربح التقديري وإغلاق الكاش للقائد وحده�
   await expect(leader.page.getByRole("list", { name: "ملخص الربح التقديري" })).toBeVisible();
   await leader.page.goto("/admin/reports/payments");
   await expect(leader.page.getByRole("heading", { level: 1, name: "سجل المدفوعات" })).toBeVisible();
-  await expect(leader.page.getByRole("button", { name: "صدّر CSV" })).toBeVisible();
+  // ملف التصدير: وقت كل حركة بتوقيت المركز «YYYY-MM-DD HH:MM» كما تعرضه الشاشة، لا اللحظة المحفوظة بـUTC، والمبلغ رقم (القرار 384)
+  const [download] = await Promise.all([leader.page.waitForEvent("download"), leader.page.getByRole("button", { name: "صدّر CSV" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^payments-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
+  const csvLines = readFileSync(await download.path(), "utf8").replace(/^\uFEFF/, "").trimEnd().split("\r\n");
+  expect(csvLines[0]).toBe("الوقت,الطلب,النوع,الطريقة,المبلغ (ريال),المرجع,الموظف,طوبق,ملاحظة");
+  for (const line of csvLines.slice(1)) {
+    const cells = line.split(",");
+    expect(cells[0], line).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    expect(cells[4], line).toMatch(/^-?\d+\.\d{2}$/);
+  }
   await leader.close();
 
   const sup = await staffPage(browser, "supervisor", "/admin/reports/payments");

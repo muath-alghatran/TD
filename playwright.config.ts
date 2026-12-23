@@ -55,6 +55,8 @@ export default defineConfig({
         {
           command: "node scripts/e2e/clean-route-cache.mjs && npx next start -p 3100",
           url: "http://localhost:3100",
+          // الخادم بتوقيت UTC مثل Vercel والمتصفح بتوقيت الرياض: نص يُنسَّق بتوقيت العملية يختلف بينهما فيسقط اختباره (القرار 384)
+          env: { TZ: "UTC" },
           reuseExistingServer,
           timeout: 120_000,
         },
@@ -62,7 +64,7 @@ export default defineConfig({
           command: "npx next start -p 3101",
           // robots.txt يجيب عنه proxy نفسه على سطح اللوحة، فجاهزيته تعني أن السطح قائم
           url: "http://localhost:3101/robots.txt",
-          env: { APP_SURFACE: "admin" },
+          env: { APP_SURFACE: "admin", TZ: "UTC" },
           reuseExistingServer,
           timeout: 120_000,
         },

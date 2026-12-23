@@ -216,6 +216,9 @@ describe("التنسيق وCSV", () => {
   it("CSV: BOM واقتباس ومنع الصيغ", () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""');
     expect(csvCell("=SUM(A1)")).toBe("'=SUM(A1)");
+    expect(csvCell("-SUM(A1)")).toBe("'-SUM(A1)");
+    // استرداد في تقرير المبيعات: رقم سالب لا نص
+    expect(csvCell(sarCell(-12_050))).toBe("-120.50");
     expect(csvCell(null)).toBe("");
     expect(csvCell(12)).toBe("12");
     const csv = toCsv(["الرمز", "الإجمالي"], [["TD-00001", "10.00"], ["سطر\nجديد", "5.00"]]);

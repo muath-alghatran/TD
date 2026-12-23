@@ -2,7 +2,9 @@
  * حسابات المحاسبة المبسطة وتسمياتها (برومت v3.0 §5.8): دوال صافية تعمل في الخادم والمتصفح بأرقام
  * لاتينية، ويختبرها model.test.ts. المبالغ بالهللة أعداداً صحيحة.
  */
+import { guardCsvFormula } from "@/lib/csv";
 import type { InvoicesRow, PaymentsRow, ProfitReportRow } from "@/lib/db/types";
+import { formatRiyadhClock, riyadhDate } from "@/lib/domain/working-hours";
 import { formatSar } from "@/lib/money";
 
 export const METHOD_LABEL: Readonly<Record<PaymentsRow["method"], string>> = {
@@ -106,11 +108,11 @@ export function profitByDay(rows: readonly ProfitReportRow[]): ProfitDay[] {
 
 /* ───────────── CSV ───────────── */
 
-/** خلية CSV: تُقتبس، وما يبدأ بـ = + - @ يُسبق بفاصلة عليا حتى لا يُنفَّذ كمعادلة في Excel */
+/** خلية CSV: تُقتبس، وما يبدأ بـ = + - @ يُسبق بفاصلة عليا حتى لا يُنفَّذ كمعادلة في Excel (العدد السالب يبقى رقماً) */
 export function csvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
   let text = String(value);
-  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  if (typeof value === "string") text = guardCsvFormula(text);
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
@@ -122,6 +124,21 @@ export function toCsv(header: readonly string[], rows: readonly (readonly (strin
 /** المبلغ للتصدير: ريال بهللتين «350.00» بلا وحدة ولا فواصل آلاف */
 export function csvAmount(halalas: number): string {
   return (halalas / 100).toFixed(2);
+}
+
+/** اللحظة في ملف التصدير بتوقيت المركز «2026-12-23 00:30»، كما تعرضها الشاشة لا كما تُحفظ (UTC) */
+export function csvWhen(at: string): string {
+  return `${riyadhDate(at)} ${formatRiyadhClock(at)}`;
+}
+
+export type PaymentCsvRow = Pick<PaymentsRow, "at" | "kind" | "method" | "amount" | "reference" | "reconciled_at" | "note"> & { request_code: string; actor_name: string | null };
+
+/** ملف سجل المدفوعات: الاسترداد بالسالب، و«طوبق» لروابط الدفع اليدوية فقط */
+export function paymentsCsv(rows: readonly PaymentCsvRow[]): string {
+  return toCsv(
+    ["الوقت", "الطلب", "النوع", "الطريقة", "المبلغ (ريال)", "المرجع", "الموظف", "طوبق", "ملاحظة"],
+    rows.map((r) => [csvWhen(r.at), r.request_code, KIND_LABEL[r.kind], METHOD_LABEL[r.method], csvAmount(signedAmount(r)), r.reference, r.actor_name, r.reconciled_at ? "نعم" : r.method === "manual_link" ? "لا" : "", r.note]),
+  );
 }
 
 /* ───────────── مجاميع سجل المدفوعات ───────────── */

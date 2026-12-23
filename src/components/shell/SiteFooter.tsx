@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteRow } from "@/lib/data/site";
+import { riyadhDate } from "@/lib/domain/working-hours";
 import { clock12, openDaysLabel } from "@/lib/hours";
 import { HELLO_MESSAGE, buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { WireNode } from "@/components/home/WireNode";
@@ -24,7 +25,8 @@ const POLICIES = [
  * بعد الفوتر مقصود: لا يتوزع الفراغ إلا بعد اكتمال وصول الفوتر، فلا يتحرك فوتر ناقص (القرار 379).
  */
 export function SiteFooter({ site }: { site: SiteRow }) {
-  const year = new Date().getFullYear();
+  // سنة المركز لا سنة الخادم (UTC): تختلفان في أول ثلاث ساعات من السنة
+  const year = riyadhDate(new Date()).slice(0, 4);
   return (
     <>
       <footer className="site-footer">

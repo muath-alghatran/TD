@@ -3,6 +3,7 @@
  * src/lib/db/admin/reports.ts، فتُختبر بلا قاعدة. المبالغ بالهللة أعداداً صحيحة، والأيام بتوقيت الرياض.
  * بلا server-only: آمنة للمتصفح (الجداول والرسوم تستعمل أشكالها).
  */
+import { guardCsvFormula } from "@/lib/csv";
 import { replyDueAt, type DeadlineSettings } from "@/lib/domain/deadlines";
 import type { Instant } from "@/lib/domain/types";
 import { addCalendarDays, countWorkingDays, DAY_MS, HOUR_MS, riyadhDate, toMs, weekdayOf, type WorkingCalendar } from "@/lib/domain/working-hours";
@@ -712,11 +713,11 @@ export function weekdayShort(date: string): string {
 
 export const CSV_BOM = "\uFEFF";
 
-/** خلية آمنة: اقتباس عند الفاصلة والسطر والاقتباس، ومنع تفسير الصيغ في Excel (= + - @) */
+/** خلية آمنة: اقتباس عند الفاصلة والسطر والاقتباس، ومنع تفسير الصيغ في Excel (= + - @)، والعدد السالب يبقى رقماً */
 export function csvCell(value: string | number | boolean | null | undefined): string {
   if (value === null || value === undefined) return "";
   let text = typeof value === "string" ? value : String(value);
-  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  if (typeof value === "string") text = guardCsvFormula(text);
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

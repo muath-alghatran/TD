@@ -141,7 +141,8 @@ export function OrderDetail({ order, driver }: { order: OrderView; driver: DbDri
                 {shipment.expected_at && (
                   <div>
                     <dt>الوصول المتوقع</dt>
-                    <dd>{eventTime(shipment.expected_at)}</dd>
+                    {/* يوم بلا ساعة: المشرف يدخل تاريخاً فقط، وساعة الحفظ 12:00 ليست موعداً (القرار 384) */}
+                    <dd>{formatShortDate(new Date(shipment.expected_at))}</dd>
                   </div>
                 )}
               </dl>

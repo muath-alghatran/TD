@@ -2,6 +2,7 @@ import { activityCsv } from "@/components/admin/users/activity-format";
 import { loadActivity } from "@/lib/db/admin/users";
 import { DbError } from "@/lib/db/exec/types";
 import { requireLeader } from "@/lib/db/session";
+import { riyadhDate } from "@/lib/domain/working-hours";
 import { ACTIVITY_EXPORT_LIMIT, parseActivityQuery } from "@/lib/validation/admin/users";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,8 @@ export async function GET(request: Request): Promise<Response> {
   }
   const filters = parseActivityQuery(Object.fromEntries(new URL(request.url).searchParams));
   const { rows } = await loadActivity(context.db, filters, { limit: ACTIVITY_EXPORT_LIMIT, offset: 0 });
-  const stamp = new Date().toISOString().slice(0, 10);
+  // تاريخ الملف بيوم المركز مثل صفوفه، لا بيوم UTC
+  const stamp = riyadhDate(new Date());
   return new Response(activityCsv(rows), {
     headers: {
       "content-type": "text/csv; charset=utf-8",

@@ -22,6 +22,8 @@ describe("سجل النشاط", () => {
   it("CSV: BOM، واقتباس، وحماية الصيغ، والوقت بتوقيت الرياض بأرقام لاتينية", () => {
     expect(csvCell('قال "نعم", ثم')).toBe('"قال ""نعم"", ثم"');
     expect(csvCell("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
+    expect(csvCell("-HYPERLINK(1)")).toBe("'-HYPERLINK(1)");
+    expect(csvCell("-12.5")).toBe("-12.5");
     expect(csvCell(null)).toBe("");
     const csv = activityCsv([
       { at: "2026-12-22T21:30:00Z", actor_name: "أحمد", actor_type: "staff", action: "price.set", entity: "prices", entity_id: "p1", before: { price: 1 }, after: { price: 2 }, ip: null },

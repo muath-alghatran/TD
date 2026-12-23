@@ -18,8 +18,8 @@ async function noHorizontalScroll(page: Page): Promise<void> {
 }
 
 test("صفحة الطلب: أوقاتها من الخادم بتوقيت الرياض كما يكتبها المتصفح، بلا خطأ ترطيب", async ({ page }) => {
-  // الخادم يعمل بتوقيت غير الرياض (UTC هنا وفي CI وعلى Vercel) والمتصفح بتوقيت الرياض (playwright.config). حين كُتب
-  // الوقت بتوقيت من يرسمه اختلف نص الخادم عن نص المتصفح بثلاث ساعات ورمى React خطأ ترطيب (القرار 382)
+  // الخادم يعمل بتوقيت UTC مثل Vercel والمتصفح بتوقيت الرياض (playwright.config يضبط الاثنين). حين كُتب الوقت
+  // بتوقيت من يرسمه اختلف نص الخادم عن نص المتصفح بثلاث ساعات ورمى React خطأ ترطيب (القرار 382)
   await page.setViewportSize({ width: 390, height: 844 });
   await loginLocal(page, PHONE);
   const order = await seedOrder(page, "delivered_pickup");
@@ -32,9 +32,11 @@ test("صفحة الطلب: أوقاتها من الخادم بتوقيت الر�
   // ما يكتبه الخادم قبل أي JavaScript: أوقات السجل الزمني، ووقت الإرسال في «تفاصيل الطلب»
   const response = await page.request.get(`/orders/${order.id}`);
   expect(response.status()).toBe(200);
-  const serverTimes = [...(await response.text()).matchAll(/<span class="tl-time">([^<]+)<\/span>/g)].map((match) => match[1]);
+  const serverHtml = await response.text();
+  const serverTimes = [...serverHtml.matchAll(/<span class="tl-time">([^<]+)<\/span>/g)].map((match) => match[1]);
   expect(serverTimes.length, "أوقات السجل الزمني في مستند الخادم").toBeGreaterThan(0);
-  for (const time of serverTimes) expect(time).toMatch(/^\d{1,2} \S+، \d{2}:\d{2} [صم]$/);
+  const serverSent = serverHtml.match(/<dt>أُرسل<\/dt><dd>([^<]+)<\/dd>/)?.[1] ?? "";
+  for (const time of [...serverTimes, serverSent]) expect(time).toMatch(/^\d{1,2} \S+، \d{2}:\d{2} [صم]$/);
 
   await page.goto(`/orders/${order.id}`);
   await page.waitForLoadState("load");
@@ -45,6 +47,7 @@ test("صفحة الطلب: أوقاتها من الخادم بتوقيت الر�
     return el !== null && Object.keys(el).some((key) => key.startsWith("__reactFiber"));
   });
   expect(await page.locator(".tl-time:not(.now)").allTextContents()).toEqual(serverTimes);
+  await expect(page.locator('dt:text-is("أُرسل") + dd')).toHaveText(serverSent);
   // والوقت وقت الرياض: الطلب بُذر الآن، فآخر أوقاته ضمن دقائق من ساعة الرياض الحالية
   const last = serverTimes[serverTimes.length - 1].match(/(\d{2}):(\d{2}) ([صم])$/)!;
   const shownMinutes = ((Number(last[1]) % 12) + (last[3] === "م" ? 12 : 0)) * 60 + Number(last[2]);
@@ -121,6 +124,8 @@ test("كرتونان: يصل واحد فيفتح «تحتاج تدخل» ولا 
   const ship = page.locator(".order-ship");
   await expect(ship).toContainText("TRK-");
   await expect(ship.locator("dd", { hasText: /^2$/ })).toBeVisible();
+  // الوصول المتوقع يوم بلا ساعة: المشرف يدخل تاريخاً فقط، وساعة حفظه ليست موعداً (القرار 384)
+  await expect(ship.locator('dt:text-is("الوصول المتوقع") + dd')).toHaveText(/^\d{1,2} \S+$/);
   await expect(page.locator(".track-road")).toContainText("الشحن");
 
   // وصلت سليمة؟ بعدد الكراتين

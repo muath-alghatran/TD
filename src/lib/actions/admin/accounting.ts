@@ -21,7 +21,7 @@ import {
   revokeTokenSchema,
   submitClosingSchema,
 } from "@/lib/validation/admin/accounting";
-import { csvAmount, KIND_LABEL, METHOD_LABEL, toCsv } from "@/components/admin/accounting/model";
+import { csvAmount, paymentsCsv, toCsv } from "@/components/admin/accounting/model";
 
 export type AccountingResult<T extends object = Record<never, never>> = ({ ok: true } & T) | { ok: false; error: string; code: string; field?: string | null };
 
@@ -111,10 +111,7 @@ export async function exportPaymentsCsvAction(filters: PaymentsFilters): Promise
     const { db, staff } = await requireStaff(undefined, { onFail: "throw" });
     if (staff.role !== "leader" && !staff.permissions.includes("reports") && !staff.permissions.includes("confirm_payment")) return failure("export_payments", new Error("forbidden"));
     const { rows } = await loadPayments(db, filters);
-    const csv = toCsv(
-      ["الوقت", "الطلب", "النوع", "الطريقة", "المبلغ (ريال)", "المرجع", "الموظف", "طوبق", "ملاحظة"],
-      rows.map((r) => [r.at, r.request_code, KIND_LABEL[r.kind], METHOD_LABEL[r.method], csvAmount(r.kind === "refund" ? -r.amount : r.amount), r.reference, r.actor_name, r.reconciled_at ? "نعم" : r.method === "manual_link" ? "لا" : "", r.note]),
-    );
+    const csv = paymentsCsv(rows);
     return { ok: true, filename: `payments-${filters.from}_${filters.to}.csv`, csv, rows: rows.length };
   } catch (error) {
     return failure("export_payments", error);
