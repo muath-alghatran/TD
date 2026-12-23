@@ -6,6 +6,7 @@
 import { attentionText } from "@/components/admin/shipping/labels";
 import { countViews, type OrderClock, type QueueFacts } from "@/lib/admin/orders/views";
 import {
+  isArrivalOverdue,
   isShipmentStale,
   paymentClock,
   paymentStatusAt,
@@ -217,7 +218,7 @@ export function shipmentAlerts(
   const alerts: TodayAlert[] = [];
   for (const s of shipments) {
     if (!(ACTIVE_SHIPMENT_STATUSES as readonly string[]).includes(s.status)) continue;
-    const late = s.expected_at !== null && toMs(s.expected_at) < toMs(now);
+    const late = isArrivalOverdue(s.expected_at, now);
     const checkedToday = s.last_checked_at !== null && riyadhDate(s.last_checked_at) === today;
     const createdToday = riyadhDate(s.created_at) === today;
     const stale = isShipmentStale(s.status_at ?? s.created_at, now, staleDays, cal);

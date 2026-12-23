@@ -4,6 +4,7 @@ import {
   DEFAULT_DEADLINE_SETTINGS,
   DEFAULT_QUIET_HOURS,
   isQuietTime,
+  isArrivalOverdue,
   isShipmentStale,
   paymentClock,
   paymentDueAt,
@@ -159,6 +160,20 @@ describe("طوابير الشحن والإرجاع", () => {
     expect(isShipmentStale(last, at("2026-12-20T10:00"), 3, DEFAULT_CALENDAR)).toBe(false); // السبت والأحد
     expect(isShipmentStale(last, at("2026-12-21T10:00"), 3, DEFAULT_CALENDAR)).toBe(true);
     expect(isShipmentStale(last, at("2026-12-30T10:00"), null, DEFAULT_CALENDAR)).toBe(false);
+  });
+
+  it("فات يوم الوصول المتوقع من أول اليوم التالي، لا من ساعة الحفظ 12:00", () => {
+    // المشرف يدخل اليوم وحده، والنموذج يحفظه 12:00 بتوقيت الرياض (تعيده القاعدة 09:00 UTC)
+    for (const expected of ["2026-12-25T12:00:00+03:00", "2026-12-25T09:00:00+00:00"]) {
+      expect(isArrivalOverdue(expected, at("2026-12-24T18:00"))).toBe(false);
+      expect(isArrivalOverdue(expected, at("2026-12-25T11:59"))).toBe(false);
+      expect(isArrivalOverdue(expected, at("2026-12-25T12:01"))).toBe(false);
+      expect(isArrivalOverdue(expected, at("2026-12-25T23:59"))).toBe(false);
+      expect(isArrivalOverdue(expected, at("2026-12-26T00:00"))).toBe(true);
+      expect(isArrivalOverdue(expected, at("2026-12-27T09:00"))).toBe(true);
+    }
+    expect(isArrivalOverdue(null, at("2026-12-26T00:00"))).toBe(false);
+    expect(isArrivalOverdue(undefined, at("2026-12-26T00:00"))).toBe(false);
   });
 
   it("طلب الإرجاع متاح خلال 7 أيام من التسليم حتى نهاية اليوم السابع", () => {

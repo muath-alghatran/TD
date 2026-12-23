@@ -155,6 +155,18 @@ describe("التنبيهات", () => {
     expect(alerts[1].hot).toBe(true);
   });
 
+  it("الشحنة لا تُعلَّم متأخرة في يوم وصولها المتوقع: من أول اليوم التالي", () => {
+    const shipment = { id: "9", request_code: "TD-9", tracking_number: "T9", status: "in_transit", status_at: "2026-12-20T08:00:00+03:00", created_at: "2026-12-18T10:00:00+03:00", last_checked_at: null, expected_at: "2026-12-20T12:00:00+03:00" };
+    const kinds = (now: string, checked: string | null) => shipmentAlerts([{ ...shipment, last_checked_at: checked }], now, 3, DEFAULT_CALENDAR).map((a) => a.kind);
+    // بعد ظهر يوم الوصول وقد راجعها اليوم: لا تنبيه
+    expect(kinds("2026-12-20T12:01:00+03:00", "2026-12-20T09:00:00+03:00")).toEqual([]);
+    expect(kinds("2026-12-20T19:00:00+03:00", "2026-12-20T09:00:00+03:00")).toEqual([]);
+    // لم تُراجع اليوم: مراجعة عادية لا «فات موعد الوصول»
+    expect(kinds("2026-12-20T12:01:00+03:00", null)).toEqual(["shipment_review"]);
+    // أول اليوم التالي: فات موعدها ولو روجعت
+    expect(kinds("2026-12-21T00:01:00+03:00", "2026-12-21T00:00:30+03:00")).toEqual(["shipment_late"]);
+  });
+
   it("الإرجاع والتلف، وتحتاج تدخل", () => {
     expect(returnAlerts([{ id: "r", request_code: "TD-9", type: "transit_damage", status: "submitted" }, { id: "x", request_code: "TD-9", type: "withdrawal", status: "closed" }])).toHaveLength(1);
     expect(attentionAlerts([row({ id: "1", needs_attention: " اتصل بالعميل " }), row({ id: "2", needs_attention: "x", stage: "cancelled" })])).toHaveLength(1);

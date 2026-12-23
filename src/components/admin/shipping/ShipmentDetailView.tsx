@@ -5,6 +5,7 @@ import { useState } from "react";
 import { arrivalCheckAction, markCheckedAction, recordEventAction, updateShipmentAction } from "@/lib/actions/admin/shipping";
 import type { ShipmentDetail } from "@/lib/db/admin/shipping";
 import { FINAL_SHIPMENT_STATUSES, SHIPMENT_STATUSES, SHIPMENT_TRANSITIONS, type ShipmentStatus } from "@/lib/domain/transitions";
+import { riyadhDate } from "@/lib/domain/working-hours";
 import { Chip } from "../kit/Chip";
 import { useConfirm } from "../kit/ConfirmDialog";
 import { DetailLayout, DetailSection, Facts } from "../kit/DetailLayout";
@@ -246,7 +247,7 @@ function TrackingForm({ detail }: { detail: ShipmentDetail }) {
   const s = detail.shipment;
   const [tracking, setTracking] = useState(s.tracking_number ?? "");
   const [url, setUrl] = useState(s.tracking_url ?? "");
-  const [expected, setExpected] = useState(s.expected_at ? s.expected_at.slice(0, 10) : "");
+  const [expected, setExpected] = useState(s.expected_at ? riyadhDate(s.expected_at) : "");
   return (
     <DetailSection title="التتبع">
       <fieldset className="adm-sh-fieldset" disabled={pending}>

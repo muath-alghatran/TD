@@ -8,7 +8,7 @@ import "server-only";
  */
 import { SITE } from "@/data/site";
 import { DEFAULT_CALENDAR, type WorkingCalendar } from "@/lib/domain/working-hours";
-import { isShipmentStale } from "@/lib/domain/deadlines";
+import { isArrivalOverdue, isShipmentStale } from "@/lib/domain/deadlines";
 import { readCard, type CarrierCard } from "@/lib/validation/admin/shipping";
 import { eq, inList, type Executor } from "../exec/types";
 import type {
@@ -130,7 +130,7 @@ export async function loadShipmentList(db: Executor, now: Date = new Date()): Pr
       last_movement_at: lastMovement,
       created_at: s.created_at,
       stale: open && isShipmentStale(lastMovement, now, settings.stale_shipment_days, settings.calendar),
-      freight_overdue: open && s.lane === "freight" && !!s.expected_at && new Date(s.expected_at).getTime() < now.getTime(),
+      freight_overdue: open && s.lane === "freight" && isArrivalOverdue(s.expected_at, now),
       needs_attention: r?.needs_attention ?? null,
     };
   });

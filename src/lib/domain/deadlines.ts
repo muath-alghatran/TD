@@ -183,6 +183,14 @@ export function isShipmentStale(lastMovementAt: Instant, now: Instant, staleDays
 }
 
 /**
+ * فات يوم الوصول المتوقع للشحنة. «الوصول المتوقع» يوم يدخله المشرف بلا ساعة ويُحفظ بساعة ثابتة 12:00،
+ * فالشحنة متأخرة من أول اليوم التالي بتوقيت الرياض، لا من ظهر يوم وصولها (القرار 384).
+ */
+export function isArrivalOverdue(expectedAt: Instant | null | undefined, now: Instant): boolean {
+  return expectedAt != null && riyadhDate(expectedAt) < riyadhDate(now);
+}
+
+/**
  * نافذة طلب الإرجاع: أيام تقويمية من الاستلام (return_days، 7 افتراضياً) حتى نهاية آخر يوم بتوقيت
  * الرياض. الاستلام يوم 1 ← آخر يوم 8.
  */

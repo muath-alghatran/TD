@@ -86,6 +86,13 @@ test("المشرف يرسل إغلاق كاش اليوم والقائد يعتم
 });
 
 test("الربح التقديري وإغلاق الكاش للقائد وحده، وسجل المدفوعات بصلاحية التقارير", async ({ browser }) => {
+  // دفعة اليوم يبذرها الاختبار نفسه، حتى لا يعتمد ملف التصدير على حركات اختبار آخر
+  const customerContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const customer = await customerContext.newPage();
+  await loginLocal(customer, "0500000005", "عميل المحاسبة");
+  const seeded = await seedOrder(customer, "delivered_pickup").catch(() => null);
+  await customerContext.close();
+
   const leader = await staffPage(browser, "leader", "/admin/reports/profit");
   await expect(leader.page.getByRole("heading", { level: 1, name: "الربح التقديري" })).toBeVisible();
   await expect(leader.page.getByRole("list", { name: "ملخص الربح التقديري" })).toBeVisible();
@@ -96,6 +103,7 @@ test("الربح التقديري وإغلاق الكاش للقائد وحده�
   expect(download.suggestedFilename()).toMatch(/^payments-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
   const csvLines = readFileSync(await download.path(), "utf8").replace(/^\uFEFF/, "").trimEnd().split("\r\n");
   expect(csvLines[0]).toBe("الوقت,الطلب,النوع,الطريقة,المبلغ (ريال),المرجع,الموظف,طوبق,ملاحظة");
+  if (seeded) expect(csvLines.filter((line) => line.split(",")[1] === seeded.code).length, "دفعة الطلب المبذور في الملف").toBeGreaterThan(0);
   for (const line of csvLines.slice(1)) {
     const cells = line.split(",");
     expect(cells[0], line).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
