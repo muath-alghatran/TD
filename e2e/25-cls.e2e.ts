@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { CURRENT_VEHICLE_KEY } from "../src/lib/current-vehicle";
 import { GARAGE_STORAGE_KEY } from "../src/lib/garage";
 import { VEHICLE_SHAPE_ATTR, VEHICLE_SHAPE_KEY } from "../src/lib/vehicle-shape";
@@ -19,6 +19,20 @@ import { seedOrder } from "./orders-helpers";
 
 const LIMIT = 0.05;
 const QUIET_MS = 2000;
+/**
+ * أكثر ما يُخنق معاً من الصفحات. خنق شبكة Chromium (CDP) يعلّق أحياناً كل طلبات صفحة فلا يصلها حدث load،
+ * والخادم يجيب عن الملف نفسه مباشرة في ميلي ثوانٍ: مع ثماني صفحات معاً على نواتين علق في 3 من كل 8 جولات،
+ * وبدفعات من 4 لم يعلق في 14 جولة (القرار 380).
+ */
+const MAX_THROTTLED = 4;
+/** مهلة حدث load تحت الخنق: الصفحة تكتمل في ثوانٍ، فما زاد تعليق من خنق الشبكة يُعاد قياسه */
+const LOAD_TIMEOUT_MS = 20_000;
+/**
+ * محاولات قياس الحالة الواحدة. يُعاد القياس في حالتين من ازدحام جهاز الاختبار: تحميل علق تحت الخنق، وقفزة فوق
+ * الحد والرسم الأول سبق اكتمال وصول محتوى الصفحة (رسم صفحة ناقصة يحرسه اختبار المستند المقطوع آخر الملف).
+ * القفزة بعد رسم أول مكتمل لا تُعاد: هي ما تحرسه هذه القياسات. وآخر محاولة تُحسب كما هي (القرار 380).
+ */
+const ATTEMPTS = 3;
 const PAGES = ["/keys", "/parts/alternator", "/booking", "/tow", "/parts"];
 
 /** ما في المتصفح قبل التحميل: كراجي، ومسودة الجلسة وعلامة شكلها كما يكتبهما التطبيق */
@@ -69,9 +83,13 @@ interface Measured {
   /** وقت أول رسم للمحتوى، ووقت وصول كل ملف خط (بالمللي ثانية من بداية التحميل) */
   fcp: number;
   fonts: number[];
+  /** وقت اكتمال محتوى الصفحة في المستند (نهاية الفوتر)، وهل سبقه الرسم الأول */
+  contentAt: number;
+  partial: boolean;
 }
 
-async function measure(browser: Browser, path: string, seed: Seed, shape: "chip" | "open" | "none"): Promise<Measured> {
+/** قياس واحد. null = التحميل علق تحت خنق الشبكة فلم يصل حدث load */
+async function measureOnce(browser: Browser, path: string, seed: Seed, shape: "chip" | "open" | "none"): Promise<Measured | null> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   try {
     if (seed.login) {
@@ -92,6 +110,19 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
         }
         const shifts: { value: number; at: number; nodes: string[] }[] = [];
         (window as unknown as { __shifts: typeof shifts }).__shifts = shifts;
+        // وقت اكتمال محتوى الصفحة: أول لحظة يصير للفوتر عنصر بعده (أي انتهى وسمه)، وبلا فوتر نهاية تحليل المستند
+        const content = { at: -1 };
+        (window as unknown as { __content: typeof content }).__content = content;
+        const watch = new MutationObserver(() => {
+          if (!document.querySelector("footer.site-footer")?.nextSibling) return;
+          content.at = performance.now();
+          watch.disconnect();
+        });
+        watch.observe(document, { childList: true, subtree: true });
+        document.addEventListener("DOMContentLoaded", () => {
+          if (content.at < 0) content.at = performance.now();
+          watch.disconnect();
+        });
         const name = (node: Node | null): string => {
           if (!(node instanceof Element)) return node ? node.nodeName : "؟";
           const cls = typeof node.className === "string" && node.className ? "." + node.className.trim().split(/\s+/).slice(0, 3).join(".") : "";
@@ -138,7 +169,14 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
     });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
-    await page.goto(path, { waitUntil: "load" });
+    const loaded = await page.goto(path, { waitUntil: "load", timeout: LOAD_TIMEOUT_MS }).then(
+      () => true,
+      (error: Error) => {
+        if (/Timeout \d+ms exceeded/.test(error.message)) return false;
+        throw error;
+      },
+    );
+    if (!loaded) return null;
     // بعد الترطيب: حقل السيارة بحالته الحقيقية — الشريحة للعائد والمنتقي المفتوح للجديد
     const field = page.locator(".vehicle-field:not([data-pending])");
     if (shape === "none") await expect(page.locator("main#main")).toBeVisible({ timeout: 30_000 });
@@ -161,11 +199,40 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
         .getEntriesByType("resource")
         .filter((r) => /\.woff2(\?|$)/.test(r.name))
         .map((r) => Math.round((r as PerformanceResourceTiming).responseEnd)),
+      contentAt: Math.round((window as unknown as { __content: { at: number } }).__content.at),
     }));
-    return { cls: shifts.reduce((sum, s) => sum + s.value, 0), shifts, issues, ...timing };
+    return { cls: shifts.reduce((sum, s) => sum + s.value, 0), shifts, issues, ...timing, partial: timing.fcp >= 0 && timing.fcp < timing.contentAt };
   } finally {
     await context.close();
   }
+}
+
+/** يقيس الحالة، ويعيد القياس حين يكون السبب ازدحام جهاز الاختبار (شرحه عند ATTEMPTS). آخر محاولة تُحسب كما هي */
+async function measure(browser: Browser, path: string, seed: Seed, shape: "chip" | "open" | "none"): Promise<Measured> {
+  let last: Measured | null = null;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+    // الطلب المبذور يكفيه بذر واحد: المحاولة التالية تدخل بالحساب نفسه وتجده
+    const again: Seed = attempt > 1 && seed.login ? { ...seed, login: { phone: seed.login.phone } } : seed;
+    const result = await measureOnce(browser, path, again, shape);
+    if (result === null) {
+      console.log(`إعادة قياس ${path} (المحاولة ${attempt} من ${ATTEMPTS}): لم يصل حدث load خلال ${LOAD_TIMEOUT_MS / 1000} ثانية تحت خنق الشبكة`);
+      continue;
+    }
+    last = result;
+    if (result.cls <= LIMIT || !result.partial) return result;
+    console.log(`إعادة قياس ${path} (المحاولة ${attempt} من ${ATTEMPTS}): الرسم الأول سبق اكتمال محتوى الصفحة — ${detail(result)}`);
+  }
+  if (!last) throw new Error(`لم يكتمل تحميل ${path} تحت الخنق في ${ATTEMPTS} محاولات`);
+  return last;
+}
+
+/** يقيس الحالات على دفعات من MAX_THROTTLED، بترتيبها */
+async function measureAll<T>(cases: readonly T[], run: (item: T) => Promise<Measured>): Promise<Measured[]> {
+  const results: Measured[] = [];
+  for (let i = 0; i < cases.length; i += MAX_THROTTLED) {
+    results.push(...(await Promise.all(cases.slice(i, i + MAX_THROTTLED).map(run))));
+  }
+  return results;
 }
 
 /**
@@ -174,7 +241,7 @@ async function measure(browser: Browser, path: string, seed: Seed, shape: "chip"
  */
 function detail(m: Measured): string {
   const shifts = m.shifts.map((s) => `${s.value.toFixed(4)}@${s.at}ms[${s.nodes.join(",")}]`).join(" ");
-  return `${shifts} | أول رسم ${m.fcp}ms، والخطوط ${m.fonts.join(",") || "لا شيء"}ms`;
+  return `${shifts} | أول رسم ${m.fcp}ms${m.partial ? ` قبل اكتمال المحتوى (${m.contentAt}ms)` : ""}، والخطوط ${m.fonts.join(",") || "لا شيء"}ms`;
 }
 
 function report(path: string, visitor: string, m: Measured): void {
@@ -204,7 +271,7 @@ test("بلا قفزة تخطيط مع سيارة الجلسة، وهيكل غي�
     // مسودة ناقصة في الجلسة (منتقٍ مفتوح) والرابط يطلب سيارة من كراجي: الشريحة تغلب
     ["رابط كراجي", `/booking?vehicle=${CAMRY.id}`, { garage: [CAMRY], draft: { ...LIST_DRAFT, slug: "", generationId: "" }, flag: "open" }],
   ];
-  const results = await Promise.all(cases.map(([, path, seed]) => measure(browser, path, seed, "chip")));
+  const results = await measureAll(cases, ([, path, seed]) => measure(browser, path, seed, "chip"));
   results.forEach((m, i) => {
     report(cases[i][1], cases[i][0], m);
     expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
@@ -221,7 +288,7 @@ test("بلا قفزة تخطيط في /parts والمخطط أعلاها: هيك
     ["رابط نقطة لزائر عائد", "/parts#dg-z7", RETURNING, "chip"],
     ["نظام في الرابط", "/parts?system=chassis", FIRST, "open"],
   ];
-  const results = await Promise.all(cases.map(([, path, seed, shape]) => measure(browser, path, seed, shape)));
+  const results = await measureAll(cases, ([, path, seed, shape]) => measure(browser, path, seed, shape));
   results.forEach((m, i) => {
     report(cases[i][1], cases[i][0], m);
     expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
@@ -252,12 +319,63 @@ test("بلا قفزة تخطيط في /cart و/checkout و/orders و/garage: س�
     ["كراجي لزائر بسيارة", "/garage", { garage: [CAMRY] }],
     ["كراجي لعميل داخل", "/garage", { login: { phone: "0500000004" } }],
   ];
-  const results = await Promise.all(cases.map(([, path, seed]) => measure(browser, path, seed, "none")));
+  const results = await measureAll(cases, ([, path, seed]) => measure(browser, path, seed, "none"));
   results.forEach((m, i) => {
     report(cases[i][1], cases[i][0], m);
     expect(m.issues, `لا أخطاء ولا تحذيرات ترطيب (${cases[i][0]})`).toEqual([]);
     expect(m.cls, `CLS: ${cases[i][0]} في ${cases[i][1]}: ${detail(m)}`).toBeLessThanOrEqual(LIMIT);
   });
+});
+
+/** نقاط قطع المستند: كل نقطة بداية وسم، وما قبلها هو ما وصل من الصفحة */
+const DOCUMENT_CUTS = [
+  { name: "المحتوى بلا فوتر", before: '<footer class="site-footer"' },
+  // أقصر فوتر ناقص: معه يبقى في الشاشة فراغ، وهو ما كان يمدد المحتوى فينزل الفوتر ثم يرجع
+  { name: "الفوتر بعنوان لوحة التعريف وحده", before: '<ul class="id-plate-cells"' },
+  { name: "الفوتر بلوحة التعريف وحدها", before: '<div class="foot-grid"' },
+  { name: "الفوتر كاملاً قبل فراغ الصفحة", before: '<div class="page-fill"' },
+];
+
+/** يعرض المستند المعطى مكان الصفحة، ويرجع موضع كل عنصر من المحتوى والفوتر (بترتيب المستند)، وحشوة body، ونهاية حجز الشريط */
+async function documentTops(page: Page, path: string, html: string): Promise<{ tops: string[]; bodyPad: string; spaceEnd: number | null }> {
+  await page.route((url) => url.pathname === path, (route) => route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html }), { times: 1 });
+  await page.goto(path, { waitUntil: "load" });
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    const tops = Array.from(document.querySelectorAll("main, main > *, main h1, footer.site-footer, footer.site-footer > .page > *")).map(
+      (el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ")[0]} ${Math.round(el.getBoundingClientRect().top + window.scrollY)}`,
+    );
+    const space = document.querySelector("header.topbar + .topbar-space");
+    return { tops, bodyPad: getComputedStyle(document.body).paddingTop, spaceEnd: space ? Math.round(space.getBoundingClientRect().bottom + window.scrollY) : null };
+  });
+}
+
+test("ما رُسم لا يتحرك حين يصل باقي المستند: المحتوى تحت الشريط والفوتر في مكانه وهو ناقص", async ({ browser }) => {
+  // جهاز مزدحم يرسم الصفحة قبل اكتمال تحليل مستندها، فيظهر الفوتر ناقصاً ثم يكتمل (القرار 379). المحاكاة ثابتة:
+  // المستند مقطوعاً عند نقاط من الفوتر، بلا JavaScript، ومواضع ما وصل تُقارن بمواضعه في المستند الكامل.
+  // «كراجي» أقصر الصفحات ففوترها في أول شاشة (فيها ظهرت القفزة)، والسلة وطلباتي بشريط التجربة فوق المحتوى.
+  // على الجوال الصفحة الكاملة أطول من الشاشة، فلا فراغ يتوزع بعد اكتمالها.
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ["/garage", "/cart", "/orders"]) {
+    const html = await (await context.request.get(path)).text();
+    const full = await documentTops(page, path, html);
+    expect(full.bodyPad, `${path}: مكان الشريط يحجزه عنصر بعده لا حشوة على body`).toBe("0px");
+    expect(full.spaceEnd, `${path}: حجز الشريط 56 بكسل من أعلى الصفحة`).toBe(56);
+    expect(Number(full.tops[0].split(" ")[1]), `${path}: المحتوى يبدأ تحت الشريط`).toBeGreaterThanOrEqual(56);
+    expect(full.tops.some((row) => row.startsWith("footer.site-footer ")), `${path}: الفوتر في الصفحة`).toBe(true);
+    for (const cut of DOCUMENT_CUTS) {
+      const at = html.indexOf(cut.before);
+      expect(at, `${path}: نقطة القطع «${cut.name}» موجودة في المستند`).toBeGreaterThan(0);
+      const part = await documentTops(page, path, html.slice(0, at));
+      expect(part.bodyPad, `${path} (${cut.name}): بلا حشوة على body`).toBe("0px");
+      expect(part.spaceEnd, `${path} (${cut.name}): حجز الشريط في مكانه`).toBe(56);
+      // ما وصل من العناصر بادئة لعناصر المستند الكامل، وبالمواضع نفسها
+      expect(part.tops.length, `${path} (${cut.name}): وصل المحتوى`).toBeGreaterThan(1);
+      expect(part.tops, `${path} (${cut.name}): مواضع ما وصل كما في الصفحة الكاملة`).toEqual(full.tops.slice(0, part.tops.length));
+    }
+  }
+  await context.close();
 });
 
 test("قبل الترطيب: الزائر العائد يرى هيكل الشريحة، والجديد يرى المنتقي المفتوح، وبلا JavaScript لا حقل", async ({ browser }) => {

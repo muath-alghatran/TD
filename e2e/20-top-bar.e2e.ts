@@ -56,6 +56,13 @@ for (const width of [390, 820]) {
       const box = await bar(page).boundingBox();
       expect(box?.y, `${path} الشريط ملتصق بأعلى الشاشة`).toBe(0);
       expect(box?.height, `${path} ارتفاع الشريط`).toBe(BAR_H);
+      // مكانه فوق المحتوى يحجزه العنصر الذي بعده مباشرة، لا حشوة على body (القرار 379). الرئيسية بلا حجز: صورتها تحته
+      const reserve = await page.evaluate(() => ({
+        bodyPad: getComputedStyle(document.body).paddingTop,
+        space: document.querySelector("header.topbar + .topbar-space")?.getBoundingClientRect().height ?? null,
+      }));
+      expect(reserve.bodyPad, `${path} بلا حشوة على body`).toBe("0px");
+      expect(reserve.space, `${path} حجز مكان الشريط`).toBe(path === "/" ? null : BAR_H);
       // الصفحات الداخلية فقط فيها سهم رجوع، وهو واحد في الصفحة كلها
       const backs = page.getByRole("link", { name: "رجوع", exact: true });
       await expect(backs, `${path} عدد أسهم الرجوع`).toHaveCount(path === "/booking" || path === "/parts/alternator" ? 1 : 0);
