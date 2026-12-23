@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Shield, Wordmark } from "@/components/brand/Brand";
+import { CartLink } from "@/components/cart/CartLink";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 
@@ -17,7 +18,7 @@ const LINKS: { href: string; label: string }[] = [
 ];
 
 /**
- * الرأس العلوي على الكمبيوتر (lg، 1024 فأكثر): الشعار والروابط والدخول. على الجوال والآيباد
+ * الرأس العلوي على الكمبيوتر (lg، 1024 فأكثر): الشعار والروابط وزر السلة بعدّادها والدخول. على الجوال والآيباد
  * الشريط العلوي TopBar والشريط السفلي، والرأس مخفي بنقطة 1024 في CSS لا بالتعرف على الجهاز.
  */
 export function SiteHeader() {
@@ -45,6 +46,7 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="site-header-actions">
+          <CartLink />
           <ThemeToggle />
           <UserMenu />
         </div>

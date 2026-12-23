@@ -3,18 +3,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaqList } from "@/components/home/FaqSection";
+import { vatNoteNow } from "@/components/requests/price-text";
 import { BackRow } from "@/components/shell/PageHead";
 import { TopBar } from "@/components/shell/TopBar";
 import { TasfiyaGradeSection } from "@/components/tasfiya/TasfiyaGradeSection";
 import { Icon } from "@/components/ui/Icon";
 import { BodyArt } from "@/components/vehicle/BodyArt";
 import { CENTER } from "@/lib/center-info";
-import { allTasfiyaSlugs, fillFaq, getTasfiyaContent, getTasfiyaOffer, listFaq, listGrades, listWarrantyRules } from "@/lib/data";
+import { allTasfiyaSlugs, fillFaq, getPublicSettings, getTasfiyaContent, getTasfiyaOffer, listFaq, listGrades, listWarrantyRules } from "@/lib/data";
 import { tasfiyaPhoto } from "@/lib/data/media";
 import { formatYearRange, vehicleName } from "@/lib/format";
 import { OG_IMAGE_URL } from "@/lib/seo";
 import { buildWhatsAppLink } from "@/lib/whatsapp-requests";
 import { PageTransition } from "@/components/shell/PageTransition";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 const OG_ALT = `${CENTER.nameAr}: ${CENTER.tagline}`;
 
@@ -55,15 +57,21 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
 
 /**
  * عرض «تصفية كهرباء» لموديل محدد — بنفس روابط باقات الترهيم السابقة وقالبها: رأس فولاذي فيه
- * صورة السيارة أو رسمة هيكلها، ثم مفتاح الجودة والسعر، والقطع الجديدة بضمانها، وشغل اليد،
- * و«كيف تتم»، والأسئلة. «اطلب العرض» يفتح الحجز بالعرض والجودة مختارين.
+ * صورة السيارة أو رسمة هيكلها، ثم مفتاح الجودة والسعر لكل جودة من جدول الأسعار، والقطع الجديدة
+ * بضمانها، وشغل اليد، و«كيف تتم»، والأسئلة. «اطلب العرض» يفتح الحجز بالعرض والجودة مختارين.
  */
 export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/[slug]">) {
   const { slug } = await params;
   const offer = await getTasfiyaOffer(slug);
   if (!offer) notFound();
 
-  const [content, grades, rules, faqRows] = await Promise.all([getTasfiyaContent(), listGrades(), listWarrantyRules(), listFaq("tasfiya")]);
+  const [content, grades, rules, faqRows, settings] = await Promise.all([
+    getTasfiyaContent(),
+    listGrades(),
+    listWarrantyRules(),
+    listFaq("tasfiya"),
+    getPublicSettings(),
+  ]);
   const years = formatYearRange(offer.year_from, offer.year_to);
   const photo = tasfiyaPhoto(offer.slug);
   const car = vehicleName(offer.brand_ar, offer.model_ar);
@@ -87,7 +95,7 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
       <PageTransition>
         <BackRow label="عروض تصفية الكهرباء" back="/#packages" />
         <main id="main" className="screen has-actionbar">
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
 
           <div className="page narrow">
             <section className="steel block pkg-hero" aria-labelledby="pkg-title">
@@ -118,7 +126,14 @@ export default async function TasfiyaOfferPage({ params }: PageProps<"/packages/
 
           <div className="page narrow">
             <div style={{ marginTop: 22 }}>
-              <TasfiyaGradeSection offer={offer} grades={grades} parts={content.parts} rules={rules} whatsappHref={whatsapp} />
+              <TasfiyaGradeSection
+                offer={offer}
+                grades={grades}
+                parts={content.parts}
+                rules={rules}
+                whatsappHref={whatsapp}
+                vatNote={vatNoteNow(settings.vat)}
+              />
             </div>
 
             <section style={{ marginTop: 28 }} aria-labelledby="labor-title">

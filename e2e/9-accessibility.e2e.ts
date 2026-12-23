@@ -22,7 +22,7 @@ const PAGES = [
   "/privacy",
   "/returns",
   "/warranty",
-  "/admin",
+  "/admin/login",
   "/no-such-page",
 ];
 
@@ -31,7 +31,7 @@ async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await page.waitForLoadState("load");
   await expect(page.locator("main#main")).toHaveCount(1);
-  // لوحة التحكم ترسم محتواها بعد قراءة التخزين المحلي
+  // الصفحات التي تقرأ التخزين المحلي ترسم محتواها بعد الترطيب
   await expect(page.locator("h1").first()).toBeAttached();
 }
 

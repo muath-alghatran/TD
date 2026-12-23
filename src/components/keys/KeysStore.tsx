@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useLoginGate } from "@/components/auth/LoginDialog";
+import { replyRuleText } from "@/components/requests/reply-promise";
 import { RequestSent } from "@/components/requests/RequestSent";
+import { ConsentNote, SubmitLabel, SubmitMessage } from "@/components/requests/SubmitParts";
+import { useSubmitRequest } from "@/components/requests/useSubmitRequest";
+import { requestVehicleDraft } from "@/components/requests/vehicle-draft";
 import { VehicleField, useVehicleChoice } from "@/components/requests/VehicleField";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Icon } from "@/components/ui/Icon";
 import { GenerationLabel } from "@/components/vehicle/VehiclePicker";
-import { KEY_SET_FULFILLMENT, KEY_SET_LINE, KEY_SET_UNKNOWN, keySetsOf, type KeySetType } from "@/lib/data/keys";
-import { createRequest } from "@/lib/demo/requests";
-import type { RequestRow } from "@/lib/demo/types";
-import { garagedGeneration, requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
+import { KEY_SET_LINE, KEY_SET_UNKNOWN, keySetsOf, type KeySetType } from "@/lib/data/keys";
+import type { DeadlineSettings } from "@/lib/domain/deadlines";
+import type { SentRequest } from "@/lib/validation/requests";
+import { garagedGeneration, type VehicleCatalog } from "@/lib/vehicle-choice";
 import { KeySetArt } from "./KeySetArt";
 
-/** طقم في بطاقته — يُجهَّز على الخادم من key_sets (السعر والضمان نصاً) */
+/** طقم في بطاقته — يُجهَّز على الخادم من key_sets وجدول الأسعار (السعر والضمان نصاً) */
 export interface KeySetOption {
   id: string;
   generation_id: string;
@@ -22,8 +25,10 @@ export interface KeySetOption {
   /** المصطلح الآخر: «مفتاح ذكي» أو «مفتاح بريموت» */
   also: string;
   image_url: string | null;
-  /** المبلغ، أو «السعر بعد التأكيد» ما دام فارغاً */
+  /** المبلغ من جدول القائد، أو «السعر بعد التأكيد» ما دام فارغاً */
   price: string;
+  /** «شامل الضريبة» مع المبلغ ما دام التسجيل سارياً، وإلا null */
+  priceNote?: string | null;
   /** سطر الضمان حين تُعبّأ مدته، وإلا null فلا يظهر */
   warranty: string | null;
 }
@@ -31,7 +36,7 @@ export interface KeySetOption {
 /** ما يختاره العميل حين لا يعرف جيل سيارته أو نوع مفتاحها */
 const UNKNOWN = "unknown";
 
-const SENT_SAY = "خلال 12 ساعة كحد أقصى يوصلك على واتساب التأكيد والمبلغ، كامل أو عربون، ورابط الدفع. وطلبك في «طلباتي» بحالة «تحت المراجعة».";
+const SENT_SAY = "يوصلك على واتساب التأكيد والمبلغ، كامل أو عربون، ورابط الدفع. وطلبك في «طلباتي» بحالة «تحت المراجعة».";
 
 /** صورة الطقم، أو رسمه التوضيحي وعليه «صورة توضيحية» ما دامت الصورة فارغة. زخرفية: الاسم بجانبها. */
 function KeySetMedia({ set }: { set: Pick<KeySetOption, "key_type" | "image_url"> }) {
@@ -54,14 +59,17 @@ function KeySetMedia({ set }: { set: Pick<KeySetOption, "key_type" | "image_url"
   );
 }
 
-/** أسطر البطاقة: الاسم ومصطلحه، «مفتاحان مع البرمجة»، والسعر، والضمان إن عُبّئ */
-function KeySetLines({ set }: { set: Pick<KeySetOption, "name" | "also" | "price" | "warranty"> }) {
+/** أسطر البطاقة: الاسم ومصطلحه، «مفتاحان مع البرمجة»، والسعر (ومعه «شامل الضريبة» إن لزم)، والضمان إن عُبّئ */
+function KeySetLines({ set }: { set: Pick<KeySetOption, "name" | "also" | "price" | "priceNote" | "warranty"> }) {
   return (
     <span className="kset-text">
       <span className="kset-name">{set.name}</span>
       <span className="kset-also">{set.also}</span>
       <span className="kset-line">{KEY_SET_LINE}</span>
-      <span className="kset-price">{set.price}</span>
+      <span className="kset-price">
+        {set.price}
+        {set.priceNote && <span className="kset-vat"> {set.priceNote}</span>}
+      </span>
       {set.warranty && <span className="kset-line">{set.warranty}</span>}
     </span>
   );
@@ -108,9 +116,10 @@ function KeySetZoom({ set, onClose }: { set: Pick<KeySetOption, "name" | "image_
 /**
  * متجر المفاتيح (برومت v2.0، القسم 6): يبدأ بالسيارة وينتهي بطقم مفاتيحها. السيارة بالمنتقي
  * الموحد (ومن كراجي مباشرة مع «تغيير»)، ثم بطاقة لكل طقم من أطقم جيلها: صورته أو رسمه
- * التوضيحي، واسمه، و«مفتاحان مع البرمجة»، و«السعر بعد التأكيد»، ومعها «ما أعرف، حددوه لي».
- * الجيل بلا أطقم (أو السيارة التي لا يُعرف جيلها) بطاقة واحدة «نحدد طقم سيارتك ونأكده لك».
- * «اطلب الطقم» يطلب الدخول ثم يرسل طلباً «تحت المراجعة». الاستلام واحد: برمجة في المركز.
+ * التوضيحي، واسمه، و«مفتاحان مع البرمجة»، وسعره من جدول القائد (أو «السعر بعد التأكيد»)، ومعها
+ * «ما أعرف، حددوه لي». الجيل بلا أطقم (أو السيارة التي لا يُعرف جيلها) بطاقة واحدة «نحدد طقم سيارتك
+ * ونأكده لك». «اطلب الطقم» يطلب الدخول ثم يكتب الطلب في القاعدة «تحت المراجعة» بمعرّف إرسال فريد،
+ * والسعر يعيد الخادم حسابه. الاستلام واحد: برمجة في المركز.
  *
  * قبل اختيار السيارة — وبدون JavaScript — تظهر أنواع الأطقم العامة (generic) للقراءة فقط.
  */
@@ -119,6 +128,7 @@ export function KeysStore({
   generic,
   priceNote,
   catalog,
+  deadlines,
   children,
 }: {
   sets: KeySetOption[];
@@ -127,12 +137,14 @@ export function KeysStore({
   /** سطر السعر للبطاقة الواحدة «نحدد طقم سيارتك» */
   priceNote: string;
   catalog: VehicleCatalog;
+  /** إعدادات المهل: موعد الرد الفعلي بعد الإرسال، والقاعدة العامة قبله */
+  deadlines: DeadlineSettings;
   /** ما يظهر بين البطاقات والملاحظات (أسئلة الصفحة) */
   children?: ReactNode;
 }) {
   const choice = useVehicleChoice(catalog);
   const { garage, draft, chosen } = choice;
-  const { requireLogin, dialog } = useLoginGate();
+  const { submit: send, sending, error: sendError, dialog, reset } = useSubmitRequest();
 
   const [genPick, setGenPick] = useState<{
     vehicle: string;
@@ -144,7 +156,7 @@ export function KeysStore({
   } | null>(null);
   const [notes, setNotes] = useState("");
   const [tried, setTried] = useState(false);
-  const [sent, setSent] = useState<RequestRow | null>(null);
+  const [sent, setSent] = useState<SentRequest | null>(null);
   const [round, setRound] = useState(0);
   const [zoom, setZoom] = useState<KeySetOption | null>(null);
   const setsTitleRef = useRef<HTMLHeadingElement>(null);
@@ -171,33 +183,19 @@ export function KeysStore({
     e.preventDefault();
     setTried(true);
     if (!chosen || !ready) return;
-    requireLogin(async (user) => {
-      const vehicle = requestVehicle(choice.remember() ?? chosen);
-      const row = await createRequest({
+    send(() => {
+      const { vehicle, garage: record } = requestVehicleDraft(choice.remember() ?? chosen);
+      return {
         kind: "keys",
-        customer_name: user.name,
-        customer_phone: user.phone,
-        ...vehicle,
-        vehicle_generation_id: vehicle.vehicle_generation_id ?? generationId,
-        service_key: pickedSet ? pickedSet.id : KEY_SET_UNKNOWN.key,
-        service_label: pickedSet ? pickedSet.name : KEY_SET_UNKNOWN.label,
-        slot_date: null,
-        slot_time: null,
+        // الطقم المختار، أو بلا طقم: الجيل بلا أطقم مسجلة (none)، أو «ما أعرف، حددوه لي» (unsure)
+        key_set: pickedSet ? pickedSet.id : null,
+        unknown: pickedSet ? null : single ? "none" : "unsure",
+        // سيارة كراجي التي اختار العميل جيلها هنا: الجيل المختار يُرسل معها
+        vehicle: { ...vehicle, generation_id: vehicle.generation_id ?? generationId },
+        garage: record,
         notes: notes.trim(),
-        details: [
-          ...(pickedSet
-            ? []
-            : [
-                {
-                  label: "نوع الطقم",
-                  value: single ? KEY_SET_UNKNOWN.pending : KEY_SET_UNKNOWN.option,
-                },
-              ]),
-          { label: "الاستلام", value: KEY_SET_FULFILLMENT },
-        ],
-      });
-      setSent(row);
-    });
+      };
+    }, setSent);
   }
 
   if (sent) {
@@ -205,9 +203,11 @@ export function KeysStore({
       <div className="page narrow" style={{ paddingTop: 20 }}>
         <RequestSent
           request={sent}
+          deadlines={deadlines}
           say={SENT_SAY}
           anotherLabel="اطلب طقم لسيارة ثانية"
           onAnother={() => {
+            reset();
             setSent(null);
             setSetPick(null);
             setGenPick(null);
@@ -231,7 +231,7 @@ export function KeysStore({
             legend="سيارتك"
             startOpen={round > 0}
             chipHint="نعرض لك أطقم مفاتيحها تحت"
-            notListedNote="اطلب ونحدد طقم سيارتك ونأكده لك خلال 12 ساعة"
+            notListedNote="اطلب ونحدد طقم سيارتك ونأكده لك"
           />
           {tried && !chosen && (
             <p className="form-error" role="alert">
@@ -373,14 +373,16 @@ export function KeysStore({
         </div>
 
         <div className="memo">
-          <b>ما تدفع شي الحين.</b> طلبك يوصلنا «تحت المراجعة»، وخلال 12 ساعة كحد أقصى يوصلك على واتساب التأكيد والمبلغ ورابط الدفع. والبرمجة في المركز.
+          <b>ما تدفع شي الحين.</b> طلبك يوصلنا «تحت المراجعة»، ويوصلك على واتساب التأكيد والمبلغ ورابط الدفع. {replyRuleText(deadlines)}. والبرمجة في المركز.
         </div>
+        <ConsentNote />
       </form>
 
       <ActionBar>
-        <button type="submit" form="keys-form" className="btn btn-primary btn-lg" aria-disabled={!ready}>
+        <SubmitMessage error={sendError} />
+        <button type="submit" form="keys-form" className="btn btn-primary btn-lg" aria-disabled={!ready || sending} aria-busy={sending || undefined}>
           <Icon name="key" size={20} />
-          اطلب الطقم
+          <SubmitLabel sending={sending}>اطلب الطقم</SubmitLabel>
         </button>
       </ActionBar>
       <KeySetZoom set={zoom} onClose={() => setZoom(null)} />

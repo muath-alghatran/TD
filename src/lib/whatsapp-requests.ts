@@ -1,8 +1,7 @@
 /**
- * رسائل واتساب للقطعة غير الموجودة والسيارة خارج القائمة ومتابعة الطلب — نفس نهج whatsapp-checkout.ts:
+ * رسائل واتساب للقطعة غير الموجودة والسيارة خارج القائمة — نفس نهج whatsapp-checkout.ts:
  * رابط wa.me مُعبّأ مسبقاً يراجعه العميل ويرسله بنفسه، ثم يؤكَّد الطلب بشرياً.
  */
-import { orderCode, type LocalOrder } from "./orders";
 import { buildWhatsAppLink, generationLine } from "./whatsapp-checkout";
 
 export { buildWhatsAppLink };
@@ -42,12 +41,6 @@ export function buildVehicleNotListedMessage(vehicleText: string): string {
     "(سيارتي غير موجودة في قائمة الموقع)",
     "القطعة المطلوبة: ",
   ].join("\n");
-}
-
-export function buildOrderFollowUpMessage(order: LocalOrder): string {
-  // طلب من قائمة الأسعار بلا رقم قطعة بعد — يحدده المركز عند التأكيد
-  const part = order.partOem ? `${order.partName} (${order.partOem})` : order.partName;
-  return [`استفسار عن طلب ${orderCode(order.id)} — Trust Drive`, `القطعة: ${part}`].join("\n");
 }
 
 export const HELLO_MESSAGE = "السلام عليكم، عندي استفسار — Trust Drive";

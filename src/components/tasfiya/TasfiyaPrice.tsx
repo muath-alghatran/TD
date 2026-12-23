@@ -1,30 +1,16 @@
-"use client";
-
-import { usePriceOverrides } from "@/lib/demo/hooks";
-import { resolvePrice } from "@/lib/demo/prices";
 import type { GradeKey } from "@/lib/data/grades";
 import { PRICE_AFTER_CONFIRM } from "@/lib/data/services";
-import { tasfiyaPriceKey } from "@/lib/data/tasfiya";
 import { formatSar } from "@/lib/money";
 
 type Prices = Record<GradeKey, number | null>;
 
-/** أسعار العرض بالجودتين بعد تعديل اللوحة — على الخادم الأساسية من src/data/ */
-export function useTasfiyaPrices(slug: string, base: Prices): Prices {
-  const overrides = usePriceOverrides();
-  return {
-    agency: resolvePrice(base.agency, overrides, tasfiyaPriceKey(slug, "agency")),
-    first: resolvePrice(base.first, overrides, tasfiyaPriceKey(slug, "first")),
-  };
-}
-
 /**
- * سعر البطاقة: «من 450 ر.س» لأقل الجودتين، أو النص الموحد «السعر بعد التأكيد» إن لم يُحدَّد. شارة
- * «سعر شامل ثابت» تظهر فقط حين يكون السعر محدداً.
+ * سعر البطاقة من جدول الأسعار الذي يضعه القائد (برومت v3.0 §4.2): «من 450 ر.س» لأقل الجودتين، أو المبلغ
+ * إن سُعّرت جودة واحدة، أو النص الموحد «السعر بعد التأكيد» إن لم يُحدَّد. شارة «سعر شامل ثابت» تظهر فقط
+ * حين يكون السعر محدداً. يُرسم في الخادم: السعر يصل مع الصفحة ولا يتغير بعد الترطيب.
  */
-export function TasfiyaCardPrice({ slug, base }: { slug: string; base: Prices }) {
-  const prices = useTasfiyaPrices(slug, base);
-  const set = [prices.agency, prices.first].filter((p): p is number => p !== null);
+export function TasfiyaCardPrice({ prices }: { prices: Prices }) {
+  const set = Object.values(prices).filter((p): p is number => p !== null);
   if (set.length === 0) {
     return (
       <span className="pkg-price">

@@ -6,7 +6,6 @@
 import type { BodyType } from "@/data/vehicles";
 import { vehicleName } from "./format";
 import { notifyLocalChange } from "./local-events";
-import type { LocalOrder } from "./orders";
 import { isCompleteVin } from "./vin";
 
 export const GARAGE_STORAGE_KEY = "td-garage-guest";
@@ -102,20 +101,6 @@ export function runGarageCleanup(): void {
   } catch {
     // تخزين محلي غير حرج — يُعاد المحاولة في التحميل التالي
   }
-}
-
-/**
- * سيارة الطلب: بمعرّفها في كراجي، أو برقم هيكلها إن كان حقيقياً —
- * الرقم الفارغ يتكرر بين السيارات فلا يصلح للمطابقة.
- */
-export function findOrderVehicle(
-  vehicles: GaragedVehicle[],
-  order: Pick<LocalOrder, "vehicleId" | "vehicleVin">,
-): GaragedVehicle | undefined {
-  const byId = order.vehicleId ? vehicles.find((v) => v.id === order.vehicleId) : undefined;
-  if (byId) return byId;
-  if (!isCompleteVin(order.vehicleVin)) return undefined;
-  return vehicles.find((v) => v.vin === order.vehicleVin);
 }
 
 /**

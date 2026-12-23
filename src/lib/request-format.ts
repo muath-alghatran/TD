@@ -2,11 +2,26 @@
  * نصوص الطلب للعرض عند العميل واللوحة: الموعد والمبلغ ونوع الدفع، من صف الطلب فقط.
  * التواريخ سرد بشري بالأرقام العربية، والساعة والمبلغ بيانات بأرقام لاتينية.
  */
-import { PAYMENT_TYPE_NAME } from "./demo/stages";
-import type { RequestRow } from "./demo/types";
 import { formatDayDate } from "./format";
 import { clock12 } from "./hours";
 import { formatSar } from "./money";
+
+type PaymentType = "full" | "deposit" | "cash";
+
+const PAYMENT_TYPE_NAME: Record<PaymentType, string> = {
+  full: "المبلغ كامل",
+  deposit: "عربون",
+  cash: "كاش في المركز",
+};
+
+/** ما يقرأه سطر الموعد من الطلب (صف القاعدة أو أي شكل بهذه الحقول) */
+interface WhenSource {
+  stage: string;
+  approved_date: string | null;
+  approved_time: string | null;
+  slot_date: string | null;
+  slot_time: string | null;
+}
 
 /** «2026-12-02» ← تاريخ محلي (منتصف النهار لتفادي انزلاق المنطقة الزمنية) */
 export function parseDay(day: string): Date {
@@ -27,7 +42,7 @@ export function slotLabel(day: string | null, time: string | null): string | nul
 }
 
 /** سطر الموعد: المعتمد، أو المطلوب، أو وعد الرد */
-export function requestWhen(r: Pick<RequestRow, "stage" | "approved_date" | "approved_time" | "slot_date" | "slot_time">): string {
+export function requestWhen(r: WhenSource): string {
   const approved = slotLabel(r.approved_date, r.approved_time);
   if (approved && r.stage !== "requested") return `الموعد: ${approved}`;
   const requested = slotLabel(r.slot_date, r.slot_time);
@@ -40,7 +55,7 @@ export function requestWhen(r: Pick<RequestRow, "stage" | "approved_date" | "app
 }
 
 /** «100 ر.س، عربون» أو null قبل الاعتماد */
-export function amountLabel(r: Pick<RequestRow, "amount" | "payment_type">): string | null {
+export function amountLabel(r: { amount: number | null; payment_type: PaymentType | null }): string | null {
   if (r.amount === null) return null;
   const type = r.payment_type ? `، ${PAYMENT_TYPE_NAME[r.payment_type]}` : "";
   return `${formatSar(r.amount)} ر.س${type}`;

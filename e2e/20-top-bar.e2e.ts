@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { loginStaff } from "./admin-helpers";
+import { loginLocal } from "./flows-helpers";
 
 /**
  * الشريط العلوي الثابت على الجوال والآيباد (docs/brief-v2.1.md §4): الشعار وزرّا الوضع والحساب
@@ -54,6 +56,13 @@ for (const width of [390, 820]) {
       const box = await bar(page).boundingBox();
       expect(box?.y, `${path} الشريط ملتصق بأعلى الشاشة`).toBe(0);
       expect(box?.height, `${path} ارتفاع الشريط`).toBe(BAR_H);
+      // مكانه فوق المحتوى يحجزه العنصر الذي بعده مباشرة، لا حشوة على body (القرار 379). الرئيسية بلا حجز: صورتها تحته
+      const reserve = await page.evaluate(() => ({
+        bodyPad: getComputedStyle(document.body).paddingTop,
+        space: document.querySelector("header.topbar + .topbar-space")?.getBoundingClientRect().height ?? null,
+      }));
+      expect(reserve.bodyPad, `${path} بلا حشوة على body`).toBe("0px");
+      expect(reserve.space, `${path} حجز مكان الشريط`).toBe(path === "/" ? null : BAR_H);
       // الصفحات الداخلية فقط فيها سهم رجوع، وهو واحد في الصفحة كلها
       const backs = page.getByRole("link", { name: "رجوع", exact: true });
       await expect(backs, `${path} عدد أسهم الرجوع`).toHaveCount(path === "/booking" || path === "/parts/alternator" ? 1 : 0);
@@ -246,12 +255,8 @@ test("بدون JavaScript: الشريط العلوي ظاهر وروابطه ت�
 
 test("الشريط العلوي على 320: العناصر الأربعة في صف واحد بأهداف 44، وقائمة الحساب داخل الشاشة", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 700 } });
-  await context.addInitScript(() => {
-    try {
-      localStorage.setItem("td-demo-user", JSON.stringify({ name: "سعد", phone: "0551234567", signed_in_at: new Date().toISOString() }));
-    } catch {}
-  });
   const page = await context.newPage();
+  await loginLocal(page, "0500000008");
   await page.goto("/parts/alternator");
   await page.waitForLoadState("load");
   const top = bar(page);
@@ -287,34 +292,81 @@ test("الشريط العلوي على 320: العناصر الأربعة في �
   await context.close();
 });
 
-test("لوحة التحكم: شريط «عرض تجريبي» لاصق تحت الشريط العلوي، وقائمة الحساب فوقه", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await context.addInitScript(() => {
-    try {
-      localStorage.setItem("td-demo-user", JSON.stringify({ name: "سعد", phone: "0551234567", signed_in_at: new Date().toISOString() }));
-    } catch {}
+/** تبويبات الشريط السفلي بترتيبها (السلة معها من برومت v3.0 §4.3) */
+const TABS = ["الرئيسية", "السلة", "طلباتي", "كراجي", "عن TD"];
+
+for (const width of [320, 390, 820]) {
+  test(`الشريط السفلي على ${width}: التبويبات الخمسة في صف واحد داخل الشريط، وآخرها يُضغط`, async ({ browser }) => {
+    // التبويب الخامس كان يلتف إلى صف ثانٍ تحت حافة الشاشة حين بقيت شبكة الشريط بأربعة أعمدة (القرار 381)
+    const height = 844;
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    for (const path of ["/", "/about"]) {
+      await page.goto(path);
+      await page.waitForLoadState("load");
+      const nav = page.locator("nav.tabbar");
+      await expect(nav, path).toBeVisible();
+      const navBox = (await nav.boundingBox())!;
+      expect(navBox.y + navBox.height, `${path} الشريط ملتصق بأسفل الشاشة`).toBe(height);
+      const boxes = await nav.locator(".tab").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { text: (el.textContent ?? "").trim(), x: r.left, y: r.top, w: r.width, h: r.height, onTop: hit !== null && (el === hit || el.contains(hit)) };
+        }),
+      );
+      expect(
+        boxes.map((b) => b.text),
+        `${path} التبويبات بترتيبها`,
+      ).toEqual(TABS);
+      for (const [i, b] of boxes.entries()) {
+        const label = `${path} تبويب «${b.text}»`;
+        expect(b.y, `${label}: في صف التبويبات الواحد`).toBe(boxes[0].y);
+        expect(b.y, `${label}: أعلاه داخل الشريط`).toBeGreaterThanOrEqual(navBox.y);
+        expect(b.y + b.h, `${label}: أسفله داخل الشريط`).toBeLessThanOrEqual(navBox.y + navBox.height);
+        expect(b.x, `${label}: داخل الشاشة من اليسار`).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.w, `${label}: داخل الشاشة من اليمين`).toBeLessThanOrEqual(width);
+        expect(b.w, `${label}: عرض الهدف`).toBeGreaterThanOrEqual(44);
+        expect(b.h, `${label}: ارتفاع الهدف`).toBeGreaterThanOrEqual(44);
+        expect(b.w, `${label}: أعمدة متساوية`).toBeCloseTo(boxes[0].w, 0);
+        expect(b.onTop, `${label}: ظاهر فوق المحتوى`).toBe(true);
+        // الترتيب من اليمين: كل تبويب يسار الذي قبله
+        if (i > 0) expect(b.x + b.w, `${label}: يسار الذي قبله`).toBeLessThanOrEqual(boxes[i - 1].x + 0.5);
+      }
+    }
+    await page.goto("/");
+    await page.locator("nav.tabbar").getByRole("link", { name: "عن TD" }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await context.close();
   });
+}
+
+test("لوحة التحكم: شريطها العلوي الخاص (لا شريط الموقع)، و«بيئة تجربة» أول المحتوى، وقائمة الحساب فوق المحتوى", async ({ browser }) => {
+  // اللوحة لها شريط علوي وقائمة حساب مستقلان (src/components/admin/shell) وتفاصيلهما في e2e/30-admin-shell؛ هنا ما يخص
+  // تكامل الشريطين: لا ‎header.topbar‎ الخاص بالموقع، ولا سهم رجوع، وشريط التجربة مرة واحدة، والقائمة تظهر فوق ما تحتها
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto("/admin");
+  await loginStaff(page, "supervisor");
   await page.waitForLoadState("load");
-  await expect(bar(page)).toHaveCount(1);
+  await expect(page.locator("header.topbar")).toHaveCount(0);
+  await expect(page.locator("header.adm-bar")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "رجوع", exact: true })).toHaveCount(0);
-  const demo = page.locator(".demo-bar");
-  expect((await demo.boundingBox())?.y).toBe(BAR_H);
-  await page.evaluate(() => window.scrollTo(0, 600));
-  expect(Math.round((await demo.boundingBox())?.y ?? -1), "يبقى تحت الشريط مع التمرير").toBe(BAR_H);
-  const account = bar(page).locator("summary");
-  await expectInBar(page, account, "/admin زر الحساب");
+  await expect(page.locator(".demo-bar")).toHaveCount(1);
+  await expect(page.locator(".demo-bar")).toContainText("بيئة تجربة");
+  const account = page.locator(".adm-bar .adm-user-btn");
+  await expect(account).toBeVisible();
+  const box = (await account.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
   await account.click();
-  await expect(bar(page).locator(".user-pop").getByRole("link", { name: "طلباتي" })).toBeVisible();
-  // القائمة تنزل فوق شريط «عرض تجريبي»: رأسها هو الظاهر في مكانه
-  const onTop = await bar(page)
-    .locator(".user-pop-hd")
-    .evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return hit !== null && el.contains(hit);
-    });
+  const panel = page.locator(".adm-user-panel");
+  await expect(panel).toBeVisible();
+  // القائمة الظاهرة في مكانها: ما تحت مركزها هي أو من داخلها
+  const onTop = await panel.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return hit !== null && el.contains(hit);
+  });
   expect(onTop).toBe(true);
   await context.close();
 });

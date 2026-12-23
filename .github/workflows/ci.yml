@@ -31,11 +31,24 @@ jobs:
       - name: التثبيت
         run: npm ci
 
+      # البناء بالقاعدة المحلية (PGlite) وبيانات الاختبار فيها (القرار 324)، فتظهر في الصفحات الثابتة
+      # الأسعار والمدن المفعلة التي تتحقق منها اختبارات المتصفح
       - name: lint والأنواع واختبارات الوحدة والبناء
         run: npm run check
+        env:
+          LOCAL_DB_AT_BUILD: "1"
 
       - name: متصفح Playwright
         run: npx playwright install --with-deps chromium
+
+      # اختبار قفزة التخطيط (e2e/25-cls) يتأثر بالخط الذي يرسم به المتصفح النص العربي قبل وصول خط الموقع،
+      # وهذا خط الجهاز لا خط المشروع: يُكتب هنا ليُعرف عند قراءة أي فشل فيه
+      - name: خطوط الجهاز البديلة
+        run: |
+          fc-match "sans-serif:lang=ar" || true
+          fc-match "system-ui:lang=ar" || true
+          fc-match "Arial" || true
+          fc-list :lang=ar family | sort -u || true
 
       # playwright.config.ts يشغّل `next start` على البناء الذي أنتجه `check`
       - name: اختبارات المتصفح على النسخة المبنية

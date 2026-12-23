@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { loginDemo, stubWhatsApp } from "./helpers";
+import { loginLocal } from "./flows-helpers";
+import { stubWhatsApp } from "./helpers";
 
 /** سيارة في كراجي قبل فتح الصفحة */
 async function seedGarage(context: BrowserContext, vehicles: { id: string; year: number; generationId?: string; generationLabel?: string }[]): Promise<void> {
@@ -19,7 +20,7 @@ test("متجر المفاتيح يبدأ من سيارة كراجي: سنة ال
   await stubWhatsApp(context);
   await seedGarage(context, [{ id: "g-2020", year: 2020 }, { id: "g-2017", year: 2017 }]);
   const page = await context.newPage();
-  await loginDemo(page);
+  await loginLocal(page, "0500000004");
 
   // آخر سيارة في كراجي (2017) بين جيلين: الصفحة تبدأ منها مع «تغيير» وتسأل عن الجيل
   await page.goto("/keys");
@@ -60,7 +61,7 @@ test("جيل بلا أطقم مسجلة: بطاقة واحدة «نحدد طقم
   const context = await browser.newContext({ viewport: { width: 1180, height: 820 } });
   await stubWhatsApp(context);
   const page = await context.newPage();
-  await loginDemo(page);
+  await loginLocal(page, "0500000004");
   await page.goto("/keys");
 
   // سيارة ليست في القائمة: لا جيل معروف
@@ -82,9 +83,5 @@ test("جيل بلا أطقم مسجلة: بطاقة واحدة «نحدد طقم
   await expect(page.locator(".job-head")).toContainText("بيجو 3008 2021");
   await expect(page.locator(".req-details")).toContainText("نحدده ونأكده لك");
 
-  // اللوحة ترى الطلب بنوعه «مفاتيح» واسم الطقم
-  const admin = await context.newPage();
-  await admin.goto("/admin");
-  await expect(admin.locator(".adm-table")).toContainText("طقم مفاتيح");
   await context.close();
 });

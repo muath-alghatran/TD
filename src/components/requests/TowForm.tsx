@@ -1,42 +1,82 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useLoginGate } from "@/components/auth/LoginDialog";
 import { ActionBar } from "@/components/shell/ActionBar";
 import { Choice } from "@/components/ui/Choice";
 import { Icon } from "@/components/ui/Icon";
 import { CENTER } from "@/lib/center-info";
-import { createRequest } from "@/lib/demo/requests";
-import type { RequestRow } from "@/lib/demo/types";
-import { requestVehicle, type VehicleCatalog } from "@/lib/vehicle-choice";
+import type { DeadlineSettings } from "@/lib/domain/deadlines";
+import type { SentRequest } from "@/lib/validation/requests";
+import type { VehicleCatalog } from "@/lib/vehicle-choice";
+import { PRICE_PENDING_TEXT } from "./price-text";
+import { replyRuleText } from "./reply-promise";
 import { RequestSent } from "./RequestSent";
+import { ConsentNote, SubmitLabel, SubmitMessage } from "./SubmitParts";
+import { TOW_REASONS, type TowReason } from "./texts";
+import { useSubmitRequest } from "./useSubmitRequest";
+import { requestVehicleDraft } from "./vehicle-draft";
 import { VehicleField, useVehicleChoice } from "./VehicleField";
 
 type GeoState = "idle" | "busy" | "ok" | "error";
 
-/** الأزرار السريعة لسبب الطلب — بالتخصصين: الكهرباء، وعضلات السيارة والدركسون */
-const REASONS = ["ما تشتغل", "بطارية", "كهرباء", "عضلات السيارة أو الدركسون", "غيره"] as const;
-type Reason = (typeof REASONS)[number];
+/** شريحة مسافة من جدول القائد (الإعداد tow_bands) بقيمتها نصاً — تُجهَّز على الخادم */
+export interface TowBandOption {
+  key: string;
+  label: string;
+  scope: "inside" | "outside";
+  /** المبلغ من جدول الأسعار، أو «السعر بعد التأكيد» */
+  price: string;
+  /** «شامل الضريبة» مع المبلغ ما دام التسجيل سارياً، وإلا null */
+  priceNote: string | null;
+}
 
-const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة، والرد خلال 12 ساعة كحد أقصى. وتتابع طلبك من «طلباتي».";
+/** خيار من لا يعرف المسافة: السطحة تُسعَّر لهذا الطلب بعد الاعتماد */
+const UNKNOWN_BAND = "unknown";
+const NO_BANDS: readonly TowBandOption[] = [];
+const NOTES_MAX = 300;
+const LOCATION_MAX = 200;
+
+const SCOPES: readonly { key: TowBandOption["scope"]; name: string }[] = [
+  { key: "inside", name: `داخل ${CENTER.city}` },
+  { key: "outside", name: `خارج ${CENTER.city}` },
+];
+
+const SENT_SAY = "نتواصل معك على واتساب لترتيب السطحة. وتتابع طلبك من «طلباتي».";
 
 /**
- * طلب سطحة — نطاقها (towScope) وسياستها (towPolicy) نصّان من جدول site: النطاق يذكر التخصصين
- * وما لا تشمله، والسياسة نصف قيمتها على المركز بعد قبول عرض السعر والنصف الثاني في الفاتورة.
- * الموقع (حالي أو مكتوب) والسبب بضغطة والسيارة، والطلب ينحفظ في المخزن «تحت المراجعة».
+ * طلب سطحة — نطاقها (towScope) وسياستها (towPolicy) نصّان من جدول site: النطاق يذكر التخصصين وما لا
+ * تشمله، والسياسة نصف قيمتها على المركز بعد قبول عرض السعر والنصف الثاني في الفاتورة. قيمة السطحة من
+ * شرائح المسافة التي يضعها القائد (bands) بأسعارها: العميل يختار مسافته أو «ما أعرف المسافة»، وبلا
+ * شرائح «السعر بعد التأكيد». الموقع (حالي أو مكتوب) والسبب بضغطة والسيارة، و«أرسل طلب السطحة» يطلب
+ * الدخول ثم يكتب الطلب في القاعدة «تحت المراجعة» بمعرّف إرسال فريد، والسعر يعيد الخادم حسابه.
  */
-export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCatalog; towPolicy: string; towScope: string }) {
+export function TowForm({
+  catalog,
+  towPolicy,
+  towScope,
+  deadlines,
+  bands = NO_BANDS,
+}: {
+  catalog: VehicleCatalog;
+  towPolicy: string;
+  towScope: string;
+  /** إعدادات المهل: موعد الرد الفعلي بعد الإرسال، والقاعدة العامة قبله */
+  deadlines: DeadlineSettings;
+  /** شرائح المسافة بقيمها، مرتبة: داخل المدينة ثم خارجها */
+  bands?: readonly TowBandOption[];
+}) {
   const choice = useVehicleChoice(catalog);
   const { chosen } = choice;
-  const { requireLogin, dialog } = useLoginGate();
+  const { submit: send, sending, error: sendError, dialog } = useSubmitRequest();
 
-  const [reason, setReason] = useState<Reason | null>(null);
+  const [reason, setReason] = useState<TowReason | null>(null);
   const [locationText, setLocationText] = useState("");
   const [mapLink, setMapLink] = useState<string | null>(null);
   const [geo, setGeo] = useState<GeoState>("idle");
+  const [band, setBand] = useState<string>(UNKNOWN_BAND);
   const [notes, setNotes] = useState("");
   const [tried, setTried] = useState(false);
-  const [sent, setSent] = useState<RequestRow | null>(null);
+  const [sent, setSent] = useState<SentRequest | null>(null);
 
   const hasLocation = Boolean(mapLink || locationText.trim());
   const valid = Boolean(chosen && hasLocation && reason);
@@ -62,31 +102,24 @@ export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCata
     e.preventDefault();
     setTried(true);
     if (!valid || !chosen || !reason) return;
-    requireLogin(async (user) => {
-      const row = await createRequest({
+    send(
+      () => ({
         kind: "tow",
-        customer_name: user.name,
-        customer_phone: user.phone,
-        ...requestVehicle(choice.remember() ?? chosen),
-        service_key: "tow",
-        service_label: "طلب سطحة",
-        slot_date: null,
-        slot_time: null,
+        reason,
+        location: locationText.trim(),
+        map_link: mapLink,
+        band: band === UNKNOWN_BAND ? null : band,
+        ...requestVehicleDraft(choice.remember() ?? chosen),
         notes: notes.trim(),
-        details: [
-          { label: "المشكلة", value: reason },
-          ...(locationText.trim() ? [{ label: "الموقع", value: locationText.trim() }] : []),
-          ...(mapLink ? [{ label: "الموقع على الخريطة", value: mapLink }] : []),
-        ],
-      });
-      setSent(row);
-    });
+      }),
+      setSent,
+    );
   }
 
   if (sent) {
     return (
       <div className="page narrow" style={{ paddingTop: 20 }}>
-        <RequestSent request={sent} say={SENT_SAY} />
+        <RequestSent request={sent} deadlines={deadlines} say={SENT_SAY} />
       </div>
     );
   }
@@ -109,7 +142,14 @@ export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCata
         </ol>
 
         <div className="form-block">
-          <Choice<Reason> legend="وش صار للسيارة؟" name="reason" variant="split" value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />
+          <Choice<TowReason>
+            legend="وش صار للسيارة؟"
+            name="reason"
+            variant="split"
+            value={reason}
+            onChange={setReason}
+            options={TOW_REASONS.map((r) => ({ value: r, label: r }))}
+          />
           {tried && !reason && (
             <p className="form-error" role="alert">
               اختر وش صار للسيارة.
@@ -137,6 +177,7 @@ export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCata
             name="location"
             className="input"
             style={{ marginTop: 8 }}
+            maxLength={LOCATION_MAX}
             value={locationText}
             onChange={(e) => setLocationText(e.target.value)}
             placeholder="الحي أو وصف المكان — مثل: حي النقرة، قرب محطة…"
@@ -149,6 +190,52 @@ export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCata
             </p>
           )}
         </div>
+
+        {bands.length > 0 ? (
+          <div className="form-block">
+            {/* مجموعة راديو واحدة بقسمين: الأسهم تنقل بين كل الشرائح، والقيمة بجانب كل مسافة */}
+            <fieldset className="choice-set choice-cards tow-bands">
+              <legend className="label">قيمة السطحة حسب المسافة</legend>
+              {SCOPES.map((scope) => {
+                const rows = bands.filter((b) => b.scope === scope.key);
+                if (rows.length === 0) return null;
+                return (
+                  <div key={scope.key} className="tow-band-group">
+                    <p className="tow-band-scope">{scope.name}</p>
+                    <div className="choice-row">
+                      {rows.map((b) => (
+                        <label key={b.key} className="choice-opt">
+                          <input type="radio" className="sr-only" name="band" value={b.key} checked={band === b.key} onChange={() => setBand(b.key)} />
+                          <span className="choice-face tow-band">
+                            <span className="choice-label">{b.label}</span>{" "}
+                            <span className="tow-band-price">
+                              {b.price}
+                              {b.priceNote && <span className="tow-band-vat"> {b.priceNote}</span>}
+                            </span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="choice-row tow-band-group">
+                <label className="choice-opt">
+                  <input type="radio" className="sr-only" name="band" value={UNKNOWN_BAND} checked={band === UNKNOWN_BAND} onChange={() => setBand(UNKNOWN_BAND)} />
+                  <span className="choice-face">
+                    <span className="choice-label">ما أعرف المسافة</span> <span className="choice-hint">نحددها من موقعك ونأكد القيمة معك</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <p className="hint">القيمة للسطحة كاملة. {towPolicy}.</p>
+          </div>
+        ) : (
+          <div className="form-block">
+            <span className="label">قيمة السطحة</span>
+            <p className="cell tow-price-line">{PRICE_PENDING_TEXT}</p>
+          </div>
+        )}
 
         <div className="form-block">
           <VehicleField catalog={catalog} choice={choice} notListedNote="اكتب سيارتك وحنا نرتب السطحة" />
@@ -168,17 +255,24 @@ export function TowForm({ catalog, towPolicy, towScope }: { catalog: VehicleCata
             name="notes"
             autoComplete="off"
             className="textarea"
+            maxLength={NOTES_MAX}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="مثل: تطفي فجأة، أو ما تدق أبداً"
           />
         </div>
+
+        <div className="memo">
+          طلبك يوصلنا «تحت المراجعة»، ونتواصل معك على واتساب لترتيب السطحة. {replyRuleText(deadlines)}. وللمستعجل زر الاتصال تحت.
+        </div>
+        <ConsentNote />
       </form>
 
       <ActionBar>
-        <button type="submit" form="tow-form" className="btn btn-primary btn-lg" aria-disabled={!valid}>
+        <SubmitMessage error={sendError} />
+        <button type="submit" form="tow-form" className="btn btn-primary btn-lg" aria-disabled={!valid || sending} aria-busy={sending || undefined}>
           <Icon name="truck" size={20} />
-          أرسل طلب السطحة
+          <SubmitLabel sending={sending}>أرسل طلب السطحة</SubmitLabel>
         </button>
         <a href={`tel:${CENTER.phoneTel}`} className="btn btn-secondary btn-icon" aria-label="اتصال مباشر">
           <Icon name="phone" size={20} />

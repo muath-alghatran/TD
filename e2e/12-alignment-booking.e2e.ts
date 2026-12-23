@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { loginDemo, pickListVehicle, stubWhatsApp } from "./helpers";
+import { loginLocal, REPLY_DUE_PATTERN, replyDueLine } from "./flows-helpers";
+import { pickListVehicle, stubWhatsApp } from "./helpers";
 
 test("حجز ميزان: من بطاقة «ميزان السيارات» إلى طلب «تحت المراجعة»، والخدمات مجموعتان بلا أسعار", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await stubWhatsApp(context);
   const page = await context.newPage();
-  await loginDemo(page);
+  await loginLocal(page, "0500000003");
 
   // الرئيسية: سطر التخصصين، والزران في أول شاشة، وبطاقة الميزان تفتح الحجز على خدمتها
   await page.goto("/");
@@ -16,16 +17,16 @@ test("حجز ميزان: من بطاقة «ميزان السيارات» إلى 
   await page.getByRole("link", { name: "احجز ميزان" }).click();
   await expect(page).toHaveURL(/\/booking\?service=alignment$/);
 
-  // مجموعتان بعنوانين: الميزان ثم الكهرباء، و«السعر بعد التأكيد» مرة واحدة تحت عنوان «الخدمة» لا تحت كل بطاقة
+  // مجموعتان بعنوانين: الميزان ثم الكهرباء، وسطر السعر مرة واحدة تحت عنوان «الخدمة» لا تحت كل بطاقة. للخدمات أسعار
+  // في جدول القائد فيطلب «اختر سيارتك لعرض السعر» قبل السيارة (v3: السعر يتبع جيل السيارة)
   const groups = page.locator(".svc-group");
   await expect(groups).toHaveCount(2);
   await expect(groups.nth(0).locator("legend")).toHaveText("الميزان");
   await expect(groups.nth(1).locator("legend")).toHaveText("الكهرباء");
   await expect(groups.nth(0).locator(".choice-label")).toHaveText(["ميزان أذرعة بالكمبيوتر", "فحص عضلات السيارة", "تبديل عضلات السيارة"]);
   await expect(groups.nth(1).locator(".choice-opt")).toHaveCount(7);
-  await expect(page.locator(".svc-groups .svc-priceline")).toHaveText(["السعر بعد التأكيد"]);
-  await expect(page.locator(".svc-groups .choice-opt").getByText("السعر بعد التأكيد")).toHaveCount(0);
-  await expect(page.locator(".svc-groups").getByText("السعر بعد التأكيد")).toHaveCount(1);
+  await expect(page.locator(".svc-groups .svc-priceline")).toHaveText(["اختر سيارتك لعرض السعر"]);
+  await expect(page.locator(".svc-groups .choice-opt").getByText("اختر سيارتك لعرض السعر")).toHaveCount(0);
   await expect(page.getByText("ر.س")).toHaveCount(0);
 
   // الرابط ?service= اختار «ميزان أذرعة بالكمبيوتر». البطاقات خانات اختيار: إضافة خدمة ثانية
@@ -48,18 +49,18 @@ test("حجز ميزان: من بطاقة «ميزان السيارات» إلى 
   await pickListVehicle(page, "تويوتا", "كامري", "2017-2024");
   await page.getByLabel(/ملاحظات/).fill("السيارة تسحب يمين");
 
-  // الملخص: الخدمة والسعر بنصه الموحد
+  // الملخص: الخدمة، وبعد اختيار السيارة شغل يد الميزان بسعر القائد (150 شاملاً الضريبة) بأرقام لاتينية
   const summary = page.locator(".booking-summary");
   await expect(summary).toContainText("ميزان أذرعة بالكمبيوتر");
-  await expect(summary.getByText("السعر بعد التأكيد")).toHaveCount(1);
+  await expect(page.locator(".svc-groups .svc-priceline")).toHaveText([/^شغل اليد: 150/]);
+  await expect(summary).toContainText("150");
+  await expect(summary.getByText("اختر سيارتك لعرض السعر")).toHaveCount(0);
 
   await page.getByRole("button", { name: "أرسل طلب الحجز" }).click();
   await expect(page.getByRole("heading", { name: "وصل طلبك" })).toBeVisible();
-
-  // في طلباتي: حجز الميزان «تحت المراجعة»
-  await page.goto("/orders");
-  const row = page.locator(".order-row").first();
-  await expect(row.locator(".order-name")).toHaveText("ميزان أذرعة بالكمبيوتر");
-  await expect(row.locator(".live-badge")).toHaveText("تحت المراجعة");
+  // موعد الرد الفعلي (القرار 10) والقاعدة تحته، والحالة «تحت المراجعة»
+  await expect(replyDueLine(page)).toHaveText(REPLY_DUE_PATTERN);
+  await expect(page.locator(".sent-rule")).toContainText("نرد خلال 12 ساعة من إرسال طلبك");
+  await expect(page.locator(".sent-meta")).toContainText("تحت المراجعة");
   await context.close();
 });

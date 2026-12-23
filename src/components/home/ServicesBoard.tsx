@@ -19,7 +19,7 @@ const SERVICES: { href: string; name: string; hint: string; icon: IconName }[] =
  */
 export function ServicesBoard() {
   return (
-    <section className="page home-sec" aria-labelledby="services-title">
+    <section className="page home-sec is-on" aria-labelledby="services-title">
       <h2 id="services-title" className="sec-title">
         ماذا تحتاج اليوم؟
       </h2>

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { RequestKind, RequestServiceRow } from "@/lib/demo/types";
+import type { RequestKind } from "@/lib/db/types";
 import {
   OTHER_SERVICE_KEY,
   parseBookingPrefill,
   problemValid,
   requestProblem,
   requestServices,
+  type RequestServiceRow,
   selectionToRequest,
   shortServiceTitle,
 } from "./request-services";

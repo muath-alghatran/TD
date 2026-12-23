@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { useDemoUser, useMyRequests } from "@/lib/demo/hooks";
-import { isActive } from "@/lib/demo/stages";
+import { useHomeRequests } from "./useHomeRequests";
 import { WireNode } from "./WireNode";
 
 /** نص الشارة بجانب العنوان: «3 طلبات نشطة» بصيغ العدد العربية */
@@ -17,15 +16,14 @@ function activeBadge(n: number): string | null {
 
 /**
  * بطاقة «طلباتي» (docs/brief-v1.2.md §4.9): مربع الأيقونة، والعنوان وبجانبه شارة عدد الطلبات
- * النشطة من المخزن، والسطر الوصفي، وزر «عرض طلباتي» بعرض كامل.
+ * النشطة، والسطر الوصفي، وزر «عرض طلباتي» بعرض كامل. تظهر لمن عنده طلب فقط (برومت v3.0 §4.6.1):
+ * الرئيسية ثابتة، فمكانها محجوز بالسمة data-orders على الصفحة قبل الرسم (orders-hint.ts)، وبدونها
+ * تبقى مخفية بـCSS فلا تقفز الصفحة بعد الترطيب.
  */
 export function OrdersStrip() {
-  const user = useDemoUser();
-  const requests = useMyRequests();
-  const count = requests.filter(isActive).length;
-  const badge = user ? activeBadge(count) : null;
-  // بلا شارة يبقى سطر الحالة: دعوة الدخول للزائر (وهي ما يرسمه الخادم)، أو «ما عندك طلب نشط»
-  const note = badge ? null : user ? "ما عندك طلب نشط الحين" : "سجّل دخولك برقم جوالك وتشوف طلباتك هنا";
+  const home = useHomeRequests();
+  const badge = home ? activeBadge(home.activeCount) : null;
+  const note = badge ? null : home ? "ما عندك طلب نشط الحين" : null;
 
   return (
     <section className="card orders-strip" aria-labelledby="orders-strip-title">

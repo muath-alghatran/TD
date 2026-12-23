@@ -2,22 +2,29 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { LoginMark } from "./LoginMark";
-import { DEMO_CODE, isValidCode, isValidName, isValidPhone, normalizePhone, signIn } from "@/lib/demo/auth";
-import type { DemoUser } from "@/lib/demo/types";
+import { loginHint, sendCustomerCode, verifyCustomerCode } from "@/lib/actions/auth";
+import { OTP_LENGTH, RESEND_SECONDS } from "@/lib/db/auth/constants";
+import { CUSTOMER_MESSAGES } from "@/lib/db/auth/messages";
+import type { ClientCustomer, LoginHint, OtpChannel } from "@/lib/db/auth/types";
+import { isSaudiMobile, normalizePhone } from "@/lib/domain/address";
+import { getGaragedVehicles } from "@/lib/garage";
 import { useNowSeconds } from "@/lib/use-now";
+import { LoginMark } from "./LoginMark";
 import { OtpInput, type OtpHandle } from "./OtpInput";
 
 /** مدة حالة النجاح قبل الانتقال */
 const SUCCESS_MS = 360;
 
-/** مهلة «إعادة الإرسال» بالثواني */
-const RESEND_SECONDS = 45;
-
 /** 45 ← «0:45» */
 function minutesClock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+/**
+ * القاعدة المحلية تعمل حين لا يُربط مشروع Supabase بمتغيريه العامين (src/lib/db/driver.ts): وحدها تسأل
+ * الخادم عن تلميح أرقام الاختبار، فلا يُرسل الموقع المربوط نداءً زائداً مع كل فتح للدخول.
+ */
+const MAYBE_LOCAL = !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 type Step = "phone" | "code";
 
@@ -44,25 +51,66 @@ function LoginSteps({ step }: { step: Step }) {
   );
 }
 
+/** تلميح أرقام الاختبار — في القاعدة المحلية وحدها، والكود لا يظهر في غيرها */
+function TestHint({ hint, step }: { hint: LoginHint; step: Step }) {
+  return (
+    <div className="demo-note login-test-hint" role="note">
+      <Icon name="info" size={18} strokeWidth={1.75} />
+      {step === "phone" ? (
+        <span className="demo-note-text">
+          <span>
+            <b>أرقام الاختبار</b> من{" "}
+            <b className="demo-code" translate="no">
+              {hint.firstPhone}
+            </b>{" "}
+            إلى{" "}
+            <b className="demo-code" translate="no">
+              {hint.lastPhone}
+            </b>
+          </span>
+          <span>
+            وكود التحقق{" "}
+            <b className="demo-code" translate="no">
+              {hint.code}
+            </b>
+          </span>
+        </span>
+      ) : (
+        <span>
+          كود الاختبار{" "}
+          <b className="demo-code" translate="no">
+            {hint.code}
+          </b>
+        </span>
+      )}
+    </div>
+  );
+}
+
 /**
- * الدخول برقم الجوال (docs/brief-v1.2.md §4.15) — قالب واحد للخطوتين: مؤشر «رقمك» ثم «الكود»،
- * وتحته البطاقة. الخطوة الأولى الاسم والجوال، والثانية خانات كود التحقق: التأكيد تلقائي مع آخر
- * رقم، و«إعادة الإرسال» بعد 45 ثانية، و«تغيير الرقم» يرجع والرقم معبأ.
- * في العرض التجريبي لا يُرسل شيء، والكود 0000 مكتوب في شريط العرض التجريبي.
+ * الدخول برقم الجوال (docs/brief-v1.2.md §4.15، وبرومت v3.0 §3) — قالب واحد للخطوتين: مؤشر «رقمك» ثم
+ * «الكود»، وتحته البطاقة. الخطوة الأولى الاسم والجوال، والثانية خانات كود التحقق (6): التأكيد تلقائي مع
+ * آخر رقم، و«إعادة الإرسال» بعد 45 ثانية، و«تغيير الرقم» يرجع والرقم معبأ.
+ *
+ * الإرسال والتحقق في الخادم (Server Actions): Supabase Phone OTP، أو أرقام الاختبار في القاعدة المحلية
+ * (وتلميحها ظاهر هناك فقط). بعد التحقق يُنشأ صف العميل بالاسم، وتُرفع سيارات «كراجي» من الجهاز لحسابه.
  */
 export function LoginPanel({
   onDone,
   intro,
   heading = "h1",
-  codeLength = DEMO_CODE.length,
+  codeLength = OTP_LENGTH,
+  hint,
 }: {
-  onDone: (user: DemoUser) => void;
+  onDone: (user: ClientCustomer) => void;
   /** السطر تحت عنوان خطوة الرقم */
   intro?: string;
   /** h1 في صفحة الدخول، و h3 داخل النافذة (عنوانها h2) */
   heading?: "h1" | "h3";
-  /** عدد أرقام الكود: 4 الآن، ويصير 6 مع الكود الحقيقي */
+  /** عدد أرقام الكود (6) */
   codeLength?: number;
+  /** تلميح أرقام الاختبار من الخادم؛ غائب = يُسأل عنه الخادم في القاعدة المحلية، وnull = لا تلميح */
+  hint?: LoginHint | null;
 }) {
   const id = useId();
   const Heading = heading;
@@ -71,9 +119,12 @@ export function LoginPanel({
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [ok, setOk] = useState(false);
+  const [channel, setChannel] = useState<OtpChannel>("whatsapp");
+  const [fetchedHint, setFetchedHint] = useState<LoginHint | null>(null);
   /** متى يُسمح بإعادة الإرسال (ثوانٍ منذ epoch) */
   const [resendAt, setResendAt] = useState(0);
   const now = useNowSeconds();
@@ -82,6 +133,7 @@ export function LoginPanel({
   const phoneRef = useRef<HTMLInputElement>(null);
   const backToPhone = useRef(false);
   const mounted = useRef(true);
+  const shownHint = hint === undefined ? fetchedHint : hint;
 
   useEffect(() => {
     mounted.current = true;
@@ -91,6 +143,20 @@ export function LoginPanel({
   }, []);
 
   useEffect(() => {
+    if (hint !== undefined || !MAYBE_LOCAL) return;
+    let live = true;
+    loginHint().then(
+      (value) => {
+        if (live) setFetchedHint(value);
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [hint]);
+
+  useEffect(() => {
     if (step === "code") otpRef.current?.focus();
     else if (backToPhone.current) {
       backToPhone.current = false;
@@ -98,50 +164,96 @@ export function LoginPanel({
     }
   }, [step]);
 
-  function sendCode(e: FormEvent) {
+  /** يرسل الكود للرقم المكتوب. true = أُرسل */
+  async function requestCode(forName: string, forPhone: string): Promise<boolean> {
+    setSending(true);
+    try {
+      const res = await sendCustomerCode({ name: forName, phone: forPhone });
+      if (!mounted.current) return false;
+      if (!res.ok) {
+        setError(res.error);
+        if (res.field === "name") nameRef.current?.focus();
+        else if (res.field === "phone") {
+          if (step === "code") changeNumber();
+          else phoneRef.current?.focus();
+        }
+        return false;
+      }
+      setPhone(res.phone);
+      setChannel(res.channel);
+      setResendAt(Math.floor(Date.now() / 1000) + res.resendAfter);
+      return true;
+    } catch {
+      if (mounted.current) setError(CUSTOMER_MESSAGES.sendFailed);
+      return false;
+    } finally {
+      if (mounted.current) setSending(false);
+    }
+  }
+
+  async function sendCode(e: FormEvent) {
     e.preventDefault();
+    if (sending) return;
     const normalized = normalizePhone(phone);
-    if (!isValidName(name)) {
-      setError("اكتب اسمك عشان نخاطبك فيه.");
+    if (name.trim().length < 2) {
+      setError(CUSTOMER_MESSAGES.name);
       nameRef.current?.focus();
       return;
     }
-    if (!isValidPhone(normalized)) {
-      setError("رقم الجوال يبدأ بـ 05 ومن عشرة أرقام، مثل 0551234567.");
+    if (!isSaudiMobile(normalized)) {
+      setError(CUSTOMER_MESSAGES.phone);
       phoneRef.current?.focus();
       return;
     }
     setPhone(normalized);
     setError(null);
+    if (!(await requestCode(name, normalized))) return;
     setCode("");
-    setResendAt(Math.floor(Date.now() / 1000) + RESEND_SECONDS);
+    setWrong(false);
     setStep("code");
   }
 
+  async function resend() {
+    setError(null);
+    setWrong(false);
+    if (await requestCode(name, phone)) {
+      setCode("");
+      otpRef.current?.reset();
+    }
+  }
+
   async function verify(value: string) {
-    if (busy) return;
+    if (busy || ok) return;
     if (value.length < codeLength) {
       otpRef.current?.focus();
       return;
     }
-    if (!isValidCode(value)) {
-      setError("الكود غير صحيح. اكتبه مرة ثانية.");
-      setWrong(true);
-      setCode("");
-      otpRef.current?.reset();
-      return;
-    }
-    // حالة نجاح قصيرة (أقل من 400ms) قبل حفظ الدخول والانتقال
     setBusy(true);
     setError(null);
+    let res: Awaited<ReturnType<typeof verifyCustomerCode>>;
+    try {
+      res = await verifyCustomerCode({ name, phone, code: value, garage: getGaragedVehicles() });
+    } catch {
+      res = { ok: false, error: CUSTOMER_MESSAGES.failed };
+    }
+    // أُغلقت النافذة أثناء التحقق: لا انتقال ولا إرسال
+    if (!mounted.current) return;
+    if (!res.ok) {
+      setBusy(false);
+      setError(res.error);
+      if (res.wrong) {
+        setWrong(true);
+        setCode("");
+        otpRef.current?.reset();
+      }
+      return;
+    }
+    // حالة نجاح قصيرة (أقل من 400ms) قبل الانتقال
     setOk(true);
     await new Promise((resolve) => setTimeout(resolve, SUCCESS_MS));
-    // أُغلقت النافذة أثناء حالة النجاح: لا دخول ولا إرسال
     if (!mounted.current) return;
-    const user = await signIn({ name, phone, code: value });
     setBusy(false);
-    if (user) onDone(user);
-    else setOk(false);
+    onDone(res.customer);
   }
 
   function changeNumber() {
@@ -159,7 +271,7 @@ export function LoginPanel({
       <LoginSteps step={step} />
 
       {step === "phone" ? (
-        <form className="card login-card" onSubmit={sendCode} noValidate>
+        <form className="card login-card" onSubmit={sendCode} noValidate aria-busy={sending || undefined}>
           <div className="login-head">
             <LoginMark icon="user" />
             <div className="login-head-text">
@@ -182,6 +294,7 @@ export function LoginPanel({
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
                 placeholder="مثل: سعد"
+                maxLength={60}
               />
             </div>
             <div>
@@ -200,6 +313,7 @@ export function LoginPanel({
                 autoComplete="tel-national"
                 placeholder="05xxxxxxxx"
                 dir="ltr"
+                maxLength={20}
                 aria-describedby={`${id}-phone-hint`}
               />
               <p id={`${id}-phone-hint`} className="hint">
@@ -208,12 +322,14 @@ export function LoginPanel({
             </div>
           </div>
 
+          {shownHint && <TestHint hint={shownHint} step="phone" />}
+
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block">
+          <button type="submit" className="btn btn-primary btn-lg btn-block" aria-disabled={sending || undefined}>
             أرسل كود التحقق
             <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </button>
@@ -226,6 +342,7 @@ export function LoginPanel({
             void verify(code);
           }}
           noValidate
+          aria-busy={busy || undefined}
         >
           <div className="login-top">
             <div className="login-head">
@@ -233,7 +350,7 @@ export function LoginPanel({
               <div className="login-head-text">
                 <Heading className="login-title">أدخل كود التحقق</Heading>
                 <p className="login-sub" role="status">
-                  أرسلنا لك كود التحقق على واتساب
+                  {channel === "sms" ? "أرسلنا لك كود التحقق برسالة نصية" : "أرسلنا لك كود التحقق على واتساب"}
                 </p>
               </div>
             </div>
@@ -252,7 +369,7 @@ export function LoginPanel({
             length={codeLength}
             invalid={wrong}
             success={ok}
-            disabled={ok}
+            disabled={busy || ok}
             onChange={(value) => {
               setCode(value);
               if (value !== "") {
@@ -262,6 +379,8 @@ export function LoginPanel({
             }}
             onComplete={(value) => void verify(value)}
           />
+
+          {shownHint && <TestHint hint={shownHint} step="code" />}
 
           <div className="login-resend">
             <span>ما وصلك الكود؟</span>{" "}
@@ -273,8 +392,7 @@ export function LoginPanel({
                 </span>
               </span>
             ) : (
-              // في العرض التجريبي لا يُرسل شيء: يعيد العدّاد فقط
-              <button type="button" className="login-link" onClick={() => setResendAt(Math.floor(Date.now() / 1000) + RESEND_SECONDS)}>
+              <button type="button" className="login-link" onClick={() => void resend()} aria-disabled={sending || undefined}>
                 إعادة الإرسال
               </button>
             )}
@@ -285,7 +403,7 @@ export function LoginPanel({
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" aria-disabled={busy}>
+          <button type="submit" className="btn btn-primary btn-lg btn-block" aria-disabled={busy || undefined}>
             تأكيد الدخول
             <Icon name="chevronLeft" size={18} strokeWidth={2} />
           </button>

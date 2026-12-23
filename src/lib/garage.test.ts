@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VEHICLES } from "@/data/vehicles";
 import { vehicleName } from "./format";
-import { DEMO_OCR_VIN, cleanupGarage, findOrderVehicle, mergeIntoGarage, vehicleLabel, type GaragedVehicle } from "./garage";
+import { DEMO_OCR_VIN, cleanupGarage, mergeIntoGarage, vehicleLabel, type GaragedVehicle } from "./garage";
 
 function car(id: string, vin: string, overrides: Partial<GaragedVehicle> = {}): GaragedVehicle {
   return {
@@ -60,30 +60,6 @@ describe("cleanupGarage — تنظيف لمرة واحدة", () => {
   it("لا يلمس كراجي سليمة", () => {
     const garage = [car("a", ""), car("b", REAL_VIN)];
     expect(cleanupGarage(garage)).toEqual({ vehicles: garage, changed: false });
-  });
-});
-
-describe("findOrderVehicle", () => {
-  const noVinA = car("a", "");
-  const noVinB = car("b", "", { model: "سيفيك" });
-  const withVin = car("c", REAL_VIN);
-  const garage = [noVinA, noVinB, withVin];
-
-  it("يطابق بمعرّف السيارة أولاً", () => {
-    expect(findOrderVehicle(garage, { vehicleId: "b", vehicleVin: "" })).toBe(noVinB);
-  });
-
-  it("يطابق برقم الهيكل الحقيقي للطلبات الأقدم بلا معرّف", () => {
-    expect(findOrderVehicle(garage, { vehicleVin: REAL_VIN })).toBe(withVin);
-  });
-
-  it("لا يطابق برقم فارغ — يتكرر بين السيارات", () => {
-    expect(findOrderVehicle(garage, { vehicleVin: "" })).toBeUndefined();
-    expect(findOrderVehicle(garage, { vehicleVin: "بلا رقم هيكل" })).toBeUndefined();
-  });
-
-  it("يرجع إلى رقم الهيكل إن حُذفت السيارة صاحبة المعرّف", () => {
-    expect(findOrderVehicle(garage, { vehicleId: "gone", vehicleVin: REAL_VIN })).toBe(withVin);
   });
 });
 

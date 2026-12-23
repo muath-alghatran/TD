@@ -6,10 +6,8 @@
 import { useSyncExternalStore } from "react";
 import { GARAGE_STORAGE_KEY, getGaragedVehicles, type GaragedVehicle } from "./garage";
 import { LOCAL_CHANGE_EVENT } from "./local-events";
-import { ORDERS_STORAGE_KEY, listLocalOrders, type LocalOrder } from "./orders";
 import { THEME_CHANGE_EVENT, currentTheme, type Theme } from "./theme";
 
-const NO_ORDERS: LocalOrder[] = [];
 const NO_VEHICLES: GaragedVehicle[] = [];
 
 function subscribeLocal(onChange: () => void): () => void {
@@ -40,12 +38,7 @@ function cachedReader<T>(key: string, read: () => T, empty: T): () => T {
   };
 }
 
-const readOrders = cachedReader(ORDERS_STORAGE_KEY, listLocalOrders, NO_ORDERS);
 const readVehicles = cachedReader(GARAGE_STORAGE_KEY, getGaragedVehicles, NO_VEHICLES);
-
-export function useLocalOrders(): LocalOrder[] {
-  return useSyncExternalStore(subscribeLocal, readOrders, () => NO_ORDERS);
-}
 
 export function useGaragedVehicles(): GaragedVehicle[] {
   return useSyncExternalStore(subscribeLocal, readVehicles, () => NO_VEHICLES);

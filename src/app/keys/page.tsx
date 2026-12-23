@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { FaqList } from "@/components/home/FaqSection";
 import { KeysStore, type KeySetOption } from "@/components/keys/KeysStore";
+import { CHOOSE_VEHICLE_TEXT, priceOrPending, vatNoteNow } from "@/components/requests/price-text";
+import { deadlineSettingsFrom } from "@/components/requests/reply-promise";
 import { BackRow } from "@/components/shell/PageHead";
 import { TopBar } from "@/components/shell/TopBar";
 import { PageTransition } from "@/components/shell/PageTransition";
@@ -12,33 +14,30 @@ import {
   KEY_SET_LINE,
   KEY_SET_NAMES,
   PRICE_AFTER_CONFIRM,
+  getPublicSettings,
   getVehicleCatalog,
   listFaq,
   listKeySets,
   type KeySetType,
 } from "@/lib/data";
 import { monthsWord } from "@/lib/format";
-import { formatSar } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
 
 const TITLE = `أطقم مفاتيح السيارات مع البرمجة في ${CENTER.city}`;
-const DESCRIPTION = `طقم مفاتيح لسيارتك: مفتاحان مع البرمجة في ${CENTER.legalName}، والنوع حسب سيارتك: بصمة أو عادي. اختر سيارتك وشوف أطقمها، والسعر بعد التأكيد.`;
+const DESCRIPTION = `طقم مفاتيح لسيارتك: مفتاحان مع البرمجة في ${CENTER.legalName}، والنوع حسب سيارتك: بصمة أو عادي. اختر سيارتك وشوف أطقمها.`;
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/keys" });
 
 const KEY_TYPES: readonly KeySetType[] = ["smart", "remote"];
 
-/** السعر نصاً: المبلغ حين يعبّيه المالك، وإلا «السعر بعد التأكيد» */
-function priceText(price: number | null): string {
-  return price === null ? PRICE_AFTER_CONFIRM : `${formatSar(price)} ر.س`;
-}
-
 /**
  * متجر المفاتيح (برومت v2.0، القسم 6): يبدأ بالسيارة وينتهي بطقم مفاتيحها. الأطقم من جدول
- * key_sets لكل جيل، وصورها وأسعارها ومدد ضمانها يعبّيها المالك من لوحة التحكم.
+ * key_sets لكل جيل، وسعر كل طقم ومدة ضمانه من جدول الأسعار الذي يضعه القائد (برومت v3.0 §4.2): السعر
+ * نهائي للعميل، ومعه «شامل الضريبة» ما دام التسجيل سارياً، وما لا سعر له «السعر بعد التأكيد».
  */
 export default async function KeysPage() {
-  const [rows, catalog, faq] = await Promise.all([listKeySets(), getVehicleCatalog(), listFaq("keys")]);
+  const [rows, catalog, faq, settings] = await Promise.all([listKeySets(), getVehicleCatalog(), listFaq("keys"), getPublicSettings()]);
+  const vat = vatNoteNow(settings.vat);
 
   const sets: KeySetOption[] = rows.map((k) => ({
     id: k.id,
@@ -47,15 +46,18 @@ export default async function KeysPage() {
     name: k.name,
     also: KEY_SET_ALSO[k.key_type],
     image_url: k.image_url,
-    price: priceText(k.price),
+    price: priceOrPending(k.price),
+    priceNote: k.price === null ? null : vat,
     warranty: k.warranty_months === null ? null : `ضمان ${monthsWord(k.warranty_months)}`,
   }));
+  // قبل اختيار السيارة: «اختر سيارتك لعرض السعر» متى وُجد سعر لأي طقم، وإلا النص الموحد كما كان
+  const genericPrice = rows.some((k) => k.price !== null) ? CHOOSE_VEHICLE_TEXT : PRICE_AFTER_CONFIRM;
   const generic = KEY_TYPES.map((type) => ({
     key_type: type,
     name: KEY_SET_NAMES[type],
     also: KEY_SET_ALSO[type],
     image_url: null,
-    price: PRICE_AFTER_CONFIRM,
+    price: genericPrice,
     warranty: null,
   }));
 
@@ -84,7 +86,7 @@ export default async function KeysPage() {
             </section>
           </div>
 
-          <KeysStore sets={sets} generic={generic} priceNote={PRICE_AFTER_CONFIRM} catalog={catalog}>
+          <KeysStore sets={sets} generic={generic} priceNote={PRICE_AFTER_CONFIRM} catalog={catalog} deadlines={deadlineSettingsFrom(settings)}>
             <section className="form-block" aria-labelledby="keys-faq-title">
               <h2 id="keys-faq-title" className="sr-only">
                 أسئلة عن أطقم المفاتيح

@@ -14,8 +14,8 @@ const STATUS_TEXT: Record<CertificateStatus, string> = {
 
 /**
  * ما يراه المشتري حين يمسح رمز QR: الوثيقة صحيحة (أو مستبدلة أو ملغاة)، وبيانات السيارة، والقطع
- * المركبة بجودتها، وحالة الضمان اليوم إجمالاً ولكل بند. بلا صور ولا جداول الكشفية، ورقم الجوال
- * مموّه دائماً. الحالة بلون الحبر لا بالأخضر: اللون المشبع للحالة الحية والتوفر فقط.
+ * المركبة بجودتها، وصورتا قبل وبعد للكشفية إن رُفعتا (برومت v3.0 §5.3: رابطهما من مسار الوثيقة نفسها فلا
+ * يُكشف ملف غيرهما)، وحالة الضمان اليوم إجمالاً ولكل بند. بلا جداول القراءات، ورقم الجوال مموّه دائماً. الحالة بلون الحبر لا بالأخضر: اللون المشبع للحالة الحية والتوفر فقط.
  */
 export function VerifyView({ data, status, today }: { data: CertificateData; status: CertificateStatus; today: string }) {
   const overall = data.warranty?.status ?? null;
@@ -48,6 +48,30 @@ export function VerifyView({ data, status, today }: { data: CertificateData; sta
         </h2>
         <VehicleFacts vehicle={data.vehicle} />
       </section>
+
+      {data.photos.some((p) => p.imageUrl) && (
+        <section className="card verify-sec" aria-labelledby="verify-photos">
+          <h2 id="verify-photos" className="verify-h">
+            صور قبل وبعد
+          </h2>
+          <div className="cert-photos">
+            {data.photos.map((photo) => (
+              <figure key={photo.key} className="cert-photo">
+                {photo.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- مسار الوثيقة يحوّل إلى رابط موقّع قصير من حاوية خاصة
+                  <img src={photo.imageUrl} alt={`صورة ${photo.label}`} width={640} height={480} loading="lazy" />
+                ) : (
+                  <div className="cert-photo-empty">
+                    <Icon name="image" size={22} strokeWidth={1.5} />
+                    <span>لم تُرفع الصورة</span>
+                  </div>
+                )}
+                <figcaption>{photo.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="card verify-sec" aria-labelledby="verify-works">
         <h2 id="verify-works" className="verify-h">

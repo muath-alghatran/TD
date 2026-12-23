@@ -1,18 +1,10 @@
-import { PRICE_AFTER_CONFIRM, SERVICES, SERVICE_SPECIALTIES, type ServiceRow, type ServiceSpecialty } from "@/data/services";
-import { defineReader } from "./define";
-import { TAGS } from "./tags";
+/**
+ * خدمات الحجز: الأنواع والثوابت والدوال الصافية (آمنة لمكوّنات العميل). القراءة في services.server.ts.
+ */
+import { PRICE_AFTER_CONFIRM, SERVICE_SPECIALTIES, type ServiceRow, type ServiceSpecialty } from "@/data/services";
 
 export type { ServiceIcon, ServiceRow, ServiceSpecialty } from "@/data/services";
 export { PRICE_AFTER_CONFIRM };
-
-/** خدمات الحجز المنشورة بترتيبها: الميزان ثم الكهرباء */
-export const listServices = defineReader("listServices", TAGS.services, (): ServiceRow[] =>
-  SERVICES.filter((s) => s.published).sort((a, b) => a.sort - b.sort),
-);
-
-export const getService = defineReader("getService", TAGS.services, (slug: string): ServiceRow | null =>
-  SERVICES.find((s) => s.slug === slug && s.published) ?? null,
-);
 
 export interface ServiceGroup {
   key: ServiceSpecialty;

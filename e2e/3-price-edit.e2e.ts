@@ -1,33 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-test("تعديل سعر عرض تصفية من اللوحة يظهر في صفحة العرض، ومتجر المفاتيح يبقى بلا أسعار", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const shop = await context.newPage();
-  await shop.goto("/packages/accord-2013-2017");
-  const price = shop.locator(".grade-price");
-  await expect(price).toContainText("السعر بعد التأكيد");
+/**
+ * أسعار عروض التصفية وأطقم المفاتيح تُقرأ من جدول الأسعار في القاعدة (v3): مبلغ شامل الضريبة ما دام
+ * التسجيل مفعّلاً، أو «السعر بعد التأكيد» إن لم يضعه القائد. تعديلها من اللوحة تغطيه اختبارات اللوحة.
+ */
+const PRICE = /ر\.س|السعر بعد التأكيد/;
+/** لأطقم المفاتيح أسعار في بيانات الاختبار (جيل لاندكروزر): البطاقة العامة تطلب السيارة قبل أي مبلغ */
+const CHOOSE_VEHICLE = "اختر سيارتك لعرض السعر";
 
-  const admin = await context.newPage();
-  await admin.goto("/admin");
-  await admin.getByText("المدير", { exact: true }).click();
-  await admin.getByRole("button", { name: "الأسعار" }).click();
-  // لوحة الأسعار: عروض التصفية فقط — لا صف لأطقم المفاتيح (سعرها بعد التأكيد)
-  await expect(admin.locator(".prices")).not.toContainText("مفاتيح");
-  const row = admin.locator(".price-row", { hasText: "تصفية كهرباء أكورد 2013-2017، وكالة" });
-  await row.getByRole("textbox").fill("650");
-  await row.getByRole("button", { name: "حفظ" }).click();
+test("سعر كل جودة في عرض التصفية ومتجر المفاتيح مبلغ أو «السعر بعد التأكيد»، ولا سعر بلا نص", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/packages/accord-2013-2017");
+  const price = page.locator(".grade-price");
+  await expect(price).toBeVisible();
+  await expect(price).toContainText(PRICE);
 
-  // النافذة الثانية تتحدث فوراً، وبعد إعادة التحميل يبقى السعر الجديد
-  await expect(price).toContainText("650 ر.س");
-  await shop.reload();
-  await expect(shop.locator(".grade-price")).toContainText("650 ر.س");
+  // الجودة الأخرى: السعر يتبدل مع المفتاح بنفس الصيغة
+  const grades = page.locator('fieldset:has(> legend:text-is("الجودة")) .choice-opt');
+  await expect(grades).toHaveCount(2);
+  await grades.nth(1).click();
+  await expect(price).toContainText(PRICE);
 
-  await row.getByRole("button", { name: "رجوع للأساسي" }).click();
-  await expect(shop.locator(".grade-price")).toContainText("السعر بعد التأكيد");
-
-  // متجر المفاتيح: «السعر بعد التأكيد» في كل بطاقة، ولا مبلغ
-  await shop.goto("/keys");
-  await expect(shop.locator(".kset-static .kset-price")).toHaveText(["السعر بعد التأكيد", "السعر بعد التأكيد"]);
-  await expect(shop.getByText("ر.س")).toHaveCount(0);
-  await context.close();
+  // متجر المفاتيح: كل بطاقة عامة بلا مبلغ قبل اختيار السيارة (السعر يتبع الجيل)
+  await page.goto("/keys");
+  const prices = page.locator(".kset-static .kset-price");
+  await expect(prices).toHaveCount(2);
+  for (const p of await prices.all()) await expect(p).toHaveText(CHOOSE_VEHICLE);
 });

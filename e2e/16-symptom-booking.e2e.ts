@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { loginDemo, pickListVehicle, stubWhatsApp } from "./helpers";
+import { loginLocal } from "./flows-helpers";
+import { pickListVehicle, stubWhatsApp } from "./helpers";
 
 const SYMPTOM = "السيارة تسحب يمين أو يسار";
 const SERVICE = "ميزان أذرعة بالكمبيوتر";
@@ -24,7 +25,7 @@ test("عرَض ينتهي بحجز: من بلاطة الرئيسية إلى طل
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await stubWhatsApp(context);
   const page = await context.newPage();
-  await loginDemo(page);
+  await loginLocal(page, "0500000005");
 
   // الرئيسية: البلاطة الثالثة من ست في «ماذا تحتاج اليوم؟»
   await page.goto("/");
