@@ -49,39 +49,48 @@ export function dayWord(days: number): string {
 }
 
 /*── تواريخ وأوقات «تتبع الطلب» ──
-   التقويم ميلادي صراحةً (ar-SA يفترض الهجري)، والأرقام لاتينية (nu-latn) كباقي الموقع. */
+   التقويم ميلادي صراحةً (ar-SA يفترض الهجري)، والأرقام لاتينية (nu-latn) كباقي الموقع.
+   التاريخ نوعان، ولكل نوع دواله (القرار 382):
+   - لحظة محفوظة (وقت الإرسال، وتغيّر الحالة، والإصدار): تُعرض بتوقيت المركز SITE_TIME_ZONE أياً كان توقيت
+     الخادم أو الجهاز، فيكتب الخادم (UTC على Vercel) والمتصفح النص نفسه. دوالها formatClock
+     وformatShortDate وformatFullDate.
+   - يوم تقويم (خانة في تقويم الحجز، يبنيه new Date(y, m, d) بتوقيت من بناه): يُعرض بالتوقيت الذي بُني
+     به. دواله formatDayDate وformatWeekday وformatDayNumber، ولا تُعطى لحظة محفوظة. */
 
-const DAY_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
-const SHORT_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long" });
-const WEEKDAY = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { weekday: "long" });
-const DAY_NUMBER = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric" });
+/** توقيت المركز: به تُعرض كل لحظة محفوظة */
+export const SITE_TIME_ZONE = "Asia/Riyadh";
 
-const FULL_DATE = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+const LOCALE = "ar-SA-u-ca-gregory-nu-latn";
 
-/** «1 أكتوبر 2026» — تاريخ بالسنة (الوثيقة) */
+const DAY_DATE = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" });
+const WEEKDAY = new Intl.DateTimeFormat(LOCALE, { weekday: "long" });
+const DAY_NUMBER = new Intl.DateTimeFormat(LOCALE, { day: "numeric" });
+
+const SHORT_DATE = new Intl.DateTimeFormat(LOCALE, { timeZone: SITE_TIME_ZONE, day: "numeric", month: "long" });
+const FULL_DATE = new Intl.DateTimeFormat(LOCALE, { timeZone: SITE_TIME_ZONE, day: "numeric", month: "long", year: "numeric" });
+const CLOCK_24 = new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** «1 أكتوبر 2026» — تاريخ لحظة محفوظة بالسنة، بتوقيت المركز (الوثيقة) */
 export function formatFullDate(date: Date): string {
   return FULL_DATE.format(date);
 }
 
-/** «الأحد 12 أكتوبر» */
+/** «الأحد 12 أكتوبر» — يوم تقويم */
 export function formatDayDate(date: Date): string {
   return DAY_DATE.format(date);
 }
 
-/** «12 أكتوبر» */
+/** «12 أكتوبر» — تاريخ لحظة محفوظة، بتوقيت المركز */
 export function formatShortDate(date: Date): string {
   return SHORT_DATE.format(date);
 }
 
+/** «الأحد» — يوم تقويم */
 export function formatWeekday(date: Date): string {
   return WEEKDAY.format(date);
 }
 
-/** رقم اليوم من الشهر: «12» */
+/** رقم اليوم من الشهر: «12» — يوم تقويم */
 export function formatDayNumber(date: Date): string {
   return DAY_NUMBER.format(date);
 }
@@ -94,12 +103,12 @@ export function monthsWord(months: number): string {
   return `${months} شهراً`;
 }
 
-/** «09:05» + «ص» — ساعة 12 بأرقام لاتينية */
+/** «09:05» + «ص» — ساعة لحظة محفوظة بتوقيت المركز، بنظام 12 وأرقام لاتينية */
 export function formatClock(date: Date): { time: string; period: "ص" | "م" } {
-  const h24 = date.getHours();
+  const [hour = "00", minute = "00"] = CLOCK_24.format(date).split(":");
+  const h24 = Number(hour);
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  const time = `${String(h12).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-  return { time, period: h24 < 12 ? "ص" : "م" };
+  return { time: `${String(h12).padStart(2, "0")}:${minute}`, period: h24 < 12 ? "ص" : "م" };
 }
 
 const HOURS = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });

@@ -19,7 +19,7 @@ export function TabBar() {
   const pathname = usePathname();
   return (
     <nav className="tabbar" aria-label="التنقل الرئيسي">
-      <div className="tabbar-in tabs-5">
+      <div className="tabbar-in">
         {TABS.map((tab) => {
           const active = tab.href === "/" ? pathname === "/" : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           if (tab.icon === null) return <CartLink key={tab.href} variant="tab" active={active} />;

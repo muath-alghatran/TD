@@ -30,7 +30,9 @@ export function DemoBanner({
     supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
   if (mode === "hidden") return null;
-  const status = mode === "unlinked" ? "القاعدة غير مربوطة: البيانات مؤقتة وتُمسح" : "الطلبات والدفع هنا للتجربة فقط";
+  // غير مربوطة: كل نسخة خادم على Vercel لها قاعدتها وسر جلستها في ذاكرتها، فيخرج العميل من حسابه ويختفي طلبه بين صفحة
+  // وأخرى (قياس المعاينة في القرار 383). النص يقول ذلك قبل أن يجرّب القارئ الدخول
+  const status = mode === "unlinked" ? "القاعدة غير مربوطة: الدخول والطلبات لا تثبت، والبيانات تُمسح" : "الطلبات والدفع هنا للتجربة فقط";
 
   const note = (
     <div className="demo-note" role="note" data-trial={mode}>

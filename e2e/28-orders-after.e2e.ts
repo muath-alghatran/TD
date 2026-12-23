@@ -17,6 +17,44 @@ async function noHorizontalScroll(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+test("صفحة الطلب: أوقاتها من الخادم بتوقيت الرياض كما يكتبها المتصفح، بلا خطأ ترطيب", async ({ page }) => {
+  // الخادم يعمل بتوقيت غير الرياض (UTC هنا وفي CI وعلى Vercel) والمتصفح بتوقيت الرياض (playwright.config). حين كُتب
+  // الوقت بتوقيت من يرسمه اختلف نص الخادم عن نص المتصفح بثلاث ساعات ورمى React خطأ ترطيب (القرار 382)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loginLocal(page, PHONE);
+  const order = await seedOrder(page, "delivered_pickup");
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  // ما يكتبه الخادم قبل أي JavaScript: أوقات السجل الزمني، ووقت الإرسال في «تفاصيل الطلب»
+  const response = await page.request.get(`/orders/${order.id}`);
+  expect(response.status()).toBe(200);
+  const serverTimes = [...(await response.text()).matchAll(/<span class="tl-time">([^<]+)<\/span>/g)].map((match) => match[1]);
+  expect(serverTimes.length, "أوقات السجل الزمني في مستند الخادم").toBeGreaterThan(0);
+  for (const time of serverTimes) expect(time).toMatch(/^\d{1,2} \S+، \d{2}:\d{2} [صم]$/);
+
+  await page.goto(`/orders/${order.id}`);
+  await page.waitForLoadState("load");
+  await expect(page.locator(".live-badge").first()).toHaveText("تم التسليم");
+  // بعد الترطيب: React ربط عناصر الصفحة
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".tl-time");
+    return el !== null && Object.keys(el).some((key) => key.startsWith("__reactFiber"));
+  });
+  expect(await page.locator(".tl-time:not(.now)").allTextContents()).toEqual(serverTimes);
+  // والوقت وقت الرياض: الطلب بُذر الآن، فآخر أوقاته ضمن دقائق من ساعة الرياض الحالية
+  const last = serverTimes[serverTimes.length - 1].match(/(\d{2}):(\d{2}) ([صم])$/)!;
+  const shownMinutes = ((Number(last[1]) % 12) + (last[3] === "م" ? 12 : 0)) * 60 + Number(last[2]);
+  const riyadh = new Date(Date.now() + 3 * 3_600_000);
+  const nowMinutes = riyadh.getUTCHours() * 60 + riyadh.getUTCMinutes();
+  const apart = Math.abs(nowMinutes - shownMinutes);
+  expect(Math.min(apart, 1440 - apart), `آخر وقت معروض ${last[0]} والساعة في الرياض ${riyadh.toISOString().slice(11, 16)}`).toBeLessThanOrEqual(10);
+  expect(errors.filter((text) => /#418|#423|#425|hydrat/i.test(text))).toEqual([]);
+});
+
 test("طلب قطعة مسلَّم: نص التسليم بلا «القطع المركبة»، بلا وثيقة، تقييم لمرة واحدة، وإرجاع بإيصال", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loginLocal(page, PHONE);

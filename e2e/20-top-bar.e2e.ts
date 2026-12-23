@@ -292,6 +292,55 @@ test("الشريط العلوي على 320: العناصر الأربعة في �
   await context.close();
 });
 
+/** تبويبات الشريط السفلي بترتيبها (السلة معها من برومت v3.0 §4.3) */
+const TABS = ["الرئيسية", "السلة", "طلباتي", "كراجي", "عن TD"];
+
+for (const width of [320, 390, 820]) {
+  test(`الشريط السفلي على ${width}: التبويبات الخمسة في صف واحد داخل الشريط، وآخرها يُضغط`, async ({ browser }) => {
+    // التبويب الخامس كان يلتف إلى صف ثانٍ تحت حافة الشاشة حين بقيت شبكة الشريط بأربعة أعمدة (القرار 381)
+    const height = 844;
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    for (const path of ["/", "/about"]) {
+      await page.goto(path);
+      await page.waitForLoadState("load");
+      const nav = page.locator("nav.tabbar");
+      await expect(nav, path).toBeVisible();
+      const navBox = (await nav.boundingBox())!;
+      expect(navBox.y + navBox.height, `${path} الشريط ملتصق بأسفل الشاشة`).toBe(height);
+      const boxes = await nav.locator(".tab").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { text: (el.textContent ?? "").trim(), x: r.left, y: r.top, w: r.width, h: r.height, onTop: hit !== null && (el === hit || el.contains(hit)) };
+        }),
+      );
+      expect(
+        boxes.map((b) => b.text),
+        `${path} التبويبات بترتيبها`,
+      ).toEqual(TABS);
+      for (const [i, b] of boxes.entries()) {
+        const label = `${path} تبويب «${b.text}»`;
+        expect(b.y, `${label}: في صف التبويبات الواحد`).toBe(boxes[0].y);
+        expect(b.y, `${label}: أعلاه داخل الشريط`).toBeGreaterThanOrEqual(navBox.y);
+        expect(b.y + b.h, `${label}: أسفله داخل الشريط`).toBeLessThanOrEqual(navBox.y + navBox.height);
+        expect(b.x, `${label}: داخل الشاشة من اليسار`).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.w, `${label}: داخل الشاشة من اليمين`).toBeLessThanOrEqual(width);
+        expect(b.w, `${label}: عرض الهدف`).toBeGreaterThanOrEqual(44);
+        expect(b.h, `${label}: ارتفاع الهدف`).toBeGreaterThanOrEqual(44);
+        expect(b.w, `${label}: أعمدة متساوية`).toBeCloseTo(boxes[0].w, 0);
+        expect(b.onTop, `${label}: ظاهر فوق المحتوى`).toBe(true);
+        // الترتيب من اليمين: كل تبويب يسار الذي قبله
+        if (i > 0) expect(b.x + b.w, `${label}: يسار الذي قبله`).toBeLessThanOrEqual(boxes[i - 1].x + 0.5);
+      }
+    }
+    await page.goto("/");
+    await page.locator("nav.tabbar").getByRole("link", { name: "عن TD" }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await context.close();
+  });
+}
+
 test("لوحة التحكم: شريطها العلوي الخاص (لا شريط الموقع)، و«بيئة تجربة» أول المحتوى، وقائمة الحساب فوق المحتوى", async ({ browser }) => {
   // اللوحة لها شريط علوي وقائمة حساب مستقلان (src/components/admin/shell) وتفاصيلهما في e2e/30-admin-shell؛ هنا ما يخص
   // تكامل الشريطين: لا ‎header.topbar‎ الخاص بالموقع، ولا سهم رجوع، وشريط التجربة مرة واحدة، والقائمة تظهر فوق ما تحتها
